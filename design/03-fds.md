@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | Sponsor catalogue is the only ad source (OP-7); licence route L-A (OP-8); no ad consent |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008) |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: provisioning-file precedence (one file, not merged), secret files owned by the running user with no group/other bits, relative secret paths; kiosk unit started by the graphical session (§3.7, FDS-15.2, FDS-15.3) |
+| 0.6 | 2026-12-19 | R. Welling (with Claude) | New §3.8 installation id (REQ-C-012, condition of the TTN Mapper author's permission): no reset, never copied, per-session attribution; `userid` and CSV `UserId` from the session; provisioning file cannot set the id; FDS-5.4 created-before-use rule (EVAL-32); FDS-12.2 show/copy; FDS-17.5 id not imported |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -301,7 +302,7 @@ expected even for `success:false`.
 | `hdop` | number | position.hdop | when known |
 | `accuracy_source` | string | position.source | `gps`, `fused`, `gpsd`, `nmea`, … |
 | `experiment` | string | session.experimentName | omitted when not an experiment |
-| `userid` | string | installation id (UUID) | |
+| `userid` | string | session.installationId (§3.8) | id of the installation that recorded the measurement; never empty |
 | `useragent` | string | `ThingsMapper/<version> (<platform>; <os>)` | format subject to OP-1 |
 
 Speed and bearing are **not** part of the contract and are not sent.
@@ -330,7 +331,7 @@ PositionAgeMs, UploadState
 
 `Session` is the ISO-8601 UTC start time of the session (as in TTN Mapper);
 `Time` and `GatewayTime` are ns since epoch (as stored), `Level` the computed
-signal level.
+signal level, `UserId` the session's installation id (§3.8).
 
 ### 3.6 GeoJSON export
 
@@ -346,7 +347,8 @@ optionally one `LineString` per reception with a valid gateway location
 
 ### 3.7 Profile file and provisioning file
 
-**Profile JSON** (export, import, QR; never contains a secret):
+**Profile JSON** (export, import, QR; never contains a secret or the
+installation id):
 
 ```json
 {
@@ -380,7 +382,9 @@ Files are never merged: a user file replaces the system file as a whole, so
 the complete provisioning of a device is always visible in one file.
 Command-line options (e.g. `--kiosk`) override the values of the file. A
 missing file is not an error; the application then runs on its stored
-settings alone.
+settings alone. The provisioning file cannot set the installation id: an
+`installation_id` key anywhere in it is ignored and reported in the
+diagnostics (§3.8).
 
 ```toml
 [app]
@@ -427,6 +431,28 @@ owner and mode. The application never runs as root — the kiosk runs as its
 autologin user — so a secret under `/etc/thingsmapper/` must be owned by
 that user (`chown <kiosk-user>: …; chmod 0600 …`); a root-owned `0600` file
 would be unreadable.
+
+### 3.8 Installation id
+
+The installation id identifies one installed copy of Things Mapper towards
+ttnmapper.org: it is sent as `userid` (§3.4). It is the mandatory condition
+of the TTN Mapper author's permission: the TTN Mapper maintainer must be able
+to recognise, and filter out, the data of every single installation
+(REQ-C-012).
+
+| Aspect | Rule |
+|---|---|
+| Format | Random UUID version 4 in canonical lower-case form, 36 characters (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`) — the format TTN Mapper v3 uses (`UUID.randomUUID()`, stored as `PREF_MAPPER_IID`, EVAL-17) |
+| Creation | Once, at the first start of an installation, **before** any other first-run step reads it, and stored durably before it is used. (TTN Mapper v3 derived the default experiment name before its new id was saved and so stored `experiment_` without the id, EVAL-32.) |
+| Scope | One id per installation: per edition and device on Android and iOS (the Free and Paid editions are separate installations), per user data directory and machine on desktop and Raspberry Pi |
+| Lifetime | Unchanged for the life of the installation. The app offers no reset (REQ-F-087). *Delete all data* removes sessions and measurements but keeps the id. A new id exists only for a new installation: uninstall and reinstall, the platform's *clear app data*, or removal of the desktop data directory |
+| Never copied | Not in cloud backups or device-to-device transfer, profile files or QR codes (§3.7), provisioning files (§3.7), or the Free → Paid import (FDS-17.5) |
+| Copied machine data (desktop, Raspberry Pi) | The id is stored with a fingerprint of the machine (derived from `/etc/machine-id`). When the fingerprint does not match at start-up — the data directory or an SD-card image was copied to another machine — a new id is created and a diagnostics event records the change. A clone that keeps the same `/etc/machine-id` cannot be detected, so the Raspberry Pi guide tells how to prepare an image for cloning (remove the id file and empty `/etc/machine-id`) |
+| Attribution | Every session stores the id of the installation that recorded it (`session.installationId`). Uploads (§3.4) and exports (§3.5) of a measurement use that value, so a measurement is always attributed to the installation that recorded it. Sessions imported from another installation (FDS-17.5) keep their original id; sessions imported from CSV (FDS-7.3) keep the file's `UserId` and are never uploaded (FDS-10.1) |
+| Visibility | Settings (*Upload*) and *About* show the id with a *Copy* action (FDS-12.2). It is not a secret and may appear in exports and bug reports |
+| Other use | None: the id is not sent to the sponsor catalogue, the funding data host or any other party (REQ-F-154, REQ-NF-022) |
+
+*Realises* REQ-C-012, REQ-F-087.
 
 ## 4. Functions
 
@@ -626,7 +652,9 @@ REQ-F-042, REQ-F-043.
 #### FDS-5.4 Experiment
 The session's experiment name (if set) is copied to every measurement at
 storage time and is immutable afterwards. Default name
-`experiment_<installation-id>`. *Realises* REQ-F-046.
+`experiment_<installation-id>`, built from the stored installation id
+(§3.8); the id is never empty when the default is built, so the default is
+never the bare `experiment_` (EVAL-32). *Realises* REQ-F-046.
 
 #### FDS-5.5 Normalisation
 Units and formats of REQ-F-047. Coding rate forms `CR_4_5` → `4/5`;
@@ -804,11 +832,11 @@ the *Welcome* step also carries the start-screen notice (FDS-17.5).
 | Profiles | list, add, edit, import, export, active |
 | Mapping | freshness window (5–30 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name) |
 | Map | base map preset, custom source, coverage overlay + opacity, lines, gateways, legend, follow rotation, tile cache size + clear |
-| Upload | consent, installation id (show, reset), custom endpoint (URL, auth, enabled), Wi-Fi only |
+| Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (URL, auth, enabled), Wi-Fi only |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
 | Display | theme light/dark/auto, keep screen on, units |
 | Diagnostics | open diagnostics, export bug report, log level |
-| About | version, edition, licence (GPL-3.0), third-party notices, privacy page, links |
+| About | version, edition, installation id (show, copy), licence (GPL-3.0) with the TTN Mapper author's permission, third-party notices, privacy page, links |
 | Edition | Free: *Get the ad-free edition with Android Auto*; Paid: *Import from Things Mapper (Free)* (FDS-17.5); both editions: *Become a sponsor* and *About sponsor banners* in About |
 | Support | *Support Things Mapper* (FDS-18.5), *What Things Mapper costs* (FDS-18.2), supporter status, *Restore purchases* and *Manage subscription* (store builds), *What's new* with *Why this update* (FDS-18.3) |
 *Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-087, REQ-F-157, REQ-F-158, REQ-F-163…166.
@@ -1022,7 +1050,8 @@ the same key can use:
 | Profiles | without secrets; the profile list marks profiles that need their API key or password re-entered |
 | Sessions, measurements, receptions, gateways | complete; sessions keep their ids, so a repeated import skips what exists |
 | Pending uploads | moved: the Paid edition re-creates them in its outbox, then tells the Free edition to mark them *transferred* so they are not sent twice |
-| Settings, map state, installation id | copied (the installation id is kept so the contributions stay linked to the same `userid`) |
+| Settings, map state | copied |
+| Installation id | **not** copied: the Paid edition creates its own at its first start, before the import (§3.8). Imported sessions keep the Free edition's id, so their measurements — including the pending uploads moved over — are still sent with the `userid` of the installation that recorded them; sessions recorded by the Paid edition use the Paid id |
 
 A summary is shown at the end; the user is advised to uninstall the Free
 edition. On iOS (phase 4) the same import uses a shared App Group
@@ -1214,6 +1243,7 @@ stateDiagram-v2
 | FDS-10.1–10.4 | REQ-F-080…088, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
+| §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |
 | FDS-13.1–13.2 | REQ-F-110…112, REQ-NF-021, REQ-NF-050 |
 | FDS-14.1–14.2 | REQ-F-120…123, REQ-F-160, REQ-NF-032 |
 | FDS-15.1–15.3 | REQ-F-130…135, REQ-NF-012 |
@@ -1223,4 +1253,5 @@ stateDiagram-v2
 
 Requirements not realised by a function: REQ-P-* (platforms — GUI design and
 TDS), REQ-NF-001/003/004/005 (performance — TDS and test plan),
-REQ-NF-024/040…044 (engineering — TDS and implementation plan), REQ-C-*.
+REQ-NF-024/040…044 (engineering — TDS and implementation plan), REQ-C-*
+(except REQ-C-012, realised by §3.8).

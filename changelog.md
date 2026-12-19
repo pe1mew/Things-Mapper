@@ -53,6 +53,27 @@ software. Design documents carry their own revision table in their header.
   TC-ED-15 and TC-SU-01…10, WP-2.17, budget per milestone.
 
 **Changed**
+- Permission of TTN Mapper's author recorded (2026-12-19): at The Things
+  Conference 2026 (22–23 September) JP Meijers permitted the rebuild and the
+  reuse of everything from the original app, on one mandatory condition —
+  a unique id per installation so that each installation's data can be
+  filtered out on ttnmapper.org.
+  - `license.md`, ADR-0001 and ADR-0007 D5 record the permission. Whether it
+    also covers the additional permission for reused upstream code is open
+    point OP-12; until it is answered the clean-implementation rule
+    REQ-C-009 stays. OP-1 is partly settled.
+  - New REQ-C-012 and FDS §3.8 *Installation id*: random UUID v4 created
+    once per installation before first use, sent as `userid`, stored per
+    session, never copied (backups, device-to-device transfer, profile
+    files, provisioning files, Free → Paid import, cloned Pi images) and
+    not resettable. REQ-F-087 (no reset) and REQ-F-158 (id not imported)
+    changed.
+  - TDS-5.5 installation id store per platform, `session.installation_id`,
+    TDS-R-12; GUI SCR-09 without reset; test cases TC-UP-09 (changed),
+    TC-UP-12…14, TC-RU-08; work packages updated.
+  - Evaluation EVAL-32: how the original creates and sends the id, and its
+    first-run defect that stores the default experiment name as
+    `experiment_`.
 - Linux design fixes (2026-10-25):
   - Desktop and Raspberry Pi `.deb` packages are built in a `debian:12`
     container, so their dependency names also resolve on Raspberry Pi OS

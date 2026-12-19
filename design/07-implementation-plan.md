@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | Sponsor catalogue is the only ad source (OP-7); licence route L-A (OP-8); no ad consent |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008); budget per milestone |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes in WP-2.11 and WP-3.1: `.deb` built in `debian:12` with install tests, kiosk unit started by the session, settings with atomic writes, provisioning-file precedence, secret-file owner/mode check |
+| 0.6 | 2026-12-19 | R. Welling (with Claude) | Permission of TTN Mapper's author recorded: OP-1 partly settled, new OP-12, R-2 and R-9 updated, entry criterion 3; unique installation id (REQ-C-012) in WP-2.5, WP-2.12, WP-2.16, WP-3.1 |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -69,25 +70,25 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 | WP-2.2 | Core domain, ports, rules | Domain model, value classes, ports, `Level`/`LevelClass`, gateway validation, normalisation, freshness, fix selection; unit tests TC-RU, TC-PO-01…03 | WP-2.1 | REQ-F-040…047, REQ-F-031…033 | M | M2.1 |
 | WP-2.3 | Protocol adapters and fixtures | `TtsV3Adapter`, `ChirpStackV4Adapter`, Packet Broker rules, adapter registry, `ProfileFieldSpec`; fixtures FIX-TTS/CS4/CS3/BAD recorded and anonymised; TC-IN-01…08 | WP-2.2, NS-TTS/NS-CS4 access | REQ-F-020…024, REQ-F-008 | L | M2.1 |
 | WP-2.4 | **Map renderer spike** | Projection, tile set, `DrawTarget`, tile cache, point/line/marker layers, Compose `MapView`; benchmark scene (20 k points/lines) on desktop and Pi 4; **go/no-go on ADR-0003** (fallback MapComposeMP) | WP-2.1 | REQ-F-060…064, REQ-NF-003 | L | M2.2 |
-| WP-2.5 | Storage and outbox | SQLDelight schema, drivers, repositories, transactional `storeUplink`, outbox queries, migrations framework, settings store; TC-ST-01/02, TC-UP-04 | WP-2.2 | REQ-F-050, 056, REQ-NF-010, 013 | M | M2.1 |
+| WP-2.5 | Storage and outbox | SQLDelight schema, drivers, repositories, transactional `storeUplink`, outbox queries, migrations framework, settings store, installation id store with machine fingerprint (TDS-5.5); TC-ST-01/02, TC-UP-04, TC-UP-14, TC-RU-08 | WP-2.2 | REQ-F-050, 056, REQ-NF-010, 013, REQ-C-012 | M | M2.1 |
 | WP-2.6 | Pipeline and session controller | Bounded actor, dedupe (optional), fix attach, gateway registry, session state machine, diagnostics events/counters; TC-SE-01, TC-IN-15/16, TC-P-05 | WP-2.2, 2.5 | REQ-F-010, 012, 043…045, 110 | M | M2.1 |
 | WP-2.7 | MQTT link | `MqttLink` on HiveMQ, TLS + custom CA, link state machine with backoff, connection test; Testcontainers Mosquitto; TC-IN-09…13, TC-PR-06 | WP-2.6 | REQ-F-004, 025, 027, REQ-NF-020 | M | M2.1 |
 | WP-2.8 | Upload workers and payload | `IngressPayloadBuilder` with golden files (incl. equality with TTN Mapper v3 outputs), workers with retry schedule, custom endpoint, connectivity monitor, stub ingress for tests; TC-UP-01…08 | WP-2.5, 2.6 | REQ-F-080…088 | M | M2.1 |
 | WP-2.9 | Replay tool | `record`, `publish`, `track`, `demo`; JSON-lines format; `ReplayLink`/`ReplayPositionSource`; TC-RT | WP-2.7 | REQ-F-140, 141 | S | M2.1 |
 | WP-2.10 | UI foundation | Compose Multiplatform module: theme tokens, typography, navigation, adaptive scaffolds, resources/i18n infrastructure, chip components, view-model base; screenshot test harness | WP-2.1 | REQ-NF-030, 031, REQ-F-102 | M | M2.2 |
 | WP-2.11 | Desktop shell | `main()`, window, DI wiring, provisioning file (TOML, precedence of FDS §3.7), settings store with atomic writes (TDS-5.3), gpsd and NMEA sources, XDG paths, logging with rotation, `--version`, `packageDeb` x86_64 in the `debian:12` build container with install test; screens: map, drive view, profiles/editor, settings (subset), diagnostics; TC-PO-05/06, TC-MA-06…08, TC-SO-06, TC-KI-09, TC-PK-01 | WP-2.4, 2.6…2.10 | REQ-P-003, REQ-F-030, 060…067, 070, 072, REQ-C-008 | L | M2.2 |
-| WP-2.12 | Android shell | Application, `MainActivity`, `MappingService`, notification with Stop, permissions flow, `LocationManagerSource` + `GnssStatus`, secure store (Keystore), sounds, flavours `foss`/`play`, R8; screens: onboarding, map, drive, profiles/editor, settings, diagnostics; TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-DS-*; Play internal track | WP-2.10, 2.11 | REQ-P-001, 008, REQ-F-011, 014, 015, 090, 092, 100, 101, REQ-NF-021, 060 | L | M2.3 |
+| WP-2.12 | Android shell | Application, `MainActivity`, `MappingService`, notification with Stop, permissions flow, `LocationManagerSource` + `GnssStatus`, secure store (Keystore), sounds, flavours `foss`/`play`, R8; screens: onboarding, map, drive, profiles/editor, settings, diagnostics; TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-DS-*; Play internal track | WP-2.10, 2.11 | REQ-P-001, 008, REQ-F-011, 014, 015, 090, 092, 100, 101, REQ-NF-021, 060, REQ-C-012 (installation id file excluded from backup and device-to-device transfer, TC-UP-09/12/13) | L | M2.3 |
 | WP-2.13 | Sessions, statistics, export/import | Sessions and session detail screens, statistics engine and screen, CSV/GeoJSON exporters (streamed), SAF/share on Android, legacy CSV import, retention warning; TC-ST-03…10, TC-IS-03/04 | WP-2.12 | REQ-F-051…055, 065, 071, 073 | M | M2.4 |
 | WP-2.14 | Alerts, sounds, polish | Alert engine, packet sound picker, legend, gateway sheet, earlier sessions on map, keep-screen-on, Dutch translation, accessibility pass; TC-AL, TC-SO-03, TC-CX-01/02 | WP-2.13 | REQ-F-066, 090, 091, REQ-NF-033, 034 | M | M2.4 |
 | WP-2.15 | Field validation and ingress coordination | OP-1 agreement (user agent, volumes), field tests TC-F-01/02/05/07 with protocol §7, fixes, parity checklist TGT-01/03, closed beta | WP-2.13, 2.14 | TGT-01…03, 07, REQ-C-002 | M (+ waiting) | M2.4 |
-| WP-2.16 | Editions and ad slot | Build variants `free`/`paid` × `foss`/`play`, `Edition` constant, `ads` module with `AdPolicy`, `AdSlot`, `NoAdProvider`, `SponsorAdProvider` + catalogue signing script and `gh-pages` publication, upgrade entry, `EditionTransferProvider` and Paid import, CI manifest checks (no ad code in Paid, no car service in Free, no `AD_ID` anywhere); TC-ED-01…06, 08…11, 13, 14 | WP-2.12 | REQ-F-150…161 | M | M2.4 |
+| WP-2.16 | Editions and ad slot | Build variants `free`/`paid` × `foss`/`play`, `Edition` constant, `ads` module with `AdPolicy`, `AdSlot`, `NoAdProvider`, `SponsorAdProvider` + catalogue signing script and `gh-pages` publication, upgrade entry, `EditionTransferProvider` and Paid import, CI manifest checks (no ad code in Paid, no car service in Free, no `AD_ID` anywhere); TC-ED-01…06, 08…11, 13, 14; the transfer carries no installation id (REQ-C-012) | WP-2.12 | REQ-F-150…161 | M | M2.4 |
 | WP-2.17 | Cost awareness and support | Funding file format, ledger and signing script (`tools/funding/`), `FundingRepository`; cost page (SCR-15); Free start screen (SCR-14) with `StartScreenPolicy`; yearly thank-you card (SCR-16) with `YearlyCardPolicy`; support (SCR-17): Play Billing provider in the `play` variants, GitHub Sponsors link in `foss` and desktop; *What's new* in About; release-notes template with the *Why this update* line and its CI check; TC-ED-15, TC-SU-01…04, 06…08 | WP-2.16 | REQ-F-162…167, REQ-C-011 | M | M2.4 |
 
 ### Phase 3
 
 | WP | Title | Scope and deliverables | Depends on | Requirements | Size | Milestone |
 |---|---|---|---|---|---|---|
-| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, on-screen keyboard, long-press exit, provisioning file with secrets from file/env (owner/mode check), systemd user unit started from the session autostart, arm64 `.deb` built in the `debian:12` container on an arm64 runner with install test, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, secret-file ownership); TC-KI-01…04, TC-KI-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-130, 131, 134, REQ-C-008 | L | M3.1 |
+| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, on-screen keyboard, long-press exit, provisioning file with secrets from file/env (owner/mode check), systemd user unit started from the session autostart, arm64 `.deb` built in the `debian:12` container on an arm64 runner with install test, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, secret-file ownership, preparing an image for cloning without sharing the installation id, TDS-R-12); TC-KI-01…04, TC-KI-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-130, 131, 134, REQ-C-008, REQ-C-012 | L | M3.1 |
 | WP-3.2 | Kiosk resilience and Pi field test | Connectivity toggling, cache behaviour, unsynced-clock flag, optional status page, 4 h drive test TC-F-03, performance TC-P-01/03 on Pi 4 (decide Pi 4 vs Pi 5 minimum, OP-6) | WP-3.1 | REQ-F-132, 133, 135, TGT-04 | M | M3.1 |
 | WP-3.3 | Android Auto (Paid edition) | Car App service in the `paid` source set, `MapCarScreen` with `SurfaceCallback` renderer, profiles list, fallback grid/list behind build flag, host validator, DHU tests TC-CA-01…04/06, car location source; Play "Android Auto" review submission (OP-3) | WP-2.12, 2.4 | REQ-P-002, REQ-F-120…123 | L | M3.2 |
 | WP-3.4 | Car field test and quality checklist | Real head unit test TC-F-04, checklist TC-CA-05, night mode, fixes | WP-3.3 | REQ-NF-032, TGT-05 | S | M3.2 |
@@ -198,14 +199,14 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3, 0.3 M2.4,
 | ID | Risk | Likelihood / impact | Mitigation |
 |---|---|---|---|
 | R-1 | Map renderer spike fails performance on Pi 4 | M / M | Time-boxed spike (3 weeks); fallback MapComposeMP; Pi 5 minimum as last resort (OP-6) |
-| R-2 | ttnmapper.org maintainer declines or delays acceptance of a new client (OP-1) | L / H | Contact early (start of M2.1); custom endpoint and local storage keep the app useful; respect rate limits |
+| R-2 | ttnmapper.org maintainer declines or delays acceptance of a new client (OP-1) | L / H | Permission given 22–23 September 2026 on condition of a unique installation id (REQ-C-012); file a written confirmation and announce User-Agent and volumes before the beta; custom endpoint and local storage keep the app useful; respect rate limits |
 | R-3 | Google Play rejects POI category (OP-3) | M / M | IoT fallback built in WP-3.3; personal use via developer mode |
 | R-4 | Single maintainer bandwidth | H / M | Small milestones, each shippable; strict scope (MoSCoW); phase 4 parking lot |
 | R-5 | Compose Multiplatform / KMP tooling churn | M / L | Pin versions per milestone; upgrade at milestone boundaries only |
 | R-6 | Hardware availability (head unit, Pi displays, GNSS) | M / L | Order at phase 2 start; DHU covers most car testing |
 | R-7 | Battery consumption on Android above target | M / M | Measure early (M2.3), tune keep-alive/GPS cadence; document expectation |
 | R-8 | TTS or ChirpStack JSON changes | L / M | Lenient parsers; fixtures updated per release; version pinning of tested stacks in docs |
-| R-9 | Upstream code copied into `app/` would fall outside the additional permission | L / H | Route L-A chosen 2026-10-24; rule REQ-C-009 in the contributing guide and PR checklist; review at every milestone |
+| R-9 | Upstream code copied into `app/` would fall outside the additional permission | L / H | Route L-A chosen 2026-10-24; rule REQ-C-009 in the contributing guide and PR checklist; review at every milestone. The upstream author's permission (22–23 September 2026) may open route L-B: ask whether it covers the additional permission (OP-12) before relaxing REQ-C-009 |
 | R-10 | Ad income negligible for a niche app | H / L | The Paid edition with Android Auto carries the cost coverage; sponsor catalogue with flat fees; costs are small (TGT-09) |
 | R-11 | Store rejection over ad placement or the car category | M / M | Conservative placement (FDS-17.2), car only in the ad-free Paid app, IoT fallback (ADR-0004) |
 | R-12 | The EU DSA trader declaration publishes the publisher's address and phone number | H / M | Decide the contact details before WP-3.7 (OP-10) |
@@ -218,7 +219,9 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3, 0.3 M2.4,
 2. Decisions confirmed: package root / application id (TDS-OP-1, done
    2026-10-24: `nl.pe1mew.thingsmapper`), app name and icon direction
    (GUI-OP-1).
-3. OP-1 contact with the TTN Mapper maintainer initiated.
+3. OP-1 contact with the TTN Mapper maintainer initiated (done 22–23
+   September 2026: permission given on condition of a unique installation
+   id, REQ-C-012); written confirmation filed, OP-12 asked.
 4. Test accounts and hardware: TTS Sandbox application and API key,
    ChirpStack v4 test instance, one mapping node, Raspberry Pi 4 with
    display and GNSS receiver ordered.

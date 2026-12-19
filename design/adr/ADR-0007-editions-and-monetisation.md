@@ -159,7 +159,7 @@ parts. Two routes:
 | Route | What | Effect |
 |---|---|---|
 | **L-A — clean implementation + additional permission** *(chosen 2026-10-24)* | Application code under `app/` is written from the design documents (FDS, TDS); no source code from ttnmapper-android-v3 is copied into it; upstream test fixtures stay in a marked test-only directory that is never part of a distributed binary and is replaced by own recordings where possible. Protocol formats, the upload contract and the mapping rules are used as functional specifications. All code is then copyright of the maintainer and contributors, who add a GPLv3 section 7 additional permission (draft below); contributors agree to it in the contributing guide. | Enables B and the App Store; project stays GPL-3.0 for everyone else |
-| **L-B — upstream permission** | Ask JP Meijers (together with OP-1) for written permission to distribute derived parts with the additional permission below | Keeps the freedom to reuse upstream code; depends on upstream agreement |
+| **L-B — upstream permission** | Ask JP Meijers (together with OP-1) for written permission to distribute derived parts with the additional permission below | Keeps the freedom to reuse upstream code; depends on upstream agreement. *Update 2026-12-19:* JP Meijers gave permission to reuse everything from the original at The Things Conference 2026 (22–23 September), on condition of a unique id per installation (REQ-C-012); whether it extends to the additional permission is OP-12 |
 
 **Decided (OP-8, 2026-10-24): route L-A.** The additional permission is
 in force in [license.md](../../license.md#additional-permission-gplv3-section-7),
@@ -191,7 +191,10 @@ supporting the project, convenience and store updates. This is accepted.
   account). The Free edition exposes a read-only `ContentProvider` protected
   by a *signature* permission; on first start the Paid edition offers to
   import profiles (without secrets), sessions and settings. Secrets are
-  re-entered (keystore keys cannot leave their app).
+  re-entered (keystore keys cannot leave their app). The installation id is
+  **not** imported: the Paid edition is a separate installation with its
+  own id, and imported sessions keep the id of the installation that
+  recorded them (REQ-C-012, amended 2026-12-19).
 - **iOS (phase 4):** both apps share an App Group container for the same
   import.
 - **Fallback (all):** profile export/import (FDS-1.5) and CSV import

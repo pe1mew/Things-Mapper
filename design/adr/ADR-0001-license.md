@@ -1,6 +1,6 @@
 # ADR-0001 — Licence: GPL-3.0-only
 
-Status: **Accepted**, amended by [ADR-0007](ADR-0007-editions-and-monetisation.md) · Date: 2026-09-11 (amended 2026-10-24)
+Status: **Accepted**, amended by [ADR-0007](ADR-0007-editions-and-monetisation.md) · Date: 2026-09-11 (amended 2026-10-24; upstream permission recorded 2026-12-19)
 
 ## Context
 
@@ -81,6 +81,30 @@ application code is a clean implementation written from the design
 documents; only the evaluation's excerpts and the test-only fixtures come
 from ttnmapper-android-v3 and remain under the plain GPL-3.0. GPL-3.0-only
 remains the licence of the whole repository.
+
+## Upstream permission (recorded 2026-12-19)
+
+At The Things Conference 2026 (22–23 September 2026) JP Meijers gave the
+maintainer permission to develop Things Mapper as a rebuild of TTN Mapper
+and to reuse everything from ttnmapper-android-v3. The one mandatory
+condition: every installed copy of Things Mapper carries a unique
+identifier, so that the TTN Mapper maintainer can filter out each
+installation's data on ttnmapper.org. This condition is requirement
+REQ-C-012 and is met by the installation id sent as `userid` (FDS §3.8,
+TDS-5.5).
+
+Consequences for this decision:
+
+- GPL-3.0-only stays the licence of the repository; reused upstream code
+  is used under that licence with its author's consent.
+- Licence route L-B of ADR-0007 D5 is now open in principle. Whether the
+  permission also lets the additional permission in license.md apply to
+  reused upstream code (store vendor libraries, app-store distribution) is
+  open point OP-12. Until a written answer is filed, the
+  clean-implementation rule REQ-C-009 stays in force, so that the store
+  builds remain covered whatever the answer is.
+- A written confirmation of the permission and its condition is to be
+  filed with the repository (OP-1).
 
 ## Links
 

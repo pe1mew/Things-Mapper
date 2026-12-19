@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | Sponsor catalogue is the only ad source (OP-7); licence route L-A (OP-8); no ad consent |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008); budget per milestone |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: §6.22 packaging install tests TC-PK-01/02; TC-KI-08 boot to kiosk, TC-KI-09 provisioning-file precedence, TC-KI-03 owner/mode cases; TC-SO-06 desktop settings survive a power cut; CI-Desktop builds in `debian:12` |
+| 0.6 | 2026-12-19 | R. Welling (with Claude) | Unique installation id (REQ-C-012): TC-UP-09 changed (no reset), new TC-UP-12…14 and TC-RU-08; TC-ED-09 expects separate ids; traceability |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -194,6 +195,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-RU-05 | Stored without position | U | REQ-F-044 | no fix | row with null position, flag |
 | TC-RU-06 | Experiment applied | U | REQ-F-046 | session with experiment | field on measurement and payload |
 | TC-RU-07 | Normalisation | U | REQ-F-047 | `CR_4_5`, Hz strings, EUI case | `4/5`, longs, upper-case EUI |
+| TC-RU-08 | Default experiment name on first start | U | REQ-F-046, C-012 | fresh store; start-up sequence with the default experiment name read in the first run | default is `experiment_<id>` with the stored, non-empty id; never the bare `experiment_` (EVAL-32) |
 
 ### 6.6 Storage and export (TC-ST)
 
@@ -248,9 +250,12 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-06 | Response handling | I | REQ-F-083 | stub returns 200 `success:false "rate limited"`, 429, 500, 400 | rejected/retry per FDS §5.3; message visible in diagnostics |
 | TC-UP-07 | Concurrency ≤ 2 | I | REQ-F-088 | 50 pending, slow stub | never > 2 in flight |
 | TC-UP-08 | Custom endpoint with auth header | I | REQ-F-085 | stub requiring bearer | header sent; separate queue state |
-| TC-UP-09 | Installation id show/reset | S | REQ-F-087 | reset | new UUID; used in next payload |
+| TC-UP-09 | Installation id shown, stable, no reset | S | REQ-F-087, C-012 | fresh install: read the id in Settings and About, copy it; restart the app and the device; upload a session; use *Delete all data*; search the UI for a reset | lower-case UUIDv4; same value everywhere and after restarts; equals `userid` of every payload; kept after *Delete all data*; no reset action exists. *Changed 2026-12-19* (was: reset gives a new UUID) |
 | TC-UP-10 | Network change triggers immediate retry | S | REQ-NF-011 | airplane mode on/off | send within 5 s of connectivity |
 | TC-UP-11 | Real ingress acceptance | F | REQ-F-080, TGT-02 | field session | `success:true` for ≥ 99 % geo-tagged; visible on ttnmapper.org within 24 h |
+| TC-UP-12 | One id per installation | S | REQ-C-012 | install Free and Paid on one phone; install on a second phone; install the desktop build; reinstall Free; record a session in each | all ids differ; a reinstall gets a new id; each upload's `userid` is the id of the installation that recorded it |
+| TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
+| TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -369,7 +374,7 @@ verifies that the Free edition has no car service.
 | TC-ED-06 | No personal data reaches the ad source | S | REQ-F-154, NF-022 | mitmproxy during a replayed session in the Free edition; search all ad-related requests for coordinates, device/gateway ids, profile data, installation id | none found; sponsor requests are plain GETs without identifiers |
 | TC-ED-07 | *Withdrawn 2026-10-24* — no ad consent (REQ-F-155 withdrawn, OP-7) | — | — | — | — |
 | TC-ED-08 | Ad failure and traffic budget | S | REQ-F-156 | offline, no fill, invalid catalogue signature; 1 h foreground use with network counter | slot collapses silently; ≤ 1 refresh per 60 s; ≤ 1 MB/h; no wake locks from ad code |
-| TC-ED-09 | Import from Free into Paid | S | REQ-F-158 | Free edition with 3 sessions, 20 pending uploads and 2 profiles; install Paid; import; repeat import | data complete; profiles flagged for keys; pending uploads sent once (stub ingress counts); repeated import adds nothing |
+| TC-ED-09 | Import from Free into Paid | S | REQ-F-158, C-012 | Free edition with 3 sessions, 20 pending uploads and 2 profiles; install Paid; import; repeat import; record a new session in Paid | data complete; profiles flagged for keys; pending uploads sent once (stub ingress counts) with the Free `userid`; Paid's own id differs from Free's and is used for the new session; repeated import adds nothing |
 | TC-ED-10 | Sponsor catalogue handling | U/I | REQ-F-159, NF-022 | stub host serving valid, tampered and expired catalogues; count fetches | tampered/expired rejected (no ads); ≤ 1 fetch per 24 h; images cached; tap opens external browser with `utm_source=thingsmapper` |
 | TC-ED-11 | Desktop and kiosk builds without ads | S | REQ-F-161 | inspect desktop/Pi packages and UI | no slots, no ad requests |
 | TC-ED-12 | Store declarations | X | REQ-NF-060, NF-064, REQ-C-010 | compare Data Safety (per edition), "contains ads", trader declaration and listings with TC-ED-02/06 findings | consistent |
@@ -441,7 +446,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-010…015 | TC-SE-01…07 |
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-F-07 |
-| REQ-F-040…047 | TC-RU-01…07, TC-UP-01 |
+| REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
 | REQ-F-050…056 | TC-ST-01…10 |
 | REQ-F-060…069 | TC-MA-01…11, TC-N-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
@@ -461,6 +466,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-NF-040…044 | CI gates (coverage, lint), review checklist §9 |
 | REQ-NF-050 | TC-DS-03 |
 | REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-ED-02, TC-ED-12 |
+| REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
 | REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |
 | TGT-01…09 | parity checklist (M2.4 review), TC-F-01…05, TC-P-*, CI gates, adapter-guide review, store revenue reports (TGT-09) |
 

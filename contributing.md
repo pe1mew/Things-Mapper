@@ -78,7 +78,15 @@ project's additional permission for app-store distribution and
 store/platform vendor libraries possible
 ([ADR-0007](design/adr/ADR-0007-editions-and-monetisation.md)); code copied
 from the submodule would fall outside it. Pull requests confirm this in the
-checklist.
+checklist. The author of TTN Mapper has permitted reuse of the original
+(see [license.md](license.md#permission-from-the-original-author)); this
+rule stays until it is confirmed that the permission also covers the
+additional permission (OP-12).
+
+**Unique installation id.** The permission of TTN Mapper's author has one
+mandatory condition: every installed copy of Things Mapper sends its own
+unique id as `userid` (REQ-C-012, FDS §3.8). Never add a feature that
+copies, resets or shares an installation id between installations.
 
 ## Reporting issues
 
