@@ -493,8 +493,8 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-NF-040…045 | CI gates (coverage, lint), review checklist §9, TC-LB-01…04 |
 | REQ-NF-050 | TC-DS-03 |
 | REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-ED-02, TC-ED-12 |
-| REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
 | REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |
+| REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
 | TGT-01…09 | parity checklist (M2.4 review), TC-F-01…05, TC-P-*, CI gates, adapter-guide review, store revenue reports (TGT-09) |
 
 ## 9. Review checklists (design and code)
