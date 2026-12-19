@@ -53,6 +53,15 @@ software. Design documents carry their own revision table in their header.
   TC-ED-15 and TC-SU-01…10, WP-2.17, budget per milestone.
 
 **Changed**
+- Interface contract for ttnmapper.org `POST /android/v4` written down
+  (2026-12-19): new `design/09-ttnmapper-v4-contract.md`, reconstructed
+  from the ingress API (commit `4e93ff6`) and TTN Mapper v3, because the
+  endpoint has no published specification. It covers members and server
+  types, the server's validation rules and messages, responses, network
+  ids and Things Mapper's obligations. FDS §3.4 refers to it; OP-2 carries
+  the proposal `NS_CHIRP://{network name}` for ChirpStack v4; new
+  conformance test TC-UP-15 against the ingress API; TDS-R-5 and WP-2.8
+  updated.
 - Permission of TTN Mapper's author recorded (2026-12-19): at The Things
   Conference 2026 (22–23 September) JP Meijers permitted the rebuild and the
   reuse of everything from the original app, on one mandatory condition —

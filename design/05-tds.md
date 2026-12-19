@@ -11,6 +11,7 @@ Status: **Draft**
 | 0.5 | 2026-10-24 | R. Welling (with Claude) | Package root `nl.pe1mew.thingsmapper` confirmed (TDS-OP-1 closed) |
 | 0.6 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: `.deb` built in a `debian:12` container with install tests (TDS-9.3, TDS-11, TDS-R-10); kiosk unit started by the graphical session (TDS-9.3, TDS-R-11); JVM settings in `settings.properties` with atomic writes instead of `Preferences` (TDS-5.3); secret-file owner/mode check (TDS-5.4); provisioning-file precedence and `--version` (TDS-9.3) |
 | 0.7 | 2026-12-19 | R. Welling (with Claude) | TDS-5.5 installation id store (REQ-C-012): Android file excluded from backup and device-to-device transfer, desktop file with machine fingerprint, iOS outside the keychain; `session.installation_id` column; edition transfer without the id; threat-model row; TDS-R-12 |
+| 0.8 | 2026-12-19 | R. Welling (with Claude) | TDS-R-5: `/android/v4` contract pinned in doc 09, conformance test TC-UP-15 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -855,7 +856,7 @@ exact versions.
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |
-| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; payload builder isolated and versioned; server messages surfaced |
+| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to an ingress-api commit (doc 09), re-checked before each release; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
 | TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1 | Developer |

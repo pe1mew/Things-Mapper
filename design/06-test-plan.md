@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008); budget per milestone |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: §6.22 packaging install tests TC-PK-01/02; TC-KI-08 boot to kiosk, TC-KI-09 provisioning-file precedence, TC-KI-03 owner/mode cases; TC-SO-06 desktop settings survive a power cut; CI-Desktop builds in `debian:12` |
 | 0.6 | 2026-12-19 | R. Welling (with Claude) | Unique installation id (REQ-C-012): TC-UP-09 changed (no reset), new TC-UP-12…14 and TC-RU-08; TC-ED-09 expects separate ids; traceability |
+| 0.7 | 2026-12-19 | R. Welling (with Claude) | TC-UP-15 conformance with the ingress API at the commit pinned in doc 09 |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -256,6 +257,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-12 | One id per installation | S | REQ-C-012 | install Free and Paid on one phone; install on a second phone; install the desktop build; reinstall Free; record a session in each | all ids differ; a reinstall gets a new id; each upload's `userid` is the id of the installation that recorded it |
 | TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
 | TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
+| TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build ingress-api at the commit pinned in doc 09 in a container, with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -450,7 +452,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-050…056 | TC-ST-01…10 |
 | REQ-F-060…069 | TC-MA-01…11, TC-N-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
-| REQ-F-080…088 | TC-UP-01…11 |
+| REQ-F-080…088 | TC-UP-01…11, TC-UP-15 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
 | REQ-F-100…103 | TC-SO-01…06 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
