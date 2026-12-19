@@ -8,6 +8,7 @@ Status: **Draft**
 | 0.2 | 2026-10-24 | R. Welling (with Claude) | Project renamed to Things Mapper; §5a editions (ad slots, upgrade entry, import), car screens Paid-only, wireframe `free-edition-ads.svg` |
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | Sponsor catalogue is the only ad source (OP-7); licence route L-A (OP-8); no ad consent |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008) |
+| 0.5 | 2026-12-19 | R. Welling (with Claude) | SCR-09/SCR-11: installation id shown with *Copy*, no reset (REQ-C-012) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -222,9 +223,12 @@ validate. Import/export/QR actions live in the list's overflow.
 
 ### SCR-09 Settings
 
-Grouped list per FDS-12.2. Destructive items (reset installation id, clear
-tile cache, delete all data) sit in a separate *Danger zone* group with
-confirmation dialogs stating the consequence.
+Grouped list per FDS-12.2. Destructive items (clear tile cache, delete all
+data) sit in a separate *Danger zone* group with confirmation dialogs stating
+the consequence. The installation id is shown read-only in the *Upload*
+group (and in *About*) as a monospace line with a *Copy* action and the
+caption "Identifies this installation on ttnmapper.org"; there is no reset
+(FDS §3.8). *Delete all data* states that the installation id is kept.
 
 ### SCR-10 Diagnostics
 

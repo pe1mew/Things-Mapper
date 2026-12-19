@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | OP-7 decided (sponsor catalogue only), OP-8 decided (route L-A, additional permission in license.md); REQ-F-155 withdrawn, REQ-F-159 changed |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen (REQ-F-162); §6.17 cost awareness and voluntary support (REQ-F-163…167, ADR-0008); Paid price €6; REQ-C-011 payment rules; OP-11 Apple investment; hobby non-goal; doc 08 |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | REQ-C-008: packages must install on the oldest and newest supported release |
+| 0.6 | 2026-12-19 | R. Welling (with Claude) | Permission of TTN Mapper's author recorded (§1.3); new REQ-C-012 unique installation id (its condition); REQ-F-087 changed (no reset), REQ-F-158 changed (installation id not imported), REQ-C-009 note; OP-1 updated, new OP-12; EVAL-32 traced |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -48,6 +49,14 @@ ttnmapper.org ingress API in the format that platform expects and shows the
 platform's coverage tiles. It does not replace any server-side component and
 does not change the semantics of the data it contributes.
 
+**Permission.** At The Things Conference 2026 (22–23 September 2026) JP
+Meijers, author of TTN Mapper, gave the maintainer permission to develop
+Things Mapper as a rebuild of TTN Mapper and to reuse everything from the
+original application. The one mandatory condition is that every installed
+copy of Things Mapper carries a unique identifier, so that the TTN Mapper
+maintainer can filter out each installation's data (REQ-C-012). See
+[license.md](../license.md#permission-from-the-original-author).
+
 ### 1.4 Definitions
 
 See the glossary in [README](README.md#glossary-short). "Level" is RSSI plus
@@ -66,7 +75,7 @@ mapping device on one network server.
 | **Fixed-installation builder** (Raspberry Pi + touch display + GNSS) | Dedicated device without keyboard | Kiosk mode, config file provisioning, gpsd/serial GNSS, resilience to power/network loss |
 | **Maintainer / contributor** | Sustainable, testable code base | Layered architecture, tests, CI, one core for all platforms, room for iOS |
 | **Maintainer as publisher** (hobby, not a living) | Cover the money costs of development and publication — store accounts, Android and Apple test hardware, Android Auto bench, Raspberry Pi kit (doc 08) — and make users aware of them | Free edition with sponsor banners and a start screen, Paid edition (€6 once) without both and with Android Auto, cost page, yearly thank-you card, voluntary support; no paid services (ADR-0007, ADR-0008) |
-| **TTN Mapper platform (JP Meijers)** — external | Data quality and server load | Contract compliance, identifying user agent, retry discipline |
+| **TTN Mapper platform (JP Meijers)** — external | Data quality and server load | Contract compliance, identifying user agent, retry discipline; a unique id per installation so that each installation's data can be filtered out (condition of the permission, REQ-C-012) |
 | **Map data providers** (OpenStreetMap, ttnmapper.org tiles) — external | Fair use | Attribution, caching, identifying user agent |
 
 ## 3. System context
@@ -248,7 +257,7 @@ provisioning.
 | REQ-F-084 | The experiment flag and name shall be transmitted as `experiment`. | M | EVAL-17 |
 | REQ-F-085 | An optional **custom endpoint** (HTTPS URL, optional bearer or basic authorisation header) shall receive the same JSON; it has its own queue state. | S | Kept feature |
 | REQ-F-086 | Each profile shall have a *contribute to ttnmapper.org* switch so that private networks can be surveyed without uploading. | S | Stakeholder "private network operator" |
-| REQ-F-087 | The installation id (random UUID sent as `userid`) shall be shown in the settings and be resettable. | M | Privacy |
+| REQ-F-087 | The installation id (REQ-C-012, sent as `userid`) shall be shown in the settings and can be copied. It shall **not** be resettable by the user; a new id exists only for a new installation (reinstall, or the platform's *clear app data*). *Changed 2026-12-19:* was "shown and resettable"; a reset would let one installation escape the filtering that REQ-C-012 exists for. | M | REQ-C-012; transparency |
 | REQ-F-088 | Upload concurrency shall be limited (≤ 2 parallel requests); a *Wi-Fi only* option may be offered on metered networks. | M / C | Server load |
 
 ### 6.10 Notifications and alerts
@@ -325,7 +334,7 @@ phone, tablet, desktop or kiosk is the same.
 | REQ-F-155 | *Withdrawn 2026-10-24.* No ad consent step: the sponsor catalogue (REQ-F-159) reads and stores nothing on the device for advertising. To be re-instated only if an ad source that needs consent is ever adopted through a new ADR. | — | OP-7, ADR-0007 D4 |
 | REQ-F-156 | Ads load only while a slot is visible, refresh at most once per 60 s, and collapse their slot silently on failure, no fill, offline state or declined consent; ad traffic shall stay below 1 MB per hour of foreground use and must not keep the device awake. | M | REQ-NF-005 |
 | REQ-F-157 | The Free edition shall promote the Paid edition only through the start screen (REQ-F-162) and a *Get the ad-free edition with Android Auto* entry in settings and about that opens the Paid edition's store listing; no other pop-ups, reminders or entries on the mapping screens. | S | ADR-0007 D2a, D6 |
-| REQ-F-158 | The Paid edition shall offer a one-time (repeatable) import of profiles (without secrets), sessions with their data, pending uploads, settings and the installation id from a Free edition installed on the same device, without double uploads. | S | ADR-0007 D6 |
+| REQ-F-158 | The Paid edition shall offer a one-time (repeatable) import of profiles (without secrets), sessions with their data, pending uploads and settings from a Free edition installed on the same device, without double uploads. The installation id is **not** imported: the Paid edition has its own (REQ-C-012), and imported sessions keep the id of the installation that recorded them. *Changed 2026-12-19:* the id was imported before. | S | ADR-0007 D6, REQ-C-012 |
 | REQ-F-159 | Advertisements shall come only from the project's signed **sponsor catalogue** (OP-7), behind a port so that the slot component is the only UI code involved; ad-network, analytics and tracking SDKs are not used (they are also outside the additional permission, REQ-C-001). *About* links to a *Become a sponsor* page. | M | ADR-0007 D4 |
 | REQ-F-160 | The **Android Auto** experience (REQ-F-120…124) shall be available in the **Paid edition only**; the Free edition does not register with Android Auto and therefore never appears on a car screen. | M | Maintainer decision; car app quality guidelines AD-1, NA-1 |
 | REQ-F-161 | Desktop and Raspberry Pi builds are distributed free of charge outside app stores, contain no advertisements and include all functions of their platform. | M | ADR-0007 D7 |
@@ -425,9 +434,10 @@ Maintainer decisions of 2026-10-24, recorded in
 | REQ-C-006 | No third-party logos or trademarks in the product; own name and icon. | EVAL-26, EVAL-31 |
 | REQ-C-007 | Tile providers' terms (OSMF, any user-configured provider) are respected; imagery providers are not shipped as presets. | EVAL-19 |
 | REQ-C-008 | Raspberry Pi packages must be reproducible in CI (arm64 runner, cross-build container or documented on-device build); desktop and Raspberry Pi packages must install on every supported release of REQ-P-003 and REQ-P-004, from the oldest to the newest (package dependency names differ between releases); Compose for Desktop needs an X11/XWayland session on the Pi. | REQ-P-003, REQ-P-004 |
-| REQ-C-009 | No source code from ttnmapper-android-v3 is copied into the application code under `app/`; behaviour, protocols, the upload contract and the rules are implemented from the design documents. Upstream test fixtures are kept, with attribution, in a marked test-only directory that never becomes part of a distributed binary. This is the basis of licence route L-A (ADR-0007), chosen 2026-10-24. No code is copied from projects with incompatible licences. | [license.md](../license.md), ADR-0007 D5 |
+| REQ-C-009 | No source code from ttnmapper-android-v3 is copied into the application code under `app/`; behaviour, protocols, the upload contract and the rules are implemented from the design documents. Upstream test fixtures are kept, with attribution, in a marked test-only directory that never becomes part of a distributed binary. This is the basis of licence route L-A (ADR-0007), chosen 2026-10-24. No code is copied from projects with incompatible licences. *Note 2026-12-19:* TTN Mapper's author has permitted reuse of the original (§1.3); this constraint stays until OP-12 confirms that the permission also covers the additional permission in license.md. | [license.md](../license.md), ADR-0007 D5 |
 | REQ-C-010 | Monetised store publication requires a Google Play payments profile, the Apple Paid Applications agreement and the EU Digital Services Act trader declaration on both stores (the stores display the publisher's contact details); the Paid edition costs €6 once, the yearly supporter €5 per year, tips €2 / €5 / €10 (nearest store price points; other currencies as converted by the stores). | ADR-0007 D8, ADR-0008 D5 |
 | REQ-C-011 | Payment rules: in store builds every purchase (Paid edition, supporter subscription, tips) goes through the store's billing, and no link to outside payment appears inside the app; external payment links (GitHub Sponsors) appear only in the `foss`, desktop and Raspberry Pi builds and on the project website. | Google Play payments policy, App Store guidelines; ADR-0008 D4 |
+| REQ-C-012 | **Unique installation id** — the mandatory condition of the TTN Mapper author's permission (§1.3). Every installed copy of Things Mapper (each edition on each device, each desktop or Raspberry Pi installation) shall create one random identifier on its first start and send it as `userid` with every measurement it uploads to ttnmapper.org. The identifier shall never be shared between installations: it is not copied by backups or device-to-device transfer, profile export or QR codes, provisioning files, the Free → Paid import or a cloned Raspberry Pi image, and it cannot be reset (REQ-F-087). Measurements keep the id of the installation that recorded them. Format and rules: FDS §3.8. | Permission of JP Meijers, 22–23 September 2026 |
 
 ## 9. Success targets (TGT)
 
@@ -447,7 +457,7 @@ Maintainer decisions of 2026-10-24, recorded in
 
 | ID | Item | Owner | Needed by |
 |---|---|---|---|
-| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. | Maintainer | before first public beta |
+| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. | Maintainer | before first public beta |
 | OP-2 | Network-id convention for ChirpStack v4 measurements as expected by ttnmapper.org (`chirp/v4` integration); fallback: omit `network_id` for ChirpStack. | Maintainer (check ingress-api source) | FDS review |
 | OP-3 | Google Play acceptance of the POI category for an app whose "points of interest" are gateways; fallback IoT category (REQ-F-121). | Maintainer | phase 3 |
 | OP-4 | Reference GNSS hardware for the Pi (u-blox USB receiver via gpsd assumed). | Maintainer | phase 3 |
@@ -458,6 +468,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | OP-9 | Whether the Free FOSS variant (sponsor ads) is published on F-Droid and GitHub Releases. | Maintainer | M3.3 |
 | OP-10 | Edition names and icon badge; contact details for the EU DSA trader declaration; GitHub Sponsors profile. (Prices decided 2026-10-24: Paid €6 once, supporter €5 per year, tips €2 / €5 / €10.) | Maintainer | WP-3.7 |
 | OP-11 | Go/no-go for the Apple investment (Mac, iPhone, Apple Developer Program; doc 08 I-11…I-13). Recommended when the Android editions have covered their recurring costs for 12 months (TGT-09) and iOS demand is visible. | Maintainer | before phase 4 |
+| OP-12 | Whether the TTN Mapper author's permission also covers the additional permission in license.md (store and platform vendor libraries, app-store distribution) for reused upstream code — licence route L-B (ADR-0007 D5). If yes, REQ-C-009 can be relaxed; until then it stays in force. | Maintainer | before upstream code is copied into `app/` |
 | A-1 | Users provide their own mapping device and network-server credentials. | — | — |
 | A-2 | ttnmapper.org continues to serve coverage tiles per network id. | — | — |
 
@@ -480,7 +491,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | EVAL-14 | REQ-F-004, REQ-F-025, REQ-NF-011 |
 | EVAL-15 | REQ-F-030, REQ-F-032, REQ-F-033 |
 | EVAL-16 | REQ-F-034, REQ-F-070 |
-| EVAL-17 | REQ-F-031, REQ-F-040, REQ-F-041, REQ-F-042, REQ-F-044, REQ-F-046, REQ-F-087 |
+| EVAL-17 | REQ-F-031, REQ-F-040, REQ-F-041, REQ-F-042, REQ-F-044, REQ-F-046, REQ-F-087, REQ-C-012 |
 | EVAL-18 | REQ-F-064, REQ-NF-003 |
 | EVAL-19 | REQ-F-061, REQ-F-062, REQ-F-069, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | EVAL-20 | REQ-F-060 |
@@ -495,7 +506,9 @@ Maintainer decisions of 2026-10-24, recorded in
 | EVAL-29 | REQ-NF-044 |
 | EVAL-30 | REQ-F-140, REQ-NF-041, REQ-C-009 |
 | EVAL-31 | REQ-C-001, REQ-C-006, REQ-NF-061 |
+| EVAL-32 | REQ-F-046, REQ-C-012 |
 
 Not derived from the evaluation: REQ-F-150…167, REQ-P-009, REQ-NF-063/064,
 REQ-C-010/011 and TGT-09 implement the maintainer's monetisation and
-cost-awareness decisions (ADR-0007, ADR-0008).
+cost-awareness decisions (ADR-0007, ADR-0008). REQ-C-012 is the condition of
+the TTN Mapper author's permission (§1.3).

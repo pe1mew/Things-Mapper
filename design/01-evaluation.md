@@ -5,6 +5,7 @@ Status: **Draft**
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-09-11 | R. Welling (with Claude) | First complete evaluation |
+| 0.2 | 2026-12-19 | R. Welling (with Claude) | EVAL-32: installation id and the first-run experiment-name defect |
 
 Related: [02 Requirements](02-requirements.md) (uses the `EVAL-nn` findings as
 rationale), [license.md](../license.md), [ADR-0001](adr/ADR-0001-license.md).
@@ -162,6 +163,7 @@ classes.
 | ID | Sev. | Finding | Evidence | Consequence |
 |---|---|---|---|---|
 | EVAL-17 | — | **Good — the rules are right and match ttnmapper.org:** signal *level* = RSSI + SNR when SNR < 0; colour thresholds > −100 red, > −105 orange, > −110 yellow, > −115 green, > −120 cyan, > −140 blue, else/unknown black (semi-transparent); point colour is the best level over all receptions; gateway locations are validated (null island `|lat|<1 ∧ |lon|<1`, `|lat|>90`, `|lon|>180`); a measurement is stored even without a position but neither drawn nor uploaded without a fresh one; experiment name defaults to `experiment_<installation-id>`; the user agent is `Android<release> App<code>:<name>`; a random installation UUID is created at first run. | `utils/CommonFunctions.kt` (`getColorForSignal`), `aggregates/AppAggregate.kt` (`processMessage`, `isGatewayLocationValid`), `ui/MainActivity.kt` (`onCreate`) | **Keep** — these are requirements of the remake, with tests. |
+| EVAL-32 | Low | **Installation id.** At every start `MainActivity.onCreate` checks the preference `PREF_MAPPER_IID`; when it is missing or empty it puts `UUID.randomUUID().toString()` (random UUID v4, lower case, 36 characters) into the preferences editor. It is never changed afterwards, cannot be shown or reset, and is lost only with the app's data (uninstall, *clear data*); `allowBackup="false"` keeps it out of cloud backups. `AppAggregate.processMessage` sends it as `userid` with every upload (next to `useragent` = `Android<release> App<versionCode>:<versionName>`) and stores it per row (`Link.UserId`), so CSV exports carry it. **Defect:** the default experiment name `"experiment_" + PREF_MAPPER_IID` is built in the same `onCreate` before `editor.apply()` saves the new id; editor changes are not readable before they are applied, so on a fresh install the default is stored as the bare `experiment_`, which is not empty and is therefore never corrected. Every fresh install shares that default experiment name. | `ui/MainActivity.kt` (`onCreate`, lines 134–154), `aggregates/AppAggregate.kt` (lines 343–349), `model/TtnMapperUplinkMessage.kt` (`userid`), `res/values/preference_constants.xml` (`PREF_MAPPER_IID`) | **Keep** the id (same format, sent as `userid`) — a unique id per installation is the condition of the TTN Mapper author's permission (REQ-C-012); **Change** — create and store the id before anything reads it; show it; never copy it between installations (FDS §3.8). |
 
 ### 5.7 Map and rendering
 

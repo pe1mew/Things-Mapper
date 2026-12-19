@@ -33,6 +33,28 @@ plain GPL-3.0 and is never part of a distributed application. This is what
 allows the additional permission below. The full reasoning is recorded in
 [design/adr/ADR-0001-license.md](design/adr/ADR-0001-license.md).
 
+### Permission from the original author
+
+At The Things Conference 2026 (22–23 September 2026) JP Meijers,
+author of TTN Mapper, gave the maintainer permission to develop Things
+Mapper as a rebuild of TTN Mapper and to reuse everything from the original
+TTN Mapper application. The permission carries **one mandatory condition**:
+
+> Every installed copy of Things Mapper sends its own unique identifier, so
+> that the TTN Mapper maintainer can recognise and filter out the data of
+> each installation on ttnmapper.org.
+
+Things Mapper meets the condition with the installation id that is sent as
+`userid` with every upload (REQ-C-012, FDS §3.8, TDS-5.5). The permission was
+given in person; a written confirmation is to be filed with this
+repository (OP-1 in the requirements).
+
+Whether the permission also covers the additional permission below for
+reused upstream code — combining it with store libraries and distributing it
+through app stores — is still to be confirmed (OP-12, licence route L-B of
+[ADR-0007](design/adr/ADR-0007-editions-and-monetisation.md)). Until it is
+confirmed, the clean-implementation rule for `app/` stays in force.
+
 Practical consequences for contributors and users:
 
 - Source files carry an SPDX header `SPDX-License-Identifier: GPL-3.0-only`
@@ -95,7 +117,7 @@ legal advice; it should be reviewed before the first App Store submission.
 
 | Component | Author / copyright | Licence | Role in Things Mapper |
 |---|---|---|---|
-| [ttnmapper-android-v3](https://github.com/ttnmapper/ttnmapper-android-v3) | JP Meijers and contributors | GPL-3.0 | Git submodule; study reference and **origin of this repository's licence**; its behaviour and rules are specified in the design documents; its recorded test messages are test-only fixtures (plain GPL-3.0); no source code is copied into `app/` |
+| [ttnmapper-android-v3](https://github.com/ttnmapper/ttnmapper-android-v3) | JP Meijers and contributors | GPL-3.0 | Git submodule; study reference and **origin of this repository's licence**; its behaviour and rules are specified in the design documents; its recorded test messages are test-only fixtures (plain GPL-3.0); reuse permitted by its author (see [Permission from the original author](#permission-from-the-original-author)), but no source code is copied into `app/` until OP-12 is settled |
 | [TTN Mapper ingress-api](https://github.com/ttnmapper/ingress-api) | JP Meijers | MIT | Protocol reference for the measurement upload (`/android/v4`); no code included |
 | [TTN Mapper documentation](https://docs.ttnmapper.org) | JP Meijers and contributors | MIT | Source of the mapping rules (accuracy, HDOP, experiments, gateway location) |
 | [The Things Stack](https://github.com/TheThingsNetwork/lorawan-stack) API definitions | The Things Network Foundation / The Things Industries | Apache-2.0 | Reference for the TTS v3 MQTT uplink JSON; Things Mapper hand-writes a minimal model, no generated code is vendored |

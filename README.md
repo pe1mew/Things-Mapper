@@ -172,5 +172,7 @@ License v3.0** (`GPL-3.0-only`) — see [LICENSE](LICENSE). The licence was
 adopted from the original TTN Mapper Android app. The application code is a
 clean implementation and carries an additional permission for app-store
 distribution and store/platform vendor libraries (never advertising or
-analytics libraries). Third-party components, data sources and trademarks are
+analytics libraries). The author of TTN Mapper has permitted this rebuild
+and the reuse of the original, on condition that every installation sends
+its own unique id. Third-party components, data sources and trademarks are
 listed in [license.md](license.md).

@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008); budget per milestone |
 | 0.5 | 2026-10-24 | R. Welling (with Claude) | Package root `nl.pe1mew.thingsmapper` confirmed (TDS-OP-1 closed) |
 | 0.6 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: `.deb` built in a `debian:12` container with install tests (TDS-9.3, TDS-11, TDS-R-10); kiosk unit started by the graphical session (TDS-9.3, TDS-R-11); JVM settings in `settings.properties` with atomic writes instead of `Preferences` (TDS-5.3); secret-file owner/mode check (TDS-5.4); provisioning-file precedence and `--version` (TDS-9.3) |
+| 0.7 | 2026-12-19 | R. Welling (with Claude) | TDS-5.5 installation id store (REQ-C-012): Android file excluded from backup and device-to-device transfer, desktop file with machine fingerprint, iOS outside the keychain; `session.installation_id` column; edition transfer without the id; threat-model row; TDS-R-12 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -290,7 +291,8 @@ SQLDelight 2.x with the Android driver, the JVM SQLite driver (bundled
 
 ```sql
 CREATE TABLE session (
-  id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, platform TEXT NOT NULL, app_version TEXT NOT NULL,
+  id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, installation_id TEXT NOT NULL,
+  platform TEXT NOT NULL, app_version TEXT NOT NULL,
   started_at INTEGER NOT NULL, ended_at INTEGER, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE measurement (
   id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE,
@@ -328,6 +330,10 @@ CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER
 ```
 
 Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades.
+`session.installation_id` is the installation id (TDS-5.5) of the
+installation that recorded the session; the payload builder and the
+exporters take `userid` / `UserId` from it, never from the current
+installation (FDS §3.8).
 Migrations are numbered `.sqm` files, verified by SQLDelight's schema
 verification task and by tests that open a database of every released
 version.
@@ -380,6 +386,43 @@ never writes.
   diagnostic and the secret is not read.
 - The `Secret` type never implements `toString()` with its content; logging
   a `Secret` prints `«secret»`.
+
+### 5.5 Installation id (TDS-5.5)
+
+`InstallationIdStore` (port in `core`, `expect`/`actual` in `data`) with one
+operation, `get(): InstallationId`, which creates the id on first use and
+returns the stored value afterwards (FDS §3.8, REQ-C-012). The DI graph
+resolves it during application start-up, before onboarding, settings
+defaults (default experiment name) or the pipeline can read it. Creation is
+idempotent and serialised (a mutex in the store), so two first-start code
+paths cannot produce two ids. The id is kept apart from the settings store
+so that no settings mechanism — backup, export, provisioning overlay,
+Free → Paid transfer — can carry it.
+
+- **Android:** file `no_backup/installation-id` in the app's private storage,
+  written with a temporary file and an atomic rename. `noBackupFilesDir` is
+  never included in Auto Backup; on Android 12+ device-to-device transfer
+  ignores `android:allowBackup="false"`, so `res/xml/data_extraction_rules.xml`
+  (referenced by `android:dataExtractionRules`) also excludes the file from
+  `<cloud-backup>` and `<device-transfer>`, and `full_backup_content.xml`
+  does the same for Android 8–11. The Free and Paid editions have separate
+  application ids and therefore separate files.
+- **JVM (Linux desktop, Raspberry Pi):** file
+  `$XDG_DATA_HOME/thingsmapper/installation.json`
+  (`{"id": "<uuid>", "machine": "<fingerprint>", "created_at": "<ISO-8601>"}`),
+  written atomically like `settings.properties` (TDS-5.3), mode `0600`. The
+  fingerprint is the first 16 bytes, hex, of
+  HMAC-SHA-256(key = the machine id from `/etc/machine-id`, message =
+  `thingsmapper-installation`) — an application-specific value, so the
+  machine id itself is not stored (as `machine-id(5)` recommends). At start
+  the fingerprint is recomputed; on a mismatch a new id is created, the old
+  file is replaced, and the diagnostics event `INSTALLATION_ID_RENEWED`
+  (with old and new id) is recorded. An empty or missing `/etc/machine-id`
+  disables the check and is reported once in the diagnostics.
+- **iOS (phase 4):** a file in the app container's *Application Support*
+  directory with `isExcludedFromBackup` set. Not in the keychain: keychain
+  items survive an uninstall and can be restored to another device, which
+  would make the id outlive its installation.
 
 ## 6. Network (TDS-6)
 
@@ -623,7 +666,8 @@ object AdPolicy {                              // pure, exhaustively unit-tested
   custom permission `nl.pe1mew.thingsmapper.permission.EDITION_TRANSFER`
   with `protectionLevel="signature"`) offers a consistent read-only snapshot
   (SQLite `VACUUM INTO` copy) of the database without the outbox rows of
-  other targets, the settings as JSON and the installation id, plus a
+  other targets and the settings as JSON — **not** the installation id
+  (sessions carry their own `installation_id`, TDS-5.1), plus a
   `call("markTransferred", ids)` method that flags the pending outbox items
   taken over by the Paid edition.
 - Paid edition: on first start queries the package
@@ -736,6 +780,7 @@ messages come from the FDS §6 table via resource ids.
 | QR provisioning abuse | Profile JSON only, key-like strings refused, user confirms before saving |
 | Supply chain | Pinned versions, Maven Central/Google only, licence report, Dependabot |
 | Ad content as attack or privacy vector | Sponsor catalogue signature-verified (Ed25519), https only, image size and format caps, no WebView, targets open in the external browser; ad requests carry no identifiers; ad code absent from the Paid edition; no ad-network SDK in any edition |
+| Installation id shared between installations (breaks the filtering condition of REQ-C-012) | Id kept outside settings, backups and device-to-device transfer (TDS-5.5); not in profile files, provisioning files or the edition transfer; no reset; machine fingerprint on desktop/Pi; CI checks of the Android backup and extraction rules (TC-UP-13) |
 | Fake or replayed purchases | Supporter status only changes a badge and the thank-you card, so local verification through the store library suffices; no server and no entitlement worth attacking |
 
 ### 10.5 Time
@@ -821,6 +866,7 @@ exact versions.
 | TDS-OP-4 | Confirm Paid application id suffix `.paid` and edition names (OP-10) | Maintainer, WP-2.16 |
 | TDS-R-10 | Package dependency names differ between distribution releases (64-bit `time_t` renames such as `libasound2t64`): a `.deb` built on a newer release does not install on an older one | Build in a container of the oldest supported release (TDS-9.3); install test on every supported release (TC-PK-01/02) |
 | TDS-R-11 | The kiosk unit starts without the display environment (started at login instead of by the session) and fails or loops | Unit not enabled for `default.target`; started from the compositor autostart after `import-environment`; start limit; boot test TC-KI-08 |
+| TDS-R-12 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
 
 ## 15. Traceability (requirements → design)
 
@@ -852,3 +898,4 @@ exact versions.
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |
+| REQ-C-012 | TDS-5.5, TDS-5.1 (`session.installation_id`), TDS-9.5 edition transfer, TDS-10.4 |
