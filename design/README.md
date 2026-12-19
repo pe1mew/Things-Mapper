@@ -16,9 +16,11 @@ designs of its multi-platform remake.
 | 06 | [Test plan](06-test-plan.md) | Strategy, environments, test data, test case catalogue traced to requirements, field test protocol, exit criteria | Draft v0.1 |
 | 07 | [Implementation plan](07-implementation-plan.md) | Phases, milestones, work packages, dependencies, risks, release strategy | Draft v0.1 |
 | 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft v0.1 |
+| 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft v0.1 |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
 
-Reading order for a newcomer: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08. The ADRs are
+Reading order for a newcomer: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; 09 is a
+reference for the upload interface, read with FDS §3.4. The ADRs are
 referenced from the TDS where a decision matters.
 
 ## Conventions

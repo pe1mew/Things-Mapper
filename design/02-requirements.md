@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen (REQ-F-162); §6.17 cost awareness and voluntary support (REQ-F-163…167, ADR-0008); Paid price €6; REQ-C-011 payment rules; OP-11 Apple investment; hobby non-goal; doc 08 |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | REQ-C-008: packages must install on the oldest and newest supported release |
 | 0.6 | 2026-12-19 | R. Welling (with Claude) | Permission of TTN Mapper's author recorded (§1.3); new REQ-C-012 unique installation id (its condition); REQ-F-087 changed (no reset), REQ-F-158 changed (installation id not imported), REQ-C-009 note; OP-1 updated, new OP-12; EVAL-32 traced |
+| 0.7 | 2026-12-19 | R. Welling (with Claude) | `/android/v4` contract written down (doc 09): REQ-C-002 and REQ-F-024 refer to it; OP-2 carries the `NS_CHIRP://{network name}` proposal |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -179,7 +180,7 @@ provisioning.
 | REQ-F-021 | The adapters shall extract the fields listed in FDS §3.2 (device identifiers; time; FPort; FCnt; frequency; modulation with bandwidth/spreading factor or bit rate; coding rate; per reception: gateway id, EUI, antenna, time, timestamp, fine timestamps, channel, RSSI, signal RSSI, SNR, gateway location with accuracy and source, Packet Broker forwarder metadata). | M | EVAL-08, EVAL-24 |
 | REQ-F-022 | Unknown JSON members shall be ignored; missing optional members tolerated; a message that cannot be parsed shall be counted, logged without secrets and skipped — the session continues. | M | EVAL-06 (silent failure), EVAL-11 |
 | REQ-F-023 | **Packet Broker** receptions shall be handled as TTN Mapper does: the pseudo-gateway `packetbroker` is not a reception; forwarded receptions use the forwarder's gateway id/EUI and `forwarder_tenant_id@forwarder_net_id` as their network id (`ttnv2` → `thethingsnetwork.org`); a measurement whose receptions are all forwarded is marked *PB-only*. | M | EVAL-08 |
-| REQ-F-024 | The measurement's network id shall be `NS_TTS_V3://{tenant}@{net_id}` for TTS; for ChirpStack v4 the convention of ttnmapper.org's `chirp/v4` integration shall be used (open point OP-2). | M | EVAL-08 |
+| REQ-F-024 | The measurement's network id shall be `NS_TTS_V3://{tenant}@{net_id}` for TTS; for ChirpStack v4 the convention of ttnmapper.org's `chirp/v4` integration shall be used (open point OP-2; proposal in [09](09-ttnmapper-v4-contract.md) §10). | M | EVAL-08 |
 | REQ-F-025 | On connection loss the system shall reconnect automatically with exponential backoff (1 s … 60 s, jittered) for as long as a session is active; the reconnect state shall be visible. Only authentication and authorisation failures are terminal, and they are explained to the user. | M | EVAL-14 |
 | REQ-F-026 | Duplicate uplinks (same device and frame counter within 30 s) should be merged into one measurement. | C | Robustness |
 | REQ-F-027 | MQTT 5 may be used where the broker offers it; TLS shall be the default (REQ-NF-020). | C / M | EVAL-10 |
@@ -427,7 +428,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | ID | Constraint | Source |
 |---|---|---|
 | REQ-C-001 | Licence GPL-3.0-only for the whole repository; all runtime dependencies GPL-3.0-compatible, except store and platform vendor libraries covered by the additional permission in license.md (never advertising, analytics or tracking libraries); SPDX headers in sources. | [ADR-0001](adr/ADR-0001-license.md), EVAL-31 |
-| REQ-C-002 | The upload contract of ttnmapper.org (`/android/v4`) is external and fixed; changes are coordinated with the TTN Mapper maintainer; the new User-Agent and expected volumes are announced before public release (OP-1). | EVAL-24 |
+| REQ-C-002 | The upload contract of ttnmapper.org (`/android/v4`), written down in [09 Interface contract](09-ttnmapper-v4-contract.md), is external and fixed; changes are coordinated with the TTN Mapper maintainer; the new User-Agent and expected volumes are announced before public release (OP-1). | EVAL-24 |
 | REQ-C-003 | Core functionality must not depend on Google Play Services; an F-Droid-compatible Android build must be possible; Play-Services libraries are limited to the `play` variants and their absence must not affect any function. | REQ-P-008, ADR-0007 |
 | REQ-C-004 | Technology stack: Kotlin Multiplatform with Compose Multiplatform for all shells except the car templates. | [ADR-0002](adr/ADR-0002-technology-stack.md) |
 | REQ-C-005 | The car experience is built with the Android for Cars App Library for Android Auto; an Android Automotive OS build is a packaging variant, not a separate design; the car experience is part of the Paid edition only (REQ-F-160). | [ADR-0004](adr/ADR-0004-car-platform.md) |
@@ -458,7 +459,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | ID | Item | Owner | Needed by |
 |---|---|---|---|
 | OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. | Maintainer | before first public beta |
-| OP-2 | Network-id convention for ChirpStack v4 measurements as expected by ttnmapper.org (`chirp/v4` integration); fallback: omit `network_id` for ChirpStack. | Maintainer (check ingress-api source) | FDS review |
+| OP-2 | Network-id convention for ChirpStack v4 measurements as expected by ttnmapper.org (`chirp/v4` integration); fallback: omit `network_id` for ChirpStack. *Update 2026-12-19:* the ingress API's `chirp/v4` integration stores `NS_CHIRP://{network name}`, with the name chosen by the network operator; proposal: the same form, with a per-profile network name defaulting to the MQTT host (doc 09 §10) — to be confirmed by the TTN Mapper maintainer. | Maintainer (check ingress-api source) | FDS review |
 | OP-3 | Google Play acceptance of the POI category for an app whose "points of interest" are gateways; fallback IoT category (REQ-F-121). | Maintainer | phase 3 |
 | OP-4 | Reference GNSS hardware for the Pi (u-blox USB receiver via gpsd assumed). | Maintainer | phase 3 |
 | OP-5 | The Things Stack Sandbox/Cloud MQTT endpoints and TLS ports are as documented (`<cluster>.cloud.thethings.network`, 1883/8883); to be verified against the console at implementation. | Developer | phase 2 |

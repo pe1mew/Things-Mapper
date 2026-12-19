@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008) |
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: provisioning-file precedence (one file, not merged), secret files owned by the running user with no group/other bits, relative secret paths; kiosk unit started by the graphical session (§3.7, FDS-15.2, FDS-15.3) |
 | 0.6 | 2026-12-19 | R. Welling (with Claude) | New §3.8 installation id (REQ-C-012, condition of the TTN Mapper author's permission): no reset, never copied, per-session attribution; `userid` and CSV `UserId` from the session; provisioning file cannot set the id; FDS-5.4 created-before-use rule (EVAL-32); FDS-12.2 show/copy; FDS-17.5 id not imported |
+| 0.7 | 2026-12-19 | R. Welling (with Claude) | §3.4 refers to the written contract (doc 09): pinned server version, integer members, server validation; §3.2.2 ChirpStack network-id proposal (OP-2) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -225,7 +226,7 @@ measurement with zero receptions.
 | modulation, bitRate | `txInfo.modulation.fsk.datarate` → `FSK` | |
 | modulation, bandwidthHz, codingRate | `txInfo.modulation.lrFhss.{operatingChannelWidth, codeRate}` → `LR_FHSS` | |
 | dr (informational) | `dr` | stored for diagnostics only; **no regional table lookup** |
-| networkId | convention of ttnmapper.org's chirp/v4 integration (open point OP-2); until settled: absent | tenant is available in `deviceInfo.tenantId` |
+| networkId | proposal `NS_CHIRP://{network name}`, the convention of ttnmapper.org's `chirp/v4` integration ([09](09-ttnmapper-v4-contract.md) §10, open point OP-2); until settled: absent | tenant is available in `deviceInfo.tenantId` |
 | **per reception** (`rxInfo[]`) | | |
 | gatewayId | `eui-` + lower-case `gatewayId` | TTN Mapper v3 convention, keeps uploads consistent with existing data |
 | gatewayEui | upper-case `gatewayId` | |
@@ -271,12 +272,21 @@ are **omitted** (Moshi default in the original app). Field order is not
 significant. Response: `{"success": true|false, "message": "…"}`; HTTP 200 is
 expected even for `success:false`.
 
+The endpoint has no published specification. The full contract — server
+types, accepted values, the server's validation rules and messages,
+responses, the network-id rules and the client obligations — is written down
+in [09 Interface contract](09-ttnmapper-v4-contract.md), reconstructed from
+the ingress API at commit `4e93ff6` and from TTN Mapper v3. This table maps
+the domain model onto it. Members marked *integer* must be JSON integers:
+the server rejects the whole request when such a member holds a fraction or
+is out of range.
+
 | JSON key | Type | Source | Notes |
 |---|---|---|---|
 | `network_id` | string | measurement.networkId | omitted when unknown |
 | `app_id`, `dev_id`, `dev_eui` | string | device ids | |
-| `time` | integer | measurement.time | ns since epoch |
-| `port`, `counter` | integer | fPort, fCnt | |
+| `time` | integer | measurement.time | ns since epoch, `int64` |
+| `port`, `counter` | integer | fPort, fCnt | `port` 0–255, omitted when fPort is null |
 | `frequency` | integer | frequencyHz | Hz |
 | `modulation` | string | `LORA`, `FSK`, `LR_FHSS` | |
 | `bandwidth` | integer | bandwidthHz | Hz |
@@ -306,6 +316,12 @@ expected even for `success:false`.
 | `useragent` | string | `ThingsMapper/<version> (<platform>; <os>)` | format subject to OP-1 |
 
 Speed and bearing are **not** part of the contract and are not sent.
+
+The server validates measurements that carry no `experiment` name (doc 09
+§6): for example fewer than 4 satellites, an accuracy worse than 15 m or an
+HDOP above 5 are rejected with `success:false` and a message. Such an item
+becomes *rejected* with that message (FDS-10.2); Things Mapper does not
+filter measurements against these rules before sending.
 
 ### 3.5 CSV export columns
 
