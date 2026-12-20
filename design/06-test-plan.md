@@ -17,6 +17,7 @@ Status: **Draft**
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers the custom-endpoint override and its warning (REQ-NF-007); TC-UP-02, TC-F-02 and the field protocol compare only uploaded measurements and allow `userid` to differ (TGT-03) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers switching the override off and the kept check result; TC-KI-03 covers the provisioned override; TC-N-06 traces to REQ-NF-007 |
+| 0.14 | 2026-12-20 | R. Welling (with Claude) | TC-KI-03 covers a refused `secret_file` of the provisioned custom endpoint |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -322,7 +323,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4/Pi5 | layouts SCR-30/31; targets ≥ 64 px |
 | TC-KI-02 | On-screen keyboard | S (Pi) | REQ-F-130 | edit profile | keyboard appears, input works |
-| TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
+| TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with a `secret_file` of mode 0644; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; custom endpoint stays off with the same diagnostic, ttnmapper.org uploads continue; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
 | TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill process | restarted in ≤ 10 s; session resumes |
 | TC-KI-05 | Intermittent connectivity | S (Pi) | REQ-F-133 | toggle hotspot during replay | session continues; queue drains; cached tiles shown |
 | TC-KI-06 | Unsynced clock flag | I | REQ-F-132 | offset system clock 1 h vs GNSS | `TIME_UNSYNCED` flag |

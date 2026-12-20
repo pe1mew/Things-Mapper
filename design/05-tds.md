@@ -19,6 +19,7 @@ Status: **Draft**
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override of the upload check (REQ-NF-007): TDS-5.2 writes the custom row `PENDING` when it is on; resource-economy row in TDS-13 |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | `outbox.check_result` keeps the upload-check verdict (no longer in `last_error`); switching the override off withholds queued custom rows; provisioning key `send_failing_check` (TDS-5.1, TDS-5.2, TDS-13) |
+| 0.16 | 2026-12-20 | R. Welling (with Claude) | TDS-5.4: a refused secret file of the provisioned custom endpoint leaves the endpoint off; ttnmapper.org uploads are not affected |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -438,8 +439,10 @@ never writes.
   provisioning secrets are read from `*_file`/`*_env` and cached in memory
   only. Before a `*_file` is read, `Files.getOwner` must equal the process
   user and `Files.getPosixFilePermissions` must contain no `GROUP_*` or
-  `OTHERS_*` bit (FDS §3.7); otherwise the profile is refused with a
-  diagnostic and the secret is not read.
+  `OTHERS_*` bit (FDS §3.7); otherwise the profile, or the custom endpoint
+  of `[upload.custom]`, is refused with a diagnostic and the secret is not
+  read. A refused custom endpoint stays off; ttnmapper.org uploads are not
+  affected.
 - The `Secret` type never implements `toString()` with its content; logging
   a `Secret` prints `«secret»`.
 

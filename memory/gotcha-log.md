@@ -7,13 +7,13 @@ record that in the Promoted table.
 
 ### An agent rewrote a revision row that was already committed (2026-12-20, R. Welling (with Claude))
 **Problem**: While an agent was extending a change, the maintainer committed
-and pushed the earlier part from another computer. The agent's follow-up
-edit reworded revision rows that were already in `main`.
+and pushed the agent's staged earlier part in the same checkout. The agent's
+follow-up edit reworded revision rows that were already in `main`.
 **Root cause**: The agent assumed its earlier edits were still uncommitted
 and amended its own rows instead of adding new ones.
-**Fix**: Run `git status` and `git log -1` before touching a revision table.
-A row that is in a commit is never reworded; the follow-up change gets a
-new row.
+**Fix**: Run `git status` and `git log -1` before touching a revision table
+(after a pull as well, when work also happens on another computer). A row
+that is in a commit is never reworded; the follow-up change gets a new row.
 
 ### A design change contradicts an older statement in another document (2026-12-20, R. Welling)
 **Problem**: FDS §3.4 (2026-12-19) said that Things Mapper does not filter
