@@ -150,6 +150,12 @@ software. Design documents carry their own revision table in their header.
   §6.4; TC-LB-05…07; WP-2.1, 2.3, 2.6, 2.7, 2.8, 4.3, new WP-4.5.
 
 **Changed**
+- ADR-0013 revised (2026-12-20, still *Proposed*): the proxy delivers to
+  the app from its own, built-in MQTT server (P6), so the app reuses its
+  MQTT link, parsers and the profile code of REQ-F-006 and the operator
+  runs no extra component; publishing to any external MQTT broker (P5) is
+  recorded as an option and an open question, and Server-Sent Events (P3)
+  are no longer proposed.
 - ADR-0012 and 02 §4.2 no longer cite ADR-0008 D6 for excluding a server:
   D6 excludes only commercial services; the exclusion rests on the scope.
 - ADR-0011 accepted (2026-12-20), OP-13 closed: new REQ-F-175 (a The
