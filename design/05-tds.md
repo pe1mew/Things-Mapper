@@ -23,6 +23,7 @@ Status: **Draft**
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): `MarkerLayer` draws compact gateway symbols below the points, spreads or groups overlapping gateways (REQ-F-168/169); TDS-8 `SecretField` (REQ-F-170/171); traceability |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | TDS-4.5 upload check and TDS-R-5 refer to the server commit pinned in doc 09 §11, now `ttnmapper-services` `27fd73d` |
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | New TDS-R-15: ttnmapper.org closes or its endpoint disappears (R-16) |
+| 0.20 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses a target whose endpoint is not found (FDS-10.2, REQ-F-172); TDS-R-15 mitigation follows |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -272,7 +273,7 @@ link, replay position source).
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → attach fix → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
 | `FixSelector` | Implements FDS-4.2/4.3 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) | FDS-4 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
-| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, apply FDS §5.3 state machine with backoff schedule | FDS-10 |
+| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, apply FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410 and probe it (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
@@ -961,7 +962,7 @@ exact versions.
 | TDS-R-12 | Composite-build configuration (two builds, shared `build-logic/` and catalogue) confuses tooling, or a library change breaks a shell | Root settings includes both builds so the IDE sees one project; `app.yml` runs on every pull request, so breakage shows in the same pull request; iOS job moves to nightly if the repository becomes private (macOS minutes) |
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the first Mac |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
-| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails, and under FDS-10.2 each item ends *rejected* with the `404` | Each upload target is a separate `UploadTarget` with its own outbox state, so a release can switch the ttnmapper.org target off without touching the custom endpoint (REQ-F-085); measurements stay stored and exportable, and rejected items stay manually retryable (REQ-F-082); the endpoint is checked before each release (doc 09 obligation 8) |
+| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | After three consecutive `404`/`405`/`410` the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release that switches the ttnmapper.org target off — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
 
 ## 15. Traceability (requirements → design)
 
@@ -976,7 +977,7 @@ exact versions.
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
-| REQ-F-080…089 | TDS-4.3 `UploadWorker`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
+| REQ-F-080…089, 172 | TDS-4.3 `UploadWorker`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds/notification |
 | REQ-F-100…103 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |

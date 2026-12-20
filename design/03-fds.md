@@ -17,6 +17,7 @@ Status: **Draft**
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override completed: FDS-10.1 and the FDS-10.5 list name it, §5.3 shows its transitions, switching it off withholds queued failing items, the provisioning file may set it (§3.7 `[upload.custom]`); principle 3; FDS-10.5 realises REQ-NF-007 |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): FDS-1.1 secret fields (REQ-F-170/171), FDS-1.2 check of the API key's form; FDS-2.1 the start continues after the permission flow; FDS-2.3 notification posted only on change; FDS-7.1 file names without colons; FDS-8.1 compact gateway markers below the points (REQ-F-168/169); FDS-8.4 first fix zooms in |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | §3.4: the upload contract is pinned to `ttnmapper-services` `27fd73d` (doc 09 rev 0.4) |
+| 0.14 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: an upload target whose endpoint is not found (three consecutive 404/405/410) is paused and probed instead of rejecting each item (REQ-F-172); Upload indicator `paused`, §5.3 transitions and §6 error row follow |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -823,7 +824,7 @@ seen; action *show on map*. *Realises* REQ-F-073.
 | GNSS | accuracy m, satellites, age | `none`, `searching`, `ok (≤ 10 m)`, `poor (> 10 m)`, `stale` |
 | Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag | `—` before first packet; *warning* when age > alert threshold |
 | Session | packets (with / without position), duration, distance | |
-| Upload | consent state; queue depth; last result | `off`, `idle`, `sending (n)`, `retrying (n, next in s)`, `rejected (k)` |
+| Upload | consent state; queue depth; last result | `off`, `idle`, `sending (n)`, `retrying (n, next in s)`, `rejected (k)`, `paused` |
 Indicators update within 1 s of the underlying change. Withheld
 measurements (FDS-10.5) do not count in the Upload indicator and never turn
 it to a warning; the last-packet detail marks a withheld packet *not uploaded*
@@ -864,11 +865,35 @@ A worker per target sends items in order (per session), at most 2 in
 flight. Success (HTTP 2xx and `success:true`) → *done*. Transport failure or
 HTTP 5xx/429 → *retry* with backoff 5 s, 30 s, 2 min, 10 min, 30 min, 1 h
 (then hourly) up to 24 h of attempts, after which the item is *expired*
-(kept, visible, manually retryable). HTTP 4xx other than 429, or
-`success:false` → *rejected* with the server message; rejected items are not
-retried automatically. The queue survives restarts; a network-available
-signal triggers an immediate attempt. *Realises* REQ-F-082, REQ-F-083,
-REQ-F-088, REQ-NF-010.
+(kept, visible, manually retryable). HTTP 4xx other than 404, 405, 410 and
+429, or `success:false` → *rejected* with the server message; rejected items
+are not retried automatically. The queue survives restarts; a
+network-available signal triggers an immediate attempt.
+
+**Endpoint not found.** HTTP 404, 405 and 410 say that the endpoint does not
+exist (any more), not that the measurement is wrong — the ttnmapper.org
+handler answers every request it receives with HTTP 200 (doc 09 §8). Such a
+response sends the item to *retry* with the backoff above and counts against
+the target; any other response resets the count. After **three in a row**
+the target is *paused*:
+
+- the worker sends no requests to it; its items keep their state and do not
+  expire; new measurements are queued as usual;
+- a notice says once per pause that uploads to the target are paused because
+  its endpoint was not found, and that the measurements are kept on the
+  device; the Upload indicator shows `paused`, and the diagnostics show the
+  status, the URL and the time;
+- the oldest waiting item is sent as a **probe** when a mapping session
+  starts and at most once every 24 h. A 404, 405 or 410 keeps the pause; a
+  transport failure leaves it until the next probe; any other response ends
+  it, after which the queue is sent in order as usual. The user's *retry
+  now* also ends the pause;
+- the pause, its start and the count are stored with the target and survive
+  restarts.
+
+Each target pauses on its own: a paused ttnmapper.org target does not stop
+the custom endpoint, and the other way round. *Realises* REQ-F-082,
+REQ-F-083, REQ-F-088, REQ-F-172, REQ-NF-007, REQ-NF-010.
 
 #### FDS-10.3 Payload
 §3.4, built from the stored measurement at send time (so that a later fix of
@@ -1347,14 +1372,18 @@ stateDiagram-v2
     Expired --> Withheld : override switched off (custom endpoint, failing measurement)
     Pending --> InFlight : worker picks (≤ 2)
     InFlight --> Done : 2xx and success true
-    InFlight --> Retry : transport error, 5xx, 429
-    InFlight --> Rejected : 4xx (not 429) or success false
+    InFlight --> Retry : transport error, 5xx, 429, 404/405/410 (endpoint not found)
+    InFlight --> Rejected : other 4xx, or success false
     Retry --> Pending : backoff elapsed
     Retry --> Expired : 24 h of attempts
     Expired --> Pending : manual retry
     Rejected --> Pending : manual retry
     Pending --> Discarded : user discards / consent withdrawn
 ```
+
+A target paused because its endpoint was not found (FDS-10.2) holds each of
+its items in *Pending* or *Retry*, except the probe, and stops their 24 h
+expiry.
 
 ## 6. Error handling
 
@@ -1369,6 +1398,7 @@ stateDiagram-v2
 | Queue overflow | FDS-5.1 | Counter + warning "n messages dropped" | Reduce uplink rate; report |
 | Upload withheld | FDS-10.5 upload check | Not an error: upload state *withheld* with reason in statistics, last-packet detail and exports; the GNSS indicator already shows poor accuracy | None needed; better GNSS reception for the next measurements |
 | Upload rejected | `success:false` | Indicator `rejected (k)`; diagnostics show server message. Not expected in normal use because of FDS-10.5: it signals that the server's rules differ from the pinned contract | Check doc 09 against the current server (§9 obligation 8); manual retry after fix |
+| Upload endpoint not found | three consecutive HTTP 404/405/410 from one target (FDS-10.2) | Upload indicator `paused`; one notice per pause; diagnostics show the status, the URL and the time | Probe at session start and at most once every 24 h; *retry now*; check the endpoint (OP-1) or the custom endpoint's URL |
 | Upload expired | 24 h | Indicator; sessions screen shows count | Manual retry |
 | Storage full / DB error | write failure | Session → Error with reason; export offered | Free space |
 | Permission revoked (Android) | callback | Session stops with notification; main screen explains | Re-grant |
@@ -1391,7 +1421,7 @@ stateDiagram-v2
 | FDS-7.1–7.3 | REQ-F-052…054 |
 | FDS-8.1–8.5 | REQ-F-060…069, 073, 168, 169, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
-| FDS-10.1–10.5 | REQ-F-080…089, REQ-NF-007, REQ-NF-010 |
+| FDS-10.1–10.5 | REQ-F-080…089, REQ-F-172, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |

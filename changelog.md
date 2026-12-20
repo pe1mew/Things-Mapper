@@ -112,6 +112,15 @@ software. Design documents carry their own revision table in their header.
   OP-13 points to it; requirements follow when the ADR is accepted.
 
 **Changed**
+- Endpoint not found (2026-12-20): new REQ-F-172. An upload target that
+  answers three requests in a row with `404`, `405` or `410` is paused
+  instead of rejecting every measurement: no further requests, nothing
+  rejected or expired, one notice, a probe when a session starts and at most
+  once a day, and *retry now*. FDS-10.2, §5.3 and §6, the Upload chip
+  (`paused`, 04), `UploadWorker` and TDS-R-15, TC-UP-17, WP-2.8, R-16 and
+  doc 09 obligation 5 follow. OP-1 records the verified upload formats of
+  the alternatives: both take only webhooks from The Things Stack with the
+  position reported by the device, and neither accepts phone uploads.
 - Risk that ttnmapper.org closes (2026-12-20): its maintainer asked on The
   Things Network forum whether to shut it down and looks for a successor
   and funding; on 2026-12-20 the heatmap did not show and the upload

@@ -64,8 +64,15 @@ ingress-api `4e93ff6`) and the original app at commit `be325ba`.
   opened 2025-12-04; his last post there 2026-01-16). Community
   alternatives are collected in
   <https://www.thethingsnetwork.org/forum/t/ttn-mapper-alternatives/73697>;
-  none was known to accept phone uploads in the `/android/v4` format.
-  Re-read both threads before each release (R-16, TDS-R-15, OP-1).
+  verified on 2026-12-20, neither accepts phone uploads: `ttnmapper.live`
+  takes a per-application webhook (account needed) or connects to the
+  user's MQTT with their API key; `ttn-mapper.org` takes TTN Mapper's own
+  webhook settings on `webhook.ttn-mapper.org/integrations/tts/v3` (nginx
+  answers every other path, `/android/v4` included, with its home page).
+  Both need the device to report its position. TTN Mapper's own webhook
+  `integrations.ttnmapper.org/tts/v3` failed too. A vanished endpoint now
+  pauses the target (REQ-F-172). Re-read both threads before each release
+  (R-16, TDS-R-15, OP-1).
 
 ## The original app
 

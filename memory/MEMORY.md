@@ -48,7 +48,9 @@ topic file.
     uploads included (EVAL-33). The ingress API moved to
     `ttnmapper-services`; doc 09 is re-pinned to it (compared 2026-12-20:
     unchanged for what Things Mapper sends). The service itself may close
-    (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15.
+    (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15;
+    a target whose endpoint is not found is paused (REQ-F-172). Neither
+    community alternative accepts phone uploads (verified 2026-12-20).
   - **OP-13** — linking without a typed API key. Evaluated in
     ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
     with the key by choice. *Sign in with The Things Network* is deferred

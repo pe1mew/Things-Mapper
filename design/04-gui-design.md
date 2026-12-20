@@ -13,6 +13,7 @@ Status: **Draft**
 | 0.7 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom-endpoint override of the upload check with a brief warning (REQ-NF-007) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | SCR-09: override caption in plain words; switching off without a dialog; read-only with *Set by the provisioning file* when provisioned |
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9) and the maintainer's verdicts: SCR-02 gateway markers (REQ-F-168/169) and no overlapping controls; SCR-08 secret field hidden by default with an eye icon (REQ-F-170/171); §9 local time; new GUI-OP-8 gateway symbol |
+| 0.10 | 2026-12-20 | R. Welling (with Claude) | Upload chip state `paused` with its detail and a one-time banner (FDS-10.2, REQ-F-172) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -98,11 +99,17 @@ the detail (diagnostics or the relevant setting).
 | Link | `TTS eu1 · connected`, `reconnecting 3`, `error` | ok / warn / error / off |
 | GNSS | `GNSS 4 m · 11 sat`, `GNSS 23 m`, `GNSS stale 14 s`, `searching` | ok / warn / warn / off |
 | Last packet | `12 s · −97 dBm · 3 GW`, `PB only`, `— no packet` | neutral; warn when older than the alert threshold |
-| Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `upload off` | ok / neutral / warn / error / off |
+| Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `paused`, `upload off` | ok / neutral / warn / error / warn / off |
 
 Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
+
+`paused` means that a target's endpoint was not found and its uploads wait
+(FDS-10.2). The chip's detail names the target, the HTTP status and the time
+of the last attempt and the next probe, says that the measurements are kept,
+and offers *Retry now*. The notice that starts a pause appears once, as a
+dismissible banner on the map screen.
 
 ## 3. Information architecture and navigation
 
