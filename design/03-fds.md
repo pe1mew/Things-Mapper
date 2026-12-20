@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2 success rule per target (REQ-F-174): unexpected answers (3xx, HTML pages, a non-JSON 2xx from ttnmapper.org) are retried and count towards the pause; redirects not followed; FDS-10.4, §5.3 and §6 follow |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: HTTP 401 and 403 (*access refused*) count towards the pause, with their own notice; a change of the target's URL, authorisation or headers ends a pause; §5.3 and §6 follow (REQ-F-172) |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: FDS-1.2 linking with the pasted key (`auth_info`) and paste helper; FDS-1.4 offers the devices heard; FDS-1.5 and §3.7 profile transfer with the key by explicit choice |
+| 0.19 | 2026-12-20 | R. Welling (with Claude) | Live view kept for the RF engineer (REQ-F-179…182): FDS-4.3 takes the position at the reception time (interpolated; provisional until settled; at arrival only without a usable time) and tells live from late; new FDS-4.5 session track and FDS-8.6 live view; FDS-6.1 a provisional measurement gets its outbox rows when settled; FDS-8.1 late points, FDS-9.1 delivery delay, FDS-12.2 live threshold; §2.3, §3.1 `method`, §3.5 `PositionMethod` and `DeliveryDelayMs` |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -117,7 +118,7 @@ sequenceDiagram
     P-->>UI: GNSS state
     loop every uplink
         L->>PL: raw message (topic, payload, t_recv)
-        PL->>PL: parse (adapter), rules, attach fresh fix
+        PL->>PL: parse (adapter), rules, position at reception time (FDS-4.3)
         PL->>DB: measurement + receptions + gateways + outbox (one transaction)
         DB-->>UI: measurement event (delta)
         DB-->>Q: outbox entry (if consented, geo-tagged, contributing)
@@ -168,6 +169,7 @@ classDiagram
     class Position {
       lat, lon, alt?, accuracyM?, hdop?, satellites?
       speed?, bearing?, fixTime, source
+      method: INTERPOLATED, NEAREST, PROJECTED or ARRIVAL
     }
     class Gateway {
       key: networkId + gatewayId
@@ -364,7 +366,7 @@ GatewayLocationAccuracy, GatewayLocationSource, Latitude, Longitude,
 Altitude, AccuracyMeters, Satellites, Hdop, AccuracySource, Experiment,
 UserId, UserAgent,
 NetworkId, GatewayNetworkId, ViaPacketBroker, Level, Speed, Bearing,
-PositionAgeMs, UploadState
+PositionAgeMs, UploadState, PositionMethod, DeliveryDelayMs
 ```
 
 `Session` is the ISO-8601 UTC start time of the session (as in TTN Mapper);
@@ -372,7 +374,8 @@ PositionAgeMs, UploadState
 signal level, `UserId` the session's installation id (§3.8), `UploadState`
 the state of the measurement's ttnmapper.org outbox item (`pending`, `done`,
 `retry`, `rejected`, `expired`, `discarded`, `withheld:<reason>` per FDS-10.5,
-or empty when no item exists).
+or empty when no item exists). `PositionMethod` says how the position was taken and
+`DeliveryDelayMs` is the delivery delay (FDS-4.3).
 
 ### 3.6 GeoJSON export
 
@@ -696,11 +699,44 @@ Source priority breaks ties: `gps`/`gpsd`/`nmea`/`car` > `fused` >
 `network` > `manual`. *Realises* REQ-F-033.
 
 #### FDS-4.3 Freshness and geo-tagging
-When a parsed uplink is processed, the current fix is attached if its fix
-time is within the freshness window (default 10 s, setting 5–30 s) of the
-uplink's receipt time; otherwise the measurement is stored without position
-(`positionAgeMs` records the age of the best available fix for diagnostics).
-*Realises* REQ-F-031, REQ-F-044.
+A measurement takes the position the surveyor had when the network
+received the uplink, not the position at the moment the message reaches
+the app. Between the two typically 0.5–3 s pass: the time on air, the
+gateway's backhaul, the network server's wait for copies from other
+gateways (ChirpStack's `deduplication_delay`), the delivery to the app
+(MQTT, or the proxy of ADR-0013) and, when the phone's mobile radio was
+idle, the time it needs to wake. At 100 km/h that is 14–83 m. TTN Mapper
+v3 takes the position at processing time (`AppAggregate.kt` lines 327–333
+in the submodule at `be325ba`), so the delay became position error.
+
+*Times.* The **reception time** `t_r` is taken from the message: for The
+Things Stack `uplink_message.received_at` (the network server's time; the
+top-level `received_at` of the application server comes later), else the
+measurement time of §3.2.1; for ChirpStack the measurement time of §3.2.2;
+for the local nodes and replay the time they report. The **arrival** `t_a`
+is when the raw message enters the pipeline, on the GNSS time scale
+(TDS-10.5). The **delivery delay** is `d = t_a − t_r`.
+
+*Rule.* The first matching row applies. The fixes are those of the session
+track (FDS-4.5); the freshness window (default 10 s, setting 5–30 s)
+counts from `t_r`.
+
+| Case | Position | Method |
+|---|---|---|
+| No usable `t_r`: absent, or later than `t_a` by more than 2 s (the network's clock is ahead) | The current fix if its fix time lies within the freshness window of `t_a`, as in TTN Mapper; flagged `TIME_AT_ARRIVAL` | `ARRIVAL` |
+| A fix before and a fix after `t_r`, both within the window | Linear interpolation in time between the nearest fix before and the nearest after; accuracy the larger of the two | `INTERPOLATED` |
+| A fix before `t_r` within the window, none after it yet | Provisional: at once the position projected from that fix with its speed and bearing (at most 2 s ahead; without speed the fix itself). It settles when the next fix arrives (then interpolated) or after 2 s (then the nearest fix) | `PROJECTED` until settled |
+| Fixes within the window on one side of `t_r` only | The nearest fix | `NEAREST` |
+| No fix within the window of `t_r`, also when `t_r` lies before the session's track | None: stored as *no position* | — |
+
+Only a settled position is stored as final, checked (FDS-10.5) and
+uploaded (FDS-6.1). `positionAgeMs` records the time from `t_r` to the
+nearest fix used. A measurement with `d` at most the **live threshold**
+(default 10 s, setting 5–60 s) is *live*, otherwise *late* (FDS-8.6). The
+diagnostics keep the median and 95th percentile of `d` per session; when
+every uplink is late for 5 minutes while the link stays connected, a
+warning says that the network server's clock may be wrong.
+*Realises* REQ-F-031, REQ-F-044, REQ-F-179, REQ-F-181.
 
 #### FDS-4.4 GNSS status
 Published every second: state (`no source`, `searching`, `fix`, `stale`),
@@ -708,6 +744,14 @@ accuracy, satellites (if known), age, source. Warnings: accuracy > 10 m
 (ttnmapper.org's documented quality guideline; uploads are withheld only above
 the server's 15 m, FDS-10.5), stale > freshness window. *Realises*
 REQ-F-034, REQ-F-091.
+
+#### FDS-4.5 Session track
+The fix selection (FDS-4.2) adds the current fix, at most once per second,
+to the session's track: the last 10 minutes in memory for geo-tagging, the
+whole session in storage. The stored track places uplinks that arrive late
+after a gap (ADR-0013 D6) and, after a restart, settles the measurements
+left provisional. It is deleted with its session (FDS-6.2), is part of no
+export and never leaves the device. *Realises* REQ-F-182, REQ-NF-062.
 
 ### FDS-5 Processing pipeline
 
@@ -760,8 +804,13 @@ Units and formats of REQ-F-047. Coding rate forms `CR_4_5` → `4/5`;
 Entities of §3.1 in a local database; all writes of one uplink in one
 transaction (outbox pattern: the upload items are written together with the
 measurement so that no stored, consented measurement can miss the queue).
+A measurement whose position is still provisional (FDS-4.3) is stored at
+once without outbox rows; settling writes the final position and the
+outbox rows in one transaction, and at start-up provisional measurements
+settle from the stored track (FDS-4.5) first. So a provisional position
+is never uploaded and no consented measurement misses the queue.
 Migrations are versioned and tested. *Realises* REQ-F-050, REQ-F-056,
-REQ-NF-010, REQ-NF-013.
+REQ-NF-010, REQ-NF-013, REQ-F-180.
 
 #### FDS-6.2 Sessions screen
 Lists sessions newest first with start time, duration, profile name,
@@ -803,8 +852,8 @@ The map is a viewport (centre, zoom 2–19, optional rotation) over ordered
 layers: base tiles → coverage overlay → reception lines → gateway markers →
 measurement points → own position → attribution, so that no gateway hides a
 point or the own position. Points: filled circle in the
-level colour with a thin dark outline; PB-only: ring; without position: not
-drawn. Lines: from measurement to each gateway with valid location, colour of
+level colour with a thin dark outline; late points: dashed outline
+(FDS-8.6); PB-only: ring; without position: not drawn. Lines: from measurement to each gateway with valid location, colour of
 the reception's level. Gateway markers: a compact symbol, never a network
 logo, in two looks — the gateway received the latest uplink, or only earlier
 ones of the session. Gateways whose symbols would overlap at the current
@@ -847,6 +896,19 @@ Shows id, EUI, network, description, location source, distance and bearing
 from the current fix, receptions in this session, best level, first/last
 seen; action *show on map*. *Realises* REQ-F-073.
 
+#### FDS-8.6 Live view
+The live view is kept for the RF engineer (02 §2), who relates each point
+to the surroundings where the uplink was sent while still there. Each
+uplink appears the moment it arrives (REQ-NF-002), at its position of
+FDS-4.3: a provisional point is drawn at its projected place and moves to
+its final place when it settles — within 2 s, typically by a few metres.
+The newest live point carries a ring until the next point arrives; the
+gateway markers show which gateways received it (FDS-8.1), and the own
+position shows how far the surveyor has moved since. Late points (FDS-4.3)
+have a dashed outline and never take the ring; a catch-up that delivers
+many at once draws them without moving the map. Follow mode follows the
+own position, not the points. *Realises* REQ-F-180, REQ-F-181, REQ-NF-002.
+
 ### FDS-9 Indicators and statistics
 
 #### FDS-9.1 Live indicators
@@ -854,14 +916,14 @@ seen; action *show on map*. *Realises* REQ-F-073.
 |---|---|---|
 | Link | profile name, state | `off`, `connecting`, `connected`, `reconnecting (n)`, `error` |
 | GNSS | accuracy m, satellites, age | `none`, `searching`, `ok (≤ 10 m)`, `poor (> 10 m)`, `stale` |
-| Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag | `—` before first packet; *warning* when age > alert threshold |
+| Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag, delivery delay | `—` before first packet; *warning* when age > alert threshold; `late` with the delay when the last packet was late (FDS-4.3) |
 | Session | packets (with / without position), duration, distance | |
 | Upload | consent state; queue depth; last result | `off`, `idle`, `sending (n)`, `retrying (n, next in s)`, `rejected (k)`, `paused` |
 Indicators update within 1 s of the underlying change. Withheld
 measurements (FDS-10.5) do not count in the Upload indicator and never turn
 it to a warning; the last-packet detail marks a withheld packet *not uploaded*
 with its reason (e.g. *accuracy 23 m*). *Realises* REQ-F-070, REQ-F-083,
-REQ-F-089.
+REQ-F-089, REQ-F-181.
 
 #### FDS-9.2 Session statistics
 Computed from stored data on demand: packets, packets without position,
@@ -1106,7 +1168,7 @@ the *Welcome* step also carries the start-screen notice (FDS-17.5).
 | Group | Settings |
 |---|---|
 | Profiles | list, add, edit, import, export, active |
-| Mapping | freshness window (5–30 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name) |
+| Mapping | freshness window (5–30 s), live threshold (5–60 s, default 10 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name) |
 | Map | base map preset, custom source, coverage overlay + opacity, lines, gateways, legend, follow rotation, tile cache size + clear |
 | Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (URL, auth, enabled, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
@@ -1527,12 +1589,12 @@ expiry.
 | FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, REQ-NF-021 |
 | FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.5 | REQ-F-020…027, REQ-F-112, REQ-NF-011, REQ-NF-020 |
-| FDS-4.1–4.4 | REQ-F-030…034, REQ-F-044, REQ-F-091 |
+| FDS-4.1–4.5 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-NF-062 |
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
-| FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, REQ-NF-010, REQ-NF-013 |
+| FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |
 | FDS-7.1–7.3 | REQ-F-052…054 |
-| FDS-8.1–8.5 | REQ-F-060…069, 073, 168, 169, REQ-NF-006, REQ-NF-061, REQ-C-007 |
-| FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
+| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-061, REQ-C-007 |
+| FDS-9.1–9.3 | REQ-F-070…072, 083, 181, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |

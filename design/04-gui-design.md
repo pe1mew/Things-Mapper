@@ -18,6 +18,7 @@ Status: **Draft**
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for unexpected answers; its detail shows the content type or a redirect's target (FDS-10.2, REQ-F-174) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for access refused (401/403), with *Edit endpoint* for the custom endpoint (FDS-10.2, REQ-F-172) |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | SCR-08: key-first linking with lookup status and the *Devices heard* list; SCR-07: export as file or QR code with an *Include key* option, import confirmation (ADR-0011) |
+| 0.15 | 2026-12-20 | R. Welling (with Claude) | Live view for the RF engineer (FDS-8.6, REQ-F-180/181): SCR-02 newest point with a ring, provisional points move to their final place, late points with a dashed outline; Last-packet chip `late` with the delivery delay; GUI-OP-9 |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -102,12 +103,16 @@ the detail (diagnostics or the relevant setting).
 |---|---|---|
 | Link | `TTS eu1 · connected`, `reconnecting 3`, `error` | ok / warn / error / off |
 | GNSS | `GNSS 4 m · 11 sat`, `GNSS 23 m`, `GNSS stale 14 s`, `searching` | ok / warn / warn / off |
-| Last packet | `12 s · −97 dBm · 3 GW`, `PB only`, `— no packet` | neutral; warn when older than the alert threshold |
+| Last packet | `12 s · −97 dBm · 3 GW`, `PB only`, `late 45 s`, `— no packet` | neutral; warn when older than the alert threshold or late |
 | Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `paused`, `upload off` | ok / neutral / warn / error / warn / off |
 
 Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
+
+The last-packet detail shows the delivery delay of the packet. `late`
+means that it arrived more than the live threshold after the network
+received it (FDS-4.3), for example after a connection gap.
 
 `paused` means that a target's endpoint was not found, does not answer as an
 upload endpoint or refuses access, and its uploads wait (FDS-10.2). The chip's detail names
@@ -220,6 +225,16 @@ Gateways that would overlap are spread on a small circle around their
 position, each joined to it by a hairline; at low zoom they become one
 symbol with a count, and a tap on it zooms in. The id label sits beside the
 symbol from the zoom at which labels fit. Final shape and sizes: GUI-OP-8.
+
+**Live view** (FDS-8.6, REQ-F-180/181), kept for the RF engineer, who
+relates each point to the surroundings while still there: a new point
+appears the moment its uplink arrives, at the place where it was sent —
+usually a little behind the own position marker. A point whose position
+is still provisional is drawn at its projected place and moves to its
+final place within 2 s. The newest live point carries a ring (proposal: a
+neutral 2 dp ring at 1.5 times the point size) until the next one
+arrives. Late points have a dashed outline and never take the ring.
+Final looks: GUI-OP-9.
 
 ### SCR-03 Drive view
 
@@ -547,3 +562,4 @@ diagnostics.
 | GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. |
 | GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
 | GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape (proposal: a diamond, unlike the round points), size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours — settle with a wireframe and update `gui/phone-screens.svg`. |
+| GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181): the ring of the newest point, the dashed outline of late points, and whether a provisional point moves with a short animation or jumps. |

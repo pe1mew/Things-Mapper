@@ -30,6 +30,7 @@ Status: **Draft**
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses on 401/403 too and ends a pause when the target's settings change (FDS-10.2, REQ-F-172) |
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: `TtsKeyLookup` (`auth_info`), `ProfileFieldSpec` paste rule, `ProfileService` export with the key by explicit choice and the devices heard |
 | 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: every interface a module of its own — §2.1, §3 interface modules TDS-3.13…3.25 with selection by the build and instances per binding, §4.2 `InterfaceModule` and `NodeSource`, §4.4 adapters in the format libraries, new §6.4 radio node (RFM95), TDS-R-16/17 |
+| 0.27 | 2026-12-20 | R. Welling (with Claude) | Position at the reception time and live view (REQ-F-179…182): `GeoTagger` and `TrackStore` (TDS-4.3), `PositionAt` and `DeliveryDelay` rules (TDS-4.5), `fix` table and `position_method`/`delivery_delay_ms` (TDS-5.1), settling writes the outbox rows (TDS-5.2), `PointLayer` live and late looks (TDS-7.3), arrival on the GNSS time scale (TDS-10.5), TDS-R-18 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -177,6 +178,9 @@ long as the process. Optional embedded status HTTP server.
   exactly one writer to the database per session.
 - **Fix selection** runs in the position source's coroutine and publishes an
   immutable `PositionState` via `StateFlow`; the pipeline reads a snapshot.
+  It also appends the current fix to the `TrackStore` (FDS-4.5), which the
+  pipeline reads. Provisional measurements settle inside the pipeline
+  actor, woken by a new fix or a 2 s timer, so storage keeps one writer.
 - **Upload workers:** one per target, each a coroutine with a semaphore of 2
   in-flight requests, woken by a `Channel<Unit>` (conflated) on new outbox
   rows, backoff timers and connectivity events.
@@ -301,9 +305,10 @@ data class Measurement(
     val id: MeasurementId, val sessionId: SessionId, val receivedAt: EpochNanos,
     val networkId: String?, val device: DeviceIds, val time: EpochNanos,
     val fPort: Int?, val fCnt: Long?, val radio: RadioParams,
-    val position: Position?, val positionAgeMs: Long?,
+    val position: Position?, val positionAgeMs: Long?, // position.method: INTERPOLATED, NEAREST, PROJECTED, ARRIVAL
+    val deliveryDelayMs: Long?,
     val receptions: List<Reception>, val bestLevel: Dbm?, val pbOnly: Boolean,
-    val experiment: String?, val flags: Set<MeasurementFlag>, // DUPLICATE, IMPORTED, TIME_ESTIMATED
+    val experiment: String?, val flags: Set<MeasurementFlag>, // DUPLICATE, IMPORTED, TIME_ESTIMATED, TIME_AT_ARRIVAL, LATE
 )
 ```
 
@@ -356,8 +361,10 @@ link, replay position source).
 | Component | Responsibility | FDS |
 |---|---|---|
 | `SessionController` | State machine FDS §5.1; owns the session scope; starts/stops link, position source, pipeline and upload workers; publishes `SessionState` | FDS-2 |
-| `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → attach fix → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
-| `FixSelector` | Implements FDS-4.2/4.3 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) | FDS-4 |
+| `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
+| `FixSelector` | Implements FDS-4.2 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) and feeds the `TrackStore` | FDS-4.2, FDS-4.4 |
+| `GeoTagger` | FDS-4.3 inside the pipeline actor: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-8.6 |
+| `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
@@ -404,6 +411,8 @@ interface UplinkAdapter {
 Pure functions with exhaustive tests: `Level`, `LevelClass`,
 `GatewayLocation.isValid`, `Eui.fromGatewayId`, `NetId.format`,
 `CodingRate.normalise`, `Freshness.isFresh(fix, at, window)`,
+`PositionAt.interpolate(before, after, t)`, `PositionAt.project(fix, t)`,
+`DeliveryDelay.isLate(delay, liveThreshold)`,
 `FixSelector.choose(candidates)`, `IngressCheck.evaluate(payload)` —
 the upload check of FDS-10.5, returning `Pass` or `Withheld(rule, reason,
 value)`. It works on the output of `IngressPayloadBuilder`, so it judges
@@ -436,9 +445,13 @@ CREATE TABLE measurement (
   time INTEGER NOT NULL, f_port INTEGER, f_cnt INTEGER,
   frequency INTEGER, modulation TEXT, bandwidth INTEGER, spreading_factor INTEGER, bit_rate INTEGER, coding_rate TEXT,
   lat REAL, lon REAL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER, speed REAL, bearing REAL,
-  fix_time INTEGER, position_source TEXT, position_age_ms INTEGER,
+  fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, delivery_delay_ms INTEGER,
   best_level REAL, pb_only INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX measurement_session_time ON measurement(session_id, time);
+CREATE TABLE fix (
+  session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, fix_time INTEGER NOT NULL,
+  lat REAL NOT NULL, lon REAL NOT NULL, alt REAL, accuracy_m REAL, speed REAL, bearing REAL, source TEXT NOT NULL,
+  PRIMARY KEY (session_id, fix_time));
 CREATE TABLE reception (
   measurement_id TEXT NOT NULL REFERENCES measurement(id) ON DELETE CASCADE, idx INTEGER NOT NULL,
   network_id TEXT, gateway_id TEXT NOT NULL, gateway_eui TEXT, antenna INTEGER,
@@ -465,7 +478,10 @@ CREATE TABLE profile (
 CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
 ```
 
-Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades.
+Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades,
+its track (`fix`, FDS-4.5) included. `measurement.position_method` is
+`INTERPOLATED`, `NEAREST`, `PROJECTED` (provisional, not yet settled) or
+`ARRIVAL`; `fix_time` is the time the position applies to.
 `outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
 `EXPIRED`, `DISCARDED`, `WITHHELD`. `outbox.check_result` holds the reason
 code and value of a failed upload check (FDS-10.5) and is null when the
@@ -499,6 +515,12 @@ only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers re
 mark the result. A crash between send and mark leads to at most one
 duplicate upload, which ttnmapper.org tolerates (at-least-once,
 REQ-NF-010). See [ADR-0005](adr/ADR-0005-storage-and-outbox.md).
+
+A measurement whose position is still provisional (`position_method =
+PROJECTED`, FDS-4.3) is stored without outbox rows. `settle` writes its
+final position, runs `IngressCheck` and writes the outbox rows in one
+transaction. At start-up `settle` runs first for every provisional
+measurement, from the `fix` table (FDS-6.1).
 
 ### 5.3 Settings (TDS-5.3)
 
@@ -664,7 +686,7 @@ neighbours) so the map never flashes white.
 ```kotlin
 interface DrawTarget {                       // minimal 2D API
     fun drawImage(img: RasterImage, dst: RectF, alpha: Float, filter: ColorFilter?)
-    fun drawCircles(points: FloatArray, radiusPx: Float, fill: Int?, stroke: Int?, strokeWidthPx: Float)
+    fun drawCircles(points: FloatArray, radiusPx: Float, fill: Int?, stroke: Int?, strokeWidthPx: Float, dashPx: Float = 0f)
     fun drawLines(segments: FloatArray, color: Int, widthPx: Float)
     fun drawMarker(img: RasterImage, xPx: Float, yPx: Float, anchor: Anchor, rotationDeg: Float)
     fun drawText(text: String, xPx: Float, yPx: Float, style: TextStyle)
@@ -684,7 +706,7 @@ FDS-8.1:
 | `TileLayer`, `OverlayTileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night, opacity for coverage |
 | `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096) | one `drawLines` call per class per chunk; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
-| `PointLayer` | points per `LevelClass`; a per-zoom grid bin (cell = 1 px at current zoom) built incrementally | one `drawCircles` per class; at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
+| `PointLayer` | points per `LevelClass` and look (live, late); a per-zoom grid bin (cell = 1 px at current zoom) built incrementally; an index by measurement id, so that a settled point replaces its provisional place in O(1) | one `drawCircles` per class and look (late: dashed outline); the ring of the newest live point drawn last (FDS-8.6); at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
 | `PositionLayer` | current fix, heading, accuracy | circle + arrow |
 | attribution, legend | Compose overlays (not drawn by the renderer) | |
 
@@ -1005,6 +1027,11 @@ monotonic time for freshness and backoff (so that a clock jump — common on a
 Pi without RTC — does not invalidate fixes or reset backoff). On the kiosk,
 the GNSS time is compared with the system clock and a `TIME_UNSYNCED` flag
 is set on measurements when they differ by > 5 s (REQ-F-132).
+The arrival of a message (FDS-4.3) is put on the GNSS time scale: the
+latest fix's time plus the monotonic time since that fix (without a fix,
+the wall clock), so that a phone or Pi clock that is off does not shift
+positions. Reception times come from the network server's clock, which
+is assumed to be NTP-synchronised (TDS-R-18).
 
 ### 10.6 Versioning
 SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
@@ -1090,6 +1117,7 @@ exact versions.
 | TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | After three consecutive `404`/`405`/`410` the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release that switches the ttnmapper.org target off — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
 | TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
+| TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
 
 ## 15. Traceability (requirements → design)
 
@@ -1100,6 +1128,8 @@ exact versions.
 | REQ-F-010…015 | TDS-4.3 `SessionController`, TDS-9.1 `MappingService`, TDS-9.3 kiosk |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
+| REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
+| REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |

@@ -148,8 +148,23 @@ software. Design documents carry their own revision table in their header.
   REQ-NF-047, REQ-F-177 (radio node on the Pi), REQ-F-178 (several nodes
   with their own network servers and targets), OP-16; TDS §3, §4.2, §4.4,
   §6.4; TC-LB-05…07; WP-2.1, 2.3, 2.6, 2.7, 2.8, 4.3, new WP-4.5.
+- Live view kept as a use case (maintainer, 2026-12-20): the RF engineer
+  relates each point to the surroundings where the uplink was sent, while
+  still there. Every uplink is now placed at its reception time on the
+  session's GNSS track (REQ-F-179, REQ-F-182, FDS-4.3, FDS-4.5) instead of
+  where the phone is when the message arrives — 0.5–3 s of delivery delay
+  moved a point 14–83 m at 100 km/h. Points still appear at once,
+  provisional for at most 2 s; late points (after a gap) are drawn apart
+  and the delivery delay is shown (REQ-F-180, REQ-F-181, FDS-8.6). TGT-03
+  lets the position differ from TTN Mapper v3's. 02, 03, 04, 05, 06 and 07
+  follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- ADR-0013 revised again (2026-12-20, still *Proposed*): the proxy shall
+  be simple and self-contained; delivery to the app over HTTPS with long
+  polling (one port, one protocol, one store; catch-up by cursor), MQTT
+  optional and not in the first version. New section comparing HTTPS and
+  MQTT.
 - ADR-0013 revised (2026-12-20, still *Proposed*): the proxy delivers to
   the app from its own, built-in MQTT server (P6), so the app reuses its
   MQTT link, parsers and the profile code of REQ-F-006 and the operator

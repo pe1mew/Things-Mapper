@@ -30,6 +30,7 @@ Status: **Draft**
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: new REQ-F-175 link with the pasted key (`auth_info`) and REQ-F-176 paste helpers and device offer; REQ-F-006 allows the key in a profile file or QR code by explicit choice; OP-13 closed |
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | OP-15 Things Mapper proxy (ADR-0013, proposed); §4.2 no longer cites ADR-0008 D6, which excludes only commercial services |
 | 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: new REQ-NF-046 (every interface a module, selected by the build) and REQ-NF-047 (no single-instance assumption); new REQ-F-177 (RFM95 radio node on the Pi) and REQ-F-178 (several nodes, each with its own network source and targets), both *Could*; OP-16. FDS and GUI follow when REQ-F-177 or REQ-F-178 is planned |
+| 0.27 | 2026-12-20 | R. Welling (with Claude) | Live view kept as a use case (maintainer): new stakeholder *RF engineer*; new REQ-F-179 position at the reception time, REQ-F-180 live view, REQ-F-181 late points, REQ-F-182 session track; REQ-F-031 freshness counted from the reception time; REQ-NF-002 for every source; TGT-03 lets the position differ from TTN Mapper v3's; §1.4 reception time, arrival, delivery delay |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -90,7 +91,11 @@ service or its operator.
 See the glossary in [README](README.md#glossary-short). "Level" is RSSI plus
 SNR when SNR is negative; "measurement" is one uplink with position and all
 its receptions; "profile" is the stored connection configuration for one
-mapping device on one network server.
+mapping device on one network server. The *reception time* of an uplink is
+when the network received it, taken from the message; its *arrival* is when
+the message reaches the app; the difference is the *delivery delay*. A
+*live* point arrived within the live threshold, a *late* point after it
+(REQ-F-181).
 
 ## 2. Stakeholders and users
 
@@ -98,6 +103,7 @@ mapping device on one network server.
 |---|---|---|
 | **Walker / cyclist surveyor** (phone) | Map coverage while moving on foot or bike; phone in pocket | Works with the screen off, low battery use, glanceable status, sound cue |
 | **Driver / passenger** (phone in a holder, Android Auto, Raspberry Pi box) | Map while driving, minimal attention | Big numbers, dark theme at night, no text entry while moving, auto-start, one-button operation |
+| **RF engineer** (network planning, gateway siting, fault finding) | See live where each uplink is received, and by which gateways, and relate the point to the surroundings where it was sent — buildings, terrain, line of sight — while still there | The point on the map the moment the uplink arrives, at the place where it was sent rather than where the phone is when it arrives; live and late points told apart; the delivery delay visible (REQ-F-179…181) |
 | **Community mapper** (The Things Network) | Contribute valid data to ttnmapper.org | Correct upload format, experiment mode, no data loss offline |
 | **Private network operator** (ChirpStack v4, private TTS tenant) | Survey own network, keep data local | ChirpStack v4 support, TLS, per-profile upload opt-out, complete exports |
 | **Fixed-installation builder** (Raspberry Pi + touch display + GNSS) | Dedicated device without keyboard | Kiosk mode, config file provisioning, gpsd/serial GNSS, resilience to power/network loss |
@@ -225,12 +231,14 @@ provisioning.
 | ID | Requirement | Prio | Rationale |
 |---|---|---|---|
 | REQ-F-030 | Position sources: Android platform GNSS (GPS provider, with accuracy, altitude, speed, bearing and — where available — satellite count); on Linux/Pi gpsd (TCP JSON) and serial/USB NMEA; on all platforms a manual fixed position and a replay file for testing. Android may additionally offer the fused provider on builds with Play Services. | M | EVAL-15, REQ-P-004 |
-| REQ-F-031 | A measurement shall be geo-tagged only with a fix younger than the **freshness window** (default 10 s, configurable 5–30 s); otherwise it is stored as *no position* and neither drawn nor uploaded. | M | EVAL-17 |
+| REQ-F-031 | A measurement shall be geo-tagged only when a fix lies within the **freshness window** (default 10 s, configurable 5–30 s) of its reception time (REQ-F-179); otherwise it is stored as *no position* and neither drawn nor uploaded. | M | EVAL-17. *Changed 2026-12-20:* the window counts from the reception time, no longer from the arrival in the app |
 | REQ-F-032 | Each position shall record latitude, longitude, altitude, horizontal accuracy (m), HDOP and satellites when provided, fix time, speed and bearing when provided, and a source label (`gps`, `fused`, `network`, `gpsd`, `nmea`, `car`, `manual`, `replay`). | M | EVAL-15, ingress fields |
 | REQ-F-033 | A fresh precise fix shall never be replaced by a coarser one: sources are prioritised and a fix with worse accuracy is accepted only when the better fix has expired. | M | EVAL-15 |
 | REQ-F-034 | A **GNSS indicator** shall show fix state, accuracy, satellites (if known) and fix age, and warn when accuracy exceeds 10 m (ttnmapper.org's documented quality guideline; the ingress API itself rejects only above 15 m, REQ-F-089) or the fix is stale. | M | EVAL-16; ttnmapper.org FAQ |
 | REQ-F-035 | Speed and bearing should be stored per measurement for local analysis (not uploaded unless the ingress contract has fields for them). | S | |
 | REQ-F-036 | The system may suggest enabling *experiment* mode when altitude or speed indicate a non-standard survey (e.g. > 200 km/h, or altitude far above the surrounding terrain). | C | ttnmapper.org FAQ |
+| REQ-F-179 | **Position at the reception time:** a measurement shall be geo-tagged with the position the surveyor had at the uplink's reception time, taken from the message and interpolated between the session's fixes before and after it (REQ-F-182) — not with the position at the moment the message reaches the app. Without a usable reception time (absent, or later than the arrival by more than 2 s) the position at arrival is used and the measurement is flagged. | M | Maintainer 2026-12-20 (RF engineer, §2): delivery takes typically 0.5–3 s, which moves a point 14–83 m at 100 km/h when the position is taken at arrival, as TTN Mapper v3 does (FDS-4.3) |
+| REQ-F-182 | **Session track:** the fixes of a session (at most one per second) shall be kept with the session, so that uplinks — also those that arrive late after a gap — are geo-tagged at their reception time; the track is deleted with its session and never leaves the device. | M | REQ-F-179, ADR-0013 D6, REQ-NF-062 |
 
 ### 6.5 Measurement processing rules
 
@@ -273,6 +281,8 @@ provisioning.
 | REQ-F-069 | Satellite or terrain imagery is available only as a user-configured source whose terms the user has accepted in the UI. | S | EVAL-19 |
 | REQ-F-168 | **Gateway markers** shall be compact symbols that cover as little of the map as possible — no network logos — and shall never hide measurement points or the own position; gateways at almost the same place shall stay recognisable one by one (spread apart, or grouped with a count). | M | EVAL-37; maintainer 2026-12-20 |
 | REQ-F-169 | Gateway markers shall be distinct and functional: a marker shows whether its gateway received the latest uplink or only earlier ones of the session, shows the gateway id beside it at zoom levels where the labels do not overlap, and opens the gateway's details when tapped (REQ-F-063). | M | EVAL-37; maintainer 2026-12-20 |
+| REQ-F-180 | **Live view:** every uplink shall appear on the map as soon as it arrives (REQ-NF-002), at the place where it was sent (REQ-F-179), so that the surveyor — the RF engineer above all (§2) — can relate the point to the surroundings while still there. Until a fix later than the reception time has arrived, the point is drawn at the position projected from the last fix and moved to its final position within 2 s; storage and upload use only the final position. The newest point stands out until the next one arrives. | M | Maintainer 2026-12-20 (use case kept) |
+| REQ-F-181 | **Late points:** an uplink that arrives more than the *live threshold* (default 10 s, configurable 5–60 s) after its reception time — for example one caught up after a connection gap — shall be drawn so that it is told apart from live points, and the last-packet indicator shall show the delivery delay. | M | Maintainer 2026-12-20; ADR-0013 D3, D6 |
 
 ### 6.8 Statistics and indicators
 
@@ -408,7 +418,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | ID | Requirement | Prio |
 |---|---|---|
 | REQ-NF-001 | Cold start to interactive map: ≤ 3 s on a 2022-class mid-range phone, ≤ 8 s on Raspberry Pi 4. | M |
-| REQ-NF-002 | Latency from MQTT receipt to the point being visible: ≤ 500 ms (p95) on phone, ≤ 1 s on Pi 4. | M |
+| REQ-NF-002 | Latency from the arrival of an uplink in the app, from any source, to its point being visible — provisional points included (REQ-F-180): ≤ 500 ms (p95) on phone, ≤ 1 s on Pi 4. *Changed 2026-12-20:* was "from MQTT receipt". | M |
 | REQ-NF-003 | Map interaction: ≥ 30 fps on phone, ≥ 15 fps on Pi 4 at 800×480, with 20 000 points, 20 000 lines and 200 gateway markers loaded. | M |
 | REQ-NF-004 | A session of 50 000 measurements shall not exhaust memory (heap ≤ 256 MB on phone); database writes are batched. | M |
 | REQ-NF-005 | Battery: a one-hour phone session, screen off, one uplink per 10 s, shall consume ≤ 8 % of a 4 500 mAh battery (target, verified in field test). | S |
@@ -497,7 +507,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 |---|---|---|
 | TGT-01 | Feature parity: every "Keep" item of the evaluation's disposition table works on Android and Linux desktop at the end of phase 2. | Test plan, parity checklist |
 | TGT-02 | Field validity: in a one-hour drive test, ≥ 99 % of the uplinks received by the app are stored, ≥ 99 % of the geo-tagged ones that pass the upload check (REQ-F-089) are uploaded within 5 min of connectivity, and they appear on ttnmapper.org within 24 h (while ttnmapper.org accepts uploads, ADR-0012). | Field test protocol (TC-F) |
-| TGT-03 | Side-by-side equivalence: on the same phone and node, Things Mapper and TTN Mapper v3 store the same measurements (± duplicates); for every measurement Things Mapper uploads, its JSON differs from v3's only in `useragent` and `userid` (each installation has its own id, REQ-C-012). Measurements that fail the upload check are withheld by Things Mapper by design (REQ-F-089, REQ-NF-007) while v3 sends them; they do not count against this target. | Comparison test |
+| TGT-03 | Side-by-side equivalence: on the same phone and node, Things Mapper and TTN Mapper v3 store the same measurements (± duplicates); for every measurement Things Mapper uploads, its JSON differs from v3's only in `useragent`, `userid` (each installation has its own id, REQ-C-012) and the position, which Things Mapper takes at the reception time (REQ-F-179): on the track, earlier by about speed × delivery delay. *Changed 2026-12-20:* the position may differ. Measurements that fail the upload check are withheld by Things Mapper by design (REQ-F-089, REQ-NF-007) while v3 sends them; they do not count against this target. | Comparison test |
 | TGT-04 | Raspberry Pi 4 + 7" display: cold start ≤ 8 s, ≥ 15 fps with 20 000 points, full session over 4 h without restart. | Bench test |
 | TGT-05 | Android Auto in the Paid edition passes the car app quality checklist on the Desktop Head Unit and on at least one real head unit. | Checklist, DHU test |
 | TGT-06 | Quality gate: core coverage ≥ 80 %, static analysis clean, zero open High-severity defects at each release. | CI, issue tracker |
@@ -582,3 +592,5 @@ follow from ADR-0012; REQ-F-174 from checking the servers of the
 community alternatives (2026-12-20); OP-15 from the maintainer's proposal
 of a proxy (ADR-0013); REQ-F-177, REQ-F-178, REQ-NF-046, REQ-NF-047 and
 OP-16 from the maintainer's decision on interface modules (ADR-0014).
+REQ-F-179…182 keep the maintainer's live-view use case of the RF engineer
+(2026-12-20).

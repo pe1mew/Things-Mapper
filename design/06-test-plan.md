@@ -27,6 +27,7 @@ Status: **Draft**
 | 0.21 | 2026-12-20 | R. Welling (with Claude) | TC-UP-21: HTTP 401 and 403 pause a target; a changed target ends the pause (REQ-F-172) |
 | 0.22 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: TC-PR-14 link with the pasted key, TC-PR-15 paste helper and devices heard, TC-PR-16 profile transfer with the key; TC-PR-08 withdrawn |
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: TC-LB-05 interfaces chosen by the build, TC-LB-06 no module names an interface module, TC-LB-07 two bindings side by side |
+| 0.24 | 2026-12-20 | R. Welling (with Claude) | Live view and position at the reception time (REQ-F-179…182): new TC-PO-10…14, TC-MA-15, TC-IS-06, TC-F-08; TC-PO-01 counts from the reception time; TC-P-02 includes provisional points; TC-F-02 lets the position differ (TGT-03); M2.4 and traceability |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -206,7 +207,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-PO-01 | Freshness window | U | REQ-F-031 | fixes at t−5, t−15 with window 10 | first attached, second → no position |
+| TC-PO-01 | Freshness window | U | REQ-F-031 | fixes at t−5, t−15 with window 10 (t = reception time) | first attached, second → no position |
 | TC-PO-02 | Coarse fix never replaces fresh precise fix | U | REQ-F-033 | gps 4 m then network 800 m 2 s later | current fix stays gps until expiry |
 | TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy gpsd vs manual | gpsd wins |
 | TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | gpsd TPV/SKY fixtures; Android `Location` with extras | all present in measurement |
@@ -215,6 +216,11 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s | `poor`, `stale` states, warning banner after 30 s |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031 | replay through gap | measurements in gap stored without position; none uploaded |
+| TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, accuracy the larger of the two fixes' — not 83 m further on |
+| TC-PO-11 | Reception time per source | U | REQ-F-179 | FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node and replay messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack, nodes and replay as FDS-4.3 |
+| TC-PO-12 | Provisional position settles | U | REQ-F-180, F-179 | an uplink arrives before any fix later than its reception time; then (a) the next fix 0.8 s later, (b) no fix for 3 s | at once a `PROJECTED` point and no outbox rows; (a) settles `INTERPOLATED`, (b) after 2 s `NEAREST`; upload check and outbox rows only after settling |
+| TC-PO-13 | Unusable or early reception time | U | REQ-F-179, F-031 | reception time 5 s later than the arrival; reception time absent; reception time 20 s before the session's first fix | first two: position at arrival, method `ARRIVAL`, flag `TIME_AT_ARRIVAL`; third: no position |
+| TC-PO-14 | Session track and late uplinks | I | REQ-F-182, F-179, F-181 | session with 10 min of fixes; kill the app with a provisional measurement; restart; deliver an uplink 5 min late; delete the session | the provisional measurement settles from the stored track first; the late uplink lies on the track at its reception time, flagged late; deleting the session removes its track; no export contains the track |
 
 ### 6.5 Rules (TC-RU)
 
@@ -263,6 +269,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17 | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
 | TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
+| TC-MA-15 | Live and late points | U/S | REQ-F-180, F-181 | golden scene with a newest live point, a provisional point and late points; then a settle and a catch-up of 50 late points | the newest point has the ring; the provisional point moves to its settled place; late points have a dashed outline and no ring; the catch-up does not move the map |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -273,6 +280,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-IS-03 | Session statistics | U | REQ-F-071 | REC-SESSION | packets, gateways, distance (± 1 %), histogram, per-gateway table |
 | TC-IS-04 | Distance ignores jumps | U | FDS-9.2 | inject 5 km jump in 1 s | excluded |
 | TC-IS-05 | Drive view readability | X | REQ-F-072, NF-030 | view at 1 m in daylight and at night | numerals ≥ 56 sp, contrast ok |
+| TC-IS-06 | Delivery delay in the last-packet chip | U | REQ-F-181 | reducer with delays of 1 s and 45 s, live threshold 10 s | the detail shows the delay; the second gives `late 45 s` in the warn colour |
 
 ### 6.9 Upload (TC-UP)
 
@@ -378,7 +386,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame | median ≤ 3 s (phone), ≤ 8 s (Pi 4) |
-| TC-P-02 | Message-to-point latency | I/S | REQ-NF-002 | replay with timestamps; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
+| TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
 | TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 |
 | TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map | heap ≤ 256 MB, no OOM |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
@@ -388,12 +396,13 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
-| TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent` and `userid` |
+| TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent`, `userid` and the position, which lies earlier on the track by about speed × delivery delay (REQ-F-179, TGT-03) |
 | TC-F-03 | Pi in car, gpsd, LTE hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
 | TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works |
 | TC-F-07 | Walk test | F | REQ-F-030 | 30 min | plausible positions; accuracy recorded |
+| TC-F-08 | Live view at speed | F | REQ-F-179, F-180, NF-002 | drive at 80–100 km/h past marked landmarks, the node sending every 10 s, over direct MQTT (and the proxy once built); log arrival, reception time and fixes | points appear ≤ 1 s after arrival; each lies on the driven track at its reception time within the GNSS accuracy, not about speed × delay further on; median and p95 delivery delay per path recorded |
 
 ### 6.19 Compliance and accessibility (TC-CX)
 
@@ -514,10 +523,14 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-176 | TC-PR-15 |
 | REQ-F-010…015 | TC-SE-01…09 |
 | REQ-F-020…028 | TC-IN-01…16 |
-| REQ-F-030…036 | TC-PO-01…09, TC-F-07 |
+| REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-F-07 |
+| REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
+| REQ-F-182 | TC-PO-14 |
 | REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
 | REQ-F-050…056 | TC-ST-01…11 |
 | REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-N-06 |
+| REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
+| REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
 | REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
@@ -533,7 +546,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-172 | TC-UP-17, TC-UP-20, TC-UP-21 |
 | REQ-F-173 | TC-UP-18 |
 | REQ-F-174 | TC-UP-20 |
-| REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
+| REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05, TC-F-08 |
 | REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |
 | REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-DS-01, 02, 04, 06 |
@@ -578,7 +591,7 @@ and coverage.
 | M2.1 Foundation | all U/I tests of TC-IN, TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
 | M2.3 Android MVP | TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
-| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
+| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |

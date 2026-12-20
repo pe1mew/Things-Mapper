@@ -4,8 +4,10 @@ Status: **Proposed** (maintainer's proposal and scope choices — self-hosted
 only, uplinks only, ChirpStack and The Things Stack, its own repository —
 2026-12-20; revised the same day: delivery through the proxy's own MQTT
 server instead of Server-Sent Events, after the maintainer asked to
-consider any MQTT broker; awaits the maintainer's decision; OP-15) · Date:
-2026-12-20
+consider any MQTT broker; revised again: delivery over HTTPS, MQTT
+optional, because the proxy shall be simple and self-contained; the ways
+to deliver weighed for the live view (REQ-F-180); awaits the maintainer's
+decision; OP-15) · Date: 2026-12-20
 
 ## Context
 
@@ -40,7 +42,11 @@ next to the app's `/android/v4`.
 The maintainer then asked to consider letting the proxy send the data to
 any MQTT broker, because the app already speaks MQTT and would stay
 simpler — and noted that a broker as an extra component may complicate
-the implementation.
+the implementation. After the built-in MQTT server was proposed, the
+maintainer decided that MQTT to the app shall be optional and the proxy
+simple and self-contained, preferred HTTPS that the app uses actively, and
+asked for the pros and cons of both approaches (§ *HTTPS and MQTT
+compared*).
 
 ## Findings
 
@@ -69,11 +75,17 @@ branches, read 2026-12-20).
 
 - Linking a ChirpStack device as simply as a The Things Stack device, with
   nothing typed by hand and no gRPC in the app.
-- The app reuses what it already has — its MQTT link, its parsers and the
-  profile code of REQ-F-006 — rather than a second transport (maintainer,
-  2026-12-20).
-- No extra component beside the proxy for the operator to install, secure
-  and keep running (maintainer, 2026-12-20).
+- **The proxy is simple and self-contained** (maintainer, 2026-12-20): one
+  process with one port, one protocol and one store, and no other component
+  for the operator to install, secure and keep running.
+- MQTT to the app is optional (maintainer, 2026-12-20): the proxy works
+  fully without it.
+- **The live view** (REQ-F-180, the RF engineer's use case): an uplink
+  reaches the app one network trip after it reaches the proxy. The delay
+  no longer moves the point — the app places it at its reception time
+  (REQ-F-179) — but it decides when the point appears.
+- The app reuses what it already has where it can — its HTTP client, its
+  parsers and the profile code of REQ-F-006.
 - The network's operator decides which devices a mapper may see.
 - The project runs no service: no hosting costs (doc 08 has none besides
   GitHub Pages), no responsibility for other people's device data
@@ -90,10 +102,54 @@ branches, read 2026-12-20).
 |---|---|
 | P1 Direct MQTT only, with paste helpers | Works today (REQ-F-003, REQ-F-176); needs broker credentials from the operator; no buffer. |
 | P2 ChirpStack API in the app | Application names, device lists and, where configured, client certificates; needs gRPC-web and protobuf in the app, a key that may change the application, and certificate renewal. |
-| P3 Self-hosted proxy, delivery over HTTPS (Server-Sent Events) | One small server per network, run by its operator; the network server posts to it, the app fetches from it; works for every network server that can post; buffers uplinks while the phone is offline. One component, but the app needs a second transport (an SSE client), its own pairing protocol and a catch-up cursor next to MQTT. A second product to build and maintain. |
-| P5 Self-hosted proxy that publishes to any MQTT broker | As P3 on the inbound side. The app reuses its MQTT link and parsers; the operator picks the broker or keeps the one already running; the broker queues uplinks for a persistent session (Mosquitto: 1000 per client by default). But the broker is an extra component to install, secure and keep running, a user and access rules per mapper must be set in each kind of broker (Mosquitto's dynamic security can be driven over MQTT, others differ), and a broker outage stops delivery. |
-| **P6 Self-hosted proxy with a built-in MQTT server** | As P5 for the app — MQTT, the existing parsers, the profile code — without the extra component: the proxy embeds a broker library and is itself the MQTT server, as The Things Stack is. It creates the mappers' credentials, lets each see only its devices and queues for persistent sessions. Cost: the proxy carries a broker library and its settings (TLS, limits). **Proposed.** |
+| **P3 Self-hosted proxy, delivery over HTTPS** | One small server per network, run by its operator; the network server posts to it, the app asks it for uplinks; works for every network server that can post; keeps uplinks while the phone is offline. One port, one protocol and one store for both sides; the app adds a request loop on its existing HTTP client and a cursor. A second product to build and maintain. **Proposed**, with long polling (D5). |
+| P5 Self-hosted proxy that publishes to any MQTT broker | As P3 on the inbound side. The app reuses its MQTT link and parsers; the operator picks the broker or keeps the one already running; the broker queues uplinks for a persistent session (Mosquitto: 1000 per client by default). But the broker is an extra component to install, secure and keep running, a user and access rules per mapper must be set in each kind of broker (Mosquitto's dynamic security can be driven over MQTT, others differ), and a broker outage stops delivery. For ChirpStack the broker beside it already carries the same uplinks and for The Things Stack its own MQTT server does, so this adds little over direct MQTT (P1). Not self-contained. |
+| P6 Self-hosted proxy with a built-in MQTT server | As P5 for the app — MQTT, the existing parsers, the profile code — without the extra component: the proxy embeds a broker library and is itself the MQTT server, as The Things Stack is. It creates the mappers' credentials, lets each see only its devices and queues for persistent sessions. Cost: the proxy carries a broker library and its settings (TLS, limits) — a second server inside the proxy. **Optional, later** (D5, open question 5). |
 | P4 A proxy run by the project for everyone | Hosting costs, operation, availability expectations and responsibility for other people's device data — the burden that is ending TTN Mapper. Rejected. |
+
+## HTTPS and MQTT compared
+
+The proxy passes the same JSON either way; only the way to the app differs.
+A server cannot start a connection to a phone, so with HTTPS the app asks
+and the proxy answers.
+
+| Aspect | HTTPS, the app asks (long polling) | MQTT, the proxy's built-in server (P6) |
+|---|---|---|
+| Proxy | One server, one port (443) and one TLS certificate for network servers and mappers; one store with one retention rule; an access check per request | A second server inside the proxy: a broker library, a second port (8883) and TLS set-up, hooks for authentication and topic access, session persistence and queue limits next to the store |
+| App | A new link for the proxy sources: a request loop on the existing HTTP client (`net`), a cursor per binding, the backoff of the link state machine | Reuses `MqttLink`, but needs a stable client id per binding, a persistent session, QoS 1 and dedupe of redelivered messages (today: a random client id, clean session, QoS 0, TDS-6.1) |
+| Operator | Opens port 443 only | Opens port 8883 as well; a second protocol to secure |
+| Catch-up after a gap | Exact: the app asks from its cursor, as far as the retention reaches | The broker's queue per session; lost when the client id or session changes or the queue limit is hit; a message may arrive twice |
+| Live delay | An uplink answers the held request at once | Immediate |
+| Data while idle | A request and an empty answer every 30 s, under 1 kB together: roughly 100 kB per idle hour | A ping every 30 s: a few kB per hour |
+| Networks | Port 443 passes almost everywhere, also on public Wi-Fi | Port 8883 is blocked on some networks; WebSocket on 443 would add another transport |
+| iOS | Works with the HTTP client the iOS build already has (TDS-3.3) | Waits for MQTT on iOS (WP-4.1) |
+| Tests | A stub HTTP server, on every target | An embedded broker or the Mosquitto container |
+| Other tools | Anything that can make an HTTP request (curl, scripts) | MQTT tools (Node-RED, Home Assistant, MQTT Explorer) subscribe directly |
+
+Ways to deliver over HTTPS:
+
+| Variant | Assessment |
+|---|---|
+| Polling (`GET` every N seconds) | Simplest; a delay of up to N seconds and a request every N seconds while nothing happens. |
+| **Long polling** | The proxy holds the request until an uplink arrives or the wait ends (30 s, below the 60 s read timeout common in reverse proxies); near real-time with plain requests and answers. **Proposed.** |
+| Server-Sent Events | One open stream; real-time, but the app needs a stream client and reverse proxies may buffer streams. |
+| WebSocket | One open, two-way connection on port 443; as fast as Server-Sent Events, but more protocol (upgrade, ping and pong) than uplinks need. Worth it only if downlinks come (D7). |
+| HTTP/2 or HTTP/3 streams (gRPC server streaming, WebTransport) | As fast, but gRPC and protobuf with HTTP/2 end to end, or a young protocol. Rejected. |
+| HTTP/2 server push | Not a message channel: it sends files along with an answer, and browsers dropped it. Not usable. |
+| Push services (Firebase Cloud Messaging, Apple Push Notification service, UnifiedPush) | The only way for a server to start the contact with a phone; needs a push server and accounts (Google, Apple) or a distributor app (UnifiedPush); delivery is throttled and not guaranteed; meant to wake a sleeping app, which a running session is not. Not self-contained, not in the FOSS build. Rejected. |
+| The proxy calls the phone | Impossible: a phone behind its carrier's address translation cannot be reached. |
+
+How fast. Every way that keeps a connection open — long polling,
+Server-Sent Events, WebSocket, and MQTT in each form (the built-in server
+of P6, an external broker as in P5, MQTT over WebSocket on port 443) —
+delivers an uplink one network trip after it reaches the proxy; long
+polling adds at most one round trip when an uplink arrives just after an
+answer. The larger delays lie elsewhere and hit every way alike, direct
+MQTT included: the network server's wait for copies from other gateways
+and the phone's mobile radio waking from idle (up to about 1.3 s, at most
+2.56 s on LTE; general LTE behaviour, not measured here). Since the app
+places each uplink at its reception time (REQ-F-179), these delays decide
+when a point appears, not where (FDS-4.3).
 
 ## Proposed decision
 
@@ -104,8 +160,8 @@ branches, read 2026-12-20).
   device id (`end_device_ids.device_id`, The Things Stack) or EUI
   (`deviceInfo.devEui`, ChirpStack) to decide who may see an uplink, and
   passes the JSON on unchanged — so it needs none of the libraries in
-  `lib/`. It is one component: it is also the MQTT server the app
-  connects to (D5).
+  `lib/`. It is one component: one process with one HTTPS port for the
+  network servers and the app (D2, D5) and one store.
 - **D2 — Inbound: the network servers' own integrations, on TTN Mapper's
   paths,** so that an operator who knows TTN Mapper's integrations sets up
   the same one with another host:
@@ -117,36 +173,41 @@ branches, read 2026-12-20).
     in constant time); other events are answered `200` and dropped.
 - **D3 — Keep only what mappers need.** The proxy keeps the uplinks of
   devices that are assigned to at least one mapper and drops all others on
-  arrival; it holds them only in the queues of mappers that are offline
-  (D5), at most 24 hours by default (configurable, at most 7 days), and
-  nothing else. It never receives the phone's position.
+  arrival; it keeps them at most 24 hours by default (configurable, at
+  most 7 days) so that a mapper can catch up after a gap (D5), and nothing
+  else. It never receives the phone's position.
 - **D4 — Pairing like the maintainer's Balena gateways.** The operator adds
   a mapper with the proxy's command line (`thingsmapper-proxy mapper add`):
-  a name and the devices it may see. The proxy creates the mapper's MQTT
-  user name and password (stored hashed) and prints a QR code with a
-  Things Mapper profile in the format of REQ-F-006, password included: the
-  proxy's host and port, the user name, the devices and the type
-  `tts_v3_proxy` or `chirpstack_v4_proxy`. The app imports it like any
-  profile; the password goes to secure storage (REQ-NF-021). `mapper
-  remove` deletes the credentials and ends the session. No web admin in the
-  first version.
-- **D5 — Outbound to the app: the proxy's own MQTT server (P6).** The
-  proxy embeds an MQTT broker library (for example Moquette or HiveMQ
-  Community Edition on the JVM, Mochi MQTT in Go) and listens with TLS on
-  port 8883. It publishes each kept uplink unchanged — the network
-  server's JSON — at QoS 1 on `v1/tts/{application}/{device}/up` or
-  `v1/chirpstack/{applicationId}/{devEui}/up`; a mapper may subscribe only
-  to the topics of its devices and may not publish. The app connects with
-  a persistent session (*clean session* off) and QoS 1, so uplinks that
-  arrive while the phone is offline wait in the proxy and come in on
-  reconnect (MQTT 3.1.1 §3.1.2.4); the app parses them with the adapters it
-  already has. Publishing to an external broker (P5) is not in the first
-  version (open question 5).
-- **D6 — Late uplinks get their position from the track.** An uplink that
-  reaches the app after a gap is placed with the GNSS track the app
-  recorded at the uplink's receive time, under the fix-age and accuracy
-  rules of FDS-4; without a fitting fix it is stored without position, as
-  today.
+  a name and the devices it may see. The proxy creates a mapper token
+  (stored hashed) and prints a QR code with a Things Mapper profile in the
+  format of REQ-F-006, token included: the proxy's address, the devices and
+  the type `tts_v3_proxy` or `chirpstack_v4_proxy`. The app imports it like
+  any profile; the token goes to secure storage (REQ-NF-021). `mapper
+  remove` revokes the token. No web admin in the first version.
+- **D5 — Outbound to the app: HTTPS; MQTT optional.**
+  - *HTTPS, always (P3, long polling).* The app asks
+    `GET /v1/uplinks?after={cursor}&wait=30` with its mapper token as
+    bearer token. The proxy answers at once with the uplinks newer than the
+    cursor, oldest first and in pages, or holds the request until one
+    arrives or the wait ends. Each item carries the network server's JSON
+    unchanged, its source (`tts_v3`, `chirpstack_v4`) and its id; the answer
+    names the next cursor. After a gap the app asks with its last cursor and
+    receives what it missed, as far as the retention reaches (D3). Same port
+    and certificate as the inbound side (D2); the app uses its existing HTTP
+    client.
+  - *MQTT, optional — not in the first version.* A separable part of the
+    proxy, off by default; the proxy builds and runs without it. If it is
+    added, the built-in server of P6 keeps the proxy self-contained: the
+    mapper token is the MQTT password, topics
+    `v1/tts/{application}/{device}/up` and
+    `v1/chirpstack/{applicationId}/{devEui}/up`, persistent sessions with
+    QoS 1. Whether and how is open question 5.
+- **D6 — Every uplink gets its position from the track.** The app places
+  every uplink, live or caught up after a gap, at its reception time on the
+  GNSS track it keeps for the session (REQ-F-179, REQ-F-182, FDS-4.3), under
+  the fix-age and accuracy rules of FDS-4; without a fitting fix it is
+  stored without position. Late uplinks are drawn as such (REQ-F-181), so
+  the live view stays live (REQ-F-180).
 - **D7 — Uplinks only.** The first version passes no downlinks: they stay
   out of scope (02 §4.2) until there is a concrete mapping use, and the
   proxy needs no write access to the network server.
@@ -157,12 +218,12 @@ branches, read 2026-12-20).
   a repository of its own (proposed name `Things-Mapper-proxy`), with its
   own design documents, releases, issues and security policy; its users
   are network operators, not mappers. That repository owns the contract
-  between proxy and app — the profile code, the topics and their payload,
-  authentication and session rules — versioned in the topic root
-  (`v1/…`). Things-Mapper pins a
-  released version of that contract in a consumer document (doc 10), as
-  doc 09 does for ttnmapper.org, and the app says which contract versions
-  it supports. The rules of this repository carry over: GPL-3.0-only
+  between proxy and app — the profile code, the HTTPS endpoint and its
+  payload, authentication, the cursor and retention rules, and the MQTT
+  topics if D5's option is built — versioned in the path (`/v1/…`).
+  Things-Mapper pins a released version of that contract in a consumer
+  document (doc 10), as doc 09 does for ttnmapper.org, and the app says
+  which contract versions it supports. The rules of this repository carry over: GPL-3.0-only
   unless the maintainer decides otherwise (open question 4), clean
   implementation (REQ-C-009), resource economy (REQ-NF-007).
 
@@ -175,46 +236,52 @@ If accepted:
 - 02: §4.2 changes (a self-hosted proxy, in its own repository, is the one
   server-side component; downlinks stay out); new requirements for the
   *proxy* profile, pairing and the catch-up; OP-15 closed.
-- 03: a *proxy* profile in FDS-1, the catch-up and the positioning of late
-  uplinks in FDS-4/FDS-5.
+- 03: a *proxy* profile in FDS-1 and the catch-up; late uplinks are already
+  placed at their reception time (FDS-4.3, FDS-4.5).
 - 04: importing the proxy's profile code (REQ-F-006); the proxy profile in
   SCR-07/08.
-- 05: `source-tts-proxy` and `source-chirpstack-proxy` (ADR-0014) reuse
-  `MqttLink` and the format libraries; TDS-6.1 adds a persistent session
-  with QoS 1 for them; no `proxy-client` building block and no SSE client
-  are needed.
-- 06: tests of the app against a stub proxy (an embedded broker that
-  publishes fixtures); the catch-up after a gap; revoked credentials.
+- 05: `source-tts-proxy` and `source-chirpstack-proxy` (ADR-0014) share the
+  building block `proxy-client` — the long-polling loop on the `net` HTTP
+  client, the cursor per binding, the backoff of the link state machine —
+  and use the format libraries.
+- 06: tests of the app against a stub proxy (a test HTTP server serving
+  fixtures); the catch-up after a gap; a revoked token.
 - 07: app-side work packages in phase 3 or later; doc 08 unchanged for the
   project (each operator pays for its own host).
 - 09 stays the contract with ttnmapper.org; a new doc 10 pins the proxy
   contract.
 - Security, in the proxy repository: the proxy is reachable from the
   internet. TLS with its own certificate; secrets only in its
-  configuration; mapper passwords hashed; each mapper reads only its
-  devices' topics; rate limits on both sides.
+  configuration; mapper tokens hashed; each mapper receives only its
+  devices' uplinks; rate limits on both sides.
 - Personal data: the operator who runs a proxy is responsible for the
   uplinks it keeps; the proxy keeps no phone positions and no data of
   devices that no mapper uses.
 
 ## Open questions
 
-1. MQTT over WebSocket on port 443 as well, for networks that block port
-   8883 (D5)? The app's `MqttLink` would then need the WebSocket transport.
-2. Queue limit per offline mapper: 24 hours enough for a day of mapping
-   without mobile data, and a cap on the number of messages (D3)?
+1. Long polling or Server-Sent Events for HTTPS delivery (D5)? Long
+   polling is proposed: plain requests and answers, nothing streamed
+   through reverse proxies. With positions taken at the reception time
+   (REQ-F-179), the difference — at most one round trip, and rarely —
+   moves no point; it only delays its appearance.
+2. Retention: 24 hours enough for a day of mapping without mobile data, and
+   a cap on the number of uplinks per mapper (D3)?
 3. Protobuf for the ChirpStack HTTP integration from the start (D2)?
 4. Licence of the proxy repository: GPL-3.0-only like the app, or
    AGPL-3.0-only, which obliges an operator who runs a changed proxy to
    offer its source to its users (D9)?
-5. Should the proxy later also publish to an external broker that an
-   operator already runs (P5), as an optional output next to its own
-   server?
+5. MQTT to the app (D5): add it later at all, and if so as the built-in
+   server (P6: self-contained, but a second server inside the proxy) or by
+   publishing to an external broker (P5: a simpler proxy, but not
+   self-contained, and for ChirpStack little more than direct MQTT)? With
+   MQTT, would WebSocket on port 443 be needed for networks that block
+   8883?
 
 ## Links
 
-[02 Requirements §4.2, REQ-F-002, REQ-F-003, REQ-F-176, OP-15](../02-requirements.md),
-[03 FDS §3.2, FDS-1, FDS-4](../03-fds.md),
+[02 Requirements §4.2, REQ-F-002, REQ-F-003, REQ-F-176, REQ-F-179…182, OP-15](../02-requirements.md),
+[03 FDS §3.2, FDS-1, FDS-4, FDS-8.6](../03-fds.md),
 [09 Interface contract §10](../09-ttnmapper-v4-contract.md),
 [ADR-0009](ADR-0009-shared-libraries.md),
 [ADR-0011](ADR-0011-linking-without-typed-key.md),
