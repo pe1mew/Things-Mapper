@@ -16,6 +16,7 @@ Status: **Draft**
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Third principle *send only what serves a purpose* (REQ-NF-007); FDS-10.4/10.5 and FDS-12.2: custom-endpoint override of the upload check, default off, with a brief warning |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override completed: FDS-10.1 and the FDS-10.5 list name it, §5.3 shows its transitions, switching it off withholds queued failing items, the provisioning file may set it (§3.7 `[upload.custom]`); principle 3; FDS-10.5 realises REQ-NF-007 |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): FDS-1.1 secret fields (REQ-F-170/171), FDS-1.2 check of the API key's form; FDS-2.1 the start continues after the permission flow; FDS-2.3 notification posted only on change; FDS-7.1 file names without colons; FDS-8.1 compact gateway markers below the points (REQ-F-168/169); FDS-8.4 first fix zooms in |
+| 0.13 | 2026-12-20 | R. Welling (with Claude) | §3.4: the upload contract is pinned to `ttnmapper-services` `27fd73d` (doc 09 rev 0.4) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -288,7 +289,8 @@ The endpoint has no published specification. The full contract — server
 types, accepted values, the server's validation rules and messages,
 responses, the network-id rules and the client obligations — is written down
 in [09 Interface contract](09-ttnmapper-v4-contract.md), reconstructed from
-the ingress API at commit `4e93ff6` and from TTN Mapper v3. This table maps
+the ingress API at the commit pinned there (§11: `ttnmapper-services`
+`27fd73d`, imported from ingress-api `4e93ff6`) and from TTN Mapper v3. This table maps
 the domain model onto it. Members marked *integer* must be JSON integers:
 the server rejects the whole request when such a member holds a fraction or
 is out of range.

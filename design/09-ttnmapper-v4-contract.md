@@ -8,6 +8,7 @@ TTN Mapper maintainer (OP-1)
 | 0.1 | 2026-12-19 | R. Welling (with Claude) | First version, reconstructed from ingress-api `4e93ff6` and ttnmapper-android-v3 `be325ba` |
 | 0.2 | 2026-12-20 | R. Welling (with Claude) | Things Mapper checks §6 on the device and withholds failing measurements (obligation 9, FDS-10.5) |
 | 0.3 | 2026-12-20 | R. Welling (with Claude) | §1: the ingress API moved to `ttnmapper-services` (`ingress-api` archived); the endpoint answered `404` on 2026-12-20 (EVAL-33, OP-1) |
+| 0.4 | 2026-12-20 | R. Welling (with Claude) | Re-pinned to `ttnmapper-services` `27fd73d` after comparing it with ingress-api `4e93ff6`: `/android/v4` unchanged for what Things Mapper sends; §4 the legacy members `network_type` and `network_address` are parsed again, §5 new reception member `name`; §11 TC-UP-15 keeps building the MIT-licensed `ingress-api`; §13 two questions added |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -27,17 +28,21 @@ both sides of the interface:
 
 | Side | Source | Version | Files |
 |---|---|---|---|
-| Server | [ttnmapper/ingress-api](https://github.com/ttnmapper/ingress-api) (MIT) | commit `4e93ff6` (2024-01-31); `android.go` last changed 2022-01-07 | `android.go` (`PostAndroidV4`), `types/ttnmapper_message.go` (`TtnMapperUplinkMessage`, `TtnMapperGateway`), `utils/data_validator.go` (`CheckData`, `SanitizeData`, `SanitizeFrequency`), `routes.go`, `main.go` |
+| Server | [ttnmapper/ttnmapper-services](https://github.com/ttnmapper/ttnmapper-services), directory `internal/ingressapi`, imported from the archived [ttnmapper/ingress-api](https://github.com/ttnmapper/ingress-api) at `4e93ff6` (MIT; the notice is kept in `LICENSES/ingress-api.txt`; the repository as a whole states no licence) | commit `27fd73d` (2026-11-08); compared with ingress-api `4e93ff6` (2024-01-31) on 2026-12-20 | `internal/ingressapi/android.go` (`PostAndroidV4`), `pkg/types/ttnmapper_message.go` (`TtnMapperUplinkMessage`, `TtnMapperGateway`; aliased in `internal/ingressapi/types`), `internal/ingressapi/utils/data_validator.go` (`CheckData`, `SanitizeData`, `SanitizeFrequency`), `pkg/utils/utils.go` (`IsZeroOfUnderlyingType`), `internal/ingressapi/routes.go`, `internal/ingressapi/main.go` |
 | Client | ttnmapper-android-v3 (submodule) | commit `be325ba` (2024-10-25) | `model/TtnMapperUplinkMessage.kt`, `model/TtnMapperGateway.kt`, `aggregates/NetworkAggregate.kt` (`postPacket`), `aggregates/AppAggregate.kt` (`processMessage`) |
 
-**Status of the sources (2026-12-20).** `ttnmapper/ingress-api` is archived.
-The ingress API now lives in
-[ttnmapper/ttnmapper-services](https://github.com/ttnmapper/ttnmapper-services)
-under `internal/ingressapi` (commit `27fd73d`, 2026-11-08); its `routes.go`
-and `android.go` still register `POST /android/v2`, `/v3` and `/v4`.
-Whether the handler and the validation rules are unchanged has not been
-compared yet — that is the next check of §11, after which this document
-pins the new source. On the same day `integrations.ttnmapper.org` answered
+**Status of the sources (2026-12-20).** `ttnmapper/ingress-api` is archived
+(last push 2024-01-31). Its code lives on in `ttnmapper/ttnmapper-services`,
+whose README records the import from `4e93ff6`; since revision 0.4 this
+document is pinned to `ttnmapper-services`. The comparison with `4e93ff6`
+found the routes, the `/android/v4` handler, the validation rules, the
+clean-up, the frequency normalisation and the queueing unchanged apart from
+package paths and shared helpers, and two changes in the message types: the
+legacy members `network_type` and `network_address` are parsed again (§4),
+and a reception has a new member `name` (§5). Neither changes how the server
+handles what Things Mapper — or the original app — sends. The service
+documentation (`docs/ingress-api.md`) still describes `/android/v2` and
+`/android/v3` only. On the same day `integrations.ttnmapper.org` answered
 `404` to every request, the uploads of the original app included
 ([01 Evaluation](01-evaluation.md) EVAL-33); the question is with the TTN
 Mapper maintainer (OP-1).
@@ -146,8 +151,12 @@ values are accepted (§3 step 2). Column *TM* states what Things Mapper sends:
 | `useragent` | string | `string` | `ThingsMapper/<version> (<platform>; <os>)` | R | Format subject to OP-1. The original sent `Android<release> App<versionCode>:<versionName>` |
 
 Things Mapper does not send speed, bearing, position age or local flags;
-the contract has no members for them. The server type has two disabled
-members (`network_type`, `network_address`); `network_id` replaces them.
+the contract has no members for them. The server type also has the legacy
+members `network_type` and `network_address` — disabled in `ingress-api`
+`4e93ff6`, optional strings again since `ttnmapper-services`. The
+`/android/v4` handler does not read them, and Things Mapper does not send
+them: `network_id` replaces them. Because they are typed now, a value
+other than a string in either would fail the whole request (§3 step 2).
 
 ## 5. Gateway object (one reception)
 
@@ -172,6 +181,7 @@ members (`network_type`, `network_address`); `network_id` replaces them.
 | `location_accuracy` | integer | `int32` | metres | K | **Must be an integer** — Things Mapper rounds |
 | `location_source` | string | `string` | `gps`, `config`, `registry`, `ip_geolocation`, `unknown`, … as delivered | K | |
 | `description` | string | `string` | gateway description | K | |
+| `name` | string | `string` | gateway name | — | Known to the server since `ttnmapper-services`; not sent, like in the original app |
 | `attributes` | object | `map[string]interface{}` | free-form | — | Known to the server; not sent |
 
 The server does not validate receptions.
@@ -281,13 +291,21 @@ maintainer confirms this, Things Mapper omits `network_id` for ChirpStack
 
 ## 11. Versioning and change control
 
-- **Pinned server version:** ingress-api `4e93ff6` (2024-01-31). Checks
+- **Pinned server version:** `ttnmapper-services` `27fd73d` (2026-11-08),
+  directory `internal/ingressapi`. Until revision 0.3 this document was
+  pinned to ingress-api `4e93ff6` (2024-01-31), from which that code was
+  imported; the comparison of 2026-12-20 is summarised in §1. Checks
   against a newer commit are recorded in the revision table.
 - **Contract changes** only in agreement with the TTN Mapper maintainer
   (REQ-C-002, OP-1); this document is offered to the maintainer for review.
 - **Tests:** golden payloads (TC-UP-01), equality with TTN Mapper v3 payloads
-  (TC-UP-02) and a conformance test against the ingress API itself at the
-  pinned commit (TC-UP-15).
+  (TC-UP-02) and a conformance test against the ingress API itself
+  (TC-UP-15). The conformance test builds the archived, MIT-licensed
+  `ingress-api` at `4e93ff6`, because `ttnmapper-services` states no licence
+  for the repository as a whole. That stays valid while the server at the
+  pinned commit handles what Things Mapper sends in the same way, as §1
+  records for `27fd73d`; when a later check finds a difference, TC-UP-15
+  follows the pinned commit once its licence allows it.
 - **Risk:** the contract exists only as code and can change without notice
   (TDS-R-5).
 
@@ -352,10 +370,16 @@ Responses:
 
 Sent with the message of OP-1:
 
-1. Is there a specification of `/android/v4`, or is the ingress-api code the
-   reference? Is this document a correct description?
+1. Is there a specification of `/android/v4`, or is the ingress API code
+   (now in `ttnmapper-services`) the reference? Is this document a correct
+   description?
 2. Network id for ChirpStack v4 (§10, OP-2).
 3. User-Agent format (§4, OP-1).
 4. Rate limits or size limits in front of the server (§2, §8).
 5. Is `success:true` followed by further filtering that clients should know
    about, for example per `userid`?
+6. Where is `/android/v4` served now? `integrations.ttnmapper.org` answered
+   `404` on 2026-12-20 (EVAL-33).
+7. Under which licence is `ttnmapper-services` published? Only the MIT
+   notice of the imported `ingress-api` code is in the repository (§11,
+   TC-UP-15).

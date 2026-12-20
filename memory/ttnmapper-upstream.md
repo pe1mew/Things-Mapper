@@ -30,8 +30,8 @@ and FDS §3.8.
 
 `POST https://integrations.ttnmapper.org/android/v4/` has no published
 specification. Doc 09 reconstructs it from the ingress API and pins both
-sources: ingress-api commit `4e93ff6` and the original app at commit
-`be325ba`.
+sources: `ttnmapper-services` commit `27fd73d` (before 2026-12-20:
+ingress-api `4e93ff6`) and the original app at commit `be325ba`.
 
 - **Type mismatches fail the whole request.** The server is written in Go,
   so a fraction in an integer member, or invalid base64, rejects the
@@ -48,7 +48,12 @@ sources: ingress-api commit `4e93ff6` and the original app at commit
 - **The server code moved (seen 2026-12-20).** `ttnmapper/ingress-api` is
   archived; the ingress API now lives in `ttnmapper/ttnmapper-services`
   (`internal/ingressapi`, commit `27fd73d`, 2026-11-08) with the same
-  `/android` routes. Compare the handler before re-pinning doc 09.
+  `/android` routes; its README records the import from `4e93ff6`. Doc 09
+  is re-pinned to it: the `/android/v4` handler and rules are unchanged;
+  only the types gained `network_type`/`network_address` and a reception
+  `name`. The repository states no licence as a whole (only the MIT notice
+  of the imported code), so TC-UP-15 still builds the archived
+  `ingress-api`.
 - **The endpoint answered `404` on 2026-12-20** — to the original app's
   uploads and to a `GET` on every path, `/metrics` included, which the code
   serves (EVAL-33). Cause unknown; asked under OP-1. Check the endpoint

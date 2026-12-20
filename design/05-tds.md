@@ -21,6 +21,7 @@ Status: **Draft**
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | `outbox.check_result` keeps the upload-check verdict (no longer in `last_error`); switching the override off withholds queued custom rows; provisioning key `send_failing_check` (TDS-5.1, TDS-5.2, TDS-13) |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | TDS-5.4: a refused secret file of the provisioned custom endpoint leaves the endpoint off; ttnmapper.org uploads are not affected |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): `MarkerLayer` draws compact gateway symbols below the points, spreads or groups overlapping gateways (REQ-F-168/169); TDS-8 `SecretField` (REQ-F-170/171); traceability |
+| 0.18 | 2026-12-20 | R. Welling (with Claude) | TDS-4.5 upload check and TDS-R-5 refer to the server commit pinned in doc 09 §11, now `ttnmapper-services` `27fd73d` |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -314,7 +315,7 @@ Pure functions with exhaustive tests: `Level`, `LevelClass`,
 the upload check of FDS-10.5, returning `Pass` or `Withheld(rule, reason,
 value)`. It works on the output of `IngressPayloadBuilder`, so it judges
 exactly the values that would be sent; its thresholds and points are
-constants annotated with the ingress-api commit pinned in doc 09.
+constants annotated with the server commit pinned in doc 09 §11.
 
 ### 4.6 Replay and recording format (TDS-4.6)
 
@@ -945,7 +946,7 @@ exact versions.
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |
-| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to an ingress-api commit (doc 09), re-checked before each release; on-device upload check mirrors the pinned validation rules (FDS-10.5), so a server rejection signals drift; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
+| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to a server commit (doc 09 §11), re-checked before each release; on-device upload check mirrors the pinned validation rules (FDS-10.5), so a server rejection signals drift; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
 | TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1 | Developer |

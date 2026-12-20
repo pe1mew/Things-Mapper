@@ -18,8 +18,9 @@ topic file.
 - Settled 2026-12-19…20:
   - The original author's permission and its one condition, a unique
     installation id per installed copy (REQ-C-012, FDS §3.8, TDS-5.5).
-  - The `/android/v4` contract, written down and pinned to ingress-api
-    `4e93ff6` (doc 09).
+  - The `/android/v4` contract, written down and pinned to
+    `ttnmapper-services` `27fd73d`, imported from ingress-api `4e93ff6`
+    (doc 09).
   - The on-device upload check: a measurement the server would reject is
     stored but *withheld*, never sent (REQ-F-089, FDS-10.5, TC-UP-16).
   - The resource-economy principle (REQ-NF-007): data that cannot serve its
@@ -45,8 +46,8 @@ topic file.
   - **OP-1, new 2026-12-20** — `integrations.ttnmapper.org` answered `404`
     to every request on the day of the GUI walkthrough, the original app's
     uploads included (EVAL-33). The ingress API moved to
-    `ttnmapper-services`; doc 09 is still pinned to the archived
-    `ingress-api` until the handler is compared.
+    `ttnmapper-services`; doc 09 is re-pinned to it (compared 2026-12-20:
+    unchanged for what Things Mapper sends).
   - **OP-13** — linking without a typed API key. Evaluated in
     ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
     with the key by choice. *Sign in with The Things Network* is deferred
@@ -76,7 +77,7 @@ topic file.
 | `design/03-fds.md` | Functional design: what the system does |
 | `design/05-tds.md` | Technical design: how it is built |
 | `design/06-test-plan.md` | Test cases traced to requirements |
-| `design/09-ttnmapper-v4-contract.md` | Upload contract, pinned to an ingress-api commit |
+| `design/09-ttnmapper-v4-contract.md` | Upload contract, pinned to a server commit (`ttnmapper-services`) |
 | `design/adr/README.md` | Decision records index |
 | `license.md` | GPL-3.0-only, additional permission, the author's permission |
 | `scripts/check-docs.py` | Document consistency checks (also run in CI) |

@@ -112,6 +112,15 @@ software. Design documents carry their own revision table in their header.
   OP-13 points to it; requirements follow when the ADR is accepted.
 
 **Changed**
+- Upload contract re-pinned (2026-12-20): doc 09 now follows
+  `ttnmapper/ttnmapper-services` `27fd73d`, the new home of the archived
+  ingress API. Compared with ingress-api `4e93ff6`: `/android/v4` handles
+  what Things Mapper sends unchanged; the legacy members `network_type` and
+  `network_address` are parsed again, and a reception has a new member
+  `name`. TC-UP-15 keeps building the MIT-licensed `ingress-api`, because
+  `ttnmapper-services` states no licence for the repository as a whole;
+  FDS §3.4, TDS-4.5, TDS-R-5 and `license.md` follow, and doc 09 §13 asks
+  where the endpoint is served and under which licence.
 - Hands-on evaluation of the original app's GUI (2026-12-20): TTN Mapper
   2024.10.25 used on a phone with a node on The Things Network, first run
   included. New §9 in `design/01-evaluation.md` with method, navigation
