@@ -19,6 +19,7 @@ Status: **Draft**
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for access refused (401/403), with *Edit endpoint* for the custom endpoint (FDS-10.2, REQ-F-172) |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | SCR-08: key-first linking with lookup status and the *Devices heard* list; SCR-07: export as file or QR code with an *Include key* option, import confirmation (ADR-0011) |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | Live view for the RF engineer (FDS-8.6, REQ-F-180/181): SCR-02 newest point with a ring, provisional points move to their final place, late points with a dashed outline; Last-packet chip `late` with the delivery delay; GUI-OP-9 |
+| 0.16 | 2026-12-20 | R. Welling (with Claude) | SCR-05/06: the GeoJSON export offers *Include track* (FDS-7.2, REQ-F-182) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -261,7 +262,9 @@ pos`, upload summary as a compact bar (done/pending/rejected, withheld as a
 neutral grey segment). Swipe or
 overflow: export, delete. Multi-select for export and *show on map*.
 Detail: statistics cards plus a static map preview of the session's points
-and an *Export* button (CSV, GeoJSON) and *Delete*.
+and an *Export* button (CSV, GeoJSON) and *Delete*. Choosing GeoJSON
+shows the switch *Include track* (off by default), which adds the driven
+route as a line (FDS-7.2).
 
 ### SCR-07 / SCR-08 Profiles and profile editor
 

@@ -28,6 +28,7 @@ Status: **Draft**
 | 0.22 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: TC-PR-14 link with the pasted key, TC-PR-15 paste helper and devices heard, TC-PR-16 profile transfer with the key; TC-PR-08 withdrawn |
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: TC-LB-05 interfaces chosen by the build, TC-LB-06 no module names an interface module, TC-LB-07 two bindings side by side |
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | Live view and position at the reception time (REQ-F-179…182): new TC-PO-10…14, TC-MA-15, TC-IS-06, TC-F-08; TC-PO-01 counts from the reception time; TC-P-02 includes provisional points; TC-F-02 lets the position differ (TGT-03); M2.4 and traceability |
+| 0.25 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.24: TC-PO-09 and TC-PO-10 check that no position is interpolated across a gap; TC-PO-14 and TC-ST-06 cover the track in the GeoJSON export |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -215,12 +216,12 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA | GGA/RMC/GSA parsed; accuracy from HDOP |
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s | `poor`, `stale` states, warning banner after 30 s |
-| TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031 | replay through gap | measurements in gap stored without position; none uploaded |
-| TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, accuracy the larger of the two fixes' — not 83 m further on |
+| TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
+| TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, accuracy the larger of the two fixes' — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
 | TC-PO-11 | Reception time per source | U | REQ-F-179 | FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node and replay messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack, nodes and replay as FDS-4.3 |
 | TC-PO-12 | Provisional position settles | U | REQ-F-180, F-179 | an uplink arrives before any fix later than its reception time; then (a) the next fix 0.8 s later, (b) no fix for 3 s | at once a `PROJECTED` point and no outbox rows; (a) settles `INTERPOLATED`, (b) after 2 s `NEAREST`; upload check and outbox rows only after settling |
 | TC-PO-13 | Unusable or early reception time | U | REQ-F-179, F-031 | reception time 5 s later than the arrival; reception time absent; reception time 20 s before the session's first fix | first two: position at arrival, method `ARRIVAL`, flag `TIME_AT_ARRIVAL`; third: no position |
-| TC-PO-14 | Session track and late uplinks | I | REQ-F-182, F-179, F-181 | session with 10 min of fixes; kill the app with a provisional measurement; restart; deliver an uplink 5 min late; delete the session | the provisional measurement settles from the stored track first; the late uplink lies on the track at its reception time, flagged late; deleting the session removes its track; no export contains the track |
+| TC-PO-14 | Session track and late uplinks | I | REQ-F-182, F-179, F-181 | session with 10 min of fixes; kill the app with a provisional measurement; restart; deliver an uplink 5 min late; delete the session | the provisional measurement settles from the stored track first; the late uplink lies on the track at its reception time, flagged late; deleting the session removes its track; only a GeoJSON export with *Include track* contains it |
 
 ### 6.5 Rules (TC-RU)
 
@@ -244,7 +245,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-ST-03 | Sessions list and delete | S | REQ-F-051 | create 3 sessions; delete one; delete all | counts, confirmations, cascade |
 | TC-ST-04 | CSV export correctness | U/S | REQ-F-052 | export REC-SESSION; parse with a CSV library; compare with DB | all rows/columns, RFC 4180 quoting, legacy column order, no trailing comma |
 | TC-ST-05 | CSV export 100 000 rows streamed | I | REQ-F-053 | large synthetic session | completes; heap flat; cancel works |
-| TC-ST-06 | GeoJSON validity | U | REQ-F-052 | export; validate against GeoJSON schema | valid; feature kinds/properties |
+| TC-ST-06 | GeoJSON validity | U | REQ-F-052, F-182 | export with and without *Include track*; validate against GeoJSON schema | valid; feature kinds/properties; with the switch one `track` line per session, fixes in time order; without it none |
 | TC-ST-07 | Android SAF export and share | S | REQ-F-053 | export to Downloads; share | file created with MIME `text/csv` |
 | TC-ST-08 | Kiosk export to USB | S (Pi) | REQ-F-053 | insert stick; export | file on stick |
 | TC-ST-09 | Legacy CSV import | S | REQ-F-054 | import LEGACY-CSV | imported session on map, flagged, never uploaded |
@@ -525,7 +526,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-F-07 |
 | REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
-| REQ-F-182 | TC-PO-14 |
+| REQ-F-182 | TC-PO-14, TC-ST-06 |
 | REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
 | REQ-F-050…056 | TC-ST-01…11 |
 | REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-N-06 |

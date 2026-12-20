@@ -160,6 +160,11 @@ software. Design documents carry their own revision table in their header.
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- Live view, after review (2026-12-20): a position is interpolated only
+  between fixes at most 2 s apart, so no point is placed across a tunnel
+  or other GNSS gap (REQ-F-179, FDS-4.3); The Things Stack's
+  `uplink_message.received_at` cited from its source; the session track
+  may be included in the GeoJSON export (REQ-F-052, REQ-F-182, FDS §3.6).
 - ADR-0013 revised again (2026-12-20, still *Proposed*): the proxy shall
   be simple and self-contained; delivery to the app over HTTPS with long
   polling (one port, one protocol, one store; catch-up by cursor), MQTT

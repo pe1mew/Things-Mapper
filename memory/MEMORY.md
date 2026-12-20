@@ -72,7 +72,8 @@ topic file.
     session's track, not where the phone is when the message arrives
     (REQ-F-179…182, FDS-4.3/4.5/8.6). TTN Mapper v3 takes the position on
     arrival (`AppAggregate.kt` lines 327–333), so TGT-03 now lets the
-    position differ.
+    position differ. Interpolation only between fixes at most 2 s apart;
+    the track leaves the device only in a GeoJSON export that includes it.
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):

@@ -31,6 +31,7 @@ Status: **Draft**
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: `TtsKeyLookup` (`auth_info`), `ProfileFieldSpec` paste rule, `ProfileService` export with the key by explicit choice and the devices heard |
 | 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: every interface a module of its own — §2.1, §3 interface modules TDS-3.13…3.25 with selection by the build and instances per binding, §4.2 `InterfaceModule` and `NodeSource`, §4.4 adapters in the format libraries, new §6.4 radio node (RFM95), TDS-R-16/17 |
 | 0.27 | 2026-12-20 | R. Welling (with Claude) | Position at the reception time and live view (REQ-F-179…182): `GeoTagger` and `TrackStore` (TDS-4.3), `PositionAt` and `DeliveryDelay` rules (TDS-4.5), `fix` table and `position_method`/`delivery_delay_ms` (TDS-5.1), settling writes the outbox rows (TDS-5.2), `PointLayer` live and late looks (TDS-7.3), arrival on the GNSS time scale (TDS-10.5), TDS-R-18 |
+| 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: `Exporters` stream the optional track from the `fix` table into GeoJSON (FDS §3.6); §13 a provisional position settles in a second transaction |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -369,7 +370,7 @@ link, replay position source).
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
-| `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks | FDS-7 |
+| `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet | FDS-11 |
 | `Diagnostics` | Ring buffer of events, counters, redacted samples, bundle builder | FDS-13 |
@@ -1085,7 +1086,7 @@ exact versions.
 | Budget | Mechanism | Verified by |
 |---|---|---|
 | Start ≤ 3 s phone / ≤ 8 s Pi (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
-| Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message, incremental layer append, no full redraw | TC-P-02 |
+| Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message (a second when a provisional position settles, drawn as an in-place update), incremental layer append, no full redraw | TC-P-02 |
 | ≥ 30 / 15 fps with 20 k points + 20 k lines (REQ-NF-003) | World-coordinate buffers, batched draws per class, LOD binning, no allocation in the frame | TC-P-03, spike WP-2.4 |
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
@@ -1128,7 +1129,7 @@ exact versions.
 | REQ-F-010…015 | TDS-4.3 `SessionController`, TDS-9.1 `MappingService`, TDS-9.3 kiosk |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
-| REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
+| REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |

@@ -23,6 +23,7 @@ Status: **Draft**
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: HTTP 401 and 403 (*access refused*) count towards the pause, with their own notice; a change of the target's URL, authorisation or headers ends a pause; §5.3 and §6 follow (REQ-F-172) |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: FDS-1.2 linking with the pasted key (`auth_info`) and paste helper; FDS-1.4 offers the devices heard; FDS-1.5 and §3.7 profile transfer with the key by explicit choice |
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | Live view kept for the RF engineer (REQ-F-179…182): FDS-4.3 takes the position at the reception time (interpolated; provisional until settled; at arrival only without a usable time) and tells live from late; new FDS-4.5 session track and FDS-8.6 live view; FDS-6.1 a provisional measurement gets its outbox rows when settled; FDS-8.1 late points, FDS-9.1 delivery delay, FDS-12.2 live threshold; §2.3, §3.1 `method`, §3.5 `PositionMethod` and `DeliveryDelayMs` |
+| 0.20 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.19: FDS-4.3 interpolates only between fixes at most 2 s apart (no position across a tunnel) and cites The Things Stack source for `uplink_message.received_at`; §2.3 provisional positions get their outbox rows when they settle; §3.1 `deliveryDelayMs`; §3.6, FDS-4.5 and FDS-7.2: the session track as an optional GeoJSON line, with `position_method` and `delivery_delay_ms` on measurement points |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -120,6 +121,7 @@ sequenceDiagram
         L->>PL: raw message (topic, payload, t_recv)
         PL->>PL: parse (adapter), rules, position at reception time (FDS-4.3)
         PL->>DB: measurement + receptions + gateways + outbox (one transaction)
+        Note over PL,DB: a provisional position gets its outbox rows when it settles (FDS-6.1)
         DB-->>UI: measurement event (delta)
         DB-->>Q: outbox entry (if consented, geo-tagged, contributing)
         Q->>Q: POST with retry/backoff
@@ -154,7 +156,7 @@ classDiagram
       device: appId, devId, devEui?
       time (ns), fPort?, fCnt?
       radio: frequencyHz, modulation, bandwidthHz?, spreadingFactor?, bitRate?, codingRate?
-      position?: Position
+      position?: Position, deliveryDelayMs?
       bestLevel?, pbOnly, experimentName?
       uploadState (derived from outbox)
     }
@@ -382,12 +384,16 @@ or empty when no item exists). `PositionMethod` says how the position was taken 
 A `FeatureCollection` containing, in this order: one `Point` feature per
 geo-tagged measurement (`properties`: `kind: "measurement"`, `id`, `session`,
 `time` (ISO-8601), `dev_id`, `f_cnt`, `frequency`, `sf`, `bw`, `best_level`,
-`best_rssi`, `best_snr`, `gateways` (count), `pb_only`, `colour` (hex)),
+`best_rssi`, `best_snr`, `gateways` (count), `pb_only`, `colour` (hex),
+`position_method`, `delivery_delay_ms`),
 optionally one `LineString` per reception with a valid gateway location
 (`kind: "reception"`, `measurement_id`, `gateway_id`, `rssi`, `snr`,
 `level`), and one `Point` per gateway with a valid location
 (`kind: "gateway"`, `gateway_id`, `eui`, `network_id`, `description`,
-`receptions`, `best_level`). Coordinates are `[lon, lat, alt?]`.
+`receptions`, `best_level`), and optionally one `LineString` per session
+for its track (`kind: "track"`, `session`, `start` and `end` (ISO-8601),
+`fixes` (count); the fixes in time order, FDS-4.5). Coordinates are
+`[lon, lat, alt?]`.
 
 ### 3.7 Profile file and provisioning file
 
@@ -710,23 +716,28 @@ v3 takes the position at processing time (`AppAggregate.kt` lines 327–333
 in the submodule at `be325ba`), so the delay became position error.
 
 *Times.* The **reception time** `t_r` is taken from the message: for The
-Things Stack `uplink_message.received_at` (the network server's time; the
-top-level `received_at` of the application server comes later), else the
-measurement time of §3.2.1; for ChirpStack the measurement time of §3.2.2;
-for the local nodes and replay the time they report. The **arrival** `t_a`
+Things Stack `uplink_message.received_at`, else the measurement time of
+§3.2.1; for ChirpStack the measurement time of §3.2.2;
+for the local nodes and replay the time they report. The Things Stack
+documents `uplink_message.received_at` as "Server time when the Network
+Server received the message" and the top-level `received_at` as the
+Application Server's (`api/ttn/lorawan/v3/messages.proto` lines 242–243
+and 691–692, lorawan-stack `8647e9f`). The **arrival** `t_a`
 is when the raw message enters the pipeline, on the GNSS time scale
 (TDS-10.5). The **delivery delay** is `d = t_a − t_r`.
 
 *Rule.* The first matching row applies. The fixes are those of the session
 track (FDS-4.5); the freshness window (default 10 s, setting 5–30 s)
-counts from `t_r`.
+counts from `t_r`. Interpolation needs fixes close together: across a
+longer gap — a tunnel, lost reception — the path between them is unknown,
+so the nearest fix is taken instead, under the freshness window as before.
 
 | Case | Position | Method |
 |---|---|---|
 | No usable `t_r`: absent, or later than `t_a` by more than 2 s (the network's clock is ahead) | The current fix if its fix time lies within the freshness window of `t_a`, as in TTN Mapper; flagged `TIME_AT_ARRIVAL` | `ARRIVAL` |
-| A fix before and a fix after `t_r`, both within the window | Linear interpolation in time between the nearest fix before and the nearest after; accuracy the larger of the two | `INTERPOLATED` |
-| A fix before `t_r` within the window, none after it yet | Provisional: at once the position projected from that fix with its speed and bearing (at most 2 s ahead; without speed the fix itself). It settles when the next fix arrives (then interpolated) or after 2 s (then the nearest fix) | `PROJECTED` until settled |
-| Fixes within the window on one side of `t_r` only | The nearest fix | `NEAREST` |
+| A fix before and a fix after `t_r`, at most 2 s apart | Linear interpolation in time between the two; accuracy the larger of the two | `INTERPOLATED` |
+| A fix before `t_r` within the window, none after it yet | Provisional: at once the position projected from that fix with its speed and bearing (at most 2 s ahead; without speed the fix itself). It settles when the next fix arrives or after 2 s, and then takes the interpolation row if it applies, else the nearest fix | `PROJECTED` until settled |
+| Otherwise, a fix within the window of `t_r` | The nearest fix | `NEAREST` |
 | No fix within the window of `t_r`, also when `t_r` lies before the session's track | None: stored as *no position* | — |
 
 Only a settled position is stored as final, checked (FDS-10.5) and
@@ -750,8 +761,9 @@ The fix selection (FDS-4.2) adds the current fix, at most once per second,
 to the session's track: the last 10 minutes in memory for geo-tagging, the
 whole session in storage. The stored track places uplinks that arrive late
 after a gap (ADR-0013 D6) and, after a restart, settles the measurements
-left provisional. It is deleted with its session (FDS-6.2), is part of no
-export and never leaves the device. *Realises* REQ-F-182, REQ-NF-062.
+left provisional. It is deleted with its session (FDS-6.2), leaves the device
+only in a GeoJSON export that includes it (§3.6, FDS-7.2) and is never
+uploaded. *Realises* REQ-F-182, REQ-NF-062.
 
 ### FDS-5 Processing pipeline
 
@@ -837,7 +849,9 @@ with the UTC time in the compact ISO-8601 form without colons (for example
 Progress and cancel for large exports. *Realises* REQ-F-052, REQ-F-053.
 
 #### FDS-7.2 GeoJSON
-As FDS-7.1 with §3.6; MIME `application/geo+json`. *Realises* REQ-F-052.
+As FDS-7.1 with §3.6; MIME `application/geo+json`. The export offers
+*Include track* (off by default), which adds each session's track
+(FDS-4.5). *Realises* REQ-F-052, REQ-F-182.
 
 #### FDS-7.3 Import (optional)
 Reads a CSV produced by TTN Mapper v3 (its 41 legacy columns, header
@@ -1592,7 +1606,7 @@ expiry.
 | FDS-4.1–4.5 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-NF-062 |
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |
-| FDS-7.1–7.3 | REQ-F-052…054 |
+| FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
 | FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, 181, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-NF-007, REQ-NF-010 |
