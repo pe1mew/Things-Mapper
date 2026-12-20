@@ -87,6 +87,15 @@ software. Design documents carry their own revision table in their header.
   now size L.
 
 **Changed**
+- Resource economy as a design principle (2026-12-20): resources on the
+  path are not unlimited, so data that cannot serve its purpose is held back
+  by default; only a switch the user deliberately turns on, after a brief
+  warning, overrides this for one target. New REQ-NF-007 and a third FDS
+  principle. The custom endpoint gets that switch, *Send measurements that
+  fail the upload check* (default off); ttnmapper.org gets none, because
+  the server rejects such measurements anyway. TGT-03, TC-UP-02, TC-F-02
+  and the field protocol compare only the measurements Things Mapper
+  uploads and allow `userid` to differ (REQ-C-012).
 - On-device upload check (2026-12-20): before a measurement is queued for
   ttnmapper.org or the custom endpoint it is checked against the ingress API's validation rules
   of doc 09 §6 (satellites, accuracy over 15 m, HDOP, implausible

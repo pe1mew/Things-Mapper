@@ -13,6 +13,7 @@ Status: **Draft**
 | 0.7 | 2026-12-19 | R. Welling (with Claude) | §3.4 refers to the written contract (doc 09): pinned server version, integer members, server validation; §3.2.2 ChirpStack network-id proposal (OP-2) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | FDS-10.5 upload check: measurements that the ingress API would reject are withheld on the device (state *withheld*, never sent, not an error); §3.4, §3.5 `UploadState` values, FDS-4.4, FDS-6.2, FDS-9.1, FDS-9.2, FDS-10.1, §5.3 and §6 follow |
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
+| 0.10 | 2026-12-20 | R. Welling (with Claude) | Third principle *send only what serves a purpose* (REQ-NF-007); FDS-10.4/10.5 and FDS-12.2: custom-endpoint override of the upload check, default off, with a brief warning |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -33,7 +34,7 @@ written for the reviewer who wants to check that the requirements are
 covered and for the developer who wants to know the exact behaviour before
 reading the technical design.
 
-Two principles run through every function:
+Three principles run through every function:
 
 1. **Store first.** A received uplink is durably stored before anything else
    is done with it. Drawing, statistics and uploading are consequences of the
@@ -41,6 +42,11 @@ Two principles run through every function:
 2. **One core, several shells.** Every function below is defined once, in the
    core. Shells (phone, car, desktop, kiosk) differ only in how a function is
    presented or triggered, which is described in the GUI design.
+3. **Send only what serves a purpose.** Battery, data, networks and the
+   receiving servers are not unlimited. Data that cannot serve its purpose —
+   such as a measurement the receiver is certain to reject — is kept on the
+   device and not sent. Only a setting that the user deliberately switches on,
+   after a brief warning, overrides this for one target (REQ-NF-007).
 
 ## 2. Functional overview
 
@@ -831,8 +837,10 @@ REQ-F-084, REQ-F-087.
 Same payload to a user-configured HTTPS URL with optional `Authorization`
 header (bearer token or basic credentials from secure storage); plain HTTP
 only with acknowledgement. Its items pass the same upload check as
-ttnmapper.org items (FDS-10.5). Its results are shown separately. *Realises*
-REQ-F-085, REQ-F-089.
+ttnmapper.org items (FDS-10.5), unless the user has switched on *Send
+measurements that fail the upload check* for this endpoint (FDS-10.5,
+override). Its results are shown separately. *Realises* REQ-F-085,
+REQ-F-089, REQ-NF-007.
 
 #### FDS-10.5 Upload check
 Before an item for ttnmapper.org or the custom endpoint is queued (FDS-10.1),
@@ -843,7 +851,20 @@ check is skipped for a measurement with an experiment name, exactly as the
 server skips it. A value that is absent or exactly `0` counts as *not set*
 and passes rules 1–3, as on the server. Both targets get the same verdict:
 the custom endpoint receives the same payload as ttnmapper.org (FDS-10.4),
-so it receives exactly the measurements that ttnmapper.org would accept.
+so by default it receives exactly the measurements that ttnmapper.org would
+accept.
+
+**Override (custom endpoint only).** The setting *Send measurements that
+fail the upload check* (custom endpoint, default off) is the deliberate
+exception of REQ-NF-007. Switching it on shows a brief warning that must be
+confirmed: *"Measurements with a poor GNSS fix or an implausible position
+will be sent to your endpoint. They use battery, data and your server's
+capacity, and ttnmapper.org would reject them."* While it is on, the custom
+endpoint item of a failing measurement is created *pending* instead of
+*withheld*; the ttnmapper.org item stays *withheld*, because the server would
+reject it anyway, so ttnmapper.org has no override. Like consent, the
+setting applies to measurements stored after the change; existing withheld
+items stay withheld. Settings show the override as on with a warning icon.
 
 | Doc 09 §6 rule | Withheld when | Reason code | Shown as (example) |
 |---|---|---|---|
@@ -902,7 +923,7 @@ the *Welcome* step also carries the start-screen notice (FDS-17.5).
 | Profiles | list, add, edit, import, export, active |
 | Mapping | freshness window (5–30 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name) |
 | Map | base map preset, custom source, coverage overlay + opacity, lines, gateways, legend, follow rotation, tile cache size + clear |
-| Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (URL, auth, enabled), Wi-Fi only |
+| Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (URL, auth, enabled, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
 | Display | theme light/dark/auto, keep screen on, units |
 | Diagnostics | open diagnostics, export bug report, log level |
@@ -1313,7 +1334,7 @@ stateDiagram-v2
 | FDS-7.1–7.3 | REQ-F-052…054 |
 | FDS-8.1–8.5 | REQ-F-060…069, 073, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
-| FDS-10.1–10.5 | REQ-F-080…089, REQ-NF-010 |
+| FDS-10.1–10.5 | REQ-F-080…089, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |

@@ -15,6 +15,7 @@ Status: **Draft**
 | 0.9 | 2026-12-19 | R. Welling (with Claude) | TC-UP-15 conformance with the ingress API at the commit pinned in doc 09 |
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 upload check; TC-UP-15 proves device and server agree; TC-UP-11, TC-F-01 and field protocol count only measurements that pass the check |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
+| 0.12 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers the custom-endpoint override and its warning (REQ-NF-007); TC-UP-02, TC-F-02 and the field protocol compare only uploaded measurements and allow `userid` to differ (TGT-03) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -254,7 +255,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-UP-01 | Payload golden files | U | REQ-F-080, F-047 | build payload for GOLD-INGRESS inputs | byte-equal JSON (ignoring member order), nulls omitted |
-| TC-UP-02 | Payload equals TTN Mapper v3 for upstream fixtures | U | TGT-03 | compare with recorded v3 uploads | only `useragent` differs |
+| TC-UP-02 | Payload equals TTN Mapper v3 for upstream fixtures | U | TGT-03 | compare with recorded v3 uploads; the fixtures give Things Mapper the `userid` of the recording | only `useragent` differs |
 | TC-UP-03 | Consent gating | U | REQ-F-081, F-086 | consent off / profile contribute off / no position | no outbox row |
 | TC-UP-04 | Outbox with pipeline transaction | I | REQ-F-082, NF-010 | store 100 with stub ingress down | 100 pending; restart app; all sent when up |
 | TC-UP-05 | Retry schedule and expiry | U | REQ-F-082 | fake clock | 5 s, 30 s, 2 m, 10 m, 30 m, 1 h, hourly; expired at 24 h |
@@ -268,7 +269,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
 | TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
 | TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build ingress-api at the commit pinned in doc 09 in a container, with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6, and `IngressCheck` (FDS-10.5) withholds exactly these payloads with the same rule while passing every accepted one; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
-| TC-UP-16 | Upload check | U + I | REQ-F-089, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged |
+| TC-UP-16 | Upload check | U + I | REQ-F-089, NF-007, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged; then switch on the custom endpoint's override: the warning is shown and *Cancel* leaves it off; after *Send anyway* new failing measurements reach the custom stub but still get `WITHHELD` for ttnmapper.org, and items withheld before the change stay withheld |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -358,7 +359,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
-| TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; payload diff = `useragent` |
+| TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent` and `userid` |
 | TC-F-03 | Pi in car, gpsd, LTE hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
@@ -458,8 +459,10 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
    stored by A and B → ≥ 99 % stored (TGT-02).
 2. Join A and B exports on `dev_id` + `f_cnt`: same set (± duplicates),
    same receptions, positions within accuracy of each other; compare A's
-   payloads (from the diagnostics upload log) with B's recorded uploads →
-   only `useragent` differs (TGT-03).
+   payloads (from the diagnostics upload log) with B's recorded uploads of
+   the same measurements → only `useragent` and `userid` differ (TGT-03);
+   B's uploads of measurements that A withheld are left out of this
+   comparison (see 3).
 3. Outbox: all geo-tagged measurements that passed the upload check `done`
    within 5 min after the airplane-mode phase; none expired or rejected;
    every withheld measurement fails a rule of doc 09 §6 with the recorded
@@ -492,6 +495,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
+| REQ-NF-007 | TC-UP-16, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |
 | REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-DS-01, 02, 04, 06 |
 | REQ-NF-030…034 | TC-IS-05, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |

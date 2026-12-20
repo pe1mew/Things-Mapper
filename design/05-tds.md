@@ -17,6 +17,7 @@ Status: **Draft**
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Paid application id / bundle id `nl.pe1mew.thingsmapper.paid` confirmed (TDS-OP-4 closed) |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload check (FDS-10.5): `IngressCheck` in TDS-4.5, `WITHHELD` outbox rows written by `storeUplink` (TDS-5.1, TDS-5.2), TDS-R-5 |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
+| 0.14 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override of the upload check (REQ-NF-007): TDS-5.2 writes the custom row `PENDING` when it is on; resource-economy row in TDS-13 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -385,7 +386,9 @@ version.
 rows (ttnmapper.org and/or custom, according to FDS-10.1) in **one**
 transaction and then signals the upload workers. The ttnmapper.org and
 custom-endpoint rows are written as `WITHHELD` when `IngressCheck` fails
-(FDS-10.5); workers select
+(FDS-10.5), except that the custom-endpoint row is written `PENDING` while
+the setting `upload.custom.sendFailingCheck` (default `false`) is on; the
+check result is still recorded in `last_error` for diagnostics. Workers select
 only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers read
 `outbox_due`-indexed batches, mark `InFlight` in a transaction, send, and
 mark the result. A crash between send and mark leads to at most one
@@ -911,6 +914,7 @@ exact versions.
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
 | Tile traffic (REQ-NF-006) | Disk cache with validators, per-host semaphore 2, no prefetch | TC-N-06 |
+| Nothing useless sent (REQ-NF-007) | `IngressCheck` before queueing (TDS-4.5, TDS-5.2); withheld rows never selected by workers; the only override is the per-endpoint setting `upload.custom.sendFailingCheck`, default `false` | TC-UP-16 |
 
 ## 14. Risks, technical debt and open points
 
@@ -957,7 +961,7 @@ exact versions.
 | REQ-F-140, 141 | TDS-4.6, TDS-9.4 |
 | REQ-F-150…162 | TDS-9.5, TDS-9.6 (start screen), TDS-3.10 (`ads`), TDS-9.1 build variants, TDS-9.2 (car Paid-only), TDS-10.4 |
 | REQ-F-163…167 | TDS-9.6, TDS-3.11 (`support`), TDS-11 (release notes) |
-| REQ-NF-001…006 | TDS-13 |
+| REQ-NF-001…007 | TDS-13 |
 | REQ-NF-010…013 | TDS-5.2, TDS-2.3, TDS-9.3 supervision, TDS-5.1 migrations |
 | REQ-NF-020…024 | TDS-5.4, TDS-6.1, 6.2, TDS-10.2, 10.4, TDS-11 |
 | REQ-NF-030…034 | TDS-8 |

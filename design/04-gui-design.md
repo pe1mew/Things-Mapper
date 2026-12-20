@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008) |
 | 0.5 | 2026-12-19 | R. Welling (with Claude) | SCR-09/SCR-11: installation id shown with *Copy*, no reset (REQ-C-012) |
 | 0.6 | 2026-12-20 | R. Welling (with Claude) | Withheld uploads (FDS-10.5): not counted in the Upload chip; shown in SCR-04, SCR-05 and the last-packet card |
+| 0.7 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom-endpoint override of the upload check with a brief warning (REQ-NF-007) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -236,6 +237,11 @@ the consequence. The installation id is shown read-only in the *Upload*
 group (and in *About*) as a monospace line with a *Copy* action and the
 caption "Identifies this installation on ttnmapper.org"; there is no reset
 (FDS §3.8). *Delete all data* states that the installation id is kept.
+Under the custom endpoint, the switch *Send measurements that fail the
+upload check* is off by default. Switching it on opens a short dialog with
+the warning text of FDS-10.5 and the actions *Send anyway* and *Cancel*;
+while it is on, the switch row carries a warning icon and the caption
+"Overrides the resource principle for this endpoint" (REQ-NF-007).
 
 ### SCR-10 Diagnostics
 
