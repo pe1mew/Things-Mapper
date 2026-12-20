@@ -1,0 +1,54 @@
+# TTN Mapper and ttnmapper.org
+
+Read when work touches uploads, the licence, or anything that relies on the
+original app or the ttnmapper.org server. The documents named here are the
+source of truth. This file only says where to look and why it matters.
+
+## The permission and its one condition
+
+At The Things Conference (22–23 September 2026), JP Meijers, the author of
+TTN Mapper, gave the maintainer permission to rebuild TTN Mapper and reuse
+its code. His one condition: every installed copy of Things Mapper sends a
+unique id, so he can filter each installation's data on ttnmapper.org.
+Recorded in `license.md` § Permission from the original author, REQ-C-012
+and FDS §3.8.
+
+- **The id is never copied, reset or shared.** It is not in backups,
+  device-to-device transfer, profiles, QR codes, provisioning files or the
+  Free → Paid import. A cloned Raspberry Pi image is the known hole
+  (TDS-R-14).
+- **The permission is not yet confirmed in writing (OP-1).** Until it is,
+  treat it as recorded but unconfirmed.
+- **REQ-C-009 (clean implementation) still holds.** The GPLv3 §7 additional
+  permission covers only code the project holds the copyright to. Whether
+  JP's permission extends to app-store distribution of reused code is OP-12.
+  Copying code from the submodule before that is answered would break the
+  store route (ADR-0007 D5).
+
+## The server contract
+
+`POST https://integrations.ttnmapper.org/android/v4/` has no published
+specification. Doc 09 reconstructs it from the ingress API and pins both
+sources: ingress-api commit `4e93ff6` and the original app at commit
+`be325ba`.
+
+- **Type mismatches fail the whole request.** The server is written in Go,
+  so a fraction in an integer member, or invalid base64, rejects the
+  request outright ("Can not parse json body").
+- **HTTP 200 does not mean success.** The handler answers 200 even when it
+  rejects; read `success` in the body. `success:true` only means the
+  measurement was queued.
+- **Rejected measurements are not sent.** Things Mapper applies the server's
+  validation rules on the device and withholds what would be rejected
+  (REQ-F-089, FDS-10.5). A `success:false` therefore means the server's rules
+  changed: re-check doc 09 against the current server (doc 09 obligation 8).
+- **Before each release,** compare the pinned commits with the current ones
+  (doc 09 §11, TC-UP-15).
+
+## The original app
+
+The `ttnmapper-android-v3` submodule is for reference only. Initialise it
+only to check a statement in `design/01-evaluation.md`. One quirk to know
+about: the original builds its default experiment name before the
+installation id is saved, so a fresh install stores the bare
+`experiment_` (EVAL-32).

@@ -1,0 +1,49 @@
+# Gotcha log — Things Mapper
+
+Problem → Root cause → Fix, newest first. Tag each entry with your name. Log
+the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
+When a lesson becomes a rule, move it into `AGENTS.md` or a document and
+record that in the Promoted table.
+
+### A design change contradicts an older statement in another document (2026-12-20, R. Welling)
+**Problem**: FDS §3.4 (2026-12-19) said that Things Mapper does not filter
+measurements before sending. The upload check of 2026-12-20 made that false.
+TGT-03 also still said "only `useragent` differs" after REQ-C-012 made
+`userid` differ as well.
+**Root cause**: The ripple rule follows trace links (REQ → FDS → TDS → TC).
+A plain-language statement elsewhere that describes the old behaviour has no
+trace link, so nobody revisits it.
+**Fix**: When behaviour changes, also grep all documents for words that
+describe the old behaviour ("does not", "only", the feature's name), not
+just its identifiers.
+
+### Parallel branches reused a sequential identifier (2026-12-19, R. Welling)
+**Problem**: Merging PR #2 (from 2026-10-25) after PR #4 put two different
+`TDS-R-12` risks in `05-tds.md`. Both branches had also added revision rows
+0.6 and 0.7 to the same four documents.
+**Root cause**: Identifiers and revision numbers are taken as "next free
+number" on each branch, and git cannot see that two of them clash.
+**Fix**: The branch merged first keeps its numbers. The later one is
+renumbered (here to `TDS-R-14`) and every reference to it is updated.
+Revision rows are put in date order and renumbered. `scripts/check-docs.py`
+now reports duplicate identifiers and gaps in revision numbers.
+
+### A `|` inside a code span breaks a GitHub table (2026-10-25, R. Welling)
+**Problem**: Table rows in 01, 02 and 05 rendered with shifted cells on
+GitHub (PR #3).
+**Root cause**: GitHub splits table cells on every unescaped `|`, including
+one inside backticks.
+**Fix**: Write `\|`. `scripts/check-docs.py` counts the cells in every row.
+
+### zsh stops on an unquoted grep `--include` glob (2026-12-19, R. Welling)
+**Problem**: `grep -rn --include=*.md …` failed with "zsh: no matches found".
+**Root cause**: In zsh, which is the default shell on macOS, a glob that
+matches nothing is an error instead of being passed through as text.
+**Fix**: Quote the pattern: `--include='*.md'`.
+
+## Promoted
+
+| Pattern | Occurrences | Promoted to |
+|---|---|---|
+| Pipes in table code spans | 1 | `AGENTS.md` § Conventions; `scripts/check-docs.py` |
+| Identifier clash between parallel branches | 1 | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"); `scripts/check-docs.py` |

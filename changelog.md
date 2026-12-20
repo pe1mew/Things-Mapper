@@ -85,6 +85,18 @@ software. Design documents carry their own revision table in their header.
   as `.deb` for x86_64 and arm64 and runs the install tests TC-PK-01/02, so
   packaging problems surface in M2.1 instead of M2.2 and M3.1. WP-2.1 is
   now size L.
+- Context for AI coding agents and contributors (2026-12-20), following the
+  layered-memory method of
+  [agent-ready-projects](https://github.com/ducroq/agent-ready-projects):
+  `AGENTS.md` (hard constraints, *Before You Start* table, ripple checklist)
+  with `CLAUDE.md` importing it; shared memory in `memory/` (index with
+  current state and open points, a note on TTN Mapper and ttnmapper.org, a
+  gotcha log); `scripts/check-docs.py` with a CI workflow
+  (`.github/workflows/docs.yml`) checking tables, links and anchors,
+  duplicate identifiers, revision tables, conflict markers and whitespace;
+  a pull request template. `contributing.md` gains *Working with an AI
+  agent* and the rule for identifier clashes between pull requests;
+  `design/README.md` no longer repeats each document's revision.
 
 **Changed**
 - Resource economy as a design principle (2026-12-20): resources on the

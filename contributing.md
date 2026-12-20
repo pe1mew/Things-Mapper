@@ -41,6 +41,26 @@ documents. Code contributions follow in phase 2.
   GitHub. Please do not add binary formats that cannot be diffed.
 - Write in plain English, present tense, one requirement per row, and use
   the RFC 2119 words (*shall*, *should*, *may*) consistently.
+- New identifiers take the next free number **on the current `main`**. If two
+  pull requests take the same number, the one merged later renumbers its
+  identifier and every reference to it.
+- Run `python3 scripts/check-docs.py` before you open a pull request. It
+  checks tables, links and anchors, duplicate identifiers and revision
+  tables; CI runs it on every pull request.
+
+## Working with an AI agent
+
+AI coding agents are welcome; you remain responsible for what you submit.
+
+- `AGENTS.md` is the project file that agents load automatically (Codex,
+  Cursor, Copilot, Windsurf and others; Claude Code through `CLAUDE.md`,
+  which imports it). It lists the hard constraints and what to read before a
+  task. Keep it an index: rules live in this guide and in `design/README.md`.
+- `memory/` is the project's shared memory: current state, topic notes and
+  a gotcha log (Problem → Root cause → Fix). Add a lesson there, with your
+  name, when something went wrong in a non-obvious way. Personal preferences
+  stay in your own agent's private memory.
+- In a revision table, credit the agent: `Your Name (with <agent>)`.
 
 ## Working on code (phase 2 onwards)
 

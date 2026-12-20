@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Checks the design documents on every push and pull request:
+# tables, links and anchors, duplicate identifiers, revision tables,
+# conflict markers (scripts/check-docs.py) and whitespace errors.
+name: docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # whitespace check compares with the base
+          submodules: false
+      - name: Document consistency
+        run: python3 scripts/check-docs.py
+      - name: Whitespace errors in the change
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="origin/${{ github.base_ref }}"
+          else
+            base="${{ github.event.before }}"
+            git cat-file -e "$base^{commit}" 2>/dev/null || base="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
+          fi
+          git diff --check "$base" HEAD

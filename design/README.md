@@ -8,16 +8,18 @@ designs of its multi-platform remake.
 
 | # | Document | Purpose | Status |
 |---|---|---|---|
-| 01 | [Evaluation of TTN Mapper Android v3](01-evaluation.md) | What the original does, how it is built, what is good, what is not; keep / change / drop per feature | Draft v0.1 |
-| 02 | [Requirements and targets](02-requirements.md) | Stakeholders, scope, platform targets, numbered requirements (functional, non-functional, constraints), success targets | Draft v0.1 |
-| 03 | [Functional design specification (FDS)](03-fds.md) | Functions of the system, their behaviour, rules, data contracts, state machines, error handling — independent of technology | Draft v0.1 |
-| 04 | [GUI design](04-gui-design.md) + [`gui/`](gui/) | Design principles, information architecture, screen inventory and wireframes per form factor, navigation, theming, accessibility | Draft v0.1 |
-| 05 | [Technical design specification (TDS)](05-tds.md) | Architecture, modules, interfaces, data model, protocol adapters, map renderer, platform shells, security, build and release | Draft v0.1 |
-| 06 | [Test plan](06-test-plan.md) | Strategy, environments, test data, test case catalogue traced to requirements, field test protocol, exit criteria | Draft v0.1 |
-| 07 | [Implementation plan](07-implementation-plan.md) | Phases, milestones, work packages, dependencies, risks, release strategy | Draft v0.1 |
-| 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft v0.1 |
-| 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft v0.1 |
+| 01 | [Evaluation of TTN Mapper Android v3](01-evaluation.md) | What the original does, how it is built, what is good, what is not; keep / change / drop per feature | Draft |
+| 02 | [Requirements and targets](02-requirements.md) | Stakeholders, scope, platform targets, numbered requirements (functional, non-functional, constraints), success targets | Draft |
+| 03 | [Functional design specification (FDS)](03-fds.md) | Functions of the system, their behaviour, rules, data contracts, state machines, error handling — independent of technology | Draft |
+| 04 | [GUI design](04-gui-design.md) + [`gui/`](gui/) | Design principles, information architecture, screen inventory and wireframes per form factor, navigation, theming, accessibility | Draft |
+| 05 | [Technical design specification (TDS)](05-tds.md) | Architecture, modules, interfaces, data model, protocol adapters, map renderer, platform shells, security, build and release | Draft |
+| 06 | [Test plan](06-test-plan.md) | Strategy, environments, test data, test case catalogue traced to requirements, field test protocol, exit criteria | Draft |
+| 07 | [Implementation plan](07-implementation-plan.md) | Phases, milestones, work packages, dependencies, risks, release strategy | Draft |
+| 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft |
+| 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
+
+Each document's current revision is in the revision table in its header.
 
 Reading order for a newcomer: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; 09 is a
 reference for the upload interface, read with FDS §3.4. The ADRs are

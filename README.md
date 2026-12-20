@@ -96,6 +96,9 @@ Design goals of the remake:
 | `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); lands in phase 2 |
 | `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS, replay tool) built on `lib/` — lands in phase 2 (see the implementation plan); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
 | `documentation/` | End-user documentation — written alongside the implementation |
+| `AGENTS.md`, `CLAUDE.md` | Project file for AI coding agents: constraints and where to read before a task (`CLAUDE.md` imports `AGENTS.md`) |
+| `memory/` | What was learned working on the project: current state, topic notes, gotcha log — shared by all contributors and their agents |
+| `scripts/` | `check-docs.py`: consistency checks of the documents, also run by CI (`.github/workflows/docs.yml`) |
 | `ttnmapper-android-v3/` | Git submodule: the original TTN Mapper Android app, the study reference and the origin of the GPL-3.0 licence of this repository |
 
 The submodule is a reference only; it is not needed to read the design
