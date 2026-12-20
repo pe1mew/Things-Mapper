@@ -95,7 +95,10 @@ topic file.
 - ADR-0014 accepted: every interface (network source, node, upload target)
   is a module of its own, chosen by the build's interface list and created
   per binding; RFM95 on the Pi (REQ-F-177) and several nodes (REQ-F-178)
-  are *Could*, OP-16 open.
+  are *Could*, OP-16 open. The maintainer has already studied several
+  LoRaWAN stacks for driving an RFM95 and will add the findings: ask for
+  them before researching stacks or the receive-window timing; they are
+  the input for OP-16, TDS-6.4 and the WP-4.5 spike.
 - Waiting for the maintainer: the upload gate (07 §3); the decision on
   ADR-0013, the Things Mapper proxy in its own repository (OP-15) — the
   answer to ChirpStack having no key-only linking.
