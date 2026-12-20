@@ -55,6 +55,14 @@ topic file.
     measurement (REQ-F-172); probes, *retry now* or a changed target end
     the pause. Lesson behind it: a catch-all server answers 200 for any
     path (gotcha log).
+  - OP-13, linking without a typed key: ADR-0011 accepted. A The Things
+    Stack profile links with the cluster and the pasted API key alone —
+    `auth_info` names the application and checks the right to read
+    traffic (REQ-F-175), as with the maintainer's Balena gateways, no
+    OAuth client needed; paste helper and *Devices heard* (REQ-F-176);
+    profile file or QR code may carry the key by explicit choice
+    (REQ-F-006). Sign-in as The Things Stack's CLI rejected; *Sign in
+    with The Things Network* deferred, off the critical path.
   - OP-11, the Apple investment: a MacBook Air (Apple silicon) and an
     iPhone XR, both second-hand (€700), and an Apple Developer Program
     membership. The XR runs iOS 18 at most, newer iOS in the simulator.
@@ -73,17 +81,6 @@ topic file.
     (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15.
     Neither community alternative accepts phone uploads (verified
     2026-12-20). Since ADR-0012 OP-1 is off the critical path.
-  - **OP-13** — linking without a typed API key. Evaluated in
-    ADR-0011 (*Proposed*, 2026-12-20): link with the pasted key alone —
-    the app asks the cluster's `auth_info` which application the key
-    belongs to and fills the rest, as with the maintainer's Balena
-    gateways (no OAuth client needed) — with paste helpers as the
-    fallback, and profile transfer with the key by choice. Signing in as
-    The Things Stack's CLI (client `cli`) is rejected. *Sign in with The
-    Things Network* is deferred
-    and outside the critical path: no aid from The Things Industries is
-    expected, so its questions are documented only and nothing waits for
-    them. Awaits the maintainer's decision before WP-2.12.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional
@@ -95,8 +92,9 @@ topic file.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
-- Waiting for the maintainer: the upload gate (07 §3) and the decision on
-  ADR-0011 (OP-13).
+- Waiting for the maintainer: the upload gate (07 §3); the decision on
+  ADR-0013, the Things Mapper proxy in its own repository (OP-15) — the
+  answer to ChirpStack having no key-only linking.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 

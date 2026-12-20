@@ -1,10 +1,10 @@
 # ADR-0011 — Linking a device without typing an API key
 
-Status: **Proposed** (evaluation of OP-13; awaits the maintainer's
-decision) · Date: 2026-12-20 (revised the same day: no aid from The Things
-Industries is expected, so D2 and its questions are outside the critical
-path; revised again: D1 links with the pasted key alone, and the sign-in as
-The Things Stack's CLI is considered and rejected)
+Status: **Accepted** (maintainer decision, 2026-12-20; closes OP-13) · Date:
+2026-12-20 (revised the same day: no aid from The Things Industries is
+expected, so D2 and its questions are outside the critical path; revised
+again: D1 links with the pasted key alone, and the sign-in as The Things
+Stack's CLI is considered and rejected)
 
 ## Context
 
@@ -60,7 +60,7 @@ in `lorawan-stack` unless stated otherwise.
 | Redirect URIs | Scheme and host must match a registered URI; the path must be equal or a sub-path. A registered `http` loopback address matches any port (RFC 8252 §7.3). Several URIs per client are stored. | osin `urivalidate.go` lines 23–125; `storage.go` (`GetRedirectUri`) |
 | Tokens | Authorization code valid 5 minutes, access token 1 hour; refresh tokens are replaced on every use. The rights are fixed by the client registration; the `scope` parameter is ignored. | `server.go` lines 86–100; docs *OAuth access tokens* |
 | MQTT | The Application Server passes the MQTT password unchanged as a bearer token to the rights check, and the Identity Server accepts API keys *and* OAuth access tokens — so an access token works technically. The documentation names API keys only. | `pkg/applicationserver/io/mqtt/mqtt.go` lines 133–166; `pkg/identityserver/entity_access.go` lines 138–248; docs *MQTT* |
-| What a key reveals | `GET /api/v3/auth_info` with an API key as bearer token returns the identifiers of the entity the key belongs to (for an application key: the application id) and the key's rights, without the secret. Any valid key may call it; no extra right is needed. The response carries no tenant: on The Things Network it is `ttn`, on The Things Stack Cloud it is part of the host name. | `api/ttn/lorawan/v3/identityserver.proto` lines 59–60; `pkg/identityserver/entity_access.go` lines 140–165, 352–355 |
+| What a key reveals | `GET /api/v3/auth_info` with an API key as bearer token returns the identifiers of the entity the key belongs to (for an application key: the application id) and the key's rights, without the secret. Any valid key may call it; no extra right is needed. The response carries no tenant: on The Things Network it is `ttn`, on The Things Stack Cloud it is part of the host name. An unknown, invalid or expired key is refused as *unauthenticated* (HTTP `401`), with the error names `api_key_not_found`, `invalid_authorization` and `api_key_expired`. | `api/ttn/lorawan/v3/identityserver.proto` lines 59–60; `pkg/identityserver/entity_access.go` lines 41–45, 140–165, 352–355 |
 | CLI client | `ttn-lw-cli login` uses the OAuth client `cli` without a secret. With `--callback=false` the redirect URI is `code`: after the login The Things Stack shows the authorization code on a page of its own, and the user pastes it into the CLI. Administrators create such a client with `ttn-lw-stack is-db create-oauth-client --no-secret`; that command marks it pre-authorized (no consent screen) and endorsed and gives it all rights (`RIGHT_ALL`). Whether The Things Network's cluster has it cannot be seen without logging in: its authorize endpoint sends every request to the login page first (probe 2026-12-20). | `cmd/ttn-lw-cli/commands/login.go` lines 100, 127, 143; `cmd/ttn-lw-cli/commands/root.go` lines 248–255; `pkg/oauth/server.go` line 227; `cmd/ttn-lw-stack/commands/is_db_create_oauth_client.go` lines 62–77, 127–133, 177–181 |
 | API key by API | `POST /api/v3/applications/{application_id}/api-keys`; the caller needs `RIGHT_APPLICATION_SETTINGS_API_KEYS` and at least the rights it gives the key; an expiry is optional. | `api/ttn/lorawan/v3/application_services.proto` lines 112–117; `pkg/identityserver/application_access.go` (`createApplicationAPIKey`) |
 | TTN host | OAuth for The Things Network runs on `eu1.cloud.thethings.network` only; its login page hands over to *The Things ID*. `nam1` and `au1` answer `404` for `/oauth/login`. | requests 2026-12-20 |
@@ -79,7 +79,7 @@ in `lorawan-stack` unless stated otherwise.
 | **O7** OAuth sign-in as The Things Stack's CLI (client `cli`, authorization code pasted from the code page) | Needs no client of Things Mapper's own and no approval. But Things Mapper would present itself as another application, The Things Industries' own tool; the token holds every right of the user's account, granted without a consent screen, even if Things Mapper keeps it only to create a narrow key; The Things Industries may change or withdraw the client at any time; and the user still copies a long code, which gains little over pasting the key (O2b). Rejected. |
 | **O6** Transfer a profile *with* its key between Things Mapper installations | Export file or on-screen QR code that includes the key by explicit choice; import shows the content before saving. Covers desktop → phone and phone → kiosk (USB file); the kiosk also keeps its provisioning file (FDS §3.7). A file or a photographed screen can leak the key; changes REQ-F-006. |
 
-## Proposed decision
+## Decision
 
 - **D1 — Link with the pasted key alone (O2b), with paste helpers (O2) as
   the fallback.** For The Things Stack the profile editor asks for the
@@ -125,13 +125,13 @@ in `lorawan-stack` unless stated otherwise.
 
 ## Consequences
 
-If accepted:
-
-- REQ-F-006 is changed for D3 and new requirements cover D1; FDS-1.2,
-  FDS-1.4, FDS-1.5, SCR-08, TDS (`ProfileFieldSpec` paste rules and an
-  `auth_info` call in the `net` module), test cases and WP-2.11/2.12
-  follow. The `auth_info` call is the only request D1 adds: once per
-  linking, and it serves its purpose (REQ-NF-007).
+- Done on acceptance (2026-12-20): REQ-F-175 (link with the pasted key) and
+  REQ-F-176 (paste helpers, devices heard) for D1; REQ-F-006 changed for
+  D3; FDS-1.2, FDS-1.4, FDS-1.5 and §3.7; SCR-07 and SCR-08; TDS
+  `TtsKeyLookup`, `ProfileFieldSpec` paste rule and `ProfileService`;
+  TC-PR-14…16 (TC-PR-08 withdrawn); WP-2.11 and WP-2.12. The `auth_info`
+  call is the only request D1 adds: once per key value, and it serves its
+  purpose (REQ-NF-007).
 - D2 changes no document now. REQ-F-009 is clarified (OAuth in the system
   browser allowed) only when D2 is taken up; then D2 gets its own
   requirements, TDS part (`net`: OAuth client with PKCE, loopback receiver
@@ -143,8 +143,7 @@ If accepted:
   accept. Things Mapper keeps only an API key that can read uplinks;
   removing a profile cannot delete its key without a new sign-in, so the
   profile editor says so and names the key to delete in the console.
-- OP-13 is closed when this ADR is accepted. The questions below stay
-  open.
+- OP-13 is closed. The questions below stay open.
 
 ## Open questions for The Things Industries
 

@@ -133,8 +133,25 @@ software. Design documents carry their own revision table in their header.
   sequencing, release strategy, budget), 08 (§5: no income before 1.2),
   ADR-0004, ADR-0007 and ADR-0008
   (timing amended), the ADR index and `AGENTS.md`.
+- ADR-0013 Things Mapper proxy (*Proposed*, OP-15): an optional,
+  self-hosted server in its own repository, which owns the contract with
+  the app. ChirpStack's HTTP integration and The Things Stack's webhooks
+  post uplinks to it on TTN Mapper's paths; paired mappers fetch them over
+  HTTPS and catch up after a gap. Uplinks only; no public instance; not
+  before release 1.0.
 
 **Changed**
+- ADR-0012 and 02 §4.2 no longer cite ADR-0008 D6 for excluding a server:
+  D6 excludes only commercial services; the exclusion rests on the scope.
+- ADR-0011 accepted (2026-12-20), OP-13 closed: new REQ-F-175 (a The
+  Things Stack profile links with the cluster and the pasted key; the app
+  asks `auth_info` for the application and checks the right to read
+  traffic) and REQ-F-176 (paste helper for `{application}@{tenant}`; the
+  connection test offers the devices it heard); REQ-F-006 lets a profile
+  file or QR code carry the key by explicit choice, after a warning.
+  FDS-1.2, 1.4, 1.5 and §3.7, SCR-07/08, `TtsKeyLookup` and
+  `ProfileFieldSpec` (05), TC-PR-14…16 (TC-PR-08 withdrawn), WP-2.11 and
+  WP-2.12 follow.
 - ADR-0011 revised (2026-12-20, still *Proposed*): D1 now links with the
   pasted key alone. The Things Stack's `auth_info` tells which application
   the key belongs to and which rights it has, so the app fills the rest; no

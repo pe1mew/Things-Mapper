@@ -17,6 +17,7 @@ Status: **Draft**
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom endpoint URL as a secret field, payload format and headers (FDS-10.4, FDS-10.6, ADR-0012); §5a and §5b from release 1.2 |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for unexpected answers; its detail shows the content type or a redirect's target (FDS-10.2, REQ-F-174) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for access refused (401/403), with *Edit endpoint* for the custom endpoint (FDS-10.2, REQ-F-172) |
+| 0.14 | 2026-12-20 | R. Welling (with Claude) | SCR-08: key-first linking with lookup status and the *Devices heard* list; SCR-07: export as file or QR code with an *Include key* option, import confirmation (ADR-0011) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -263,6 +264,22 @@ the derived topic is shown read-only with an
 stepper (resolve → connect → TLS → authenticate → subscribe → message) with
 the failing step highlighted; *Save* is enabled once required fields
 validate. Import/export/QR actions live in the list's overflow.
+
+Linking a The Things Stack profile (FDS-1.2, ADR-0011): the form shows the
+host presets first and the API key field second, with the caption "Paste
+an API key from the console — the app fills in the rest". After a paste a
+status line under the key shows the lookup: a spinner, then for example
+"Key of application *my-app* — may read uplinks" (ok) or one of the
+messages of FDS-1.2 (warn); application id and tenant appear filled but
+stay editable. After a successful *Test connection* a checklist "Devices
+heard" offers the device ids or EUIs that sent uplinks during the test.
+
+Export (SCR-07 overflow) offers *Save as file* and *Show QR code*, each
+with an *Include key* checkbox, off by default; ticking it shows a brief
+warning ("Anyone with this file or a photo of this code can read your
+application's uplinks") with *Include* and *Cancel*. Import shows a
+confirmation sheet with the profile's fields, *Key included: yes/no*, and
+the source, before *Save*.
 
 ### SCR-09 Settings
 

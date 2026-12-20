@@ -1,6 +1,9 @@
 # ADR-0012 — A standalone survey tool, and a smaller first release
 
 Status: **Accepted** (maintainer decisions, 2026-12-20) · Date: 2026-12-20.
+*Corrected 2026-12-20:* the exclusion of a server was attributed to
+ADR-0008 D6, which excludes only commercial services; it rests on the scope
+of 02 §4.2 and on doc 08, which plans no hosting.
 Amends the timing of [ADR-0007](ADR-0007-editions-and-monetisation.md) and
 [ADR-0008](ADR-0008-cost-awareness-and-support.md); their decisions stay.
 
@@ -26,7 +29,8 @@ On 2026-12-20 that basis had changed:
   for `ttnmapper.live` also an MQTT connection with the user's API key — and
   need the device to report its own position. Neither accepts the phone's
   position, which is what Things Mapper adds (verified 2026-12-20, OP-1).
-- **Running a server is excluded** (ADR-0008 D6), and it is the burden that
+- **Running a server is outside the scope** (02 §4.2; doc 08 plans no
+  hosting), and it is the burden that
   is ending TTN Mapper.
 
 Asked whether continuing makes sense, the maintainer decided to continue
@@ -42,7 +46,7 @@ only for that release.
   the niche the community services leave open.
 - **One maintainer** (R-4): a first release as early as possible, and no
   larger than useful.
-- **No service to run** (ADR-0008 D6) and **resource economy**
+- **No service to run** (02 §4.2) and **resource economy**
   (REQ-NF-007): data goes only where it serves a purpose.
 - **No outside party on the critical path:** the rule ADR-0011 applied to
   The Things Industries applies to every operator.
@@ -54,7 +58,7 @@ only for that release.
 |---|---|
 | O1 Stop after phase 1 | No further effort; the design stays documented. The niche stays open. |
 | O2 Continue as planned | Release 1.0 waits for the kiosk, Android Auto, both editions and OP-1; the main purpose depends on a service that may close. |
-| O3 Own coverage backend | Excluded by ADR-0008 D6; costs and operation are what end TTN Mapper. |
+| O3 Own coverage backend | Outside the scope (02 §4.2); costs and operation are what end TTN Mapper. |
 | **O4 Standalone survey tool, smaller first release** | The survey works on its own; uploads are optional; release 1.0 needs neither ttnmapper.org nor money features. **Chosen.** |
 
 ## Decision

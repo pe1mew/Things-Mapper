@@ -21,6 +21,7 @@ Status: **Draft**
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: FDS-10.4 custom endpoint gains payload format, headers with `{experiment}`, URL and header values as secrets, no presets; new FDS-10.6 uplink-message format; FDS-17 and FDS-18 from release 1.2 |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2 success rule per target (REQ-F-174): unexpected answers (3xx, HTML pages, a non-JSON 2xx from ttnmapper.org) are retried and count towards the pause; redirects not followed; FDS-10.4, §5.3 and §6 follow |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: HTTP 401 and 403 (*access refused*) count towards the pause, with their own notice; a change of the target's URL, authorisation or headers ends a pause; §5.3 and §6 follow (REQ-F-172) |
+| 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: FDS-1.2 linking with the pasted key (`auth_info`) and paste helper; FDS-1.4 offers the devices heard; FDS-1.5 and §3.7 profile transfer with the key by explicit choice |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -387,8 +388,8 @@ optionally one `LineString` per reception with a valid gateway location
 
 ### 3.7 Profile file and provisioning file
 
-**Profile JSON** (export, import, QR; never contains a secret or the
-installation id):
+**Profile JSON** (export, import, QR; never contains the installation id,
+and contains the secret only when the user chose *Include key*, FDS-1.5):
 
 ```json
 {
@@ -407,7 +408,9 @@ installation id):
 ```
 
 `type` is `tts_v3` or `chirpstack_v4`; ChirpStack profiles carry
-`application_id` (UUID), `device_ids` (EUIs) and optional `username`.
+`application_id` (UUID), `device_ids` (EUIs) and optional `username`. With
+*Include key* the member `"secret"` holds the API key (The Things Stack) or
+the password (ChirpStack).
 
 **Provisioning file** (kiosk and desktop). Exactly one file is read: the
 first that exists of
@@ -540,7 +543,25 @@ dot-separated parts of base32 characters (`A`–`Z`, `2`–`7`), 39 and 52
 long, 98 characters in all — is reported before saving with what differs
 (for example a space or a missing dot); the user may still save it, because
 the form is not guaranteed by The Things Stack.
-*Realises* REQ-F-002, REQ-F-005, REQ-F-027, REQ-F-171.
+*Linking with the key* (ADR-0011 D1). The editor asks for the host first and
+the API key second. After the key is pasted (or entered) and passes the form
+check, the editor sends one `GET https://{host}/api/v3/auth_info` with the
+key as bearer token — only to the chosen host, only over HTTPS, at most once
+per key value — and reads the answer:
+
+| Answer | Editor |
+|---|---|
+| An application key with `RIGHT_APPLICATION_TRAFFIC_READ` (directly or implied) | fills the application id, keeps or sets the tenant (`ttn` for The Things Network hosts; for The Things Stack Cloud the tenant in the host name), shows "Key of application *x* — may read uplinks" |
+| An application key without that right | fills the application id, shows that the key cannot read uplinks and names the right to add in the console |
+| A key of a user, gateway or organisation | shows that an application key is needed; fills nothing |
+| `401` with the error `api_key_expired` | shows that the key has expired and a new one is needed |
+| Any other `401` (`api_key_not_found`, `invalid_authorization`) | shows that the key is not known on this host and suggests the other cluster presets; the key is not sent there |
+| Transport failure, timeout (10 s) or another answer | shows that the host could not be asked; application id and tenant are entered by hand or with the paste helper |
+
+The answer fills fields the user can still edit; nothing is saved before
+*Save*. *Paste helper.* Pasting text of the form `{application}@{tenant}`
+into the application id field fills application id and tenant.
+*Realises* REQ-F-002, REQ-F-005, REQ-F-027, REQ-F-171, REQ-F-175, REQ-F-176.
 
 #### FDS-1.3 ChirpStack v4 profile
 *Fields.* Host, port (default 8883 with TLS, 1883 without), TLS (default on),
@@ -556,14 +577,22 @@ edited values: resolve → connect → authenticate → subscribe → wait up to
 (DNS, TCP refused/timeout, TLS handshake/certificate, authentication refused,
 authorisation refused on subscribe, no message within the wait, message
 received but not parseable, success with device/gateway summary). The test
-never stores anything and never uploads. *Realises* REQ-F-004.
+subscribes to all devices of the application (`+`) for its wait; after a
+successful test the editor offers the device ids (The Things Stack) or EUIs
+(ChirpStack) it received uplinks from, for selection, and only those
+selected are saved. The test never stores anything and never uploads.
+*Realises* REQ-F-004, REQ-F-176.
 
 #### FDS-1.5 Import, export, QR
-*Behaviour.* Export writes the profile JSON of §3.7 (no secret). Import reads
-it, shows the result for confirmation, then asks for the secret. On Android
-the QR scanner accepts the same JSON (compact) — a QR code never carries the
-secret; scanning one that appears to contain a key-like string is refused
-with an explanation. *Realises* REQ-F-006.
+*Behaviour.* Export writes the profile JSON of §3.7 as a file or shows it
+as a QR code (compact JSON). By default it carries no secret. An *Include
+key* option adds the secret (`secret` member) after a brief warning that
+anyone with the file or a photo of the code can use the key; it is off
+again for the next export. Import — from a file, or on Android by scanning
+the code — shows the profile, whether it carries a key, and its source (file
+name, or *QR code*) before saving; a carried key goes to secure storage,
+and without one the editor asks for the secret. The installation id is
+never part of the JSON (REQ-C-012). *Realises* REQ-F-006 (ADR-0011 D3).
 
 #### FDS-1.6 Active profile
 Exactly one profile is active. Activating another while a session runs asks
@@ -1495,7 +1524,7 @@ expiry.
 
 | Function | Requirements |
 |---|---|
-| FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, REQ-NF-021 |
+| FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, REQ-NF-021 |
 | FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.5 | REQ-F-020…027, REQ-F-112, REQ-NF-011, REQ-NF-020 |
 | FDS-4.1–4.4 | REQ-F-030…034, REQ-F-044, REQ-F-091 |

@@ -28,6 +28,7 @@ Status: **Draft**
 | 0.22 | 2026-12-20 | R. Welling (with Claude) | TDS-R-13: a Mac is available (doc 08 I-11) |
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` classifies answers by the success rule of FDS-10.2 and sends uploads without following redirects (REQ-F-174) |
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses on 401/403 too and ends a pause when the target's settings change (FDS-10.2, REQ-F-172) |
+| 0.25 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: `TtsKeyLookup` (`auth_info`), `ProfileFieldSpec` paste rule, `ProfileService` export with the key by explicit choice and the devices heard |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -284,7 +285,8 @@ link, replay position source).
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet | FDS-11 |
 | `Diagnostics` | Ring buffer of events, counters, redacted samples, bundle builder | FDS-13 |
-| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload, connection test orchestration | FDS-1 |
+| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard | FDS-1 |
+| `TtsKeyLookup` | Port with a Ktor implementation in `net`: one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` at most once per key value (FDS-1.2) | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
 
@@ -609,8 +611,9 @@ rendering for the Compose shells while the car keeps the own renderer
   hidden again when the screen leaves composition; keyboard type
   *password* with auto-correction and capitalisation off, which keyboards
   treat as a password field (no suggestions, no learning); pasted text is
-  stored as it is. The check of a The Things Stack API key (FDS-1.2) is a
-  pure function in `ProfileFieldSpec`.
+  stored as it is. The check of a The Things Stack API key (FDS-1.2) and
+  the paste rule `{application}@{tenant}` → application id and tenant are
+  pure functions in `ProfileFieldSpec`.
 - **On-screen keyboard:** an in-app `SoftKeyboard` composable (QWERTY,
   numeric, symbols) attached to text fields when `AppMode.KIOSK` and no
   system IME is present.
@@ -980,7 +983,7 @@ exact versions.
 | Requirement group | Design elements |
 |---|---|
 | REQ-P-001…010 | TDS-3 (targets), TDS-9.1, 9.2, 9.3, 9.5, 9.7, TDS-8 (adaptive layouts), TDS-11 (arm64 build, macOS jobs), variant `foss` |
-| REQ-F-001…009, 170, 171 | TDS-4.3 `ProfileService`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
+| REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
 | REQ-F-010…015 | TDS-4.3 `SessionController`, TDS-9.1 `MappingService`, TDS-9.3 kiosk |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |

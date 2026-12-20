@@ -25,6 +25,7 @@ Status: **Draft**
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | LAB-Mac: the MacBook Air and iPhone XR bought second-hand, Apple Developer Program enrolled (doc 08 I-11…I-13) |
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | TC-UP-20 success rule: unexpected answers, redirects and the pause (REQ-F-174) |
 | 0.21 | 2026-12-20 | R. Welling (with Claude) | TC-UP-21: HTTP 401 and 403 pause a target; a changed target ends the pause (REQ-F-172) |
+| 0.22 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: TC-PR-14 link with the pasted key, TC-PR-15 paste helper and devices heard, TC-PR-16 profile transfer with the key; TC-PR-08 withdrawn |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -155,12 +156,15 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-05 | TLS default and insecure acknowledgement | S | REQ-F-002, NF-020 | new profile; toggle TLS off | port switches 8883→1883; Save blocked until acknowledgement; open-lock icon in list |
 | TC-PR-06 | Test connection outcomes | I | REQ-F-004 | run against Mosquitto with: wrong host, TLS cert mismatch, wrong password, ACL-denied topic, ok without traffic, ok with traffic | each step reports the documented outcome; nothing stored |
 | TC-PR-07 | Export/import profile JSON without secret | S | REQ-F-006 | export, inspect file, import on second device | file has no key; import asks for key; profile identical |
-| TC-PR-08 | QR import refuses key-like content | S | REQ-F-006 | QR with `"api_key":"NNSXS.…"` | refused with explanation |
+| TC-PR-08 | *Withdrawn 2026-12-20* (ADR-0011 D3: a QR code may carry the key by choice; see TC-PR-16). Was: QR import refuses key-like content | S | REQ-F-006 | QR with `"api_key":"NNSXS.…"` | refused with explanation |
 | TC-PR-09 | Activate another profile while mapping | S | REQ-F-007 | running session; activate B | prompt to stop; after stop B active |
 | TC-PR-10 | Secrets stored in secure store, masked | I | REQ-NF-021 | save profile; inspect preferences/db files; open editor | no secret in db/prefs; field masked; reveal toggle works |
 | TC-PR-11 | Secret field hidden by default, eye icon | S | REQ-F-170 | open the editor of a saved TTS profile; tap the eye icon twice; leave and reopen the editor; look at the profile list and settings | key hidden on opening; the first tap shows it, the second hides it; hidden again after reopening; lists and settings show only *set* |
 | TC-PR-12 | Keyboard does not change a secret | S (Android) | REQ-F-171 | enter a test key by typing and by pasting, with Gboard and with SwiftKey | stored key equals the input character for character; no suggestions shown; no spaces added after dots, no case changed |
 | TC-PR-13 | Form check of a TTS API key | U | REQ-F-171 | `ProfileFieldSpec` with a valid key, a space after a dot, a missing dot, lower case, 97 and 99 characters | the valid key passes; each other case is reported with what differs; saving stays possible |
+| TC-PR-14 | Link with the pasted key | U + I | REQ-F-175 | stub Identity Server answering `auth_info` with: an application key with `RIGHT_APPLICATION_TRAFFIC_READ`, one with `RIGHT_APPLICATION_ALL` (implied), one without traffic read, a user key, `401 api_key_not_found`, `401 api_key_expired`, a timeout; host `eu1` preset and a Cloud tenant host; paste the same key twice | application id filled and username derived (`ttn` tenant on TTN hosts, the tenant from the Cloud host name); each other case shows its message of FDS-1.2 and fills nothing or only the application id; exactly one request per key value, only to the chosen host, over HTTPS, with the key only in the `Authorization` header; nothing saved before *Save*; the fields stay editable |
+| TC-PR-15 | Paste helper and devices heard | U + I | REQ-F-176, F-004 | paste `my-app@ttn` and `my-app@acme` into the application field; connection test against Mosquitto with uplinks from three devices, two of them in the wildcard subscription (TTS ids and ChirpStack EUIs) | application id and tenant filled; *Devices heard* lists the devices that sent uplinks during the test; only the selected ones are saved |
+| TC-PR-16 | Profile transfer with the key by explicit choice | S | REQ-F-006, C-012 | export a TTS profile as file and as QR code, without and with *Include key*; cancel the warning once; import each on a second installation (file; QR by scanning on Android); a ChirpStack profile with password | default exports have no `secret`; *Include key* shows the warning, *Cancel* exports without key, *Include* adds `secret`; the option is off again for the next export; the import sheet shows the fields, *Key included* and the source; a carried key lands in secure storage and works; without key the editor asks for it; no export contains the installation id |
 
 ### 6.2 Session control (TC-SE)
 
@@ -501,7 +505,9 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | Requirement | Test cases |
 |---|---|
 | REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
-| REQ-F-001…009 | TC-PR-01…10 |
+| REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006) |
+| REQ-F-175 | TC-PR-14 |
+| REQ-F-176 | TC-PR-15 |
 | REQ-F-010…015 | TC-SE-01…09 |
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-F-07 |
