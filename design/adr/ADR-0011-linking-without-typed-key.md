@@ -1,8 +1,9 @@
 # ADR-0011 — Linking a device without typing an API key
 
-Status: **Proposed** (evaluation of OP-13, 2026-12-20; awaits the
-maintainer's decision, and D2 also the answer of The Things Industries) ·
-Date: 2026-12-20
+Status: **Proposed** (evaluation of OP-13; awaits the maintainer's
+decision) · Date: 2026-12-20 (revised the same day: no aid from The Things
+Industries is expected, so D2 and its questions are outside the critical
+path)
 
 ## Context
 
@@ -60,7 +61,7 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
 | Option | Assessment |
 |---|---|
 | **O1** Manual entry only, with the protected secret field (REQ-F-170/171) | Works everywhere, no dependency. The user still copies the key from the console and fills five fields. |
-| **O2** Manual entry with paste helpers | Pasting the console's MQTT username `app@tenant` fills application id and tenant; the cluster is a preset; the key is pasted from the console's copy button and checked (FDS-1.2); the connection test subscribes to all devices of the application and offers the device ids it sees. Works for every The Things Stack deployment, no dependency. Still a round trip to the console. |
+| **O2** Manual entry with paste helpers | Pasting the console's MQTT username `app@tenant` fills application id and tenant; the cluster is a preset; the key is pasted from the console and checked (FDS-1.2); the connection test subscribes to all devices of the application and offers the device ids it sees. Works for every The Things Stack deployment, no dependency. Still a round trip to the console. |
 | **O3** OAuth sign-in, then a narrow API key | *Sign in with The Things Network* in the system browser (authorization code with PKCE `S256`). The user picks application and devices from lists; Things Mapper creates an application API key with only `RIGHT_APPLICATION_TRAFFIC_READ`, stores it, and discards the OAuth tokens (no refresh-token grant). Nothing to type or copy; least standing access. Depends on the network's administrators approving a client whose secret cannot be kept secret in an open-source app; the consent screen asks for the right to manage API keys; private deployments need their own registration; every linking leaves a key in the user's application. |
 | **O4** OAuth sign-in, access token as MQTT password | No key created, but relies on undocumented behaviour, needs a refresh and an MQTT reconnect every hour and keeps a refresh token with broad rights. Rejected. |
 | **O5** OAuth in an embedded web view | Excluded by REQ-F-009 and RFC 8252: the app could read the user's password. Rejected. |
@@ -71,9 +72,15 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
 - **D1 — Paste helpers for every server (O2).** Part of the profile editor
   in WP-2.12 and the desktop editor in WP-2.11; no outside dependency.
   Manual entry with the protected secret field stays available everywhere.
-- **D2 — *Sign in with The Things Network* (O3), when The Things Industries
-  agrees.** For The Things Network (cluster `eu1`) and, where a client is
-  registered, The Things Stack Cloud:
+- **D2 — *Sign in with The Things Network* (O3): deferred, outside the
+  critical path.** It needs an OAuth client approved by the network's
+  administrators, and no aid from The Things Industries is expected
+  (maintainer, 2026-12-20). D2 is therefore planned in no work package,
+  and no requirement, release or other decision waits for it; D1 and D3
+  meet the need without it. It is recorded for completeness, so that it
+  can be taken up if a client is ever approved. The design, for The
+  Things Network (cluster `eu1`) and, where a client is registered, The
+  Things Stack Cloud:
   - authorization code with PKCE `S256` in the system browser (Android
     Custom Tabs, iOS `ASWebAuthenticationSession`, the default browser on
     the desktop); redirect URIs: a reverse-domain custom scheme per edition
@@ -88,7 +95,6 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
     are discarded and no refresh token is requested;
   - not on the kiosk: there is no device authorization grant, so the kiosk
     uses its provisioning file or D3.
-  Until the answer is positive D2 is not built; D1 covers the need.
 - **D3 — Profile transfer with the key by explicit choice (O6).** Export
   and QR code include the key only when the user ticks *Include key* after
   a brief warning; the import shows profile and source before saving; the
@@ -100,24 +106,28 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
 
 If accepted:
 
-- REQ-F-006 is changed for D3, REQ-F-009 is clarified (OAuth in the system
-  browser allowed), and new requirements cover D1 and D2; FDS-1.2, FDS-1.4,
-  FDS-1.5, SCR-08, TDS (`net`: OAuth client with PKCE, loopback receiver
-  on the desktop; `ProfileFieldSpec` paste rules), test cases and work
-  packages follow, D2 in a work package of its own after the answer of
-  The Things Industries.
-- The OAuth client secret ships in every build and is public in an
-  open-source app. PKCE and fixed redirect URIs keep stolen authorization
-  codes useless, but anyone can start a sign-in under Things Mapper's
-  name; The Things Industries has to accept that.
-- Things Mapper keeps only an API key that can read uplinks. Removing a
-  profile cannot delete its key without a new sign-in; the profile editor
-  says so and names the key to delete in the console.
-- OP-13 is closed when this ADR is accepted; the questions below go to The
-  Things Industries through the maintainer (OP-1 is the same contact path
-  for ttnmapper.org).
+- REQ-F-006 is changed for D3 and new requirements cover D1; FDS-1.2,
+  FDS-1.4, FDS-1.5, SCR-08, TDS (`ProfileFieldSpec` paste rules), test
+  cases and WP-2.11/2.12 follow.
+- D2 changes no document now. REQ-F-009 is clarified (OAuth in the system
+  browser allowed) only when D2 is taken up; then D2 gets its own
+  requirements, TDS part (`net`: OAuth client with PKCE, loopback receiver
+  on the desktop) and work package.
+- If D2 is ever taken up: the OAuth client secret ships in every build
+  and is public in an open-source app. PKCE and fixed redirect URIs keep
+  stolen authorization codes useless, but anyone can start a sign-in under
+  Things Mapper's name, which the network's administrators would have to
+  accept. Things Mapper keeps only an API key that can read uplinks;
+  removing a profile cannot delete its key without a new sign-in, so the
+  profile editor says so and names the key to delete in the console.
+- OP-13 is closed when this ADR is accepted. The questions below stay
+  open.
 
-## Questions for The Things Industries
+## Open questions for The Things Industries
+
+Documented for completeness only. No answer is expected (maintainer,
+2026-12-20), and nothing in this ADR or in the plan waits for one; they
+matter only if D2 is ever taken up.
 
 1. Will an OAuth client for an open-source native app (Android, iOS,
    desktop) be approved on The Things Network, knowing that its secret is
@@ -135,7 +145,7 @@ If accepted:
 ## Links
 
 [02 Requirements REQ-F-006, REQ-F-009, REQ-F-170, REQ-F-171, OP-13](../02-requirements.md),
-[03 FDS FDS-1.2, FDS-1.5](../03-fds.md),
+[03 FDS FDS-1.2, FDS-1.4, FDS-1.5](../03-fds.md),
 [04 GUI design SCR-08](../04-gui-design.md),
 [01 Evaluation EVAL-03, EVAL-36](../01-evaluation.md),
 [ADR-0006](ADR-0006-mqtt-client.md).

@@ -16,7 +16,7 @@ decision → consequences. Status values: *Proposed*, *Accepted*,
 | [ADR-0008](ADR-0008-cost-awareness-and-support.md) | Cost awareness and voluntary support; Paid price €6; no commercial services | Accepted |
 | [ADR-0009](ADR-0009-shared-libraries.md) | Shared code as libraries in a build of their own (`lib/`), reused by the shells in `app/` | Accepted, D7 amended by ADR-0010 |
 | [ADR-0010](ADR-0010-ios-development-setup.md) | iOS development setup: `app/ios-kit` + XcodeGen project in `app/ios/`, direct integration, two edition targets, skeleton in CI from WP-2.1 | Accepted |
-| [ADR-0011](ADR-0011-linking-without-typed-key.md) | Linking a device without typing an API key: paste helpers, *Sign in with The Things Network* creating a read-only key, profile transfer with the key by choice | Proposed (OP-13; D2 awaits The Things Industries) |
+| [ADR-0011](ADR-0011-linking-without-typed-key.md) | Linking a device without typing an API key: paste helpers, *Sign in with The Things Network* creating a read-only key, profile transfer with the key by choice | Proposed (OP-13; sign-in D2 deferred, outside the critical path) |
 
 To add one: copy the structure of ADR-0006, take the next number, link it
 from the TDS where the decision applies, and add a row here.

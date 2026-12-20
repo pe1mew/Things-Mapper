@@ -102,8 +102,9 @@ software. Design documents carry their own revision table in their header.
   - paste helpers in the profile editor for every server;
   - *Sign in with The Things Network* in the system browser (PKCE), which
     creates an application API key with only traffic-read rights and keeps
-    no OAuth token, once The Things Industries agrees to register the
-    client;
+    no OAuth token: deferred and outside the critical path, because it
+    needs a client approved by The Things Industries and no aid from them
+    is expected; its open questions are kept for completeness only;
   - transfer of a profile with its key by explicit choice, which would
     change REQ-F-006;
   - rejected: the OAuth token as MQTT password, and embedded web views.

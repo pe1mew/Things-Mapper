@@ -48,11 +48,11 @@ topic file.
     `ttnmapper-services`; doc 09 is still pinned to the archived
     `ingress-api` until the handler is compared.
   - **OP-13** — linking without a typed API key. Evaluated in
-    ADR-0011 (*Proposed*, 2026-12-20): paste helpers; *Sign in with The
-    Things Network* that creates a traffic-read API key, built only once
-    The Things Industries agrees to register the client (the questions are
-    in the ADR); profile transfer with the key by choice. Awaits the
-    maintainer's decision before WP-2.12.
+    ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
+    with the key by choice. *Sign in with The Things Network* is deferred
+    and outside the critical path: no aid from The Things Industries is
+    expected, so its questions are documented only and nothing waits for
+    them. Awaits the maintainer's decision before WP-2.12.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional
