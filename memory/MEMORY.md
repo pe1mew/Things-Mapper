@@ -46,7 +46,8 @@ topic file.
   - **OP-11** — the Apple hardware purchase decides when iOS (WP-4.1) starts.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
-  - Before the first release: OP-10 / GUI-OP-5 edition names, GUI-OP-1 icon.
+  - Before store publishing (WP-3.7, release 1.0 at M3.3): OP-10 /
+    GUI-OP-5 edition names, GUI-OP-1 icon.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 
