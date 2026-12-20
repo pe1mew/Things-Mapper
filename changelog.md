@@ -97,6 +97,18 @@ software. Design documents carry their own revision table in their header.
   a pull request template. `contributing.md` gains *Working with an AI
   agent* and the rule for identifier clashes between pull requests;
   `design/README.md` no longer repeats each document's revision.
+- ADR-0011 *Proposed* (2026-12-20), the evaluation of OP-13 *Linking
+  without a typed key*, from The Things Stack source and documentation:
+  - paste helpers in the profile editor for every server;
+  - *Sign in with The Things Network* in the system browser (PKCE), which
+    creates an application API key with only traffic-read rights and keeps
+    no OAuth token, once The Things Industries agrees to register the
+    client;
+  - transfer of a profile with its key by explicit choice, which would
+    change REQ-F-006;
+  - rejected: the OAuth token as MQTT password, and embedded web views.
+
+  OP-13 points to it; requirements follow when the ADR is accepted.
 
 **Changed**
 - Hands-on evaluation of the original app's GUI (2026-12-20): TTN Mapper

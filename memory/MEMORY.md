@@ -47,9 +47,12 @@ topic file.
     uploads included (EVAL-33). The ingress API moved to
     `ttnmapper-services`; doc 09 is still pinned to the archived
     `ingress-api` until the handler is compared.
-  - **OP-13** — linking without a typed API key: evaluate The Things
-    Stack's account server (OAuth in the system browser) and an import
-    that carries the secret. Needed before WP-2.12.
+  - **OP-13** — linking without a typed API key. Evaluated in
+    ADR-0011 (*Proposed*, 2026-12-20): paste helpers; *Sign in with The
+    Things Network* that creates a traffic-read API key, built only once
+    The Things Industries agrees to register the client (the questions are
+    in the ADR); profile transfer with the key by choice. Awaits the
+    maintainer's decision before WP-2.12.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional
