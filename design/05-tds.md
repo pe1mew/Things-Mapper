@@ -27,6 +27,7 @@ Status: **Draft**
 | 0.21 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: `UplinkMessagePayloadBuilder` and `CustomEndpointConfig` (FDS-10.6, REQ-F-173, REQ-C-013); TDS-9.5 and TDS-9.6 built for release 1.2 |
 | 0.22 | 2026-12-20 | R. Welling (with Claude) | TDS-R-13: a Mac is available (doc 08 I-11) |
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` classifies answers by the success rule of FDS-10.2 and sends uploads without following redirects (REQ-F-174) |
+| 0.24 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses on 401/403 too and ends a pause when the target's settings change (FDS-10.2, REQ-F-172) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -276,7 +277,7 @@ link, replay position source).
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → attach fix → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
 | `FixSelector` | Implements FDS-4.2/4.3 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) | FDS-4 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
-| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410 or unexpected answers and probe it (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
+| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks | FDS-7 |

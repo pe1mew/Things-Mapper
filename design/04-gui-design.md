@@ -16,6 +16,7 @@ Status: **Draft**
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Upload chip state `paused` with its detail and a one-time banner (FDS-10.2, REQ-F-172) |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom endpoint URL as a secret field, payload format and headers (FDS-10.4, FDS-10.6, ADR-0012); §5a and §5b from release 1.2 |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for unexpected answers; its detail shows the content type or a redirect's target (FDS-10.2, REQ-F-174) |
+| 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for access refused (401/403), with *Edit endpoint* for the custom endpoint (FDS-10.2, REQ-F-172) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -107,12 +108,15 @@ Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
 
-`paused` means that a target's endpoint was not found or does not answer as
-an upload endpoint, and its uploads wait (FDS-10.2). The chip's detail names
+`paused` means that a target's endpoint was not found, does not answer as an
+upload endpoint or refuses access, and its uploads wait (FDS-10.2). The chip's detail names
 the target, the HTTP status (with the content type, or a redirect's target)
 and the time of the last attempt and the next probe, says that the measurements are kept,
 and offers *Retry now*. The notice that starts a pause appears once, as a
-dismissible banner on the map screen.
+dismissible banner on the map screen. When access was refused (HTTP 401 or 403), the banner
+and the detail ask to check the URL, the authorisation and the headers and,
+for the custom endpoint, offer *Edit endpoint*, which opens its group in
+SCR-09; saving a change there ends the pause.
 
 ## 3. Information architecture and navigation
 

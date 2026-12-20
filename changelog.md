@@ -135,6 +135,13 @@ software. Design documents carry their own revision table in their header.
   (timing amended), the ADR index and `AGENTS.md`.
 
 **Changed**
+- Access refused pauses an upload target (2026-12-20): HTTP 401 and 403
+  count towards the pause of REQ-F-172 like a missing endpoint, instead of
+  rejecting every measurement one by one. The notice asks to check the URL,
+  the authorisation and the headers and offers *Edit endpoint* for the
+  custom endpoint; saving a change to the target ends the pause. FDS-10.2,
+  §5.3 and §6, the `paused` chip (04), `UploadWorker`, TC-UP-21, WP-2.8 and
+  doc 09 obligation 5 follow.
 - Upload success rule (2026-12-20): new REQ-F-174. Which answer counts as
   success now depends on the target: ttnmapper.org needs a 2xx with its JSON
   and `success:true`; the custom endpoint any 2xx that is not a web page

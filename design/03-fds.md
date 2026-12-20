@@ -20,6 +20,7 @@ Status: **Draft**
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: an upload target whose endpoint is not found (three consecutive 404/405/410) is paused and probed instead of rejecting each item (REQ-F-172); Upload indicator `paused`, §5.3 transitions and §6 error row follow |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: FDS-10.4 custom endpoint gains payload format, headers with `{experiment}`, URL and header values as secrets, no presets; new FDS-10.6 uplink-message format; FDS-17 and FDS-18 from release 1.2 |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2 success rule per target (REQ-F-174): unexpected answers (3xx, HTML pages, a non-JSON 2xx from ttnmapper.org) are retried and count towards the pause; redirects not followed; FDS-10.4, §5.3 and §6 follow |
+| 0.17 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: HTTP 401 and 403 (*access refused*) count towards the pause, with their own notice; a change of the target's URL, authorisation or headers ends a pause; §5.3 and §6 follow (REQ-F-172) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -878,6 +879,7 @@ triggers an immediate attempt.
 | Timeout, connection error, HTTP 5xx or 429 | *retry* | *retry* |
 | HTTP 3xx | *unexpected answer* | *unexpected answer* |
 | HTTP 404, 405, 410 | *endpoint not found* | *endpoint not found* |
+| HTTP 401, 403 | *access refused* | *access refused* |
 | Other HTTP 4xx | *rejected* | *rejected* |
 | HTTP 2xx with `Content-Type: text/html` | *unexpected answer* | *unexpected answer* |
 | HTTP 2xx, JSON body with `success: true` | *done* | *done* |
@@ -890,27 +892,35 @@ custom endpoint is the user's own receiver or a service that takes
 webhooks, so any 2xx that is not a web page counts; ttnmapper.org always
 answers with its JSON (doc 09 §8), so anything else did not come from it.
 
-**Endpoint not found.** HTTP 404, 405 and 410 say that the endpoint does not
-exist (any more), not that the measurement is wrong — the ttnmapper.org
-handler answers every request it receives with HTTP 200 (doc 09 §8). An
-*unexpected answer* says the same in another way: something answers at the
-URL, but not an upload endpoint — a web server's catch-all page, a login
-page or a redirect. Both send the item to *retry* with the backoff above and
-count against the target, in any mix; any other answer resets the count.
-After **three in a row** the target is *paused*:
+**Endpoint not found or access refused.** HTTP 404, 405 and 410 say that
+the endpoint does not exist (any more), not that the measurement is wrong —
+the ttnmapper.org handler answers every request it receives with HTTP 200
+(doc 09 §8). An *unexpected answer* says the same in another way: something
+answers at the URL, but not an upload endpoint — a web server's catch-all
+page, a login page or a redirect. HTTP 401 and 403 (*access refused*) say
+that the endpoint does not accept the request — a wrong or expired token,
+a wrong header value (TTN Mapper's webhook answers `403` to an invalid
+e-mail header), or a proxy that blocks the client — and the next
+measurement would get the same answer. All three send the item to *retry*
+with the backoff above and count against the target, in any mix; any other
+answer resets the count. After **three in a row** the target is *paused*:
 
 - the worker sends no requests to it; its items keep their state and do not
   expire; new measurements are queued as usual;
-- a notice says once per pause that uploads to the target are paused because
-  its endpoint was not found or does not answer as an upload endpoint, and
-  that the measurements are kept on the device; the Upload indicator shows
-  `paused`, and the diagnostics show the status, the content type, for a
-  redirect its target, the URL and the time;
+- a notice says once per pause that uploads to the target are paused, and
+  why, after the last answer: its endpoint was not found or does not answer
+  as an upload endpoint, or it refuses access — then the notice asks to
+  check the URL, the authorisation and the headers and, for the custom
+  endpoint, offers *Edit endpoint*. It also says that the measurements are
+  kept on the device. The Upload indicator shows `paused`, and the
+  diagnostics show the status, the content type, for a redirect its target,
+  the URL and the time;
 - the oldest waiting item is sent as a **probe** when a mapping session
-  starts and at most once every 24 h. A 404, 405, 410 or an unexpected
-  answer keeps the pause; a transport failure leaves it until the next
-  probe; any other answer ends it, after which the queue is sent in order as usual. The user's *retry
-  now* also ends the pause;
+  starts and at most once every 24 h. A 404, 405, 410, 401, 403 or an
+  unexpected answer keeps the pause; a transport failure leaves it until the
+  next probe; any other answer ends it, after which the queue is sent in
+  order as usual. The user's *retry now* also ends the pause, and so does a
+  change of the target's URL, authorisation or headers;
 - the pause, its start and the count are stored with the target and survive
   restarts.
 
@@ -1443,8 +1453,8 @@ stateDiagram-v2
     Expired --> Withheld : override switched off (custom endpoint, failing measurement)
     Pending --> InFlight : worker picks (≤ 2)
     InFlight --> Done : success rule (FDS-10.2) says done
-    InFlight --> Retry : transport error, 5xx, 429, 404/405/410 (endpoint not found), unexpected answer
-    InFlight --> Rejected : other 4xx, or success false
+    InFlight --> Retry : transport error, 5xx, 429, 404/405/410 (endpoint not found), 401/403 (access refused), unexpected answer
+    InFlight --> Rejected : other 4xx (not 401/403), or success false
     Retry --> Pending : backoff elapsed
     Retry --> Expired : 24 h of attempts
     Expired --> Pending : manual retry
@@ -1452,8 +1462,8 @@ stateDiagram-v2
     Pending --> Discarded : user discards / consent withdrawn
 ```
 
-A target paused because its endpoint was not found or answered unexpectedly
-(FDS-10.2) holds each of
+A target paused because its endpoint was not found, answered unexpectedly or
+refused access (FDS-10.2) holds each of
 its items in *Pending* or *Retry*, except the probe, and stops their 24 h
 expiry.
 
@@ -1471,6 +1481,7 @@ expiry.
 | Upload withheld | FDS-10.5 upload check | Not an error: upload state *withheld* with reason in statistics, last-packet detail and exports; the GNSS indicator already shows poor accuracy | None needed; better GNSS reception for the next measurements |
 | Upload rejected | `success:false` | Indicator `rejected (k)`; diagnostics show server message. Not expected in normal use because of FDS-10.5: it signals that the server's rules differ from the pinned contract | Check doc 09 against the current server (§9 obligation 8); manual retry after fix |
 | Upload endpoint not found | three consecutive HTTP 404/405/410 or unexpected answers (a web page, another body from ttnmapper.org, a redirect) from one target (FDS-10.2) | Upload indicator `paused`; one notice per pause; diagnostics show the status, the content type, a redirect's target, the URL and the time | Probe at session start and at most once every 24 h; *retry now*; check the endpoint (OP-1) or the custom endpoint's URL |
+| Upload access refused | three consecutive answers of FDS-10.2 that pause a target, the last one HTTP 401 or 403 | Upload indicator `paused`; one notice per pause asking to check the URL, the authorisation and the headers, with *Edit endpoint* for the custom endpoint; diagnostics as above | Correct the target's settings (ends the pause); probe at session start and at most once every 24 h; *retry now* |
 | Upload expired | 24 h | Indicator; sessions screen shows count | Manual retry |
 | Storage full / DB error | write failure | Session → Error with reason; export offered | Free space |
 | Permission revoked (Android) | callback | Session stops with notification; main screen explains | Re-grant |
