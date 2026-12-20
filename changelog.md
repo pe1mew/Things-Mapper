@@ -88,7 +88,7 @@ software. Design documents carry their own revision table in their header.
 
 **Changed**
 - On-device upload check (2026-12-20): before a measurement is queued for
-  ttnmapper.org it is checked against the ingress API's validation rules
+  ttnmapper.org or the custom endpoint it is checked against the ingress API's validation rules
   of doc 09 §6 (satellites, accuracy over 15 m, HDOP, implausible
   position), except for experiments. A failing measurement is stored,
   drawn and exported but not sent; its upload state is *withheld* with the

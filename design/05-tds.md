@@ -16,6 +16,7 @@ Status: **Draft**
 | 0.10 | 2026-12-19 | R. Welling (with Claude) | TDS-R-5: `/android/v4` contract pinned in doc 09, conformance test TC-UP-15 |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Paid application id / bundle id `nl.pe1mew.thingsmapper.paid` confirmed (TDS-OP-4 closed) |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload check (FDS-10.5): `IngressCheck` in TDS-4.5, `WITHHELD` outbox rows written by `storeUplink` (TDS-5.1, TDS-5.2), TDS-R-5 |
+| 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -382,8 +383,9 @@ version.
 
 `storeUplink` writes measurement, receptions, gateway upserts and the outbox
 rows (ttnmapper.org and/or custom, according to FDS-10.1) in **one**
-transaction and then signals the upload workers. The ttnmapper.org row is
-written as `WITHHELD` when `IngressCheck` fails (FDS-10.5); workers select
+transaction and then signals the upload workers. The ttnmapper.org and
+custom-endpoint rows are written as `WITHHELD` when `IngressCheck` fails
+(FDS-10.5); workers select
 only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers read
 `outbox_due`-indexed batches, mark `InFlight` in a transaction, send, and
 mark the result. A crash between send and mark leads to at most one

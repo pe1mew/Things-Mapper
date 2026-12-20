@@ -12,6 +12,7 @@ Status: **Draft**
 | 0.6 | 2026-12-19 | R. Welling (with Claude) | New §3.8 installation id (REQ-C-012, condition of the TTN Mapper author's permission): no reset, never copied, per-session attribution; `userid` and CSV `UserId` from the session; provisioning file cannot set the id; FDS-5.4 created-before-use rule (EVAL-32); FDS-12.2 show/copy; FDS-17.5 id not imported |
 | 0.7 | 2026-12-19 | R. Welling (with Claude) | §3.4 refers to the written contract (doc 09): pinned server version, integer members, server validation; §3.2.2 ChirpStack network-id proposal (OP-2) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | FDS-10.5 upload check: measurements that the ingress API would reject are withheld on the device (state *withheld*, never sent, not an error); §3.4, §3.5 `UploadState` values, FDS-4.4, FDS-6.2, FDS-9.1, FDS-9.2, FDS-10.1, §5.3 and §6 follow |
+| 0.9 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -804,7 +805,8 @@ position **and** the session is not *imported*. Such an item is created in
 state *pending* when the measurement passes the upload check (FDS-10.5) and in
 state *withheld* when it fails; a withheld item is never sent. An item for the
 custom endpoint is created when the endpoint is enabled and the measurement
-has a position; the upload check does not apply to it. Consent changes apply
+has a position, likewise in state *pending* or *withheld* by the same upload
+check. Consent changes apply
 to future measurements only; turning consent off also discards pending
 ttnmapper.org items after confirmation. *Realises* REQ-F-081, REQ-F-086,
 REQ-F-089.
@@ -828,16 +830,20 @@ REQ-F-084, REQ-F-087.
 #### FDS-10.4 Custom endpoint
 Same payload to a user-configured HTTPS URL with optional `Authorization`
 header (bearer token or basic credentials from secure storage); plain HTTP
-only with acknowledgement. Its results are shown separately. *Realises*
-REQ-F-085.
+only with acknowledgement. Its items pass the same upload check as
+ttnmapper.org items (FDS-10.5). Its results are shown separately. *Realises*
+REQ-F-085, REQ-F-089.
 
 #### FDS-10.5 Upload check
-Before a ttnmapper.org item is queued (FDS-10.1), the values that the payload
+Before an item for ttnmapper.org or the custom endpoint is queued (FDS-10.1),
+the values that the payload
 builder (FDS-10.3) produces for the measurement are checked against the
 validation rules of the ingress API at the commit pinned in doc 09 §6. The
 check is skipped for a measurement with an experiment name, exactly as the
 server skips it. A value that is absent or exactly `0` counts as *not set*
-and passes rules 1–3, as on the server.
+and passes rules 1–3, as on the server. Both targets get the same verdict:
+the custom endpoint receives the same payload as ttnmapper.org (FDS-10.4),
+so it receives exactly the measurements that ttnmapper.org would accept.
 
 | Doc 09 §6 rule | Withheld when | Reason code | Shown as (example) |
 |---|---|---|---|
@@ -851,9 +857,10 @@ recorded; thresholds and points are constants tied to the pinned commit
 (doc 09 §11), not user settings. A withheld measurement:
 
 - is stored, drawn, included in statistics and exported like any other;
-- gets a ttnmapper.org outbox item in state *withheld* with the reason code
-  and the value (CSV `UploadState` `withheld:ACCURACY`, §3.5), so its upload
-  state is visible per measurement and per session;
+- gets its outbox items — ttnmapper.org and, when enabled, the custom
+  endpoint — in state *withheld* with the reason code and the value (CSV
+  `UploadState` `withheld:ACCURACY`, §3.5), so its upload state is visible
+  per measurement and per session;
 - causes no request, is not retried, cannot be retried manually (its values
   never change) and is not an error: it does not count in the Upload
   indicator (FDS-9.1); diagnostics count withheld items per reason
