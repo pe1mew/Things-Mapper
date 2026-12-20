@@ -72,8 +72,18 @@ topic file.
     session's track, not where the phone is when the message arrives
     (REQ-F-179…182, FDS-4.3/4.5/8.6). TTN Mapper v3 takes the position on
     arrival (`AppAggregate.kt` lines 327–333), so TGT-03 now lets the
-    position differ. Interpolation only between fixes at most 2 s apart;
-    the track leaves the device only in a GeoJSON export that includes it.
+    position differ. Interpolation only between fixes at most 2 s apart,
+    else the nearest fix. Points still appear at once (provisional for at
+    most 2 s); late points (after a gap) have a dashed outline and the
+    delivery delay is shown (REQ-F-180/181). The track leaves the device
+    only in a GeoJSON export that includes it. Open: the looks (GUI-OP-9);
+    risk: a wrong network-server clock (TDS-R-18).
+  - **ADR-0014 (Accepted): every interface a module of its own** —
+    network sources, nodes and upload targets (TDS-3.13…3.25), chosen by
+    the build's interface list and created per binding; nothing assumes a
+    single instance (REQ-NF-046/047). An RFM95 driven by the Pi
+    (REQ-F-177) and several nodes with their own network servers and
+    targets (REQ-F-178) are *Could*.
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
@@ -99,16 +109,24 @@ topic file.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
-- ADR-0014 accepted: every interface (network source, node, upload target)
-  is a module of its own, chosen by the build's interface list and created
-  per binding; RFM95 on the Pi (REQ-F-177) and several nodes (REQ-F-178)
-  are *Could*, OP-16 open. The maintainer has already studied several
-  LoRaWAN stacks for driving an RFM95 and will add the findings: ask for
-  them before researching stacks or the receive-window timing; they are
-  the input for OP-16, TDS-6.4 and the WP-4.5 spike.
-- Waiting for the maintainer: the upload gate (07 §3); the decision on
-  ADR-0013, the Things Mapper proxy in its own repository (OP-15) — the
-  answer to ChirpStack having no key-only linking.
+- Waiting for the maintainer:
+  - The upload gate (07 §3): which upload targets WP-2.8 builds.
+  - **ADR-0013, the Things Mapper proxy (*Proposed*, OP-15)** — the answer
+    to ChirpStack having no key-only linking. Current proposal: optional
+    and self-hosted only, in its own repository, which owns the contract
+    (pinned here as doc 10); inbound on TTN Mapper's paths (ChirpStack HTTP
+    integration, The Things Stack webhooks); uplinks only; simple and
+    self-contained (one process, one HTTPS port, one store, 24 h retention
+    for catch-up); delivery to the app by HTTPS long polling with a cursor;
+    MQTT optional and not in the first version; pairing by a QR profile
+    with a mapper token; not before release 1.0. Open questions in the ADR:
+    long polling or Server-Sent Events, retention cap, protobuf, GPL or
+    AGPL, MQTT later (built-in server or external broker, WebSocket on
+    443). When accepted: the ripple listed in its *Consequences*.
+  - The RFM95 stack study (OP-16): the maintainer has studied several
+    LoRaWAN stacks for driving an RFM95 and will add the findings. Ask for
+    them before researching stacks or the receive-window timing; they are
+    the input for OP-16, TDS-6.4 and the WP-4.5 spike.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 
