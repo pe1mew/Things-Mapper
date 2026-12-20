@@ -99,6 +99,28 @@ software. Design documents carry their own revision table in their header.
   `design/README.md` no longer repeats each document's revision.
 
 **Changed**
+- Hands-on evaluation of the original app's GUI (2026-12-20): TTN Mapper
+  2024.10.25 used on a phone with a node on The Things Network, first run
+  included. New §9 in `design/01-evaluation.md` with method, navigation
+  map, screens, earlier findings confirmed on the device and new findings
+  EVAL-33…42 — among them a `404` from the upload endpoint on the test
+  day, an API key field that the keyboard alters unnoticed, and gateway
+  markers that hide the measurements. Following the maintainer's verdicts:
+  - New REQ-F-168/169: compact, distinct and functional gateway markers;
+    FDS-8.1 draws them below the points; GUI-OP-8 settles the symbol.
+  - New REQ-F-170/171: secret fields hidden by default with an eye icon,
+    untouched by the keyboard, the form of a The Things Stack API key
+    checked before saving.
+  - New OP-13: linking without a typed key — The Things Stack's account
+    server (OAuth in the system browser) and an import that carries the
+    secret are to be evaluated. OP-1 adds the endpoint's `404`.
+  - FDS-2.1 the start continues after the permission flow, FDS-2.3 the
+    notification is posted only on change, FDS-7.1 file names without
+    colons, FDS-8.4 the first fix zooms in; TDS `MarkerLayer` and
+    `SecretField`, test cases TC-PR-11…13, TC-SE-08/09, TC-ST-11,
+    TC-MA-12…14, WP-2.4/2.10/2.12/2.13 and doc 09 §1 (the ingress API
+    moved to `ttnmapper-services`) follow.
+  - `secrets/` is git-ignored for local test credentials.
 - Resource economy as a design principle (2026-12-20): resources on the
   path are not unlimited, so data that cannot serve its purpose is held back
   by default; only a switch the user deliberately turns on, after a brief

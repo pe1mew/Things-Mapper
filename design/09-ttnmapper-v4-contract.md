@@ -7,6 +7,7 @@ TTN Mapper maintainer (OP-1)
 |---|---|---|---|
 | 0.1 | 2026-12-19 | R. Welling (with Claude) | First version, reconstructed from ingress-api `4e93ff6` and ttnmapper-android-v3 `be325ba` |
 | 0.2 | 2026-12-20 | R. Welling (with Claude) | Things Mapper checks §6 on the device and withholds failing measurements (obligation 9, FDS-10.5) |
+| 0.3 | 2026-12-20 | R. Welling (with Claude) | §1: the ingress API moved to `ttnmapper-services` (`ingress-api` archived); the endpoint answered `404` on 2026-12-20 (EVAL-33, OP-1) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -28,6 +29,18 @@ both sides of the interface:
 |---|---|---|---|
 | Server | [ttnmapper/ingress-api](https://github.com/ttnmapper/ingress-api) (MIT) | commit `4e93ff6` (2024-01-31); `android.go` last changed 2022-01-07 | `android.go` (`PostAndroidV4`), `types/ttnmapper_message.go` (`TtnMapperUplinkMessage`, `TtnMapperGateway`), `utils/data_validator.go` (`CheckData`, `SanitizeData`, `SanitizeFrequency`), `routes.go`, `main.go` |
 | Client | ttnmapper-android-v3 (submodule) | commit `be325ba` (2024-10-25) | `model/TtnMapperUplinkMessage.kt`, `model/TtnMapperGateway.kt`, `aggregates/NetworkAggregate.kt` (`postPacket`), `aggregates/AppAggregate.kt` (`processMessage`) |
+
+**Status of the sources (2026-12-20).** `ttnmapper/ingress-api` is archived.
+The ingress API now lives in
+[ttnmapper/ttnmapper-services](https://github.com/ttnmapper/ttnmapper-services)
+under `internal/ingressapi` (commit `27fd73d`, 2026-11-08); its `routes.go`
+and `android.go` still register `POST /android/v2`, `/v3` and `/v4`.
+Whether the handler and the validation rules are unchanged has not been
+compared yet — that is the next check of §11, after which this document
+pins the new source. On the same day `integrations.ttnmapper.org` answered
+`404` to every request, the uploads of the original app included
+([01 Evaluation](01-evaluation.md) EVAL-33); the question is with the TTN
+Mapper maintainer (OP-1).
 
 How to read it:
 

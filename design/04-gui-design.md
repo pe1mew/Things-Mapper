@@ -12,6 +12,7 @@ Status: **Draft**
 | 0.6 | 2026-12-20 | R. Welling (with Claude) | Withheld uploads (FDS-10.5): not counted in the Upload chip; shown in SCR-04, SCR-05 and the last-packet card |
 | 0.7 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom-endpoint override of the upload check with a brief warning (REQ-NF-007) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | SCR-09: override caption in plain words; switching off without a dialog; read-only with *Set by the provisioning file* when provisioned |
+| 0.9 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9) and the maintainer's verdicts: SCR-02 gateway markers (REQ-F-168/169) and no overlapping controls; SCR-08 secret field hidden by default with an eye icon (REQ-F-170/171); §9 local time; new GUI-OP-8 gateway symbol |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -191,6 +192,20 @@ States: *no profile* (map with an empty-state card "Add a profile to start
 mapping" and a button), *idle*, *running*, *error* (banner in `stop`
 colour).
 
+Controls, chips, legend and attribution never overlap one another; zoom
+buttons, where shown, sit with the other map controls on the right.
+
+**Gateway markers** (FDS-8.1, REQ-F-168/169) replace TTN Mapper's network
+logo per gateway, which covered points and each other (EVAL-37): a small
+symbol of about 12 dp with a 48 dp tap target, drawn below the measurement
+points and shaped unlike them (proposal: a diamond, as points are round).
+*Received the latest uplink*: filled with the level colour of that
+reception, dark outline. *Only earlier receptions*: outline only, neutral.
+Gateways that would overlap are spread on a small circle around their
+position, each joined to it by a hairline; at low zoom they become one
+symbol with a count, and a tap on it zooms in. The id label sits beside the
+symbol from the zoom at which labels fit. Final shape and sizes: GUI-OP-8.
+
 ### SCR-03 Drive view
 
 Dark surface regardless of theme at night, light in daytime (auto). Grid of
@@ -224,7 +239,12 @@ Profiles list: name, type badge (`TTS`/`CS4`), host, device count, active
 radio button, TLS lock icon (or an open-lock warning icon for acknowledged
 plaintext). Editor (see wireframe): type selector at the top (disabled when
 editing), then the type-specific fields of FDS-1.2/1.3; the secret field is
-masked with a reveal toggle; the derived topic is shown read-only with an
+hidden by default, and a small eye icon at its end shows the content and
+hides it again (content description *Show* / *Hide*); keyboard suggestions
+and autocorrection are off in it; a key whose form differs from the known
+form is flagged below the field without blocking *Save* (FDS-1.2, REQ-F-170,
+REQ-F-171); outside the editor the secret shows only as *set* or *not set*;
+the derived topic is shown read-only with an
 *edit topic* expert switch; *Test connection* runs FDS-1.4 and shows a
 stepper (resolve → connect → TLS → authenticate → subscribe → message) with
 the failing step highlighted; *Save* is enabled once required fields
@@ -451,7 +471,9 @@ Level colours never change (§2.1).
 All strings externalised (REQ-F-102); English source, Dutch first
 translation; ICU plurals for counts; units and number formats from the
 locale; layouts tolerate +30 % text length (chips scroll horizontally, tiles
-shrink the label before the number).
+shrink the label before the number). Dates and times appear in local time in
+the locale's format; UTC appears only in exported files, file names and
+diagnostics.
 
 ## 10. Empty, loading and error states
 
@@ -474,3 +496,4 @@ shrink the label before the number).
 | GUI-OP-5 | Edition names and icon badge (e.g. *Things Mapper* and *Things Mapper Pro* or *… Ad-free*), linked to OP-10. |
 | GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. |
 | GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
+| GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape (proposal: a diamond, unlike the round points), size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours — settle with a wireframe and update `gui/phone-screens.svg`. |

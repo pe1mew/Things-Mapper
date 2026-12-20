@@ -5,6 +5,31 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The phone's keyboard changed an API key typed through adb (2026-12-20, R. Welling (with Claude))
+**Problem**: An API key entered with `adb shell input text` into TTN
+Mapper's key field was saved with a space after every dot (100 instead of
+98 characters). In a test string the keyboard also changed the case.
+**Root cause**: `input text` sends key strokes through the active keyboard
+(here SwiftKey). In a plain-text field (`inputType="text"`) the keyboard
+autocorrects and auto-spaces, even when it is hidden.
+**Fix**: Never type a secret through `input text` into a non-password
+field. Compare the field with the expected value (length, true/false —
+never print it) and correct it, or let the person enter it. Taps through
+adb can also land on the open keyboard: close it (key event 4) before
+tapping a button near the bottom.
+
+### A masked dump still showed a secret (2026-12-20, R. Welling (with Claude))
+**Problem**: A UI dump printed during a device test showed an API key
+although key-like text was masked.
+**Root cause**: The masking pattern expected the key's exact form
+(`NNSXS.` and two dot-separated parts); the keyboard had inserted spaces,
+so the pattern did not match.
+**Fix**: Mask loosely (allow spaces and dots inside, and any long base32
+run), test the mask on altered samples, prefer comparing over printing, and
+take no screenshots of screens that show a secret. A secret that was
+printed once is exposed: delete it at the source (here the API key in the
+TTN console).
+
 ### An agent rewrote a revision row that was already committed (2026-12-20, R. Welling (with Claude))
 **Problem**: While an agent was extending a change, the maintainer committed
 and pushed the agent's staged earlier part in the same checkout. The agent's

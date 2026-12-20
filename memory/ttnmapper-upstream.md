@@ -45,6 +45,14 @@ sources: ingress-api commit `4e93ff6` and the original app at commit
   changed: re-check doc 09 against the current server (doc 09 obligation 8).
 - **Before each release,** compare the pinned commits with the current ones
   (doc 09 §11, TC-UP-15).
+- **The server code moved (seen 2026-12-20).** `ttnmapper/ingress-api` is
+  archived; the ingress API now lives in `ttnmapper/ttnmapper-services`
+  (`internal/ingressapi`, commit `27fd73d`, 2026-11-08) with the same
+  `/android` routes. Compare the handler before re-pinning doc 09.
+- **The endpoint answered `404` on 2026-12-20** — to the original app's
+  uploads and to a `GET` on every path, `/metrics` included, which the code
+  serves (EVAL-33). Cause unknown; asked under OP-1. Check the endpoint
+  before concluding that Things Mapper's own uploads are wrong.
 
 ## The original app
 

@@ -18,6 +18,7 @@ Status: **Draft**
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers the custom-endpoint override and its warning (REQ-NF-007); TC-UP-02, TC-F-02 and the field protocol compare only uploaded measurements and allow `userid` to differ (TGT-03) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers switching the override off and the kept check result; TC-KI-03 covers the provisioned override; TC-N-06 traces to REQ-NF-007 |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | TC-KI-03 covers a refused `secret_file` of the provisioned custom endpoint |
+| 0.15 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): TC-PR-11…13 secret fields, TC-SE-08 start after the permission flow, TC-SE-09 notification posts, TC-ST-11 export file names, TC-MA-12…14 gateway markers and first zoom; traceability |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -150,6 +151,9 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-08 | QR import refuses key-like content | S | REQ-F-006 | QR with `"api_key":"NNSXS.…"` | refused with explanation |
 | TC-PR-09 | Activate another profile while mapping | S | REQ-F-007 | running session; activate B | prompt to stop; after stop B active |
 | TC-PR-10 | Secrets stored in secure store, masked | I | REQ-NF-021 | save profile; inspect preferences/db files; open editor | no secret in db/prefs; field masked; reveal toggle works |
+| TC-PR-11 | Secret field hidden by default, eye icon | S | REQ-F-170 | open the editor of a saved TTS profile; tap the eye icon twice; leave and reopen the editor; look at the profile list and settings | key hidden on opening; the first tap shows it, the second hides it; hidden again after reopening; lists and settings show only *set* |
+| TC-PR-12 | Keyboard does not change a secret | S (Android) | REQ-F-171 | enter a test key by typing and by pasting, with Gboard and with SwiftKey | stored key equals the input character for character; no suggestions shown; no spaces added after dots, no case changed |
+| TC-PR-13 | Form check of a TTS API key | U | REQ-F-171 | `ProfileFieldSpec` with a valid key, a space after a dot, a missing dot, lower case, 97 and 99 characters | the valid key passes; each other case is reported with what differs; saving stays possible |
 
 ### 6.2 Session control (TC-SE)
 
@@ -162,6 +166,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SE-05 | Activity destroyed and recreated | S | REQ-F-011 | rotate, kill activity (`am kill` of the UI only) | session continues; UI reattaches with correct state |
 | TC-SE-06 | Kiosk auto-start and resume after kill | S (Pi) | REQ-F-013, NF-012 | `auto_start_mapping`; `kill -9`; reboot | new session starts within 20 s; previous closed |
 | TC-SE-07 | Keep screen on setting | S | REQ-F-015 | toggle | flag applied/removed |
+| TC-SE-08 | Start continues after the permission flow | S (Android) | REQ-F-010, F-100 | fresh install with a profile; press Start once; grant the permissions | the session starts without a second press; after a denial the screen explains what is missing |
+| TC-SE-09 | Notification posted only on change | I (Android) | REQ-F-014 | map 10 min with one uplink per minute; count the posts of the notification | posts ≤ content changes (states, packet count); the last-packet age keeps counting without posts |
 
 ### 6.3 Ingest and protocols (TC-IN)
 
@@ -225,6 +231,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-ST-08 | Kiosk export to USB | S (Pi) | REQ-F-053 | insert stick; export | file on stick |
 | TC-ST-09 | Legacy CSV import | S | REQ-F-054 | import LEGACY-CSV | imported session on map, flagged, never uploaded |
 | TC-ST-10 | Size warning | S | REQ-F-055 | lower threshold; fill | warning with shortcut |
+| TC-ST-11 | Export file names valid everywhere | U | REQ-F-052, F-053 | session started 2026-12-20T11:04:41Z; export one and all | `thingsmapper-20261220T110441Z.csv`; no `:` in any proposed name |
 
 ### 6.7 Map (TC-MA)
 
@@ -241,6 +248,9 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | select two sessions | both drawn, distinguishable |
 | TC-MA-10 | Legend | S | REQ-F-066 | toggle | six classes with dBm |
 | TC-MA-11 | Renderer golden images | U | REQ-F-063 | render fixed scene to bitmap | pixel match within tolerance in light and night mode |
+| TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17 | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo |
+| TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
+| TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -480,12 +490,12 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 |---|---|
 | REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
 | REQ-F-001…009 | TC-PR-01…10 |
-| REQ-F-010…015 | TC-SE-01…07 |
+| REQ-F-010…015 | TC-SE-01…09 |
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-F-07 |
 | REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
-| REQ-F-050…056 | TC-ST-01…10 |
-| REQ-F-060…069 | TC-MA-01…11, TC-N-06 |
+| REQ-F-050…056 | TC-ST-01…11 |
+| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-N-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
 | REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
@@ -496,6 +506,8 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-140, 141 | TC-RT-01…03 |
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |
+| REQ-F-168, 169 | TC-MA-12, 13 |
+| REQ-F-170, 171 | TC-PR-11…13 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
 | REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |

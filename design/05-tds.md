@@ -20,6 +20,7 @@ Status: **Draft**
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override of the upload check (REQ-NF-007): TDS-5.2 writes the custom row `PENDING` when it is on; resource-economy row in TDS-13 |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | `outbox.check_result` keeps the upload-check verdict (no longer in `last_error`); switching the override off withholds queued custom rows; provisioning key `send_failing_check` (TDS-5.1, TDS-5.2, TDS-13) |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | TDS-5.4: a refused secret file of the provisioned custom endpoint leaves the endpoint off; ttnmapper.org uploads are not affected |
+| 0.17 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): `MarkerLayer` draws compact gateway symbols below the points, spreads or groups overlapping gateways (REQ-F-168/169); TDS-8 `SecretField` (REQ-F-170/171); traceability |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -561,8 +562,8 @@ FDS-8.1:
 |---|---|---|
 | `TileLayer`, `OverlayTileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night, opacity for coverage |
 | `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096) | one `drawLines` call per class per chunk; optional "last N minutes" limit |
+| `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | points per `LevelClass`; a per-zoom grid bin (cell = 1 px at current zoom) built incrementally | one `drawCircles` per class; at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
-| `MarkerLayer` | gateways with valid location, spatial hash for hit-testing | `drawMarker` + label at zoom ≥ 11 |
 | `PositionLayer` | current fix, heading, accuracy | circle + arrow |
 | attribution, legend | Compose overlays (not drawn by the renderer) | |
 
@@ -594,6 +595,14 @@ rendering for the Compose shells while the car keeps the own renderer
   a lint rule).
 - **Accessibility:** semantics on every control; content descriptions from
   resources; focus order set explicitly on the map screen.
+- **Secret fields:** one `SecretField` composable for every secret
+  (FDS-1.1): hidden by default through a password visual transformation,
+  a trailing eye icon toggles it (content description *Show* / *Hide*),
+  hidden again when the screen leaves composition; keyboard type
+  *password* with auto-correction and capitalisation off, which keyboards
+  treat as a password field (no suggestions, no learning); pasted text is
+  stored as it is. The check of a The Things Stack API key (FDS-1.2) is a
+  pure function in `ProfileFieldSpec`.
 - **On-screen keyboard:** an in-app `SoftKeyboard` composable (QWERTY,
   numeric, symbols) attached to text fields when `AppMode.KIOSK` and no
   system IME is present.
@@ -956,13 +965,13 @@ exact versions.
 | Requirement group | Design elements |
 |---|---|
 | REQ-P-001…010 | TDS-3 (targets), TDS-9.1, 9.2, 9.3, 9.5, 9.7, TDS-8 (adaptive layouts), TDS-11 (arm64 build, macOS jobs), variant `foss` |
-| REQ-F-001…009 | TDS-4.3 `ProfileService`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 |
+| REQ-F-001…009, 170, 171 | TDS-4.3 `ProfileService`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
 | REQ-F-010…015 | TDS-4.3 `SessionController`, TDS-9.1 `MappingService`, TDS-9.3 kiosk |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
-| REQ-F-060…069 | TDS-7 |
+| REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
 | REQ-F-080…089 | TDS-4.3 `UploadWorker`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds/notification |

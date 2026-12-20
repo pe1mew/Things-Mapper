@@ -8,7 +8,7 @@ topic file.
 
 | File | When to load | Key insight |
 |---|---|---|
-| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Permission with one condition; clean-implementation rule still holds; the server contract is reconstructed and pinned |
+| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Permission with one condition; clean-implementation rule still holds; the server contract is reconstructed and pinned; the endpoint answered `404` on 2026-12-20 |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
 
 ## Current state (2026-12-20)
@@ -31,12 +31,25 @@ topic file.
   - Shared libraries (ADR-0009), the iOS setup (ADR-0010), the Paid
     application id `nl.pe1mew.thingsmapper.paid` (TDS-OP-4 closed).
   - Agent context: `AGENTS.md`, this folder, `scripts/check-docs.py` in CI.
+  - The GUI of TTN Mapper 2024.10.25 evaluated hands-on on a phone
+    (01 §9, EVAL-33…42). From the maintainer's verdicts: compact gateway
+    markers below the points (REQ-F-168/169, symbol open as GUI-OP-8) and
+    secret fields hidden by default with an eye icon, untouched by the
+    keyboard (REQ-F-170/171).
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
   - **OP-1** — the permission is not yet confirmed in writing; User-Agent
     and expected volumes not yet announced; the TTN Mapper maintainer has
     not yet reviewed doc 09 (its §13 lists the questions).
+  - **OP-1, new 2026-12-20** — `integrations.ttnmapper.org` answered `404`
+    to every request on the day of the GUI walkthrough, the original app's
+    uploads included (EVAL-33). The ingress API moved to
+    `ttnmapper-services`; doc 09 is still pinned to the archived
+    `ingress-api` until the handler is compared.
+  - **OP-13** — linking without a typed API key: evaluate The Things
+    Stack's account server (OAuth in the system browser) and an import
+    that carries the secret. Needed before WP-2.12.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional

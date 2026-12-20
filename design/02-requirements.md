@@ -17,6 +17,7 @@ Status: **Draft**
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | New REQ-NF-007 resource economy (maintainer principle): useless data is held back by default, overridable only by a deliberate user switch with a brief warning; REQ-F-085 and REQ-F-089 add that switch for the custom endpoint; TGT-03 compares only what Things Mapper sends and allows `userid` to differ (REQ-C-012) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | REQ-F-085: switching the custom-endpoint override off withholds failing items not yet sent, and the provisioning file (REQ-F-131) may set it; REQ-NF-007: a provisioned switch shows its warning in the settings and diagnostics |
+| 0.14 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9) and the maintainer's verdicts: new REQ-F-168/169 gateway markers, REQ-F-170/171 secret fields; new OP-13 simpler linking (account server, import with secret); OP-1 adds the endpoint's `404` (EVAL-33); appendix A covers EVAL-33…42 |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -167,6 +168,8 @@ provisioning.
 | REQ-F-007 | Exactly one profile is **active**; changing the active profile while mapping stops the session first. | M | |
 | REQ-F-008 | Adding support for a further network server shall require a new protocol adapter and its profile form only; pipeline, storage, map and upload shall not change. | S | REQ-NF-043 |
 | REQ-F-009 | TTN v2, OAuth login via embedded web views, handler discovery and credential-bearing deep links are **not** supported. | W | EVAL-03 |
+| REQ-F-170 | **Secret fields** (API keys, passwords, authorisation headers) shall hide their content by default; the user can show it on demand and hide it again, and it is hidden again when the screen is left. | M | EVAL-36, EVAL-12; maintainer 2026-12-20 |
+| REQ-F-171 | Secret fields shall keep what the user typed or pasted unchanged: keyboard suggestions, autocorrection, automatic capitals and spaces, and learning by the keyboard are off. Before saving, a The Things Stack API key that does not have the known form is reported; the user may still save it. | M | EVAL-36 |
 
 ### 6.2 Session control and background operation
 
@@ -244,6 +247,8 @@ provisioning.
 | REQ-F-067 | Map state (centre, zoom, active layers, base map) shall persist across restarts. | M | Kept feature |
 | REQ-F-068 | Pre-downloading tiles for an area for offline use may be offered, within the tile provider's policy. | C | Pi in areas without data |
 | REQ-F-069 | Satellite or terrain imagery is available only as a user-configured source whose terms the user has accepted in the UI. | S | EVAL-19 |
+| REQ-F-168 | **Gateway markers** shall be compact symbols that cover as little of the map as possible — no network logos — and shall never hide measurement points or the own position; gateways at almost the same place shall stay recognisable one by one (spread apart, or grouped with a count). | M | EVAL-37; maintainer 2026-12-20 |
+| REQ-F-169 | Gateway markers shall be distinct and functional: a marker shows whether its gateway received the latest uplink or only earlier ones of the session, shows the gateway id beside it at zoom levels where the labels do not overlap, and opens the gateway's details when tapped (REQ-F-063). | M | EVAL-37; maintainer 2026-12-20 |
 
 ### 6.8 Statistics and indicators
 
@@ -468,7 +473,7 @@ Maintainer decisions of 2026-10-24, recorded in
 
 | ID | Item | Owner | Needed by |
 |---|---|---|---|
-| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. | Maintainer | before first public beta |
+| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. *New 2026-12-20:* on the day of the GUI walkthrough the endpoint answered `404` to every request, uploads of the original app included (EVAL-33); ask whether and where `/android/v4` is served since the ingress API moved to `ttnmapper-services`. | Maintainer | before first public beta |
 | OP-2 | Network-id convention for ChirpStack v4 measurements as expected by ttnmapper.org (`chirp/v4` integration); fallback: omit `network_id` for ChirpStack. *Update 2026-12-19:* the ingress API's `chirp/v4` integration stores `NS_CHIRP://{network name}`, with the name chosen by the network operator; proposal: the same form, with a per-profile network name defaulting to the MQTT host (doc 09 §10) — to be confirmed by the TTN Mapper maintainer. | Maintainer (check ingress-api source) | FDS review |
 | OP-3 | Google Play acceptance of the POI category for an app whose "points of interest" are gateways; fallback IoT category (REQ-F-121). | Maintainer | phase 3 |
 | OP-4 | Reference GNSS hardware for the Pi (u-blox USB receiver via gpsd assumed). | Maintainer | phase 3 |
@@ -480,6 +485,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | OP-10 | Edition names and icon badge; contact details for the EU DSA trader declaration; GitHub Sponsors profile. (Prices decided 2026-10-24: Paid €6 once, supporter €5 per year, tips €2 / €5 / €10.) | Maintainer | WP-3.7 |
 | OP-11 | Go/no-go for the Apple investment (Mac, iPhone, Apple Developer Program; doc 08 I-11…I-13). Recommended when the Android editions have covered their recurring costs for 12 months (TGT-09) and iOS demand is visible. | Maintainer | before phase 4 |
 | OP-12 | Whether the TTN Mapper author's permission also covers the additional permission in license.md (store and platform vendor libraries, app-store distribution) for reused upstream code — licence route L-B (ADR-0007 D5). If yes, REQ-C-009 can be relaxed; until then it stays in force. | Maintainer | before upstream code is copied into `app/` |
+| OP-13 | **Linking without a typed key** (maintainer, 2026-12-20: "such a long password is terrible to submit by hand"). Evaluate (a) The Things Stack's account server — OAuth 2.0 in the system browser with PKCE, which REQ-F-009 does not exclude — to obtain the access for a profile without typing an API key: client registration on The Things Network, the rights granted, token lifetime and refresh, storage under REQ-NF-021; and (b) a simple import of the link settings *including* the secret, for example a QR code or file that carries the key by the user's explicit choice, which REQ-F-006 excludes today. Outcome: an ADR, and REQ-F-006/009 changed if adopted. | Maintainer, developer | before WP-2.12 |
 | A-1 | Users provide their own mapping device and network-server credentials. | — | — |
 | A-2 | ttnmapper.org continues to serve coverage tiles per network id. | — | — |
 
@@ -518,6 +524,16 @@ Maintainer decisions of 2026-10-24, recorded in
 | EVAL-30 | REQ-F-140, REQ-NF-041, REQ-C-009 |
 | EVAL-31 | REQ-C-001, REQ-C-006, REQ-NF-061 |
 | EVAL-32 | REQ-F-046, REQ-C-012 |
+| EVAL-33 | REQ-F-082, REQ-F-110, REQ-C-002, OP-1 |
+| EVAL-34 | REQ-F-100, REQ-F-102 |
+| EVAL-35 | REQ-F-010, REQ-F-100 |
+| EVAL-36 | REQ-F-004, REQ-F-170, REQ-F-171, REQ-NF-021, OP-13 |
+| EVAL-37 | REQ-F-168, REQ-F-169, REQ-F-063 |
+| EVAL-38 | REQ-F-060, REQ-F-061 |
+| EVAL-39 | REQ-F-070 |
+| EVAL-40 | REQ-F-102 |
+| EVAL-41 | REQ-F-052, REQ-F-053 |
+| EVAL-42 | REQ-F-014 |
 
 Not derived from the evaluation: REQ-F-150…167, REQ-P-009, REQ-NF-063/064,
 REQ-C-010/011 and TGT-09 implement the maintainer's monetisation and

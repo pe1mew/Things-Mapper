@@ -15,6 +15,7 @@ Status: **Draft**
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Third principle *send only what serves a purpose* (REQ-NF-007); FDS-10.4/10.5 and FDS-12.2: custom-endpoint override of the upload check, default off, with a brief warning |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override completed: FDS-10.1 and the FDS-10.5 list name it, §5.3 shows its transitions, switching it off withholds queued failing items, the provisioning file may set it (§3.7 `[upload.custom]`); principle 3; FDS-10.5 realises REQ-NF-007 |
+| 0.12 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): FDS-1.1 secret fields (REQ-F-170/171), FDS-1.2 check of the API key's form; FDS-2.1 the start continues after the permission flow; FDS-2.3 notification posted only on change; FDS-7.1 file names without colons; FDS-8.1 compact gateway markers below the points (REQ-F-168/169); FDS-8.4 first fix zooms in |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -508,7 +509,13 @@ the requirements it realises.
 *Behaviour.* Create, edit, duplicate, delete; a profile has the fields of
 §3.1. Deleting the active profile is refused while a session runs. Secrets
 are stored through the secure-storage port; the profile record holds only a
-reference. *Realises* REQ-F-001, REQ-F-007, REQ-NF-021.
+reference. Every secret — API key, password, authorisation header — is
+edited in a *secret field*: its content is hidden by default, a reveal
+control shows it and hides it again, and it is hidden again when the screen
+is left; keyboard suggestions, autocorrection, automatic capitals and
+spaces and keyboard learning are off, and pasted text is kept as it is.
+Outside the editor a secret appears only as *set* or *not set*.
+*Realises* REQ-F-001, REQ-F-007, REQ-F-170, REQ-F-171, REQ-NF-021.
 
 #### FDS-1.2 The Things Stack v3 profile
 *Fields.* Host (presets `eu1`, `nam1`, `au1` `.cloud.thethings.network`;
@@ -522,7 +529,12 @@ user in the editor), contribute (default on), optional topic override.
 `v3/{username}/devices/+/up` with filtering when the user selects *all
 devices of the application*. *Validation.* Ids match TTS id rules
 (`^[a-z0-9](?:[-]?[a-z0-9]){2,}$`), key non-empty, host resolvable format.
-*Realises* REQ-F-002, REQ-F-005, REQ-F-027.
+An API key that does not have the known form — `NNSXS.` followed by two
+dot-separated parts of base32 characters (`A`–`Z`, `2`–`7`), 39 and 52
+long, 98 characters in all — is reported before saving with what differs
+(for example a space or a missing dot); the user may still save it, because
+the form is not guaranteed by The Things Stack.
+*Realises* REQ-F-002, REQ-F-005, REQ-F-027, REQ-F-171.
 
 #### FDS-1.3 ChirpStack v4 profile
 *Fields.* Host, port (default 8883 with TLS, 1883 without), TLS (default on),
@@ -559,9 +571,10 @@ to stop the session first. The active profile is shown on the main screen.
 notification action, kiosk auto-start. *Preconditions to start.* An active
 profile exists; on Android the location permission (precise) and — API 33+ —
 notification permission are granted (otherwise the permission flow of
-FDS-12.1 runs first); a position source is configured. *Behaviour.* Start
-creates a session, starts the position source and the link; the state
-machine of §5.1 governs the rest. Stop disconnects, stops the source (unless
+FDS-12.1 runs first, and once the permissions are granted the start
+continues without a second action); a position source is configured.
+*Behaviour.* Start creates a session, starts the position source and the
+link; the state machine of §5.1 governs the rest. Stop disconnects, stops the source (unless
 another consumer needs it), closes the session, flushes pending database
 writes; queued uploads continue. *Realises* REQ-F-010, REQ-F-012.
 
@@ -574,8 +587,11 @@ Android: the session runs inside a foreground service of type `location`,
 started with `startForegroundService` and promoted with `startForeground`
 immediately (within 5 s), holding a partial wake lock while a session is
 active; the notification shows link, GNSS, packets and last-packet age and
-offers *Stop*. Desktop/Pi: the process runs as long as the window or the
-systemd unit lives. *Realises* REQ-F-011, REQ-F-015, REQ-F-092, REQ-NF-060.
+offers *Stop*; it is posted again only when its content changes — the
+last-packet age is the notification's own timestamp, which the system keeps
+current without new posts.
+Desktop/Pi: the process runs as long as the window or the systemd unit
+lives. *Realises* REQ-F-011, REQ-F-015, REQ-F-092, REQ-NF-060.
 
 #### FDS-2.4 Auto-start and resume (kiosk)
 With `auto_start_mapping = true` a session starts as soon as the active
@@ -731,7 +747,9 @@ Streams the rows of §3.5 for the selected sessions to the destination chosen
 through the platform (Android: `ACTION_CREATE_DOCUMENT` with MIME
 `text/csv`, plus share sheet; desktop: save dialog; kiosk: export folder or
 first mounted removable volume). File name
-`thingsmapper-<session-start-UTC>.csv` or `thingsmapper-all-<now-UTC>.csv`.
+`thingsmapper-<session-start-UTC>.csv` or `thingsmapper-all-<now-UTC>.csv`,
+with the UTC time in the compact ISO-8601 form without colons (for example
+`thingsmapper-20261220T110441Z.csv`), which every file system accepts.
 Progress and cancel for large exports. *Realises* REQ-F-052, REQ-F-053.
 
 #### FDS-7.2 GeoJSON
@@ -747,14 +765,21 @@ value flagged *imported* (never uploaded), and shows it on the map.
 
 #### FDS-8.1 Map model and layers
 The map is a viewport (centre, zoom 2–19, optional rotation) over ordered
-layers: base tiles → coverage overlay → reception lines → measurement points
-→ gateway markers → own position → attribution. Points: filled circle in the
+layers: base tiles → coverage overlay → reception lines → gateway markers →
+measurement points → own position → attribution, so that no gateway hides a
+point or the own position. Points: filled circle in the
 level colour with a thin dark outline; PB-only: ring; without position: not
 drawn. Lines: from measurement to each gateway with valid location, colour of
-the reception's level. Gateway markers: symbol with tap target ≥ 48 dp;
-tapping opens the gateway sheet (`SCR-12`). Layer toggles: coverage, lines,
+the reception's level. Gateway markers: a compact symbol, never a network
+logo, in two looks — the gateway received the latest uplink, or only earlier
+ones of the session. Gateways whose symbols would overlap at the current
+zoom are spread around their common position; below the zoom at which that
+fits they are drawn as one symbol with a count. The gateway id is drawn
+beside the symbol from the zoom at which labels no longer overlap. Tap target
+≥ 48 dp; tapping opens the gateway sheet (`SCR-12`); a tap on a group zooms
+in on it. Layer toggles: coverage, lines,
 gateways, points of earlier sessions. *Realises* REQ-F-063, REQ-F-064,
-REQ-F-066.
+REQ-F-066, REQ-F-168, REQ-F-169.
 
 #### FDS-8.2 Base maps and attribution
 Presets: OpenStreetMap standard (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`),
@@ -778,7 +803,9 @@ for this network*. Opacity 20–100 % (default 50 %). *Realises* REQ-F-062.
 *Follow* keeps the current fix centred (with an optional heading-up
 rotation on phone/car); any manual pan disables follow and shows the
 re-centre control; the control re-enables it. Zoom does not disable follow.
-Map state persists (REQ-F-067). *Realises* REQ-F-060.
+Map state persists (REQ-F-067). While no map state is stored yet (first
+run), the first fix centres the map at zoom 16, so that the first
+measurements are visible without zooming. *Realises* REQ-F-060.
 
 #### FDS-8.5 Gateway sheet
 Shows id, EUI, network, description, location source, distance and bearing
@@ -1353,14 +1380,14 @@ stateDiagram-v2
 
 | Function | Requirements |
 |---|---|
-| FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-NF-021 |
+| FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, REQ-NF-021 |
 | FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.5 | REQ-F-020…027, REQ-F-112, REQ-NF-011, REQ-NF-020 |
 | FDS-4.1–4.4 | REQ-F-030…034, REQ-F-044, REQ-F-091 |
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, REQ-NF-010, REQ-NF-013 |
 | FDS-7.1–7.3 | REQ-F-052…054 |
-| FDS-8.1–8.5 | REQ-F-060…069, 073, REQ-NF-006, REQ-NF-061, REQ-C-007 |
+| FDS-8.1–8.5 | REQ-F-060…069, 073, 168, 169, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
 | FDS-10.1–10.5 | REQ-F-080…089, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |

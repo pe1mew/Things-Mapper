@@ -6,6 +6,7 @@ Status: **Draft**
 |---|---|---|---|
 | 0.1 | 2026-09-11 | R. Welling (with Claude) | First complete evaluation |
 | 0.2 | 2026-12-19 | R. Welling (with Claude) | EVAL-32: installation id and the first-run experiment-name defect |
+| 0.3 | 2026-12-20 | R. Welling (with Claude) | New §9 hands-on walkthrough of the GUI on a phone: method, navigation map, screens, earlier findings confirmed, new findings EVAL-33…EVAL-42 with the maintainer's verdicts; §1, §6 and §8 follow |
 
 Related: [02 Requirements](02-requirements.md) (uses the `EVAL-nn` findings as
 rationale), [license.md](../license.md), [ADR-0001](adr/ADR-0001-license.md).
@@ -27,9 +28,11 @@ Room schema files, the unit and instrumentation tests, and the git history
 (425 files, 41,118 lines under `model/ttnV3/models/`) were inspected for
 role and size only. The public ttnmapper.org documentation and the
 `ingress-api` repository were consulted for the server-side contract. The
-app was **not** executed or profiled on a device for this evaluation;
-statements about runtime behaviour are derived from the code and are marked
-as such where it matters.
+static review did not execute or profile the app; statements about runtime
+behaviour in §5 are derived from the code and are marked as such where it
+matters. §9 adds a hands-on walkthrough of the GUI on a phone
+(2026-12-20), which confirms several of those statements on the device and
+adds the findings EVAL-33…EVAL-42.
 
 **Severity of findings.** *High* — prevents correct, safe or publishable
 operation today; *Medium* — degrades reliability, maintainability or user
@@ -223,14 +226,15 @@ classes.
 
 | Feature of TTN Mapper v3 | Disposition | Note |
 |---|---|---|
-| Link The Things Stack v3 device | **Keep / Change** | TLS default, tenant guidance, test connection, several devices |
+| Link The Things Stack v3 device | **Keep / Change** | TLS default, tenant guidance, test connection, several devices; secret hidden with a reveal icon and safe from keyboard changes; simpler import under evaluation (EVAL-36, OP-13) |
 | Link ChirpStack device | **Change** | ChirpStack v4 JSON; v3 at most as legacy adapter |
 | TTN v2 form, OAuth login, handler discovery, credential deep link | **Drop** | Network gone since 2021; deep link carried secrets |
 | Start/stop with one control, foreground operation | **Keep** | Correct foreground-service start, notification with actions |
 | Map: OSM base maps, greyscale, night | **Keep / Change** | Attribution, identifying UA, cache, configurable XYZ source |
 | Map: Esri terrain / satellite | **Change** | Only as user-configured source with accepted terms |
 | ttnmapper.org coverage overlay | **Keep / Change** | Follows the active network id, opacity control |
-| LoRdrive lines, gateway markers, coloured points, PB rings | **Keep** | Batched layer rendering |
+| LoRdrive lines, coloured points, PB rings | **Keep** | Batched layer rendering |
+| Gateway markers (network logo per gateway) | **Change** | Compact, distinct symbols that do not hide points; details on tap (EVAL-37) |
 | Auto-centre + centre FAB, own position arrow | **Keep** | Single position source |
 | Stats screen | **Keep / Change** | Live indicators, session statistics, per-gateway table, big-number drive view |
 | Session list, delete, CSV export | **Keep / Change** | Correct CSV, GeoJSON, streamed, share sheet |
@@ -282,3 +286,115 @@ Paho Android service, the TTN v2 code paths.
    these findings as their rationale; the traceability table in its appendix
    shows that every finding with a **Change**, **Drop** or **New**
    disposition is covered.
+5. Using the app on a phone (§9) confirms the code review and adds what
+   only use shows. The most serious: on the day of the test the upload
+   endpoint answered `404` and the app said nothing (EVAL-33), and a
+   98-character API key has to be typed or pasted into a plain-text field
+   that the keyboard changes unnoticed (EVAL-36). The gateway markers hide
+   the data they should explain (EVAL-37).
+
+## 9. Hands-on walkthrough of the GUI (2026-12-20)
+
+### 9.1 Method
+
+| Item | Value |
+|---|---|
+| Date | 2026-12-20, around noon (CET) |
+| Phone | Huawei Mate 20 Lite (SNE-LX1), Android 10 (API 29), EMUI, 1080 × 2340 px at 480 dpi, system language Dutch, keyboard SwiftKey, Google Play services present |
+| App | TTN Mapper from Google Play, `versionName 2024.10.25`, `versionCode 36` — the version of commit `be325ba` |
+| Start state | App data cleared (`pm clear`) so that the first start is a first run |
+| Mapping device | A node on The Things Network (The Things Stack community cloud, cluster `eu1`), sending about one uplink per minute |
+| Uploads | Experiment mode with the name `things-mapper-gui-eval`, so that test data stays off the main map |
+| Situation | Phone indoors and not moving, several gateways nearby |
+
+The phone was operated over `adb`: screenshots, dumps of the view
+hierarchy and the app's log. The maintainer entered the API key and answered
+the Android permission dialogs. No screenshot shows the key; key-like text
+in dumps and logs was masked before anything was printed, and the log was
+checked for the key by comparison only. Screenshots and dumps are kept
+outside the repository, because they show the tester's location and
+account.
+
+Not covered: mapping while moving, linking a ChirpStack device (the form was
+inspected only), the night map, landscape and tablet layouts, a screen
+reader, and *Email & Copy Log Output* — deliberately not used, because it
+copies the log, which holds the key (EVAL-11), to the clipboard.
+
+### 9.2 Navigation
+
+```mermaid
+flowchart LR
+    START([App start]) --> MAP[Map tab]
+    MAP <--> SET[Settings tab]
+    MAP <--> STATS[Stats tab]
+    SET <--> STATS
+    MAP -- first Start --> D1[[Location permission<br/>Android dialog]]
+    D1 --> D2[[Run in background<br/>app dialog]]
+    D2 --> D3[[Battery optimisation<br/>Android dialog]]
+    D3 -- Start again --> MAP
+    MAP -- tap gateway --> BUB[Bubble with<br/>gateway id]
+    SET -- Link a new device --> NET[Choose network server<br/>with donation buttons]
+    NET --> TTS[The Things Stack form]
+    NET --> CS[ChirpStack form]
+    TTS -- LINK DEVICE --> SET
+    CS -- LINK DEVICE --> SET
+    SET -- Experiment name --> EXP[[Text dialog]]
+    SET -- Background map --> BG[[List of five maps]]
+    SET -- Mapping sessions --> SES[Mapping Sessions]
+    SES -- EXPORT --> SAVE[[Android save dialog]]
+    SES -- DELETE --> CONF[[Confirmation]]
+    SET -- Email & Copy Log Output --> MAIL[[E-mail app and clipboard]]
+```
+
+### 9.3 Screens
+
+| Screen | Reached by | Shows | Observations |
+|---|---|---|---|
+| Map | App start; *Map* in the bottom navigation | Greyscale OSM map at country zoom; two status texts over the map (GPS, MQTT); round start/pause button bottom right; bottom navigation *Settings · Map · Stats* | Texts without background; zoom buttons and attribution overlap them (EVAL-38, EVAL-39) |
+| Start dialogs | First tap on Start | Android location permission (*while using the app* or *deny*), the app's *Run in background* note, Android's battery-optimisation exemption | No explanation before the first system dialog; mapping does not start (EVAL-35) |
+| Stats | *Stats* | *Total*: packets, seen gateways, mapped gateways; *Last packet*: time, gateway ids, maximum RSSI and SNR, frequency, data rate | Static list; time in UTC (EVAL-40) |
+| Settings | *Settings* | *Linked device* (link a new device; network server, MQTT username, password, topic and broker as read-only rows), *Recorded Data*, *Data upload* (upload, experiment, experiment name, custom server and address), *Map settings* (LoRdrive mode, coverage, background map), *General* (keep screen on, sounds), *About* (log by e-mail, version) | Placeholders before linking (EVAL-34); key in plain text after linking (EVAL-12); the start button floats over the list |
+| Choose network server | *Link a new device* | *The Things Stack (v3)*, *ChirpStack*; donation text with *Support on Patreon* and *Donate via PayPal* | No title bar or back arrow; donation buttons (EVAL-26) |
+| The Things Stack form | *The Things Stack (v3)* | *Public address*, *Username*, *Password*, *End device ID* with example hints; *Link device* | Key in plain text, changed by the keyboard, saved unchecked (EVAL-36) |
+| ChirpStack form | *ChirpStack* | *Application ID* (hint `1`), *Device EUI*, *Server IP or hostname*, optional MQTT username and password; *Link device* | Shaped for ChirpStack v3 (EVAL-06); password in plain text (EVAL-36) |
+| Experiment name | *Experiment name* (after *Experiment* is on) | Text dialog, default `experiment_` | Misspelt title; the name is not shown afterwards (EVAL-40); bare default (EVAL-32) |
+| Background map | *Background map* | *OSM Mapnik greyscale* (default), *OSM Mapnik*, *OSM Mapnik night mode*, *Terrain*, *Satellite* | No provider, terms or preview (EVAL-19) |
+| Mapping Sessions | *Mapping sessions* | Number of sessions; *Export all*, *Delete all*; per session the start time, *Link count*, *Export*, *Delete* | Deleting asks for confirmation; export file name (EVAL-41) |
+| Gateway bubble | Tap on a gateway marker | Gateway id | Nothing else (EVAL-37) |
+| Notification | While mapping | "TTN Mapper running" and the MQTT state | No actions; posted very often (EVAL-42) |
+
+The second start showed no dialog: mapping started at once, GPS and MQTT
+were up within 8 seconds, and every uplink of the node appeared as a point
+with lines to the gateways that received it.
+
+### 9.4 Earlier findings confirmed on the device
+
+| Finding | Seen on the device |
+|---|---|
+| EVAL-03 (§5.1) | Before a device is linked, *Settings* show the network type `NS_TTN_V2` and the broker `tcp://eu.thethings.network:1883` of The Things Network v2 |
+| EVAL-06 (§5.3) | The ChirpStack form asks for a numeric application id, as in ChirpStack v3, and offers no port or TLS choice |
+| EVAL-10 (§5.4) | The form suggests port 1883 and the stored broker is `tcp://eu1.cloud.thethings.network:1883`: the key travels unencrypted |
+| EVAL-11 (§5.4) | After each MQTT connect the log holds the full API key once (tag `MyService`, level error, `Using MQTT password: …`) |
+| EVAL-12 (§5.4) | After linking, the *MQTT Password* row shows the API key in plain text, and the form for linking again opens with the key visible |
+| EVAL-19 (§5.7) | *Terrain* and *Satellite* are offered without naming the provider or its terms |
+| EVAL-21 (§5.8) | Sessions are named by their ISO-8601 start time in UTC |
+| EVAL-23 (§5.9) | A failed upload is written to the log only; the screen shows no message, counter or retry |
+| EVAL-25 (§5.10) | No onboarding; the start button has no content description, so a screen reader announces an unlabelled button; the app is English only while the Android dialogs are Dutch |
+| EVAL-26 (§5.10) | *Support on Patreon* and *Donate via PayPal* on the network screen |
+| EVAL-27 (§5.11) | The installed app requests `com.google.android.gms.permission.AD_ID` and the battery-optimisation exemption through the system dialog |
+| EVAL-32 (§5.6) | After the data was cleared, the default experiment name is the bare `experiment_` |
+
+### 9.5 New findings
+
+| ID | Sev. | Finding | Evidence | Consequence |
+|---|---|---|---|---|
+| EVAL-33 | High | **Uploads did not reach ttnmapper.org.** Each upload of the test got `404 page not found` from `https://integrations.ttnmapper.org/android/v4/`; the app then logged a `JSONException` and showed nothing (EVAL-23). The same day a plain `GET` on every path of the host tried — including `/metrics`, which the server code serves — also returned `404`, while the published code answers a `GET` on `/android/v4` with `405`: the host does not run the ingress API as published. The code has moved: `ttnmapper/ingress-api` is archived, and the ingress API now lives in `ttnmapper/ttnmapper-services` (`internal/ingressapi`, commit `27fd73d` of 2026-11-08) with the same routes `/android/v2`, `/v3` and `/v4`. The cause of the `404` is not known and may be temporary. | App log 2026-12-20 12:07 and 12:08 CET; `GET` requests the same day; both GitHub repositories | **Change** — measurements stay queued until the server accepts them, and the server's answer is visible (REQ-F-082, REQ-F-110); doc 09 re-pins its server source; the endpoint's status is a question for the TTN Mapper maintainer (OP-1). |
+| EVAL-34 | Med | **Placeholders look like settings.** Before a device is linked, the *Linked device* rows show `NS_TTN_V2`, `mqtt_username`, `mqtt_password`, `#` and the v2 broker as if they were values; after linking the network row shows the raw value `NS_TTS_V3`. The first screen is a country map with "GPS stopped" and "MQTT disconnected" and no hint what to do first. | First start after clearing the data; `res/xml/preferences.xml`, `ui/SettingsFragment.kt` | **Change** — empty state with one action until a profile exists, plain labels (REQ-F-100, GUI §10). |
+| EVAL-35 | Med | **The first Start is lost.** The first tap on Start opens three dialogs in a row without an explanation first: Android's location permission, the app's *Run in background* note and Android's battery-optimisation exemption. After them mapping has not started; the user must tap Start again, because `onRequestPermissionsResult` only logs the result and redraws the map. | `ui/MainActivity.kt` (`setupPermissions`, `onRequestPermissionsResult`); test on the device | **Change** — a rationale before each system dialog, and the start continues as soon as the permission is granted (REQ-F-010, REQ-F-100, FDS-2.1). |
+| EVAL-36 | High | **Entering the API key is error-prone and unchecked.** The *Password* field of the The Things Stack form (`editTextPassword`, `inputType="text"`) shows the key in plain text and lets the keyboard treat it as prose: entered as key strokes, as typing does, SwiftKey put a space after every dot (in a test string it also changed the case of letters), so the stored key had 100 instead of 98 characters — twice — and nothing noticed. *Link device* saves without checking the form of the key or testing the connection. A The Things Stack API key has 98 characters (`NNSXS.` and two base32 parts of 39 and 52 characters); typing it by hand is not realistic. The password field of the ChirpStack form is plain text as well. Maintainer's verdict (2026-12-20): passwords are hidden by default and shown with a small eye icon; a simple way to import the settings, and The Things Stack's account server as a way to link without a typed key, must be evaluated. | `res/layout/activity_link_tts_v3.xml`, `res/layout/activity_link_chirp.xml`; test on the device | **Change** — secret fields hidden by default with an eye icon (REQ-F-170), protected from keyboard changes and with a check of the key's form (REQ-F-171); test connection before saving (REQ-F-004); import and account server: OP-13. |
+| EVAL-37 | Med | **Gateway markers hide what they should explain.** Every gateway is drawn with the same network logo — for The Things Stack a stack of blue cards, about 45 × 25 dp on this phone — whatever its state. Gateways at almost the same place pile up into one blob that covers the measurement point, the ends of the reception lines and the own-position arrow; nothing shows which gateway received the latest uplink; tapping a marker opens a bubble with only the gateway id and pans the map. Maintainer's verdict (2026-12-20): "a disaster" — to be replaced by a less covering, more distinct and functional representation. | Map at street zoom during the test; `ui/MapFragment.kt` (gateway `Marker`) | **Change** — compact symbols that never hide points, co-located gateways recognisable (REQ-F-168); state visible, details on tap (REQ-F-169, SCR-12); symbol design GUI-OP-8. |
+| EVAL-38 | Med | **The map does not help at first.** The map follows the position (auto-centre is on by default) but keeps the country zoom of the first start, at which a measurement point is a few pixels; neither the first fix nor the first packet zooms in. osmdroid's zoom buttons appear after a touch on top of the status texts, and the status text covers the map attribution. | `ui/MapFragment.kt` (`PREF_AUTO_CENTER`, `enableFollowLocation`); screenshots | **Change** — the first fix zooms to street level (FDS-8.4); controls and attribution never overlap (SCR-02). |
+| EVAL-39 | Low | **The status texts change meaning.** The two texts over the map are the only status. The second shows the MQTT state until the first packet, then "Packet received n seconds ago" — from then on the connection state is no longer visible. Indoors the first switched every few seconds between "GPS location valid" and "GPS accuracy low (>10m)". There is no upload status. | Screenshots during the test | **Change** — separate indicators for link, position, last packet and upload (REQ-F-070, GUI §2.4). |
+| EVAL-40 | Low | **Texts.** The experiment-name dialog is titled "Exepriment name"; once set, the name is not shown in its row; the network row shows raw values (`NS_TTS_V3`); the ChirpStack form says "Chirp Stack"; dialog buttons follow the system language (*Annuleren*, *Toestaan*) while the app's own texts are English; times are shown in UTC as ISO 8601 (`2026-12-20T11:08:18Z` on *Stats* and in session names); *Link count* is not explained. | `res/xml/preferences.xml:88`, `res/layout/activity_link_chirp.xml`; screenshots | **Change** — local time in the locale's format, plain labels, translated strings (REQ-F-102, GUI §9). |
+| EVAL-41 | Low | **Export file names do not travel.** *Export* proposes `ttnmapper-<UTC start time>.csv`, for example `ttnmapper-2026-12-20T11:04:41Z.csv`, with MIME type `text/plain`; colons are not allowed in file names on Windows and on FAT or exFAT memory cards. | `ui/SessionListActivity.kt` (`exportSession`, *Export all*) | **Change** — the compact UTC form without colons in file names (FDS-7.1). |
+| EVAL-42 | Low | **Notification.** While mapping, the notification has low importance, reads "TTN Mapper running" and the MQTT state, and has no actions — stopping needs the app. Android's notification statistics counted 324 posts of it on the test day, while mapping ran for about twelve minutes. | `dumpsys notification` during the test | **Change** — status notification with a *Stop* action (REQ-F-014), posted again only when its content changes (FDS-2.3). |
