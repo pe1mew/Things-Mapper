@@ -87,6 +87,18 @@ software. Design documents carry their own revision table in their header.
   now size L.
 
 **Changed**
+- On-device upload check (2026-12-20): before a measurement is queued for
+  ttnmapper.org it is checked against the ingress API's validation rules
+  of doc 09 §6 (satellites, accuracy over 15 m, HDOP, implausible
+  position), except for experiments. A failing measurement is stored,
+  drawn and exported but not sent; its upload state is *withheld* with the
+  reason, it is not an error and is never retried, so the Upload indicator
+  only reports real problems and the server receives no requests that are
+  certain to fail. New REQ-F-089, FDS-10.5, TDS `IngressCheck`, test case
+  TC-UP-16; REQ-NF-010, REQ-NF-050, TGT-02, TC-UP-11/15, TC-F-01, WP-2.8
+  and doc 09 obligation 9 follow. REQ-F-034 and FDS-4.4 no longer call
+  10 m ttnmapper.org's threshold: it is the FAQ guideline, the server
+  rejects above 15 m.
 - Interface contract for ttnmapper.org `POST /android/v4` written down
   (2026-12-19): new `design/09-ttnmapper-v4-contract.md`, reconstructed
   from the ingress API (commit `4e93ff6`) and TTN Mapper v3, because the
@@ -132,8 +144,9 @@ software. Design documents carry their own revision table in their header.
     `--config`, then the user file, then `/etc` (FDS §3.7, TC-KI-09).
   - JVM settings are stored in `settings.properties` with atomic writes
     instead of `java.util.prefs` (TDS-5.3, TC-SO-06).
-- Package root `nl.pe1mew.thingsmapper` confirmed (TDS-OP-1 closed); the
-  Paid edition's `.paid` suffix remains open (TDS-OP-4).
+- Package root `nl.pe1mew.thingsmapper` and the Paid edition's id
+  `nl.pe1mew.thingsmapper.paid` (Android application id and iOS bundle id)
+  confirmed (TDS-OP-1 and TDS-OP-4 closed).
 - Prices: Paid edition €6 once, yearly supporter €5, tips €2 / €5 / €10; the Free edition starts with a start
   screen offering the Paid edition (REQ-F-157 adjusted, REQ-F-162).
 - Decisions of 2026-10-24: the sponsor catalogue is the only ad source

@@ -99,7 +99,7 @@ sources:
 | Target | Edition | Bundle id |
 |---|---|---|
 | `ThingsMapper` | Free | `nl.pe1mew.thingsmapper` |
-| `ThingsMapperPaid` | Paid | `nl.pe1mew.thingsmapper.paid` — suffix still open, TDS-OP-4 |
+| `ThingsMapperPaid` | Paid | `nl.pe1mew.thingsmapper.paid` (confirmed, TDS-OP-4 closed) |
 
 The build setting `THINGSMAPPER_EDITION` (`free` / `paid`) is passed to
 Gradle and becomes Kotlin's build-time `Edition` constant (TDS-9.5). The

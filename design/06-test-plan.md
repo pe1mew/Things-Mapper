@@ -13,6 +13,7 @@ Status: **Draft**
 | 0.7 | 2026-10-25 | R. Welling (with Claude) | iOS development setup (ADR-0010): §6.24 TC-IO-01…03, CI-iOS builds the iOS app, LAB-Mac; early packaging check: TC-PK-01/02 and TC-IO-01/02 in the M2.1 exit |
 | 0.8 | 2026-12-19 | R. Welling (with Claude) | Unique installation id (REQ-C-012): TC-UP-09 changed (no reset), new TC-UP-12…14 and TC-RU-08; TC-ED-09 expects separate ids; traceability |
 | 0.9 | 2026-12-19 | R. Welling (with Claude) | TC-UP-15 conformance with the ingress API at the commit pinned in doc 09 |
+| 0.10 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 upload check; TC-UP-15 proves device and server agree; TC-UP-11, TC-F-01 and field protocol count only measurements that pass the check |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -261,11 +262,12 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-08 | Custom endpoint with auth header | I | REQ-F-085 | stub requiring bearer | header sent; separate queue state |
 | TC-UP-09 | Installation id shown, stable, no reset | S | REQ-F-087, C-012 | fresh install: read the id in Settings and About, copy it; restart the app and the device; upload a session; use *Delete all data*; search the UI for a reset | lower-case UUIDv4; same value everywhere and after restarts; equals `userid` of every payload; kept after *Delete all data*; no reset action exists. *Changed 2026-12-19* (was: reset gives a new UUID) |
 | TC-UP-10 | Network change triggers immediate retry | S | REQ-NF-011 | airplane mode on/off | send within 5 s of connectivity |
-| TC-UP-11 | Real ingress acceptance | F | REQ-F-080, TGT-02 | field session | `success:true` for ≥ 99 % geo-tagged; visible on ttnmapper.org within 24 h |
+| TC-UP-11 | Real ingress acceptance | F | REQ-F-080, TGT-02 | field session | `success:true` for ≥ 99 % of the geo-tagged measurements that pass the upload check, no `success:false`; visible on ttnmapper.org within 24 h |
 | TC-UP-12 | One id per installation | S | REQ-C-012 | install Free and Paid on one phone; install on a second phone; install the desktop build; reinstall Free; record a session in each | all ids differ; a reinstall gets a new id; each upload's `userid` is the id of the installation that recorded it |
 | TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
 | TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
-| TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build ingress-api at the commit pinned in doc 09 in a container, with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
+| TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build ingress-api at the commit pinned in doc 09 in a container, with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6, and `IngressCheck` (FDS-10.5) withholds exactly these payloads with the same rule while passing every accepted one; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
+| TC-UP-16 | Upload check | U + I | REQ-F-089, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get a `WITHHELD` ttnmapper.org item and the stub receives no request for them, also after restarts and *retry now*; the custom endpoint receives all; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -354,7 +356,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % stored, ≥ 99 % uploaded ≤ 5 min after connectivity |
+| TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
 | TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; payload diff = `useragent` |
 | TC-F-03 | Pi in car, gpsd, LTE hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
@@ -457,8 +459,10 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
    same receptions, positions within accuracy of each other; compare A's
    payloads (from the diagnostics upload log) with B's recorded uploads →
    only `useragent` differs (TGT-03).
-3. Outbox: all geo-tagged measurements `done` within 5 min after the
-   airplane-mode phase; none expired/rejected unexpectedly.
+3. Outbox: all geo-tagged measurements that passed the upload check `done`
+   within 5 min after the airplane-mode phase; none expired or rejected;
+   every withheld measurement fails a rule of doc 09 §6 with the recorded
+   reason (B uploaded those too; the server would have rejected them).
 4. After 24 h check the session's points on ttnmapper.org (advanced maps →
    device) for A's `userid`.
 5. Battery delta ≤ 8 % (TC-F-05); Pi: no restart in `journalctl`, fps log
@@ -477,7 +481,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-050…056 | TC-ST-01…10 |
 | REQ-F-060…069 | TC-MA-01…11, TC-N-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
-| REQ-F-080…088 | TC-UP-01…11, TC-UP-15 |
+| REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
 | REQ-F-100…103 | TC-SO-01…06 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
@@ -522,7 +526,7 @@ and coverage.
 
 | Milestone | Must pass |
 |---|---|
-| M2.1 Foundation | all U/I tests of TC-IN, TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
+| M2.1 Foundation | all U/I tests of TC-IN, TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
 | M2.3 Android MVP | TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-01/02/13 |
 | M2.4 Parity | TC-F-01, TC-F-02, TC-F-05, TC-ST-09, TC-SO-03, TC-ED-15, TC-SU-01…04, 06…08, TGT-01/03 review |

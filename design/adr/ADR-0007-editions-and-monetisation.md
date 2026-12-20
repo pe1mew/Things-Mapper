@@ -241,9 +241,10 @@ supporting the project, convenience and store updates. This is accepted.
   GUI ad-slot specification and wireframe; TDS `ads` module, Android build
   variants `free`/`paid` × `foss`/`play`, `AdPolicy`, edition transfer;
   test cases TC-ED-01…12; work packages WP-2.16 and WP-3.7.
-- ADR-0001 is amended (GPL-3.0-only stays; additional permission once OP-8
-  is decided) and the development rule "no upstream code in `app/`" applies
-  from WP-2.1 onwards so that route L-A stays open.
+- ADR-0001 is amended (GPL-3.0-only stays; the additional permission is in
+  force since OP-8 was decided for route L-A) and the development rule "no
+  upstream code in `app/`" applies from WP-2.1 onwards, because route L-A
+  depends on it.
 - OP-7 and OP-8 were decided on 2026-10-24 (sponsor catalogue, route
   L-A); REQ-F-155 (ad consent) and TC-ED-07 are withdrawn; the additional
   permission is in force in `license.md`; the clean-implementation rule

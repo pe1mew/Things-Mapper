@@ -11,6 +11,7 @@ Status: **Draft**
 | 0.5 | 2026-10-25 | R. Welling (with Claude) | Linux fixes: provisioning-file precedence (one file, not merged), secret files owned by the running user with no group/other bits, relative secret paths; kiosk unit started by the graphical session (§3.7, FDS-15.2, FDS-15.3) |
 | 0.6 | 2026-12-19 | R. Welling (with Claude) | New §3.8 installation id (REQ-C-012, condition of the TTN Mapper author's permission): no reset, never copied, per-session attribution; `userid` and CSV `UserId` from the session; provisioning file cannot set the id; FDS-5.4 created-before-use rule (EVAL-32); FDS-12.2 show/copy; FDS-17.5 id not imported |
 | 0.7 | 2026-12-19 | R. Welling (with Claude) | §3.4 refers to the written contract (doc 09): pinned server version, integer members, server validation; §3.2.2 ChirpStack network-id proposal (OP-2) |
+| 0.8 | 2026-12-20 | R. Welling (with Claude) | FDS-10.5 upload check: measurements that the ingress API would reject are withheld on the device (state *withheld*, never sent, not an error); §3.4, §3.5 `UploadState` values, FDS-4.4, FDS-6.2, FDS-9.1, FDS-9.2, FDS-10.1, §5.3 and §6 follow |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -319,9 +320,12 @@ Speed and bearing are **not** part of the contract and are not sent.
 
 The server validates measurements that carry no `experiment` name (doc 09
 §6): for example fewer than 4 satellites, an accuracy worse than 15 m or an
-HDOP above 5 are rejected with `success:false` and a message. Such an item
-becomes *rejected* with that message (FDS-10.2); Things Mapper does not
-filter measurements against these rules before sending.
+HDOP above 5 are rejected with `success:false` and a message. Things Mapper
+applies the same rules on the device before queueing (FDS-10.5) and does not
+send a measurement that would fail them; it is *withheld* locally. A
+`success:false` from the server is therefore not expected in normal use: it
+means the server's rules differ from the pinned contract (doc 09 §11) and the
+item becomes *rejected* with the server message (FDS-10.2).
 
 ### 3.5 CSV export columns
 
@@ -347,7 +351,10 @@ PositionAgeMs, UploadState
 
 `Session` is the ISO-8601 UTC start time of the session (as in TTN Mapper);
 `Time` and `GatewayTime` are ns since epoch (as stored), `Level` the computed
-signal level, `UserId` the session's installation id (§3.8).
+signal level, `UserId` the session's installation id (§3.8), `UploadState`
+the state of the measurement's ttnmapper.org outbox item (`pending`, `done`,
+`retry`, `rejected`, `expired`, `discarded`, `withheld:<reason>` per FDS-10.5,
+or empty when no item exists).
 
 ### 3.6 GeoJSON export
 
@@ -628,7 +635,8 @@ uplink's receipt time; otherwise the measurement is stored without position
 #### FDS-4.4 GNSS status
 Published every second: state (`no source`, `searching`, `fix`, `stale`),
 accuracy, satellites (if known), age, source. Warnings: accuracy > 10 m
-(ttnmapper.org's quality threshold), stale > freshness window. *Realises*
+(ttnmapper.org's documented quality guideline; uploads are withheld only above
+the server's 15 m, FDS-10.5), stale > freshness window. *Realises*
 REQ-F-034, REQ-F-091.
 
 ### FDS-5 Processing pipeline
@@ -688,7 +696,7 @@ REQ-NF-010, REQ-NF-013.
 #### FDS-6.2 Sessions screen
 Lists sessions newest first with start time, duration, profile name,
 measurements (with/without position), receptions, upload state
-(`n pending / m done / k rejected`). Actions: open detail, export, delete
+(`n pending / m done / k rejected / w withheld`). Actions: open detail, export, delete
 (confirmation), delete all (confirmation with count), select several for
 export or map display. *Realises* REQ-F-051, REQ-F-065.
 
@@ -768,16 +776,20 @@ seen; action *show on map*. *Realises* REQ-F-073.
 | Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag | `—` before first packet; *warning* when age > alert threshold |
 | Session | packets (with / without position), duration, distance | |
 | Upload | consent state; queue depth; last result | `off`, `idle`, `sending (n)`, `retrying (n, next in s)`, `rejected (k)` |
-Indicators update within 1 s of the underlying change. *Realises*
-REQ-F-070, REQ-F-083.
+Indicators update within 1 s of the underlying change. Withheld
+measurements (FDS-10.5) do not count in the Upload indicator and never turn
+it to a warning; the last-packet detail marks a withheld packet *not uploaded*
+with its reason (e.g. *accuracy 23 m*). *Realises* REQ-F-070, REQ-F-083,
+REQ-F-089.
 
 #### FDS-9.2 Session statistics
 Computed from stored data on demand: packets, packets without position,
 unique gateways, distance (sum of great-circle distances between successive
 geo-tagged measurements, ignoring jumps > 1 km within 1 s), best and worst
 level, histogram of levels in the six legend classes, per-gateway table
-(receptions, best level, maximum distance measurement↔gateway). *Realises*
-REQ-F-071.
+(receptions, best level, maximum distance measurement↔gateway), uploads by
+state (done, pending, rejected, expired, withheld by reason). *Realises*
+REQ-F-071, REQ-F-089.
 
 #### FDS-9.3 Drive view
 The indicators of FDS-9.1 in large type with the primary control; no map
@@ -788,11 +800,14 @@ interaction; automatically dark at night. *Realises* REQ-F-072, REQ-NF-030.
 #### FDS-10.1 Eligibility
 An outbox item for ttnmapper.org is created when: upload consent is on
 **and** the profile's *contribute* is on **and** the measurement has a
-position **and** the session is not *imported*. An item for the custom
-endpoint is created when the endpoint is enabled and the measurement has a
-position. Consent changes apply to future measurements only; turning consent
-off also discards pending ttnmapper.org items after confirmation.
-*Realises* REQ-F-081, REQ-F-086.
+position **and** the session is not *imported*. Such an item is created in
+state *pending* when the measurement passes the upload check (FDS-10.5) and in
+state *withheld* when it fails; a withheld item is never sent. An item for the
+custom endpoint is created when the endpoint is enabled and the measurement
+has a position; the upload check does not apply to it. Consent changes apply
+to future measurements only; turning consent off also discards pending
+ttnmapper.org items after confirmation. *Realises* REQ-F-081, REQ-F-086,
+REQ-F-089.
 
 #### FDS-10.2 Queue and retry
 A worker per target sends items in order (per session), at most 2 in
@@ -815,6 +830,38 @@ Same payload to a user-configured HTTPS URL with optional `Authorization`
 header (bearer token or basic credentials from secure storage); plain HTTP
 only with acknowledgement. Its results are shown separately. *Realises*
 REQ-F-085.
+
+#### FDS-10.5 Upload check
+Before a ttnmapper.org item is queued (FDS-10.1), the values that the payload
+builder (FDS-10.3) produces for the measurement are checked against the
+validation rules of the ingress API at the commit pinned in doc 09 §6. The
+check is skipped for a measurement with an experiment name, exactly as the
+server skips it. A value that is absent or exactly `0` counts as *not set*
+and passes rules 1–3, as on the server.
+
+| Doc 09 §6 rule | Withheld when | Reason code | Shown as (example) |
+|---|---|---|---|
+| 1 | satellites set and < 4 | `SATELLITES` | *3 satellites (fewer than 4)* |
+| 2 | accuracy set and > 15 m | `ACCURACY` | *accuracy 23 m (over 15 m)* |
+| 3 | HDOP set and > 5 | `HDOP` | *HDOP 6.2 (over 5)* |
+| 4–11 | latitude 0 or ≥ 89 / ≤ −89; longitude 0 or ≥ 180 / ≤ −180; within 1° of null island; latitude equal to longitude; the device fallback points 24.35, 24.35 and −39.096433, −27.514306 | `POSITION` | *implausible position* |
+
+The rules are evaluated in the server's order and the first failing rule is
+recorded; thresholds and points are constants tied to the pinned commit
+(doc 09 §11), not user settings. A withheld measurement:
+
+- is stored, drawn, included in statistics and exported like any other;
+- gets a ttnmapper.org outbox item in state *withheld* with the reason code
+  and the value (CSV `UploadState` `withheld:ACCURACY`, §3.5), so its upload
+  state is visible per measurement and per session;
+- causes no request, is not retried, cannot be retried manually (its values
+  never change) and is not an error: it does not count in the Upload
+  indicator (FDS-9.1); diagnostics count withheld items per reason
+  (REQ-NF-050).
+
+When the pinned server version changes, the rules here change with it
+(doc 09 §9 obligation 8); TC-UP-15 proves that the device withholds exactly
+the payloads the pinned server rejects. *Realises* REQ-F-089, REQ-NF-010.
 
 ### FDS-11 Alerts and sounds
 Per-packet sound (and vibration on phones) when enabled; alert conditions
@@ -1210,7 +1257,9 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending
+    [*] --> Pending : passes the upload check (FDS-10.5)
+    [*] --> Withheld : fails the upload check (FDS-10.5)
+    Withheld --> [*] : never sent
     Pending --> InFlight : worker picks (≤ 2)
     InFlight --> Done : 2xx and success true
     InFlight --> Retry : transport error, 5xx, 429
@@ -1233,7 +1282,8 @@ stateDiagram-v2
 | No fix | no position within 60 s of start | GNSS indicator `searching`, banner after 60 s | Automatic |
 | Fix too old / inaccurate | FDS-4.3 / 4.4 | Measurement stored without position; indicator `stale`/`poor` | Automatic |
 | Queue overflow | FDS-5.1 | Counter + warning "n messages dropped" | Reduce uplink rate; report |
-| Upload rejected | `success:false` | Indicator `rejected (k)`; diagnostics show server message | Manual retry after fix |
+| Upload withheld | FDS-10.5 upload check | Not an error: upload state *withheld* with reason in statistics, last-packet detail and exports; the GNSS indicator already shows poor accuracy | None needed; better GNSS reception for the next measurements |
+| Upload rejected | `success:false` | Indicator `rejected (k)`; diagnostics show server message. Not expected in normal use because of FDS-10.5: it signals that the server's rules differ from the pinned contract | Check doc 09 against the current server (§9 obligation 8); manual retry after fix |
 | Upload expired | 24 h | Indicator; sessions screen shows count | Manual retry |
 | Storage full / DB error | write failure | Session → Error with reason; export offered | Free space |
 | Permission revoked (Android) | callback | Session stops with notification; main screen explains | Re-grant |
@@ -1256,7 +1306,7 @@ stateDiagram-v2
 | FDS-7.1–7.3 | REQ-F-052…054 |
 | FDS-8.1–8.5 | REQ-F-060…069, 073, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
-| FDS-10.1–10.4 | REQ-F-080…088, REQ-NF-010 |
+| FDS-10.1–10.5 | REQ-F-080…089, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |

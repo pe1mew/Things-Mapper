@@ -6,10 +6,11 @@ TTN Mapper maintainer (OP-1)
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-19 | R. Welling (with Claude) | First version, reconstructed from ingress-api `4e93ff6` and ttnmapper-android-v3 `be325ba` |
+| 0.2 | 2026-12-20 | R. Welling (with Claude) | Things Mapper checks §6 on the device and withholds failing measurements (obligation 9, FDS-10.5) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
-REQ-F-080…088, REQ-C-002, REQ-C-012, OP-1, OP-2; [01 Evaluation](01-evaluation.md)
+REQ-F-080…089, REQ-C-002, REQ-C-012, OP-1, OP-2; [01 Evaluation](01-evaluation.md)
 EVAL-24; [06 Test plan](06-test-plan.md) TC-UP.
 
 ---
@@ -188,7 +189,8 @@ Notes:
 
 - Rule 2 accepts 15 m exactly; the comment in the server code says 10 m.
   Things Mapper's local accuracy warning (default 10 m, FDS-12.2) is
-  stricter than the server and only informs the user.
+  stricter than the server and only informs the user; what is withheld from
+  upload follows the server's 15 m (obligation 9).
 - The server code also has the checks `latitude is exactly zero` and
   `longitude is exactly zero`; they cannot trigger because rules 4 and 6
   come first.
@@ -243,7 +245,8 @@ a proxy or load balancer in front of the server may return (`429`, `502`,
 | 5 | Map responses: `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; timeout, connection error, `5xx` or `429` → retry with backoff; other `4xx` → *rejected* | FDS-10.2 |
 | 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h | FDS-10.2 |
 | 7 | Send development and test data with an `experiment` name, so it stays out of the main coverage map | REQ-F-046 |
-| 8 | Before each release, compare the pinned server commit with the current one; update this document and the tests when the handler, the types or the validator changed | §11 |
+| 8 | Before each release, compare the pinned server commit with the current one; update this document, the upload check and the tests when the handler, the types or the validator changed | §11 |
+| 9 | Check every non-experiment measurement against the rules of §6 before sending, in the server's order, and do not send one that fails: it is *withheld* on the device with the rule and value. A `success:false` is then an anomaly that points to a changed server (obligation 8) | FDS-10.5, REQ-F-089 |
 
 ## 10. Network id
 

@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-10-24 | R. Welling (with Claude) | Sponsor catalogue is the only ad source (OP-7); licence route L-A (OP-8); no ad consent |
 | 0.4 | 2026-10-24 | R. Welling (with Claude) | Free start screen; cost awareness and voluntary support (ADR-0008) |
 | 0.5 | 2026-12-19 | R. Welling (with Claude) | SCR-09/SCR-11: installation id shown with *Copy*, no reset (REQ-C-012) |
+| 0.6 | 2026-12-20 | R. Welling (with Claude) | Withheld uploads (FDS-10.5): not counted in the Upload chip; shown in SCR-04, SCR-05 and the last-packet card |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -95,6 +96,10 @@ the detail (diagnostics or the relevant setting).
 | GNSS | `GNSS 4 m · 11 sat`, `GNSS 23 m`, `GNSS stale 14 s`, `searching` | ok / warn / warn / off |
 | Last packet | `12 s · −97 dBm · 3 GW`, `PB only`, `— no packet` | neutral; warn when older than the alert threshold |
 | Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `upload off` | ok / neutral / warn / error / off |
+
+Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
+colour it: they are not errors. They appear in the statistics, the session
+list and the last-packet detail.
 
 ## 3. Information architecture and navigation
 
@@ -199,12 +204,14 @@ Cards: *Session* (packets with/without position, duration, distance,
 unique gateways), *Signal* (best/worst level, histogram of six classes as
 horizontal bars in legend colours with counts), *Gateways* (table: id or
 description, receptions, best level, max distance; tap → SCR-12), *Upload*
-(done/pending/rejected/expired with retry/discard actions).
+(done/pending/rejected/expired with retry/discard actions, and *withheld*
+with a count per reason — e.g. *accuracy over 15 m: 7* — without actions).
 
 ### SCR-05 / SCR-06 Sessions and session detail
 
 List rows: start date-time (local), duration, profile badge, `n pts · m no
-pos`, upload summary as a compact bar (done/pending/rejected). Swipe or
+pos`, upload summary as a compact bar (done/pending/rejected, withheld as a
+neutral grey segment). Swipe or
 overflow: export, delete. Multi-select for export and *show on map*.
 Detail: statistics cards plus a static map preview of the session's points
 and an *Export* button (CSV, GeoJSON) and *Delete*.
@@ -251,7 +258,8 @@ seen, location source; *Show on map* centres the map on the gateway.
 Left rail (Map, Sessions, Profiles, Statistics, Diagnostics, Settings), map
 in the centre with the same controls as SCR-02, right side panel (320–400 dp)
 with three tabs: *Live* (chips as rows, last-packet card with all receptions
-and their levels, primary control), *Statistics* (SCR-04 content),
+and their levels and the packet's upload state — e.g. *not uploaded: accuracy
+23 m* — primary control), *Statistics* (SCR-04 content),
 *Gateways* (sortable table). A status bar at the bottom shows profile, tile
 source attribution, database size and version. Keyboard: `Space` toggles
 start/stop (with confirmation on stop), `F` follow, `L` layers, `+/-` zoom.

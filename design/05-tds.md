@@ -14,6 +14,8 @@ Status: **Draft**
 | 0.8 | 2026-10-25 | R. Welling (with Claude) | iOS development setup (ADR-0010): TDS-9.7 iOS shell, module `ios-kit` (TDS-3.12) in `app/` instead of `lib/ios-umbrella`, iOS node in §2.1, macOS app job in CI, XcodeGen, TDS-R-13 |
 | 0.9 | 2026-12-19 | R. Welling (with Claude) | TDS-5.5 installation id store (REQ-C-012): Android file excluded from backup and device-to-device transfer, desktop file with machine fingerprint, iOS outside the keychain; `session.installation_id` column; edition transfer without the id; threat-model row; TDS-R-14 |
 | 0.10 | 2026-12-19 | R. Welling (with Claude) | TDS-R-5: `/android/v4` contract pinned in doc 09, conformance test TC-UP-15 |
+| 0.11 | 2026-12-20 | R. Welling (with Claude) | Paid application id / bundle id `nl.pe1mew.thingsmapper.paid` confirmed (TDS-OP-4 closed) |
+| 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload check (FDS-10.5): `IngressCheck` in TDS-4.5, `WITHHELD` outbox rows written by `storeUplink` (TDS-5.1, TDS-5.2), TDS-R-5 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -184,7 +186,8 @@ both, so every pull request covers every target.
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
 2026-10-24, TDS-OP-1 closed). Android `applicationId` = package root for the Free
-edition and package root + `.paid` for the Paid edition (TDS-9.5); desktop
+edition and package root + `.paid` for the Paid edition (TDS-9.5, TDS-OP-4
+closed); desktop
 package name `thingsmapper`.
 
 Gradle: Kotlin DSL; one wrapper, one version catalogue
@@ -302,7 +305,11 @@ interface UplinkAdapter {
 Pure functions with exhaustive tests: `Level`, `LevelClass`,
 `GatewayLocation.isValid`, `Eui.fromGatewayId`, `NetId.format`,
 `CodingRate.normalise`, `Freshness.isFresh(fix, at, window)`,
-`FixSelector.choose(candidates)`.
+`FixSelector.choose(candidates)`, `IngressCheck.evaluate(payload)` —
+the upload check of FDS-10.5, returning `Pass` or `Withheld(rule, reason,
+value)`. It works on the output of `IngressPayloadBuilder`, so it judges
+exactly the values that would be sent; its thresholds and points are
+constants annotated with the ingress-api commit pinned in doc 09.
 
 ### 4.6 Replay and recording format (TDS-4.6)
 
@@ -360,6 +367,9 @@ CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER
 ```
 
 Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades.
+`outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
+`EXPIRED`, `DISCARDED`, `WITHHELD`; for `WITHHELD` (FDS-10.5) `last_error`
+holds the reason code and value.
 `session.installation_id` is the installation id (TDS-5.5) of the
 installation that recorded the session; the payload builder and the
 exporters take `userid` / `UserId` from it, never from the current
@@ -372,7 +382,9 @@ version.
 
 `storeUplink` writes measurement, receptions, gateway upserts and the outbox
 rows (ttnmapper.org and/or custom, according to FDS-10.1) in **one**
-transaction and then signals the upload workers. Workers read
+transaction and then signals the upload workers. The ttnmapper.org row is
+written as `WITHHELD` when `IngressCheck` fails (FDS-10.5); workers select
+only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers read
 `outbox_due`-indexed batches, mark `InFlight` in a transaction, send, and
 mark the result. A crash between send and mark leads to at most one
 duplicate upload, which ttnmapper.org tolerates (at-least-once,
@@ -789,7 +801,7 @@ REQ-P-010).
 | Kotlin side | `app/ios-kit` (TDS-3.12): targets `iosArm64` and `iosSimulatorArm64`; depends on the libraries of `lib/`; builds the static framework `ThingsMapperKit` — the only Kotlin framework in the app |
 | Xcode side | `app/ios/`: `project.yml` (XcodeGen — the only project definition), `ThingsMapper/` (Swift sources with the `@main` SwiftUI app, asset catalogue, `Info.plist`), `ThingsMapperTests/` (XCTest), `Configuration/` (xcconfig files). The `.xcodeproj` is generated with `xcodegen generate` and not committed |
 | Framework integration | A build phase of each app target runs before compilation. It sets `JAVA_HOME` with `/usr/libexec/java_home -v 21`, then the root Gradle wrapper runs `ios-kit`'s `embedAndSignAppleFrameworkForXcode` with `-Pthingsmapper.edition=$THINGSMAPPER_EDITION`. `ENABLE_USER_SCRIPT_SANDBOXING = NO` for these targets, because the script reads the repository. No CocoaPods; Swift package dependencies, if ever needed, are declared in `project.yml` |
-| Editions | Two app targets from the same sources: `ThingsMapper` (Free, `nl.pe1mew.thingsmapper`) and `ThingsMapperPaid` (Paid, `nl.pe1mew.thingsmapper.paid`, TDS-OP-4). `THINGSMAPPER_EDITION` (`free` / `paid`) becomes Kotlin's build-time `Edition` constant (TDS-9.5). The App Group for the Free → Paid import (FDS-17.5) is added in WP-4.1 |
+| Editions | Two app targets from the same sources: `ThingsMapper` (Free, `nl.pe1mew.thingsmapper`) and `ThingsMapperPaid` (Paid, `nl.pe1mew.thingsmapper.paid`). `THINGSMAPPER_EDITION` (`free` / `paid`) becomes Kotlin's build-time `Edition` constant (TDS-9.5). The App Group for the Free → Paid import (FDS-17.5) is added in WP-4.1 |
 | Signing | Not in the repository. `Configuration/Base.xcconfig` ends with `#include? "Local.xcconfig"`; each developer copies `Local.xcconfig.example` to the git-ignored `Local.xcconfig` and sets `DEVELOPMENT_TEAM`; signing is automatic. CI builds for the simulator with `CODE_SIGNING_ALLOWED=NO`; release signing in phase 4 comes from CI secrets |
 | Skeleton (WP-2.1) | One SwiftUI screen with the version and a value computed by `core`, which proves the Swift → Kotlin link; an XCTest target calling into `ThingsMapperKit` that also checks the edition constant per target |
 | Toolchain on the Mac | macOS on Apple silicon; Xcode (the current release that the pinned Kotlin version supports); JDK 21; Homebrew; XcodeGen (version pinned in `app/ios/README.md` and CI); IntelliJ IDEA or Android Studio with the Kotlin Multiplatform plugin for the Kotlin code. No Android SDK needed (ADR-0009 D4) |
@@ -906,7 +918,7 @@ exact versions.
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |
-| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to an ingress-api commit (doc 09), re-checked before each release; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
+| TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to an ingress-api commit (doc 09), re-checked before each release; on-device upload check mirrors the pinned validation rules (FDS-10.5), so a server rejection signals drift; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
 | TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1 | Developer |
@@ -914,7 +926,7 @@ exact versions.
 | TDS-R-7 | Sponsor income stays low | The Paid edition carries the cost coverage; no ad-network fallback by design (ADR-0007 D4) |
 | TDS-R-8 | Two near-identical apps drift apart | One code base, edition only as build constant, CI builds and tests both editions on every PR (TC-ED-01) |
 | TDS-R-9 | Funding data goes stale or wrong | `updated` date shown, outdated note after 120 days, ledger script with checks, refresh at every release and at least quarterly |
-| TDS-OP-4 | Confirm Paid application id suffix `.paid` and edition names (OP-10) | Maintainer, WP-2.16 |
+| TDS-OP-4 | *Closed:* Paid application id / bundle id `nl.pe1mew.thingsmapper.paid` confirmed by the maintainer; edition names remain under OP-10 | — |
 | TDS-R-10 | Package dependency names differ between distribution releases (64-bit `time_t` renames such as `libasound2t64`): a `.deb` built on a newer release does not install on an older one | Build in a container of the oldest supported release (TDS-9.3); install test on every supported release (TC-PK-01/02) |
 | TDS-R-11 | The kiosk unit starts without the display environment (started at login instead of by the session) and fails or loops | Unit not enabled for `default.target`; started from the compositor autostart after `import-environment`; start limit; boot test TC-KI-08 |
 | TDS-R-12 | Composite-build configuration (two builds, shared `build-logic/` and catalogue) confuses tooling, or a library change breaks a shell | Root settings includes both builds so the IDE sees one project; `app.yml` runs on every pull request, so breakage shows in the same pull request; iOS job moves to nightly if the repository becomes private (macOS minutes) |
@@ -934,7 +946,7 @@ exact versions.
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069 | TDS-7 |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
-| REQ-F-080…088 | TDS-4.3 `UploadWorker`, TDS-5.2, TDS-6.2, TDS-6.3 |
+| REQ-F-080…089 | TDS-4.3 `UploadWorker`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds/notification |
 | REQ-F-100…103 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |

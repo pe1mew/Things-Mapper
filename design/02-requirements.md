@@ -13,6 +13,7 @@ Status: **Draft**
 | 0.7 | 2026-10-25 | R. Welling (with Claude) | REQ-P-010: repository ready for iOS development on Apple hardware from phase 2 (ADR-0010) |
 | 0.8 | 2026-12-19 | R. Welling (with Claude) | Permission of TTN Mapper's author recorded (§1.3); new REQ-C-012 unique installation id (its condition); REQ-F-087 changed (no reset), REQ-F-158 changed (installation id not imported), REQ-C-009 note; OP-1 updated, new OP-12; EVAL-32 traced |
 | 0.9 | 2026-12-19 | R. Welling (with Claude) | `/android/v4` contract written down (doc 09): REQ-C-002 and REQ-F-024 refer to it; OP-2 carries the `NS_CHIRP://{network name}` proposal |
+| 0.10 | 2026-12-20 | R. Welling (with Claude) | REQ-F-089 on-device upload check against the ingress API rules (doc 09 §6); REQ-NF-010, REQ-NF-050 and TGT-02 follow; REQ-F-034 rationale corrected (10 m is the FAQ guideline, the server rejects above 15 m) |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -197,7 +198,7 @@ provisioning.
 | REQ-F-031 | A measurement shall be geo-tagged only with a fix younger than the **freshness window** (default 10 s, configurable 5–30 s); otherwise it is stored as *no position* and neither drawn nor uploaded. | M | EVAL-17 |
 | REQ-F-032 | Each position shall record latitude, longitude, altitude, horizontal accuracy (m), HDOP and satellites when provided, fix time, speed and bearing when provided, and a source label (`gps`, `fused`, `network`, `gpsd`, `nmea`, `car`, `manual`, `replay`). | M | EVAL-15, ingress fields |
 | REQ-F-033 | A fresh precise fix shall never be replaced by a coarser one: sources are prioritised and a fix with worse accuracy is accepted only when the better fix has expired. | M | EVAL-15 |
-| REQ-F-034 | A **GNSS indicator** shall show fix state, accuracy, satellites (if known) and fix age, and warn when accuracy exceeds 10 m (ttnmapper.org's threshold) or the fix is stale. | M | EVAL-16; ttnmapper.org FAQ |
+| REQ-F-034 | A **GNSS indicator** shall show fix state, accuracy, satellites (if known) and fix age, and warn when accuracy exceeds 10 m (ttnmapper.org's documented quality guideline; the ingress API itself rejects only above 15 m, REQ-F-089) or the fix is stale. | M | EVAL-16; ttnmapper.org FAQ |
 | REQ-F-035 | Speed and bearing should be stored per measurement for local analysis (not uploaded unless the ingress contract has fields for them). | S | |
 | REQ-F-036 | The system may suggest enabling *experiment* mode when altitude or speed indicate a non-standard survey (e.g. > 200 km/h, or altitude far above the surrounding terrain). | C | ttnmapper.org FAQ |
 
@@ -263,6 +264,7 @@ provisioning.
 | REQ-F-086 | Each profile shall have a *contribute to ttnmapper.org* switch so that private networks can be surveyed without uploading. | S | Stakeholder "private network operator" |
 | REQ-F-087 | The installation id (REQ-C-012, sent as `userid`) shall be shown in the settings and can be copied. It shall **not** be resettable by the user; a new id exists only for a new installation (reinstall, or the platform's *clear app data*). *Changed 2026-12-19:* was "shown and resettable"; a reset would let one installation escape the filtering that REQ-C-012 exists for. | M | REQ-C-012; transparency |
 | REQ-F-088 | Upload concurrency shall be limited (≤ 2 parallel requests); a *Wi-Fi only* option may be offered on metered networks. | M / C | Server load |
+| REQ-F-089 | **Upload check:** before an item for ttnmapper.org is queued, the measurement shall be checked on the device against the validation rules of the ingress API at the commit pinned in [09](09-ttnmapper-v4-contract.md) §6 (satellites, accuracy, HDOP, position plausibility) — skipped for measurements with an experiment name, as the server skips them. A measurement that fails is stored, drawn and exported as usual but **not sent**: its upload state is *withheld* with the failed rule and value; it is counted separately from rejections, is not shown as an error and is never retried. The custom endpoint (REQ-F-085) is not subject to the check. | M | Doc 09 §6; server load; meaningful upload indicators |
 
 ### 6.10 Notifications and alerts
 
@@ -375,7 +377,7 @@ Maintainer decisions of 2026-10-24, recorded in
 
 | ID | Requirement | Prio |
 |---|---|---|
-| REQ-NF-010 | No parsed measurement is lost between receipt and durable storage except at most the one in flight when the process is killed; every stored, geo-tagged, consented measurement is eventually uploaded at least once. | M |
+| REQ-NF-010 | No parsed measurement is lost between receipt and durable storage except at most the one in flight when the process is killed; every stored, geo-tagged, consented measurement that passes the upload check (REQ-F-089) is eventually uploaded at least once. | M |
 | REQ-NF-011 | Sessions survive network changes (Wi-Fi ↔ mobile), broker restarts and device sleep; reconnection is automatic and indefinite (REQ-F-025). | M |
 | REQ-NF-012 | Crash-free session rate ≥ 99.5 %; the kiosk process is supervised (systemd restart) and resumes the session (REQ-F-013). | M |
 | REQ-NF-013 | Database migrations are tested from every released schema version; exports round-trip through import (REQ-F-054) without loss of the exported columns. | M |
@@ -415,7 +417,7 @@ Maintainer decisions of 2026-10-24, recorded in
 
 | ID | Requirement | Prio |
 |---|---|---|
-| REQ-NF-050 | Counters (messages, parse errors, queue depth, uploads ok/failed, reconnects) and structured logs with levels are available in the diagnostics screen; on desktop/Pi logs rotate with a size cap. | M |
+| REQ-NF-050 | Counters (messages, parse errors, queue depth, uploads ok/failed/withheld per reason, reconnects) and structured logs with levels are available in the diagnostics screen; on desktop/Pi logs rotate with a size cap. | M |
 
 ### 7.7 Compliance
 
@@ -449,7 +451,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | ID | Target | Measured how |
 |---|---|---|
 | TGT-01 | Feature parity: every "Keep" item of the evaluation's disposition table works on Android and Linux desktop at the end of phase 2. | Test plan, parity checklist |
-| TGT-02 | Field validity: in a one-hour drive test, ≥ 99 % of the uplinks received by the app are stored, ≥ 99 % of the geo-tagged ones are uploaded within 5 min of connectivity, and they appear on ttnmapper.org within 24 h. | Field test protocol (TC-F) |
+| TGT-02 | Field validity: in a one-hour drive test, ≥ 99 % of the uplinks received by the app are stored, ≥ 99 % of the geo-tagged ones that pass the upload check (REQ-F-089) are uploaded within 5 min of connectivity, and they appear on ttnmapper.org within 24 h. | Field test protocol (TC-F) |
 | TGT-03 | Side-by-side equivalence: on the same phone and node, Things Mapper and TTN Mapper v3 store the same measurements (± duplicates) and Things Mapper's upload JSON differs only in `useragent`. | Comparison test |
 | TGT-04 | Raspberry Pi 4 + 7" display: cold start ≤ 8 s, ≥ 15 fps with 20 000 points, full session over 4 h without restart. | Bench test |
 | TGT-05 | Android Auto in the Paid edition passes the car app quality checklist on the Desktop Head Unit and on at least one real head unit. | Checklist, DHU test |
