@@ -15,6 +15,7 @@ Status: **Draft**
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9) and the maintainer's verdicts: SCR-02 gateway markers (REQ-F-168/169) and no overlapping controls; SCR-08 secret field hidden by default with an eye icon (REQ-F-170/171); §9 local time; new GUI-OP-8 gateway symbol |
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Upload chip state `paused` with its detail and a one-time banner (FDS-10.2, REQ-F-172) |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom endpoint URL as a secret field, payload format and headers (FDS-10.4, FDS-10.6, ADR-0012); §5a and §5b from release 1.2 |
+| 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload chip `paused` also for unexpected answers; its detail shows the content type or a redirect's target (FDS-10.2, REQ-F-174) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -106,9 +107,10 @@ Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
 
-`paused` means that a target's endpoint was not found and its uploads wait
-(FDS-10.2). The chip's detail names the target, the HTTP status and the time
-of the last attempt and the next probe, says that the measurements are kept,
+`paused` means that a target's endpoint was not found or does not answer as
+an upload endpoint, and its uploads wait (FDS-10.2). The chip's detail names
+the target, the HTTP status (with the content type, or a redirect's target)
+and the time of the last attempt and the next probe, says that the measurements are kept,
 and offers *Retry now*. The notice that starts a pause appears once, as a
 dismissible banner on the map screen.
 

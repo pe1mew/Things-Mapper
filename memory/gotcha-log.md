@@ -5,6 +5,18 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A catch-all web server answered 200 for a path that does not exist (2026-12-20, R. Welling (with Claude))
+**Problem**: While checking which upload formats `webhook.ttn-mapper.org`
+accepts, a GET on `/android/v4` answered HTTP 200, as if the copy of TTN
+Mapper also took the app's uploads.
+**Root cause**: The server routes only `/integrations/tts/v3` (a GET there
+answers `405`). Every other path — `/android/v4`, `/metrics`, a made-up
+path — gets the same HTML home page with status 200 (identical md5).
+**Fix**: A 200 does not prove that an endpoint exists. Compare the body with
+the answer to a path that cannot exist, check `Content-Type`, and probe
+third-party services with read-only GETs only — never POST test data to
+them.
+
 ### The phone's keyboard changed an API key typed through adb (2026-12-20, R. Welling (with Claude))
 **Problem**: An API key entered with `adb shell input text` into TTN
 Mapper's key field was saved with a space after every dot (100 instead of
@@ -82,3 +94,4 @@ matches nothing is an error instead of being passed through as text.
 |---|---|---|
 | Pipes in table code spans | 1 | `AGENTS.md` § Conventions; `scripts/check-docs.py` |
 | Identifier clash between parallel branches | 1 | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"); `scripts/check-docs.py` |
+| A 200 from a catch-all server proves nothing | 1 | REQ-F-174 and FDS-10.2 success rule (unexpected answers) |

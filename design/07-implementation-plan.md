@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the pause of a target whose endpoint is not found (REQ-F-172, TC-UP-17); R-16: the alternatives verified |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: release 1.0 is the Free build on Android at M2.4 (new WP-2.18); M3.1 is release 1.1 (supported desktop and Pi), M3.2 release 1.2 (Android Auto, editions, support; WP-2.16, 2.17, 3.7 moved there), M3.3 withdrawn; upload gate before WP-2.8; WP-2.8, 2.15, 3.5, 3.6, R-2, sequencing, release strategy and budget follow |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | Mac and iPhone bought second-hand, Apple Developer Program enrolled (doc 08 I-11…I-13; OP-11 settled): phase 4 row, WP-4.1, R-14, R-15 (likelihood L), budget §9 |
+| 0.19 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the success rule (REQ-F-174, TC-UP-20) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -93,7 +94,7 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 | WP-2.5 | Storage and outbox | SQLDelight schema, drivers, repositories, transactional `storeUplink`, outbox queries, migrations framework, settings store, installation id store with machine fingerprint (TDS-5.5); TC-ST-01/02, TC-UP-04, TC-UP-14, TC-RU-08 | WP-2.2 | REQ-F-050, 056, REQ-NF-010, 013, REQ-C-012 | M | M2.1 |
 | WP-2.6 | Pipeline and session controller | Bounded actor, dedupe (optional), fix attach, gateway registry, session state machine, diagnostics events/counters; TC-SE-01, TC-IN-15/16, TC-P-05 | WP-2.2, 2.5 | REQ-F-010, 012, 043…045, 110 | M | M2.1 |
 | WP-2.7 | MQTT link | `MqttLink` on HiveMQ, TLS + custom CA, link state machine with backoff, connection test; Testcontainers Mosquitto; TC-IN-09…13, TC-PR-06 | WP-2.6 | REQ-F-004, 025, 027, REQ-NF-020 | M | M2.1 |
-| WP-2.8 | Upload workers and payload | Scope set by the upload gate below (ADR-0012 D4). `IngressPayloadBuilder` with golden files (incl. equality with TTN Mapper v3 outputs), workers with retry schedule, custom endpoint, connectivity monitor, stub ingress for tests, payload per the `/android/v4` contract (doc 09), on-device upload check `IngressCheck` with `WITHHELD` outbox rows and the custom-endpoint override (FDS-10.5), the pause of a target whose endpoint is not found (FDS-10.2), the uplink-message format with headers for the custom endpoint (`UplinkMessagePayloadBuilder`, FDS-10.6); TC-UP-01…08, TC-UP-15…19 | WP-2.5, 2.6 | REQ-F-080…089, 172, 173, REQ-C-013, REQ-NF-007 | M | M2.1 |
+| WP-2.8 | Upload workers and payload | Scope set by the upload gate below (ADR-0012 D4). `IngressPayloadBuilder` with golden files (incl. equality with TTN Mapper v3 outputs), workers with retry schedule, custom endpoint, connectivity monitor, stub ingress for tests, payload per the `/android/v4` contract (doc 09), on-device upload check `IngressCheck` with `WITHHELD` outbox rows and the custom-endpoint override (FDS-10.5), the success rule and the pause of a target whose endpoint is not found or answers unexpectedly (FDS-10.2), the uplink-message format with headers for the custom endpoint (`UplinkMessagePayloadBuilder`, FDS-10.6); TC-UP-01…08, TC-UP-15…20 | WP-2.5, 2.6 | REQ-F-080…089, 172…174, REQ-C-013, REQ-NF-007 | M | M2.1 |
 | WP-2.9 | Replay tool | `record`, `publish`, `track`, `demo`; JSON-lines format; `ReplayLink`/`ReplayPositionSource`; TC-RT | WP-2.7 | REQ-F-140, 141 | S | M2.1 |
 | WP-2.10 | UI foundation | Compose Multiplatform module: theme tokens, typography, navigation, adaptive scaffolds, resources/i18n infrastructure, chip components, `SecretField`, view-model base; screenshot test harness | WP-2.1 | REQ-NF-030, 031, REQ-F-102, 170, 171 | M | M2.2 |
 | WP-2.11 | Desktop shell | `main()`, window, DI wiring, provisioning file (TOML, precedence of FDS §3.7), settings store with atomic writes (TDS-5.3), gpsd and NMEA sources, XDG paths, logging with rotation, `--version`, the full application through the packaging pipeline of WP-2.1 (x86_64); screens: map, drive view, profiles/editor, settings (subset), diagnostics; TC-PO-05/06, TC-MA-06…08, TC-SO-06, TC-KI-09, TC-PK-01 | WP-2.4, 2.6…2.10 | REQ-P-003, REQ-F-030, 060…067, 070, 072, REQ-C-008 | L | M2.2 |
@@ -117,7 +118,7 @@ Decided by the maintainer before WP-2.8 starts and recorded here
 | None | neither of the above | *open* |
 
 With no target, WP-2.8 delivers only the outbox and the upload state on the
-device (ADR-0005), and REQ-F-080…089, 172 and 173 move to a later release.
+device (ADR-0005), and REQ-F-080…089 and 172…174 move to a later release.
 The ttnmapper.org check is repeated before each release (R-16).
 
 ### Phase 3

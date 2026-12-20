@@ -11,6 +11,7 @@ TTN Mapper maintainer (OP-1)
 | 0.4 | 2026-12-20 | R. Welling (with Claude) | Re-pinned to `ttnmapper-services` `27fd73d` after comparing it with ingress-api `4e93ff6`: `/android/v4` unchanged for what Things Mapper sends; §4 the legacy members `network_type` and `network_address` are parsed again, §5 new reception member `name`; §11 TC-UP-15 keeps building the MIT-licensed `ingress-api`; §13 two questions added |
 | 0.5 | 2026-12-20 | R. Welling (with Claude) | §11: the risk that ttnmapper.org closes (OP-1, R-16, TDS-R-15) |
 | 0.6 | 2026-12-20 | R. Welling (with Claude) | §9 obligation 5: `404`, `405` and `410` mean *endpoint not found* — the target pauses after three in a row (FDS-10.2, REQ-F-172) |
+| 0.7 | 2026-12-20 | R. Welling (with Claude) | §8 and §9 obligation 5: a 2xx without the JSON body, and every 3xx, is an *unexpected answer* — retried and counted towards the pause (FDS-10.2, REQ-F-174) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -257,7 +258,9 @@ The handler never sets an HTTP status, so every response it produces is
 Other responses come from outside the handler: `404` or `405` for a wrong
 path or method, `500` when the server recovers from a crash, and any status
 a proxy or load balancer in front of the server may return (`429`, `502`,
-`503`, `504`), as well as timeouts and connection errors.
+`503`, `504`), as well as timeouts and connection errors. A web server in
+front may also answer a path it does not route with `200` and an HTML page;
+the client treats that as an *unexpected answer* (§9 obligation 5).
 
 ## 9. Client obligations (Things Mapper)
 
@@ -267,7 +270,7 @@ a proxy or load balancer in front of the server may return (`429`, `502`,
 | 2 | Always send `userid` (the session's installation id, never empty) and `useragent` | REQ-C-012, FDS §3.8 |
 | 3 | Send integers for every member with an integer Go type, within its range: `time`, `port`, `counter`, `frequency`, `bandwidth`, `spreading_factor`, `bit_rate`, `satellites`, and in receptions `antenna_index`, `time`, `timestamp`, `fine_timestamp`, `channel`, `altitude`, `location_accuracy` | §4, §5 |
 | 4 | Omit unknown values instead of sending `null` or `0`; never send NaN or infinite numbers | FDS §3.4 |
-| 5 | Map responses: `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; timeout, connection error, `5xx` or `429` → retry with backoff; `404`, `405` or `410` → *endpoint not found*: retry, and after three in a row the target pauses and is probed (FDS-10.2, REQ-F-172); other `4xx` → *rejected* | FDS-10.2 |
+| 5 | Map responses: HTTP 2xx with a JSON body and `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; any other 2xx body and every `3xx` → *unexpected answer* (redirects are not followed): retry, counted like *endpoint not found* (FDS-10.2, REQ-F-174); timeout, connection error, `5xx` or `429` → retry with backoff; `404`, `405` or `410` → *endpoint not found*: retry, and after three in a row the target pauses and is probed (FDS-10.2, REQ-F-172); other `4xx` → *rejected* | FDS-10.2 |
 | 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h | FDS-10.2 |
 | 7 | Send development and test data with an `experiment` name, so it stays out of the main coverage map | REQ-F-046 |
 | 8 | Before each release, compare the pinned server commit with the current one; update this document, the upload check and the tests when the handler, the types or the validator changed | §11 |

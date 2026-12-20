@@ -23,6 +23,7 @@ Status: **Draft**
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | TC-UP-17: an upload target whose endpoint is not found pauses and resumes (REQ-F-172) |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: fixture GOLD-UPLINK, TC-UP-18 uplink-message format, TC-UP-19 no third-party presets; §11 exit criteria for release 1.0 (M2.4), 1.1 (M3.1) and 1.2 (M3.2), M3.3 withdrawn |
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | LAB-Mac: the MacBook Air and iPhone XR bought second-hand, Apple Developer Program enrolled (doc 08 I-11…I-13) |
+| 0.20 | 2026-12-20 | R. Welling (with Claude) | TC-UP-20 success rule: unexpected answers, redirects and the pause (REQ-F-174) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -290,6 +291,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-17 | Endpoint not found pauses the target | U + I | REQ-F-172, NF-007 | stub ingress and stub custom endpoint with a test clock; measurements queued for both; the ingress stub answers `404` (repeat with `405` and `410`), later `200` with `success:true`; also a single `404` between successes | after the third consecutive not-found response no further request to that target until a probe; the custom endpoint keeps sending; affected items *pending* or *retry*, none *rejected* or *expired*; one notice per pause; indicator `paused`; still paused after a restart; probes only at session start and at most once per 24 h of test clock; a transport failure during a probe keeps the pause; a `200` ends it and all items are sent in order; *retry now* ends it; a single `404` does not pause |
 | TC-UP-18 | Uplink-message format | U + I | REQ-F-173, NF-007 | stored FIX-TTS measurements with fixes (with and without altitude, HDOP, satellites, accuracy) → `UplinkMessagePayloadBuilder`; custom endpoint stub with the format *The Things Stack uplink with phone position* and two headers, one with `{experiment}`; sessions with and without experiment name; a ChirpStack profile session; a measurement without position | golden JSON per FDS-10.6 (GOLD-UPLINK): only the listed members, 64-bit integers as strings, unknown members omitted, position in `decoded_payload`; no raw payload, device decoded fields, version or correlation ids or installation id; headers sent as configured, `{experiment}` replaced (empty without experiment); ChirpStack and position-less measurements not queued; upload-check verdict equals the `/android/v4` verdict of the same measurement |
 | TC-UP-19 | No presets for third-party services | U (CI) | REQ-C-013 | scan default settings, provisioning-file examples, string resources and user documentation for upload URLs | only ttnmapper.org and reserved example domains (`example.org`, `example.com`) appear; the custom endpoint has no default URL |
+| TC-UP-20 | Success rule | U + I | REQ-F-174, F-172 | stub ingress and stub custom endpoint (both formats) answering, one case each: `200` with `{"success":true}`, `{"success":false,"message":"x"}`, an empty body, other JSON, plain text, an HTML page (`text/html`), `204`; `301` and `302` with a `Location` on another host; then three HTML answers in a row, and a mix of `404` and HTML answers | per the table of FDS-10.2: ttnmapper.org *done* only on `success:true`, empty, other JSON, text, `204` and HTML → *unexpected answer* (item *retry*); custom endpoint *done* on `success:true`, empty, other JSON, text and `204`, HTML → *unexpected answer*; `success:false` → *rejected* with its message on both; redirects never followed (the `Location` host receives nothing) and counted as unexpected; three unexpected answers, or a mix with `404`, pause the target with the content type or redirect target in the diagnostics; a probe answered with HTML keeps the pause |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -516,8 +518,9 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-163…167 | TC-SU-01…10 |
 | REQ-F-168, 169 | TC-MA-12, 13 |
 | REQ-F-170, 171 | TC-PR-11…13 |
-| REQ-F-172 | TC-UP-17 |
+| REQ-F-172 | TC-UP-17, TC-UP-20 |
 | REQ-F-173 | TC-UP-18 |
+| REQ-F-174 | TC-UP-20 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
 | REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |

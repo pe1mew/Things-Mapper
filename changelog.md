@@ -135,6 +135,15 @@ software. Design documents carry their own revision table in their header.
   (timing amended), the ADR index and `AGENTS.md`.
 
 **Changed**
+- Upload success rule (2026-12-20): new REQ-F-174. Which answer counts as
+  success now depends on the target: ttnmapper.org needs a 2xx with its JSON
+  and `success:true`; the custom endpoint any 2xx that is not a web page
+  (JSON with `success:false` is rejected). Every other 2xx and every 3xx is
+  an *unexpected answer* — redirects are not followed — that is retried and
+  counts towards the pause of REQ-F-172, so a catch-all web server can
+  neither swallow measurements nor reject them. FDS-10.2 (table), FDS-10.4,
+  §5.3 and §6, the `paused` chip (04), `UploadWorker`, TC-UP-20, WP-2.8 and
+  doc 09 §8 and obligation 5 follow; REQ-F-172 counts unexpected answers.
 - README follows ADR-0012 (2026-12-20): a standalone survey tool, a new
   *Objectives* section with the release plan (1.0 Android Free, 1.1 kiosk
   and supported desktop, 1.2 Android Auto and editions, iOS in phase 4),
