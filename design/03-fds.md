@@ -14,6 +14,7 @@ Status: **Draft**
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | FDS-10.5 upload check: measurements that the ingress API would reject are withheld on the device (state *withheld*, never sent, not an error); §3.4, §3.5 `UploadState` values, FDS-4.4, FDS-6.2, FDS-9.1, FDS-9.2, FDS-10.1, §5.3 and §6 follow |
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Third principle *send only what serves a purpose* (REQ-NF-007); FDS-10.4/10.5 and FDS-12.2: custom-endpoint override of the upload check, default off, with a brief warning |
+| 0.11 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override completed: FDS-10.1 and the FDS-10.5 list name it, §5.3 shows its transitions, switching it off withholds queued failing items, the provisioning file may set it (§3.7 `[upload.custom]`); principle 3; FDS-10.5 realises REQ-NF-007 |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -46,7 +47,9 @@ Three principles run through every function:
    receiving servers are not unlimited. Data that cannot serve its purpose —
    such as a measurement the receiver is certain to reject — is kept on the
    device and not sent. Only a setting that the user deliberately switches on,
-   after a brief warning, overrides this for one target (REQ-NF-007).
+   after a brief warning, overrides this for one target (REQ-NF-007); on
+   desktop and Raspberry Pi the owner may set it in the provisioning file
+   instead.
 
 ## 2. Functional overview
 
@@ -414,7 +417,9 @@ Command-line options (e.g. `--kiosk`) override the values of the file. A
 missing file is not an error; the application then runs on its stored
 settings alone. The provisioning file cannot set the installation id: an
 `installation_id` key anywhere in it is ignored and reported in the
-diagnostics (§3.8).
+diagnostics (§3.8). `send_failing_check = true` switches on the override of
+the upload check for the custom endpoint without a dialog; Settings and the
+diagnostics show the warning instead (FDS-10.5).
 
 ```toml
 [app]
@@ -437,6 +442,13 @@ gpsd_port = 2947
 [upload]
 consent = true           # explicit; false disables ttnmapper.org upload
 experiment = ""          # non-empty marks all sessions as experiment
+
+[upload.custom]          # optional custom endpoint (FDS-10.4)
+enabled = true
+url = "https://mapper.example.org/ingest"
+auth = "bearer"          # none | bearer | basic
+secret_file = "secrets/custom-endpoint.key"  # token, or "user:password" for basic; or secret_env = "…"
+send_failing_check = false  # true: override of the upload check (FDS-10.5)
 
 [[profiles]]
 name = "TTN eu1"
@@ -812,7 +824,8 @@ state *pending* when the measurement passes the upload check (FDS-10.5) and in
 state *withheld* when it fails; a withheld item is never sent. An item for the
 custom endpoint is created when the endpoint is enabled and the measurement
 has a position, likewise in state *pending* or *withheld* by the same upload
-check. Consent changes apply
+check, except that it is *pending* while the endpoint's override is on
+(FDS-10.5). Consent changes apply
 to future measurements only; turning consent off also discards pending
 ttnmapper.org items after confirmation. *Realises* REQ-F-081, REQ-F-086,
 REQ-F-089.
@@ -862,9 +875,19 @@ will be sent to your endpoint. They use battery, data and your server's
 capacity, and ttnmapper.org would reject them."* While it is on, the custom
 endpoint item of a failing measurement is created *pending* instead of
 *withheld*; the ttnmapper.org item stays *withheld*, because the server would
-reject it anyway, so ttnmapper.org has no override. Like consent, the
-setting applies to measurements stored after the change; existing withheld
-items stay withheld. Settings show the override as on with a warning icon.
+reject it anyway, so ttnmapper.org has no override. Like consent, switching
+it on applies to measurements stored after the change; existing withheld
+items stay withheld. Switching it off needs no confirmation and also applies
+to the queue: custom-endpoint items of failing measurements that are not yet
+sent (*pending*, *retry* or *expired*) become *withheld*; an item already in
+flight completes. Settings show the override as on with a warning icon.
+
+On desktop and Raspberry Pi the provisioning file may set the override
+(`send_failing_check`, §3.7). The owner who writes the file makes the
+deliberate choice, so no dialog is shown. The setting is then read-only in
+Settings, shown as on with the warning icon and the caption *Set by the
+provisioning file*, and the diagnostics record once per start that the
+override is active, with the warning text above.
 
 | Doc 09 §6 rule | Withheld when | Reason code | Shown as (example) |
 |---|---|---|---|
@@ -879,7 +902,8 @@ recorded; thresholds and points are constants tied to the pinned commit
 
 - is stored, drawn, included in statistics and exported like any other;
 - gets its outbox items — ttnmapper.org and, when enabled, the custom
-  endpoint — in state *withheld* with the reason code and the value (CSV
+  endpoint unless its override is on (above) — in state *withheld* with the
+  reason code and the value (CSV
   `UploadState` `withheld:ACCURACY`, §3.5), so its upload state is visible
   per measurement and per session;
 - causes no request, is not retried, cannot be retried manually (its values
@@ -889,7 +913,8 @@ recorded; thresholds and points are constants tied to the pinned commit
 
 When the pinned server version changes, the rules here change with it
 (doc 09 §9 obligation 8); TC-UP-15 proves that the device withholds exactly
-the payloads the pinned server rejects. *Realises* REQ-F-089, REQ-NF-010.
+the payloads the pinned server rejects. *Realises* REQ-F-089, REQ-NF-007,
+REQ-NF-010.
 
 ### FDS-11 Alerts and sounds
 Per-packet sound (and vibration on phones) when enabled; alert conditions
@@ -1285,9 +1310,12 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending : passes the upload check (FDS-10.5)
+    [*] --> Pending : passes the upload check, or fails it while the custom endpoint override is on (FDS-10.5)
     [*] --> Withheld : fails the upload check (FDS-10.5)
     Withheld --> [*] : never sent
+    Pending --> Withheld : override switched off (custom endpoint, failing measurement)
+    Retry --> Withheld : override switched off (custom endpoint, failing measurement)
+    Expired --> Withheld : override switched off (custom endpoint, failing measurement)
     Pending --> InFlight : worker picks (≤ 2)
     InFlight --> Done : 2xx and success true
     InFlight --> Retry : transport error, 5xx, 429

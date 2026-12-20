@@ -18,6 +18,7 @@ Status: **Draft**
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | Upload check (FDS-10.5): `IngressCheck` in TDS-4.5, `WITHHELD` outbox rows written by `storeUplink` (TDS-5.1, TDS-5.2), TDS-R-5 |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | Custom-endpoint override of the upload check (REQ-NF-007): TDS-5.2 writes the custom row `PENDING` when it is on; resource-economy row in TDS-13 |
+| 0.15 | 2026-12-20 | R. Welling (with Claude) | `outbox.check_result` keeps the upload-check verdict (no longer in `last_error`); switching the override off withholds queued custom rows; provisioning key `send_failing_check` (TDS-5.1, TDS-5.2, TDS-13) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -358,7 +359,7 @@ CREATE TABLE gateway (
 CREATE TABLE outbox (
   measurement_id TEXT NOT NULL REFERENCES measurement(id) ON DELETE CASCADE, target TEXT NOT NULL,
   state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at INTEGER NOT NULL,
-  last_error TEXT, last_response TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (measurement_id, target));
+  check_result TEXT, last_error TEXT, last_response TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (measurement_id, target));
 CREATE INDEX outbox_due ON outbox(target, state, next_attempt_at);
 CREATE TABLE profile (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
@@ -370,8 +371,11 @@ CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER
 
 Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades.
 `outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
-`EXPIRED`, `DISCARDED`, `WITHHELD`; for `WITHHELD` (FDS-10.5) `last_error`
-holds the reason code and value.
+`EXPIRED`, `DISCARDED`, `WITHHELD`. `outbox.check_result` holds the reason
+code and value of a failed upload check (FDS-10.5) and is null when the
+measurement passes; it is written once, with the row, for `WITHHELD` rows and
+for custom-endpoint rows queued under the override, and is never
+overwritten. `last_error` holds only transport and server errors.
 `session.installation_id` is the installation id (TDS-5.5) of the
 installation that recorded the session; the payload builder and the
 exporters take `userid` / `UserId` from it, never from the current
@@ -387,8 +391,13 @@ rows (ttnmapper.org and/or custom, according to FDS-10.1) in **one**
 transaction and then signals the upload workers. The ttnmapper.org and
 custom-endpoint rows are written as `WITHHELD` when `IngressCheck` fails
 (FDS-10.5), except that the custom-endpoint row is written `PENDING` while
-the setting `upload.custom.sendFailingCheck` (default `false`) is on; the
-check result is still recorded in `last_error` for diagnostics. Workers select
+the setting `upload.custom.sendFailingCheck` (default `false`) is on; both
+rows record the verdict in `check_result`, so a sent row still shows why it
+would have been withheld. Switching the setting off turns, in one
+transaction, every custom-endpoint row with a `check_result` in state
+`PENDING`, `RETRY` or `EXPIRED` into `WITHHELD`; an `IN_FLIGHT` row
+completes. The provisioning key `send_failing_check` of `[upload.custom]`
+(FDS §3.7) sets this setting as a read-only value (TDS-5.3). Workers select
 only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers read
 `outbox_due`-indexed batches, mark `InFlight` in a transaction, send, and
 mark the result. A crash between send and mark leads to at most one
@@ -914,7 +923,7 @@ exact versions.
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
 | Tile traffic (REQ-NF-006) | Disk cache with validators, per-host semaphore 2, no prefetch | TC-N-06 |
-| Nothing useless sent (REQ-NF-007) | `IngressCheck` before queueing (TDS-4.5, TDS-5.2); withheld rows never selected by workers; the only override is the per-endpoint setting `upload.custom.sendFailingCheck`, default `false` | TC-UP-16 |
+| Nothing useless sent (REQ-NF-007) | `IngressCheck` before queueing (TDS-4.5, TDS-5.2); withheld rows never selected by workers; the only override is the per-endpoint setting `upload.custom.sendFailingCheck`, default `false`, or its provisioning key; switching it off withholds the rows not yet sent | TC-UP-16, TC-KI-03 |
 
 ## 14. Risks, technical debt and open points
 

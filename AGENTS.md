@@ -26,8 +26,9 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
    share an id between installations.
 3. **Resource economy** (REQ-NF-007, the maintainer's principle): data that
    cannot serve its purpose is not sent by default; only a per-target switch
-   the user deliberately turns on, after a brief warning, overrides it. Apply
-   this to every new feature that sends or fetches data.
+   the user deliberately turns on, after a brief warning (or the owner sets
+   in a provisioning file), overrides it. Apply this to every new feature
+   that sends or fetches data.
 4. **Identifiers are stable.** Never renumber `REQ-…`, `TC-…`, `TDS-…`,
    `OP-…` etc.; mark a dropped one *withdrawn* and add a new one.
 5. **Changes ripple.** A changed requirement needs the matching change in

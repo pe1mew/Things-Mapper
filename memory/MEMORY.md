@@ -24,8 +24,10 @@ topic file.
     Mapper maintainer has not yet reviewed doc 09.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
-  - **OP-12** — whether the permission covers app-store distribution of
-    reused code. REQ-C-009 stays in force until then.
+  - **OP-12** — whether the permission also covers the additional
+    permission in `license.md` for reused code: (a) store and platform
+    vendor libraries, (b) app-store distribution. REQ-C-009 stays in force
+    until then.
   - **OP-11** — the Apple hardware purchase decides when iOS (WP-4.1) starts.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.

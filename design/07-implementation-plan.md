@@ -16,6 +16,7 @@ Status: **Draft**
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | WP-4.1: App Store distribution relies on the additional permission (b) in license.md (OP-8 decided), no longer an open licence route |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the on-device upload check (FDS-10.5, REQ-F-089, TC-UP-16) |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the custom-endpoint override of the upload check (REQ-NF-007) |
+| 0.13 | 2026-12-20 | R. Welling (with Claude) | WP-3.1 provisions the custom endpoint and its upload-check override (REQ-NF-007) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -98,7 +99,7 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 
 | WP | Title | Scope and deliverables | Depends on | Requirements | Size | Milestone |
 |---|---|---|---|---|---|---|
-| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, on-screen keyboard, long-press exit, provisioning file with secrets from file/env (owner/mode check), systemd user unit started from the session autostart, the full kiosk as arm64 `.deb` through the packaging pipeline of WP-2.1, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, secret-file ownership, preparing an image for cloning without sharing the installation id, TDS-R-14); TC-KI-01…04, TC-KI-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-130, 131, 134, REQ-C-008, REQ-C-012 | L | M3.1 |
+| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, on-screen keyboard, long-press exit, provisioning file with secrets from file/env (owner/mode check) and the custom endpoint with its upload-check override (FDS §3.7, FDS-10.5), systemd user unit started from the session autostart, the full kiosk as arm64 `.deb` through the packaging pipeline of WP-2.1, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, secret-file ownership, preparing an image for cloning without sharing the installation id, TDS-R-14); TC-KI-01…04, TC-KI-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-130, 131, 134, REQ-NF-007, REQ-C-008, REQ-C-012 | L | M3.1 |
 | WP-3.2 | Kiosk resilience and Pi field test | Connectivity toggling, cache behaviour, unsynced-clock flag, optional status page, 4 h drive test TC-F-03, performance TC-P-01/03 on Pi 4 (decide Pi 4 vs Pi 5 minimum, OP-6) | WP-3.1 | REQ-F-132, 133, 135, TGT-04 | M | M3.1 |
 | WP-3.3 | Android Auto (Paid edition) | Car App service in the `paid` source set, `MapCarScreen` with `SurfaceCallback` renderer, profiles list, fallback grid/list behind build flag, host validator, DHU tests TC-CA-01…04/06, car location source; Play "Android Auto" review submission (OP-3) | WP-2.12, 2.4 | REQ-P-002, REQ-F-120…123 | L | M3.2 |
 | WP-3.4 | Car field test and quality checklist | Real head unit test TC-F-04, checklist TC-CA-05, night mode, fixes | WP-3.3 | REQ-NF-032, TGT-05 | S | M3.2 |

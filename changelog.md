@@ -107,7 +107,12 @@ software. Design documents carry their own revision table in their header.
   fail the upload check* (default off); ttnmapper.org gets none, because
   the server rejects such measurements anyway. TGT-03, TC-UP-02, TC-F-02
   and the field protocol compare only the measurements Things Mapper
-  uploads and allow `userid` to differ (REQ-C-012).
+  uploads and allow `userid` to differ (REQ-C-012). Switching the override
+  off withholds the failing items still queued; on desktop and Raspberry Pi
+  the provisioning file may set it (`[upload.custom]`
+  `send_failing_check`), and Settings and the diagnostics then show the
+  warning; the outbox keeps the check verdict in a column of its own
+  (`check_result`), so it survives a send.
 - On-device upload check (2026-12-20): before a measurement is queued for
   ttnmapper.org or the custom endpoint it is checked against the ingress API's validation rules
   of doc 09 §6 (satellites, accuracy over 15 m, HDOP, implausible

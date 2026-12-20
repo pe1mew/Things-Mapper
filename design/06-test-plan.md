@@ -16,6 +16,7 @@ Status: **Draft**
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 upload check; TC-UP-15 proves device and server agree; TC-UP-11, TC-F-01 and field protocol count only measurements that pass the check |
 | 0.11 | 2026-12-20 | R. Welling (with Claude) | Upload check (REQ-F-089, FDS-10.5) applies to the custom endpoint as well: same verdict as for ttnmapper.org |
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers the custom-endpoint override and its warning (REQ-NF-007); TC-UP-02, TC-F-02 and the field protocol compare only uploaded measurements and allow `userid` to differ (TGT-03) |
+| 0.13 | 2026-12-20 | R. Welling (with Claude) | TC-UP-16 covers switching the override off and the kept check result; TC-KI-03 covers the provisioned override; TC-N-06 traces to REQ-NF-007 |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -269,7 +270,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
 | TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
 | TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build ingress-api at the commit pinned in doc 09 in a container, with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6, and `IngressCheck` (FDS-10.5) withholds exactly these payloads with the same rule while passing every accepted one; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
-| TC-UP-16 | Upload check | U + I | REQ-F-089, NF-007, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged; then switch on the custom endpoint's override: the warning is shown and *Cancel* leaves it off; after *Send anyway* new failing measurements reach the custom stub but still get `WITHHELD` for ttnmapper.org, and items withheld before the change stay withheld |
+| TC-UP-16 | Upload check | U + I | REQ-F-089, NF-007, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled; then the override on, and off again while the custom stub is down | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged; then switch on the custom endpoint's override: the warning is shown and *Cancel* leaves it off; after *Send anyway* new failing measurements reach the custom stub and keep their check result after the send, but still get `WITHHELD` for ttnmapper.org, and items withheld before the change stay withheld; switching it off needs no dialog and turns the custom items of failing measurements still pending or retrying into `WITHHELD`, which the stub never receives once it is up |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -321,7 +322,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4/Pi5 | layouts SCR-30/31; targets ≥ 64 px |
 | TC-KI-02 | On-screen keyboard | S (Pi) | REQ-F-130 | edit profile | keyboard appears, input works |
-| TC-KI-03 | Provisioning file | S | REQ-F-131 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory |
+| TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
 | TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill process | restarted in ≤ 10 s; session resumes |
 | TC-KI-05 | Intermittent connectivity | S (Pi) | REQ-F-133 | toggle hotspot during replay | session continues; queue drains; cached tiles shown |
 | TC-KI-06 | Unsynced clock flag | I | REQ-F-132 | offset system clock 1 h vs GNSS | `TIME_UNSYNCED` flag |
@@ -341,7 +342,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-N-06 | Tile traffic discipline | I | REQ-NF-006 | pan across cached area; count requests | zero re-downloads for cached tiles; ≤ 2 concurrent |
+| TC-N-06 | Tile traffic discipline | I | REQ-NF-006, NF-007 | pan across cached area; count requests | zero re-downloads for cached tiles; ≤ 2 concurrent |
 | TC-N-07 | HTTP timeouts and UA | I | TDS-6.2 | slow stub | connect 10 s / request 30 s; UA header |
 
 ### 6.17 Performance (TC-P)
@@ -485,7 +486,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-050…056 | TC-ST-01…10 |
 | REQ-F-060…069 | TC-MA-01…11, TC-N-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
-| REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16 |
+| REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
 | REQ-F-100…103 | TC-SO-01…06 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
@@ -495,7 +496,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
-| REQ-NF-007 | TC-UP-16, TC-N-06 |
+| REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |
 | REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-DS-01, 02, 04, 06 |
 | REQ-NF-030…034 | TC-IS-05, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |

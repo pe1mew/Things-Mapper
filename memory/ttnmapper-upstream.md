@@ -21,7 +21,8 @@ and FDS §3.8.
   treat it as recorded but unconfirmed.
 - **REQ-C-009 (clean implementation) still holds.** The GPLv3 §7 additional
   permission covers only code the project holds the copyright to. Whether
-  JP's permission extends to app-store distribution of reused code is OP-12.
+  JP's permission extends that additional permission — store and platform
+  vendor libraries, and app-store distribution — to reused code is OP-12.
   Copying code from the submodule before that is answered would break the
   store route (ADR-0007 D5).
 
