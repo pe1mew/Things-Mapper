@@ -29,6 +29,7 @@ Status: **Draft**
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` classifies answers by the success rule of FDS-10.2 and sends uploads without following redirects (REQ-F-174) |
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses on 401/403 too and ends a pause when the target's settings change (FDS-10.2, REQ-F-172) |
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: `TtsKeyLookup` (`auth_info`), `ProfileFieldSpec` paste rule, `ProfileService` export with the key by explicit choice and the devices heard |
+| 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: every interface a module of its own — §2.1, §3 interface modules TDS-3.13…3.25 with selection by the build and instances per binding, §4.2 `InterfaceModule` and `NodeSource`, §4.4 adapters in the format libraries, new §6.4 radio node (RFM95), TDS-R-16/17 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -80,6 +81,7 @@ blueprint for phase 2 and 3 of the implementation plan.
 | [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md) | Cost page, *Why this update* release notes, yearly thank-you card, voluntary support (store billing or GitHub Sponsors), Paid price €6, no commercial services |
 | [ADR-0009](adr/ADR-0009-shared-libraries.md) | Shared code as libraries in the Gradle build `lib/`, tested on every target; the shells in `app/` include it as a composite build; Xcode links one Kotlin framework |
 | [ADR-0010](adr/ADR-0010-ios-development-setup.md) | iOS shell as `app/ios-kit` + XcodeGen project `app/ios/`; direct integration via `embedAndSignAppleFrameworkForXcode`; Free and Paid targets; signing outside the repository; skeleton in CI from WP-2.1 |
+| [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) | Every interface — network source, node, upload target — a module of its own, selected by the build's interface list; instances per binding, so several nodes can run at once later |
 
 ## 2. Architecture overview
 
@@ -100,13 +102,19 @@ flowchart TB
         DOM[domain model]
         UC[use cases: SessionController,<br/>MeasurementPipeline, UploadWorker,<br/>GatewayRegistry, Statistics]
         PORTS[ports: LinkPort, PositionSource,<br/>MeasurementStore, OutboxStore,<br/>SecretStore, SettingsStore, Clock, Log]
-        ADAPT[protocol adapters:<br/>TtsV3, ChirpStackV4, (Generic)]
+        ADAPT[adapter port and registry,<br/>GenericJson]
         RULES[rules: level, gateway, normalisation]
     end
     subgraph Infra["infrastructure modules (common + expect/actual)"]
         DATA[data: SQLDelight, settings, secrets]
         NET[net: MQTT (HiveMQ), HTTP (Ktor),<br/>connectivity, TLS]
         MAP[map: model, tiles, cache, renderer]
+    end
+    subgraph IF["interface modules (one per interface, chosen by the build, ADR-0014)"]
+        SRC[network sources:<br/>TTS MQTT, ChirpStack MQTT,<br/>TTS proxy, ChirpStack proxy]
+        NODE[nodes:<br/>unconnected, RFM95 on the Pi]
+        TGT[upload targets:<br/>TTN Mapper TTS, TTN Mapper ChirpStack,<br/>custom v3, custom v4]
+        BB[building blocks:<br/>format-tts, format-chirpstack,<br/>format-ingress-v4]
     end
     AND --> UI
     DESK --> UI
@@ -120,6 +128,8 @@ flowchart TB
     DATA -. implements .-> PORTS
     NET -. implements .-> PORTS
     MAP --> NET
+    IF -. implements .-> PORTS
+    IF --> NET
 ```
 
 Dependency rule: arrows point inwards. `core` depends on nothing but the
@@ -127,6 +137,11 @@ Kotlin standard library, `kotlinx.coroutines`, `kotlinx.serialization`,
 `kotlinx.datetime` and `kotlinx.io`. Infrastructure modules implement the
 core's ports. Shells wire everything together (dependency injection) and own
 the platform lifecycle.
+
+Interface rule ([ADR-0014](adr/ADR-0014-interfaces-as-modules.md)): every
+interface to the outside is a module of its own that only the shells' build
+lists name; nothing else depends on an interface module (§3, *Interface
+modules*).
 
 Build rule ([ADR-0009](adr/ADR-0009-shared-libraries.md)): `core`, the
 infrastructure modules, `ui`, `ads`, `support` and `testing` are libraries
@@ -174,7 +189,8 @@ long as the process. Optional embedded status HTTP server.
 ## 3. Module structure (TDS-3)
 
 Two Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
-TDS-3.1…3.5 and 3.9…3.11 — and **`app/`** holds the shells TDS-3.6…3.8 and
+TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
+TDS-3.13…3.25 (ADR-0014) — and **`app/`** holds the shells TDS-3.6…3.8 and
 3.12. The Xcode project of the iOS shell, `app/ios/`, is not a Gradle module
 (TDS-9.7).
 Every library builds for `jvm` (Linux desktop and Pi), `android`,
@@ -184,7 +200,7 @@ both, so every pull request covers every target.
 
 | Module (TDS id) | Build | Type | Targets | Contents |
 |---|---|---|---|---|
-| `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports, use cases, adapters, rules, statistics, exporters (CSV/GeoJSON), replay format |
+| `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports (including `InterfaceModule` and `NodeSource`), use cases, adapter registry and `GenericJsonAdapter`, rules, statistics, exporters (CSV/GeoJSON), replay format |
 | `data` (TDS-3.2) | lib | KMP library | android, jvm, iOS | SQLDelight schema and repositories, settings, secret store expect/actual |
 | `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
@@ -196,6 +212,61 @@ both, so every pull request covers every target.
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
 | `ios-kit` (TDS-3.12) | app | KMP module (Apple framework) | iOS | Kotlin side of the iOS shell: builds the one static framework `ThingsMapperKit` that the Xcode project links; exports the library API for Swift and/or provides the Compose entry `MainViewController()`; iOS wiring and iOS-only port implementations (phase 4) (TDS-9.7, ADR-0010) |
+| `format-tts` (TDS-3.13) | lib | KMP library (building block) | android, jvm, iOS | The Things Stack v3 wire models, `TtsV3Adapter`, its `ProfileFieldSpec` and paste rule, `TtsKeyLookup` on the `net` HTTP client (FDS §3.2.1, FDS-1.2) |
+| `format-chirpstack` (TDS-3.14) | lib | KMP library (building block) | android, jvm, iOS | ChirpStack v4 wire models, `ChirpStackV4Adapter`, its `ProfileFieldSpec`, v3 detection and the optional `ChirpStackV3Adapter` (FDS §3.2.2) |
+| `format-ingress-v4` (TDS-3.15) | lib | KMP library (building block) | android, jvm, iOS | `IngressPayloadBuilder`, `IngressCheck` (FDS-10.3, FDS-10.5), golden files |
+| `source-tts-mqtt` (TDS-3.16) | lib | interface: network source | android, jvm (iOS from WP-4.1) | The Things Stack over MQTT: profile type `tts_v3`, topics, `MqttLink` from `net`, `format-tts` |
+| `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics, `MqttLink`, `format-chirpstack` |
+| `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy; built when ADR-0013 is accepted |
+| `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy; built when ADR-0013 is accepted |
+| `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node that travels with the mapper without a link to the app: identity from the profile (device ids, EUIs), expected send interval; no live data |
+| `node-rfm95` (TDS-3.21) | lib | interface: node | jvm (Linux, Raspberry Pi) | `NodeSource` that drives an RFM95 (SX1276) on the Pi's SPI bus as a LoRaWAN class A end device (TDS-6.4, REQ-F-177, later) |
+| `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
+| `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://…`); built when OP-2 is settled |
+| `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the uplink-message format, `UplinkMessagePayloadBuilder` (FDS-10.6) |
+| `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the TTN Mapper v4 format (FDS-10.4), `format-ingress-v4` |
+
+#### Interface modules (ADR-0014)
+
+- **One module per interface.** Network sources, nodes and upload targets
+  are the modules TDS-3.16…3.25 in `lib/interfaces/`; code that several of
+  them share sits in the building blocks TDS-3.13…3.15 (and, with
+  ADR-0013, a `proxy-client`). An interface module depends on `core`, `net`,
+  `data` ports and building blocks only.
+- **Registration.** Each interface module exports one object implementing
+  `InterfaceModule` (TDS-4.2): its id, kind (network source, node, upload
+  target), field spec and a factory for instances.
+- **Selection by the build.** A shell's build lists its interface modules
+  in the convention plugin's block, for example
+  `thingsmapper { interfaces("source-tts-mqtt", "node-unconnected", "target-custom-v3") }`.
+  The plugin (`build-logic/`) adds the dependencies and generates
+  `InstalledInterfaces`, the list of their `InterfaceModule` objects, which
+  the dependency wiring reads — Kotlin Multiplatform has no
+  `ServiceLoader` on iOS. No source file names an interface module; a CI
+  check of the dependency graph fails when `core`, `ui`, another library or
+  another interface module depends on one (TC-LB-06).
+- **Generic UI.** Profile types, upload targets and their forms come from
+  `InstalledInterfaces` and the field specs, so leaving a module out needs
+  no code change. A profile file, QR code or provisioning file that names an
+  interface the build lacks is refused with a message naming it.
+- **Instances per binding** (REQ-NF-047). A *binding* is one node, its
+  network source and its upload targets, each an instance with its own id.
+  Release 1.0 creates one binding (REQ-F-007); measurements carry their
+  binding id, the outbox keeps state per target instance, and no link or
+  target is a global, so several bindings can run side by side (REQ-F-178,
+  TC-LB-07).
+- **Tests.** Each module carries its own tests and fixtures; the contract
+  suites of `testing` run against every module that implements a port.
+
+Interfaces per build (the upload gate of 07 §3 still decides which targets
+are built at all):
+
+| Build | Network sources | Nodes | Upload targets |
+|---|---|---|---|
+| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | as the upload gate decides |
+| Desktop and Pi, release 1.1 | as Android | as Android; `node-rfm95` on the Pi when WP-4.5 is done | as Android |
+| Any build, when ADR-0013 is accepted | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
+| Any build, when OP-2 is settled | — | — | adds `target-ttnmapper-chirpstack` |
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
 2026-10-24, TDS-OP-1 closed). Android `applicationId` = package root for the Free
@@ -265,6 +336,16 @@ interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; sus
 interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val online: StateFlow<Boolean> }
+interface InterfaceModule {                // one per interface module (TDS-3.16…3.25)
+    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET
+    val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
+    fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
+}
+interface NodeSource {                     // node-unconnected, node-rfm95
+    val identity: NodeIdentity                       // device ids / EUIs, expected send interval
+    val observations: Flow<NodeObservation>          // sent uplink, received downlink, LinkCheck answer; empty for an unconnected node
+    suspend fun start(); suspend fun stop()
+}
 ```
 
 Test doubles for every port live in `testing` (in-memory store, scripted
@@ -279,14 +360,14 @@ link, replay position source).
 | `FixSelector` | Implements FDS-4.2/4.3 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) | FDS-4 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
-| `UplinkMessagePayloadBuilder` | Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
+| `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet | FDS-11 |
 | `Diagnostics` | Ring buffer of events, counters, redacted samples, bundle builder | FDS-13 |
 | `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard | FDS-1 |
-| `TtsKeyLookup` | Port with a Ktor implementation in `net`: one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` at most once per key value (FDS-1.2) | FDS-1.2 |
+| `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` at most once per key value (FDS-1.2) | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
 
@@ -299,15 +380,18 @@ interface UplinkAdapter {
 }
 ```
 
-- `TtsV3Adapter` and `ChirpStackV4Adapter` implement FDS §3.2 with
+- `TtsV3Adapter` (in `format-tts`) and `ChirpStackV4Adapter` (in
+  `format-chirpstack`) implement FDS §3.2 with
   `kotlinx.serialization` (`ignoreUnknownKeys = true`, `isLenient = true`,
   `coerceInputValues = true`) against small hand-written wire models; 64-bit
   integers accept numbers and strings via a custom serializer;
   RFC 3339 timestamps with nanoseconds are parsed by a dedicated parser (no
   platform date APIs).
 - `PacketBrokerRules` (FDS §3.3), `Normalisation` (FDS-5.5) are shared.
-- `AdapterRegistry` maps `NetworkServerType` → adapter; adding an adapter is
-  a new class plus one registration line (REQ-F-008); the profile form is
+- `AdapterRegistry` (in `core`) maps `NetworkServerType` → adapter and is
+  filled from `InstalledInterfaces`; adding a network server is a new
+  format library and source module plus one entry in the shells' interface
+  lists (REQ-F-008, ADR-0014); the profile form is
   described by a small schema (`ProfileFieldSpec`) that the UI renders
   generically, so a new adapter does not need new UI code.
 - `GenericJsonAdapter` (priority C) evaluates user-supplied JSON pointers.
@@ -526,6 +610,33 @@ optional gateway-details lookup.
 callback with validated-internet capability; JVM: polling probe every 30 s
 (`HEAD` on the ingress host) combined with link state. Emits `online` for
 the upload workers' immediate retry (FDS-10.2).
+
+### 6.4 Radio node on the Raspberry Pi (TDS-6.4)
+
+`node-rfm95` (REQ-F-177, *Could*, details open in OP-16; WP-4.5) lets the Pi
+be the node itself: it drives an RFM95 module (Semtech SX1276) as a
+LoRaWAN class A end device registered on the network server of its
+binding. Planned design, to be confirmed by a spike:
+
+- **Hardware access.** SPI through the Linux `spidev` device, `RESET` and
+  `DIO0`/`DIO1` through the GPIO character device; a Java library for both
+  (for example Pi4J) or the devices directly.
+- **MAC.** LoRaWAN 1.0.x, OTAA, EU868 first. Keys in the `SecretStore`
+  (REQ-NF-021); frame counters and the DevNonce persisted and never reused.
+  The module enforces the region's duty cycle and, on The Things Network,
+  its fair use policy, from the airtime of every frame.
+- **Observations.** Per uplink the module emits what it sent (frame counter,
+  frequency, data rate, TX power, time) and per downlink what it received
+  (RSSI, SNR, a LinkCheck answer's margin and gateway count). The pipeline
+  joins these with the network source's view of the same frame by DevEUI
+  and frame counter (FDS changes when OP-16 is settled).
+- **Timing risk (TDS-R-16).** The receive windows open 1 s and 2 s (or the
+  network's RX1 delay) after the end of the transmission, and the radio must
+  listen before the preamble has passed — a few milliseconds at SF7. A JVM
+  with garbage-collection pauses may miss that. The spike decides between
+  Kotlin on the JVM with interrupt-driven timing and a small native helper
+  on an established open-source LoRaWAN stack that the module controls over
+  a local socket.
 
 ## 7. Map (TDS-7)
 
@@ -977,6 +1088,8 @@ exact versions.
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the Mac, available since 2026-12-20 (doc 08 I-11) |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
 | TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | After three consecutive `404`/`405`/`410` the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release that switches the ttnmapper.org target off — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
+| TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
+| TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 
 ## 15. Traceability (requirements → design)
 
@@ -1005,6 +1118,9 @@ exact versions.
 | REQ-NF-020…024 | TDS-5.4, TDS-6.1, 6.2, TDS-10.2, 10.4, TDS-11 |
 | REQ-NF-030…034 | TDS-8 |
 | REQ-NF-040…045 | TDS-2.1, TDS-3, TDS-11, ADR-0009 |
+| REQ-NF-046, 047 | TDS-2.1, TDS-3 (*Interface modules*), TDS-4.2 (`InterfaceModule`), ADR-0014 |
+| REQ-F-177 | TDS-3.21 `node-rfm95`, TDS-4.2 (`NodeSource`), TDS-6.4 |
+| REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |

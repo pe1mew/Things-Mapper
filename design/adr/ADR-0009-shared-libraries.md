@@ -1,6 +1,9 @@
 # ADR-0009 — Shared code as libraries in a build of their own
 
-Status: **Accepted** (maintainer decision, 2026-10-25) · Date: 2026-10-25
+Status: **Accepted** (maintainer decision, 2026-10-25) · Date: 2026-10-25.
+D1 amended by [ADR-0014](ADR-0014-interfaces-as-modules.md) (2026-12-20):
+the interface modules and their building blocks are further libraries in
+`lib/`.
 
 ## Context
 

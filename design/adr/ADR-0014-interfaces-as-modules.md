@@ -1,0 +1,113 @@
+# ADR-0014 — Every interface a module of its own
+
+Status: **Accepted** (maintainer decision, 2026-12-20) · Date: 2026-12-20.
+Amends [ADR-0009](ADR-0009-shared-libraries.md) D1: the interface modules
+and their building blocks are further libraries in `lib/`.
+
+## Context
+
+Things Mapper talks to the outside world through several kinds of interface,
+and the list keeps growing:
+
+- **Network sources** — where uplinks come from: The Things Stack over MQTT,
+  ChirpStack over MQTT, and through the Things Mapper proxy (ADR-0013)
+  The Things Stack and ChirpStack.
+- **Nodes** — the LoRaWAN device that sends the uplinks: an *unconnected*
+  node that travels with the mapper and has no link to the app (on the
+  phone and on the Raspberry Pi), and later a *connected* node: on the Pi,
+  the app drives an RFM95 radio module (SX1276) directly.
+- **Upload targets** — where measurements go: TTN Mapper for measurements
+  from The Things Stack networks and from ChirpStack networks (the two
+  differ in network id, doc 09 §10; TTN Mapper itself takes the network
+  servers' integrations on separate endpoints), and a custom endpoint in
+  the uplink-message format (FDS-10.6, *v3*) or the TTN Mapper v4 format
+  (FDS-10.4, *v4*).
+
+The maintainer decided that every one of these interfaces is a modular
+build, and that later several nodes, each connected to its own network
+server and its own upload targets, can be mapped at the same time.
+
+Today the TDS keeps the protocol adapters in `core` (TDS-4.4), one MQTT link
+in `net` and the upload targets in the `UploadWorker`: an interface can be
+added without touching the pipeline (REQ-F-008, REQ-NF-043), but not left
+out of a build, and the design assumes one active profile (REQ-F-007).
+
+## Decision drivers
+
+- A build contains exactly the interfaces it needs: a target that is not
+  ready (OP-2) or not wanted (the upload gate, 07 §3) is left out, not
+  switched off; the RFM95 node exists only in the Pi build.
+- One interface can change, be tested and be released on its own.
+- Nothing has to be restructured when several nodes run at once.
+- Kotlin Multiplatform: no `ServiceLoader` on iOS, so registration cannot
+  rely on the JVM.
+- One maintainer (R-4): a module per interface must stay cheap.
+
+## Options
+
+| Option | Assessment |
+|---|---|
+| M1 Interfaces as classes in shared libraries, selected by settings (today) | Simplest; every build carries every interface; leaving one out means code changes. |
+| M2 One library per interface kind (`sources`, `targets`, `nodes`) | Fewer modules, but the same problem one level down. |
+| **M3 One module per interface, shared code in building-block libraries, selected by the build's interface list** | Exactly what each build needs; a module per interface to maintain, kept cheap by convention plugins and generated registration. **Chosen.** |
+
+## Decision
+
+- **D1 — One module per interface.** Every network source, node and upload
+  target listed above is a library module of its own in `lib/interfaces/`
+  (TDS-3.16…3.25). Code that several interfaces share is a building-block
+  library, not an interface: the wire formats of The Things Stack and
+  ChirpStack (used by the MQTT and the proxy sources), the TTN Mapper v4
+  payload (used by three targets) and, with ADR-0013, the proxy client (TDS-3.13…3.15).
+- **D2 — Selected by the build alone.** Each shell's build lists its
+  interface modules; a convention plugin adds them as dependencies and
+  generates the registration that the dependency wiring reads. No other
+  module names an interface module — `core`, `ui`, the other libraries and
+  the other interface modules depend only on ports — and a CI check fails
+  when one does. The UI builds its choices (profile types, upload targets)
+  and forms from what is installed (`ProfileFieldSpec`, TDS-4.4), so leaving
+  a module out needs no code change; a profile or provisioning file that
+  names a missing interface is refused with a message naming it.
+- **D3 — Instances, not singletons.** An interface module is a factory.
+  The app creates instances per configured *binding*: one node, its network
+  source and its upload targets. Release 1.0 runs one binding (REQ-F-007),
+  but nothing in `core`, `data` or the modules assumes one: measurements
+  carry their binding, the outbox keeps its state per target instance, and
+  no link or target is a global. Several nodes, each with its own network
+  source and its own upload targets (REQ-F-178), then need no
+  restructuring.
+- **D4 — Nodes are sources.** A node module implements the port
+  `NodeSource`. The unconnected node supplies its identity (device id, EUI)
+  and its expected send interval; it delivers nothing live, because its
+  uplinks reach the app through a network source. The RFM95 node on the Pi
+  (REQ-F-177, later) sends its own uplinks and reports what it sent and the
+  downlinks it received; its details and the timing approach are open
+  (OP-16, TDS-6.4).
+- **D5 — Targets per module.** Each module declares its Kotlin targets:
+  the RFM95 node builds for `jvm` only (Linux on the Pi); the MQTT sources
+  for `jvm` and `android` until WP-4.1 adds MQTT on iOS.
+
+## Consequences
+
+- 02: new REQ-NF-046 (an interface is a module, selected by the build) and
+  REQ-NF-047 (no single-instance assumption); new REQ-F-177 (RFM95 node on
+  the Pi, *Could*) and REQ-F-178 (several nodes, each with its own network
+  source and targets, *Could*); OP-16 for the RFM95 node.
+- 05: TDS §2.1, §3 (interface modules, building blocks, build selection),
+  §4.2 (`InterfaceModule`, `NodeSource`), §4.4 (the adapters move from
+  `core` to the format libraries), §6.4 (radio node), risks, traceability.
+- 06: TC-LB-05…07 (selection by build, no module names an interface
+  module, two bindings side by side).
+- 07: WP-2.1, WP-2.3, WP-2.7, WP-2.8 build the modules; WP-4.3 covers
+  REQ-F-178; new WP-4.5 for the RFM95 node.
+- 03 and 04 change when REQ-F-177 and REQ-F-178 are planned: the FDS
+  describes functions, and none changes for release 1.0.
+- ADR-0009 D1 is amended: the library list grows by the interface modules
+  and their building blocks.
+
+## Links
+
+[02 Requirements REQ-F-007, REQ-F-008, REQ-NF-043, REQ-NF-046, REQ-NF-047, REQ-F-177, REQ-F-178, OP-16](../02-requirements.md),
+[05 TDS §3, §4.2, §4.4, §6.4](../05-tds.md),
+[ADR-0009](ADR-0009-shared-libraries.md),
+[ADR-0013](ADR-0013-things-mapper-proxy.md).

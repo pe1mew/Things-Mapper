@@ -5,6 +5,21 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### CI failed on the first of two commits split by staging (2026-12-20, R. Welling (with Claude))
+**Problem**: The docs check failed on `853371f` (links to ADR-0013 not
+found) and passed on the next commit, `3976845`, which added only the
+ADR file.
+**Root cause**: The agent staged one change and left a second change
+unstaged on top, in the same files, plus one new untracked file. The
+commit took every tracked file as it was in the working tree (both
+changes) but not the untracked ADR, so the first commit linked to a file
+that came one commit later.
+**Fix**: When two changes touch the same files, offer one commit. If they
+must be split, let the agent stage each set completely, new files included,
+one at a time, and run the docs check on exactly what is staged — export
+the index to a scratch folder (`git checkout-index -a --prefix=<folder>/`)
+and run `scripts/check-docs.py` there — before handing over.
+
 ### A catch-all web server answered 200 for a path that does not exist (2026-12-20, R. Welling (with Claude))
 **Problem**: While checking which upload formats `webhook.ttn-mapper.org`
 accepts, a GET on `/android/v4` answered HTTP 200, as if the copy of TTN

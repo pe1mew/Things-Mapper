@@ -26,6 +26,7 @@ Status: **Draft**
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | TC-UP-20 success rule: unexpected answers, redirects and the pause (REQ-F-174) |
 | 0.21 | 2026-12-20 | R. Welling (with Claude) | TC-UP-21: HTTP 401 and 403 pause a target; a changed target ends the pause (REQ-F-172) |
 | 0.22 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: TC-PR-14 link with the pasted key, TC-PR-15 paste helper and devices heard, TC-PR-16 profile transfer with the key; TC-PR-08 withdrawn |
+| 0.23 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: TC-LB-05 interfaces chosen by the build, TC-LB-06 no module names an interface module, TC-LB-07 two bindings side by side |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -454,6 +455,9 @@ verifies that the Free edition has no car service.
 | TC-LB-02 | Common tests pass on every target | U (CI) | REQ-NF-045, P-005 | run every library's `commonTest` as JVM test, Android host test and `iosSimulatorArm64Test` | same tests pass on all three; no target skipped in CI |
 | TC-LB-03 | Port contract suites | U/I (CI) | REQ-NF-045, NF-040 | run each contract suite of `testing` against every implementation of its port — e.g. `SecretStoreContract` against the in-memory fake, Secret Service, the `0600` file store, the Android Keystore store (instrumented, CI-Android) and later the iOS Keychain store | every implementation passes the same suite |
 | TC-LB-04 | Public API changes are explicit | U (CI) | REQ-NF-045 | change a public declaration of a library without updating its ABI dump | CI fails until the dump is updated in the same pull request |
+| TC-LB-05 | Interfaces chosen by the build | U (CI) | REQ-NF-046 | build the desktop shell with only `source-chirpstack-mqtt`, `node-unconnected` and `target-custom-v3` in its interface list | builds without a source change; the profile types offer only ChirpStack and the upload settings only the custom endpoint; importing a The Things Stack profile is refused with a message naming `source-tts-mqtt` |
+| TC-LB-06 | No module names an interface module | U (CI) | REQ-NF-046 | dependency-graph check over `lib/` and `app/`; in a test branch add a dependency from `core`, `ui` or another interface module to `target-custom-v3` | the check passes on `main`; with the added dependency CI fails; only the generated `InstalledInterfaces` refers to interface modules |
+| TC-LB-07 | Two bindings side by side | I | REQ-NF-047, F-178 | two bindings in one session: a scripted The Things Stack link with fake target A and a scripted ChirpStack link with fake target B; interleaved uplinks; then pause target A and stop the first binding | each measurement carries its binding id; each target receives only its binding's measurements; the pause of A does not touch B; the second binding keeps running |
 
 ### 6.24 iOS development setup (TC-IO)
 
@@ -535,6 +539,10 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-DS-01, 02, 04, 06 |
 | REQ-NF-030…034 | TC-IS-05, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |
 | REQ-NF-040…045 | CI gates (coverage, lint), review checklist §9, TC-LB-01…04 |
+| REQ-NF-046 | TC-LB-05, TC-LB-06 |
+| REQ-NF-047 | TC-LB-07 |
+| REQ-F-177 | — (test cases with WP-4.5, after OP-16) |
+| REQ-F-178 | TC-LB-07 (readiness); function tests with WP-4.3 |
 | REQ-NF-050 | TC-DS-03 |
 | REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-ED-02, TC-ED-12 |
 | REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |

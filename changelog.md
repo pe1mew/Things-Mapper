@@ -139,6 +139,15 @@ software. Design documents carry their own revision table in their header.
   post uplinks to it on TTN Mapper's paths; paired mappers fetch them over
   HTTPS and catch up after a gap. Uplinks only; no public instance; not
   before release 1.0.
+- ADR-0014 every interface a module of its own (*Accepted*): network
+  sources (The Things Stack and ChirpStack over MQTT and through the
+  proxy), nodes (the unconnected node; an RFM95 driven by the Pi) and
+  upload targets (TTN Mapper for The Things Stack and for ChirpStack
+  networks, custom endpoint v3 and v4) are modules TDS-3.13…3.25, chosen
+  by the build's interface list, created per binding. New REQ-NF-046,
+  REQ-NF-047, REQ-F-177 (radio node on the Pi), REQ-F-178 (several nodes
+  with their own network servers and targets), OP-16; TDS §3, §4.2, §4.4,
+  §6.4; TC-LB-05…07; WP-2.1, 2.3, 2.6, 2.7, 2.8, 4.3, new WP-4.5.
 
 **Changed**
 - ADR-0012 and 02 §4.2 no longer cite ADR-0008 D6 for excluding a server:

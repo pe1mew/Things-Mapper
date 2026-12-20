@@ -92,6 +92,10 @@ topic file.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
+- ADR-0014 accepted: every interface (network source, node, upload target)
+  is a module of its own, chosen by the build's interface list and created
+  per binding; RFM95 on the Pi (REQ-F-177) and several nodes (REQ-F-178)
+  are *Could*, OP-16 open.
 - Waiting for the maintainer: the upload gate (07 §3); the decision on
   ADR-0013, the Things Mapper proxy in its own repository (OP-15) — the
   answer to ChirpStack having no key-only linking.
