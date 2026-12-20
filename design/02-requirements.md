@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | OP-13: *Sign in with The Things Network* deferred and outside the critical path, as no aid from The Things Industries is expected; its questions stay open for completeness |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | OP-1 records the risk that ttnmapper.org closes (maintainer's forum thread, heatmap and endpoint down 2026-12-20) and the community alternatives; REQ-F-085 rationale names the custom endpoint as the target independent of ttnmapper.org (R-16) |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | New REQ-F-172: an upload target whose endpoint is not found (three consecutive 404/405/410) is paused and probed instead of rejecting every measurement; OP-1: the alternatives verified — neither accepts phone uploads |
+| 0.19 | 2026-12-20 | R. Welling (with Claude) | ADR-0012 standalone survey tool: §1.3, §4.1, §4.2; REQ-F-062 and REQ-F-080 M → S; REQ-F-085, REQ-C-002, TGT-02, TGT-09, OP-1 (off the critical path), OP-9, A-2; timing notes in §6.16 and §6.17 (from release 1.2); new REQ-F-173 uplink-message format, REQ-C-013 no third-party presets, OP-14 |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -68,6 +69,14 @@ original application. The one mandatory condition is that every installed
 copy of Things Mapper carries a unique identifier, so that the TTN Mapper
 maintainer can filter out each installation's data (REQ-C-012). See
 [license.md](../license.md#permission-from-the-original-author).
+
+**A standalone survey tool** ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md), 2026-12-20). ttnmapper.org may close
+(OP-1, R-16), and no community service takes the phone's position.
+Things Mapper is therefore useful on its own — live map, receiving
+gateways, levels, statistics, sessions and exports on the device — and
+uploading is optional: ttnmapper.org is one target beside the custom
+endpoint. No requirement, work package or release waits for an upload
+service or its operator.
 
 ### 1.4 Definitions
 
@@ -124,8 +133,8 @@ provisioning.
   ChirpStack v4 over MQTT.
 - Positioning from the platform GNSS (Android), gpsd or serial NMEA (Linux),
   replay files (development), manual fixed position (tests).
-- Live map, indicators and statistics; local storage; export; upload to
-  ttnmapper.org and to a custom endpoint.
+- Live map, indicators and statistics; local storage; export; optional
+  upload to ttnmapper.org and to a custom endpoint (ADR-0012).
 - Shells: Android phone/tablet, Android Auto, Linux desktop, Raspberry Pi
   touch kiosk.
 - Developer tooling to replay recorded sessions.
@@ -138,7 +147,7 @@ provisioning.
 | Feature unlocks, paid features, commercial support or services | Hobby project: the editions differ only in ads, the start screen and Android Auto (§6.16); voluntary support (§6.17) unlocks nothing; no paid support, consultancy or custom builds (ADR-0008 D6) |
 | TTN v2, Helium, other network servers | TTN v2 is gone; others via the adapter extension point later |
 | Downlinks, device configuration, payload decoding | Not needed for coverage mapping |
-| Server-side components, own coverage backend | Things Mapper is a client of ttnmapper.org |
+| Server-side components, own coverage backend | Things Mapper is a standalone survey tool and a client of upload services it does not run (ADR-0008 D6, ADR-0012) |
 | User accounts, cloud sync between devices | Privacy and complexity; exports cover the need |
 | Android Automotive OS build | Decided for Android Auto first ([ADR-0004](adr/ADR-0004-car-platform.md)); the car module is written so an AAOS build is a packaging task |
 
@@ -243,7 +252,7 @@ provisioning.
 |---|---|---|---|
 | REQ-F-060 | The map shall support pan and zoom (pinch, wheel, buttons), a *follow position* mode with auto-centre and a re-centre control, and shall show the own position with heading and accuracy circle from the same position source that geo-tags measurements. | M | EVAL-20 |
 | REQ-F-061 | Base maps: OpenStreetMap standard, greyscale and dark/night rendering, plus a user-configurable XYZ tile URL with attribution text. The map shall always show the attribution of the active source; tile requests shall carry an identifying User-Agent and go through a size-limited disk cache; at most two concurrent requests per host. | M | EVAL-19; OSMF tile usage policy |
-| REQ-F-062 | The ttnmapper.org **coverage overlay** shall be available as a toggle with adjustable opacity and shall use the network id of the active profile. | M | EVAL-19 |
+| REQ-F-062 | The ttnmapper.org **coverage overlay** shall be available as a toggle with adjustable opacity and shall use the network id of the active profile. | S | EVAL-19. *Changed 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): was M; the overlay depends on ttnmapper.org (R-16) |
 | REQ-F-063 | Layers: measurement points (coloured, PB rings), reception lines to gateways (LoRdrive mode, toggle), gateway markers with id/description on tap, all toggleable. | M | Kept feature |
 | REQ-F-064 | The map shall stay responsive with at least 20 000 measurement points, 20 000 lines and 200 gateway markers of the current session (see REQ-NF-003). | M | EVAL-18 |
 | REQ-F-065 | Previously recorded sessions should be selectable for display on the map. | S | Stakeholder "private network operator" |
@@ -267,17 +276,18 @@ provisioning.
 
 | ID | Requirement | Prio | Rationale |
 |---|---|---|---|
-| REQ-F-080 | The system shall upload geo-tagged measurements to the ttnmapper.org ingress API (`POST /android/v4`) with a JSON body byte-compatible with the TTN Mapper v3 contract (FDS §3.4), one measurement per request, with a User-Agent that identifies Things Mapper, its version and platform. | M | EVAL-24 |
+| REQ-F-080 | The system shall upload geo-tagged measurements to the ttnmapper.org ingress API (`POST /android/v4`) with a JSON body byte-compatible with the TTN Mapper v3 contract (FDS §3.4), one measurement per request, with a User-Agent that identifies Things Mapper, its version and platform. | S | EVAL-24. *Changed 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): was M; ttnmapper.org is one optional target, built per the upload gate and offered while its endpoint answers (R-16) |
 | REQ-F-081 | Upload happens only after **explicit opt-in** during onboarding (clear explanation of what is shared with whom) and can be switched off at any time; the state is visible in the indicators. | M | EVAL-25; REQ-NF-023 |
 | REQ-F-082 | Uploads shall use a **persistent queue**: store first, then upload; retry with exponential backoff (up to 24 h); order preserved per session; survives restarts and network changes; queue length and last error are visible; the user can retry now or discard. | M | EVAL-23 |
 | REQ-F-083 | The server response (`success`, `message`) shall be evaluated: non-success responses are recorded per measurement and surfaced in the diagnostics and — when repeated — as an indicator warning. | M | EVAL-23 |
 | REQ-F-084 | The experiment flag and name shall be transmitted as `experiment`. | M | EVAL-17 |
-| REQ-F-085 | An optional **custom endpoint** (HTTPS URL, optional bearer or basic authorisation header) shall receive the same JSON, subject to the same upload check (REQ-F-089); it has its own queue state. A setting *Send measurements that fail the upload check* (default off) lets the user deliberately override the check for this endpoint only (REQ-NF-007); switching it on shows a brief warning; switching it off also withholds the items of failing measurements that are not yet sent. On desktop and Raspberry Pi the provisioning file (REQ-F-131) may set it. | S | Kept feature; REQ-NF-007; the one upload target that does not depend on ttnmapper.org (R-16) |
+| REQ-F-085 | An optional **custom endpoint** (HTTPS URL, optional bearer or basic authorisation header) shall receive the same JSON — or, for The Things Stack profiles, the uplink-message format of REQ-F-173 — subject to the same upload check (REQ-F-089); it has its own queue state. A setting *Send measurements that fail the upload check* (default off) lets the user deliberately override the check for this endpoint only (REQ-NF-007); switching it on shows a brief warning; switching it off also withholds the items of failing measurements that are not yet sent. On desktop and Raspberry Pi the provisioning file (REQ-F-131) may set it. | S | Kept feature; REQ-NF-007; the one upload target that does not depend on ttnmapper.org (R-16, ADR-0012) |
 | REQ-F-086 | Each profile shall have a *contribute to ttnmapper.org* switch so that private networks can be surveyed without uploading. | S | Stakeholder "private network operator" |
 | REQ-F-087 | The installation id (REQ-C-012, sent as `userid`) shall be shown in the settings and can be copied. It shall **not** be resettable by the user; a new id exists only for a new installation (reinstall, or the platform's *clear app data*). *Changed 2026-12-19:* was "shown and resettable"; a reset would let one installation escape the filtering that REQ-C-012 exists for. | M | REQ-C-012; transparency |
 | REQ-F-088 | Upload concurrency shall be limited (≤ 2 parallel requests); a *Wi-Fi only* option may be offered on metered networks. | M / C | Server load |
 | REQ-F-089 | **Upload check:** before an item for ttnmapper.org or the custom endpoint (REQ-F-085) is queued, the measurement shall be checked on the device against the validation rules of the ingress API at the commit pinned in [09](09-ttnmapper-v4-contract.md) §6 (satellites, accuracy, HDOP, position plausibility) — skipped for measurements with an experiment name, as the server skips them. A measurement that fails is stored, drawn and exported as usual but **not sent**: its upload state is *withheld* with the failed rule and value; it is counted separately from rejections, is not shown as an error and is never retried. The custom endpoint is treated the same way, so it receives exactly the measurements that ttnmapper.org would accept, unless the user has switched on its override (REQ-F-085). There is no override for ttnmapper.org: the server would reject the measurement anyway. | M | Doc 09 §6; REQ-NF-007; meaningful upload indicators |
 | REQ-F-172 | **Endpoint not found:** when an upload target answers three consecutive requests with HTTP 404, 405 or 410 — responses that say the endpoint does not exist, not that the measurement is wrong — the system shall pause that target: it sends no further requests, the affected and later items stay queued (not rejected, not expired), and the user is told once that uploads to that target are paused and the measurements are kept. A paused target is probed with its oldest waiting item when a mapping session starts and at most once every 24 h; any other response ends the pause, as does the user's *retry now*. The pause survives restarts and applies to each target on its own. | M | EVAL-33; REQ-NF-007; R-16 |
+| REQ-F-173 | **Uplink-message format:** for The Things Stack profiles the custom endpoint (REQ-F-085) shall offer, besides the `/android/v4` JSON, an uplink message in The Things Stack's structure that carries the phone's position as `decoded_payload` (`latitude`, `longitude`, and when known `altitude`, `hdop`, `sats`, `accuracy`) and only the members a mapping service needs (FDS-10.6), with user-defined request headers whose values may contain `{experiment}`. The endpoint URL and the header values are stored and shown as secrets (REQ-F-170). | S | [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3; REQ-NF-007 |
 
 ### 6.10 Notifications and alerts
 
@@ -343,6 +353,11 @@ Developer Program 99 USD per year). The editions differ only in
 advertisements and in the car experience; everything a surveyor does on the
 phone, tablet, desktop or kiosk is the same.
 
+*Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md), 2026-12-20): release 1.0 is the Free build on
+Android without advertising code (empty ad slots), billing or upgrade
+entry; the requirements of this section apply from release 1.2, which brings
+the Paid edition with Android Auto.
+
 | ID | Requirement | Prio | Rationale |
 |---|---|---|---|
 | REQ-F-150 | The mobile applications shall be published per store platform in two **editions**: *Free*, which shows advertisements, and *Paid*, which shows none. Android (Google Play) gets both editions; iOS (App Store) gets both when the iOS shell is built (REQ-P-009). | M | ADR-0007 D1 |
@@ -363,7 +378,8 @@ phone, tablet, desktop or kiosk is the same.
 
 Maintainer decisions of 2026-10-24, recorded in
 [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md); the figures are in
-[08 Costs and funding](08-costs-and-funding.md).
+[08 Costs and funding](08-costs-and-funding.md). *Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
+the requirements of this section apply from release 1.2, like §6.16.
 
 | ID | Requirement | Prio | Rationale |
 |---|---|---|---|
@@ -448,7 +464,7 @@ Maintainer decisions of 2026-10-24, recorded in
 | ID | Constraint | Source |
 |---|---|---|
 | REQ-C-001 | Licence GPL-3.0-only for the whole repository; all runtime dependencies GPL-3.0-compatible, except store and platform vendor libraries covered by the additional permission in license.md (never advertising, analytics or tracking libraries); SPDX headers in sources. | [ADR-0001](adr/ADR-0001-license.md), EVAL-31 |
-| REQ-C-002 | The upload contract of ttnmapper.org (`/android/v4`), written down in [09 Interface contract](09-ttnmapper-v4-contract.md), is external and fixed; changes are coordinated with the TTN Mapper maintainer; the new User-Agent and expected volumes are announced before public release (OP-1). | EVAL-24 |
+| REQ-C-002 | The upload contract of ttnmapper.org (`/android/v4`), written down in [09 Interface contract](09-ttnmapper-v4-contract.md), is external and fixed; changes are coordinated with the TTN Mapper maintainer; the new User-Agent and expected volumes are announced before a release offers the ttnmapper.org target (OP-1); no release waits for it ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)). | EVAL-24 |
 | REQ-C-003 | Core functionality must not depend on Google Play Services; an F-Droid-compatible Android build must be possible; Play-Services libraries are limited to the `play` variants and their absence must not affect any function. | REQ-P-008, ADR-0007 |
 | REQ-C-004 | Technology stack: Kotlin Multiplatform with Compose Multiplatform for all shells except the car templates. | [ADR-0002](adr/ADR-0002-technology-stack.md) |
 | REQ-C-005 | The car experience is built with the Android for Cars App Library for Android Auto; an Android Automotive OS build is a packaging variant, not a separate design; the car experience is part of the Paid edition only (REQ-F-160). | [ADR-0004](adr/ADR-0004-car-platform.md) |
@@ -459,26 +475,27 @@ Maintainer decisions of 2026-10-24, recorded in
 | REQ-C-010 | Monetised store publication requires a Google Play payments profile, the Apple Paid Applications agreement and the EU Digital Services Act trader declaration on both stores (the stores display the publisher's contact details); the Paid edition costs €6 once, the yearly supporter €5 per year, tips €2 / €5 / €10 (nearest store price points; other currencies as converted by the stores). | ADR-0007 D8, ADR-0008 D5 |
 | REQ-C-011 | Payment rules: in store builds every purchase (Paid edition, supporter subscription, tips) goes through the store's billing, and no link to outside payment appears inside the app; external payment links (GitHub Sponsors) appear only in the `foss`, desktop and Raspberry Pi builds and on the project website. | Google Play payments policy, App Store guidelines; ADR-0008 D4 |
 | REQ-C-012 | **Unique installation id** — the mandatory condition of the TTN Mapper author's permission (§1.3). Every installed copy of Things Mapper (each edition on each device, each desktop or Raspberry Pi installation) shall create one random identifier on its first start and send it as `userid` with every measurement it uploads to ttnmapper.org. The identifier shall never be shared between installations: it is not copied by backups or device-to-device transfer, profile export or QR codes, provisioning files, the Free → Paid import or a cloned Raspberry Pi image, and it cannot be reset (REQ-F-087). Measurements keep the id of the installation that recorded them. Format and rules: FDS §3.8. | Permission of JP Meijers, 22–23 September 2026 |
+| REQ-C-013 | Things Mapper shall ship no preset, default or example that points uploads to a service of a third party unless its operator has agreed (OP-14); ttnmapper.org is covered by OP-1. The user may configure any endpoint. | [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3 |
 
 ## 9. Success targets (TGT)
 
 | ID | Target | Measured how |
 |---|---|---|
 | TGT-01 | Feature parity: every "Keep" item of the evaluation's disposition table works on Android and Linux desktop at the end of phase 2. | Test plan, parity checklist |
-| TGT-02 | Field validity: in a one-hour drive test, ≥ 99 % of the uplinks received by the app are stored, ≥ 99 % of the geo-tagged ones that pass the upload check (REQ-F-089) are uploaded within 5 min of connectivity, and they appear on ttnmapper.org within 24 h. | Field test protocol (TC-F) |
+| TGT-02 | Field validity: in a one-hour drive test, ≥ 99 % of the uplinks received by the app are stored, ≥ 99 % of the geo-tagged ones that pass the upload check (REQ-F-089) are uploaded within 5 min of connectivity, and they appear on ttnmapper.org within 24 h (while ttnmapper.org accepts uploads, ADR-0012). | Field test protocol (TC-F) |
 | TGT-03 | Side-by-side equivalence: on the same phone and node, Things Mapper and TTN Mapper v3 store the same measurements (± duplicates); for every measurement Things Mapper uploads, its JSON differs from v3's only in `useragent` and `userid` (each installation has its own id, REQ-C-012). Measurements that fail the upload check are withheld by Things Mapper by design (REQ-F-089, REQ-NF-007) while v3 sends them; they do not count against this target. | Comparison test |
 | TGT-04 | Raspberry Pi 4 + 7" display: cold start ≤ 8 s, ≥ 15 fps with 20 000 points, full session over 4 h without restart. | Bench test |
 | TGT-05 | Android Auto in the Paid edition passes the car app quality checklist on the Desktop Head Unit and on at least one real head unit. | Checklist, DHU test |
 | TGT-06 | Quality gate: core coverage ≥ 80 %, static analysis clean, zero open High-severity defects at each release. | CI, issue tracker |
 | TGT-07 | Battery: ≤ 8 % per hour (REQ-NF-005). | Field test |
 | TGT-08 | Extensibility: a further adapter (the generic MQTT/JSON one) is implemented by following the adapter guide without touching pipeline, storage, map or upload code. | Review |
-| TGT-09 | Cost coverage: within 12 months after 1.0, income (Paid sales, supporter purchases and sponsor fees, after store fees) covers the recurring costs of doc 08 §3 for each platform the app is published on. | Funding data (doc 08 §6) |
+| TGT-09 | Cost coverage: within 12 months after release 1.2, the first with income (ADR-0012), income (Paid sales, supporter purchases and sponsor fees, after store fees) covers the recurring costs of doc 08 §3 for each platform the app is published on. | Funding data (doc 08 §6) |
 
 ## 10. Assumptions and open points
 
 | ID | Item | Owner | Needed by |
 |---|---|---|---|
-| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. *New 2026-12-20:* on the day of the GUI walkthrough the endpoint answered `404` to every request, uploads of the original app included (EVAL-33); ask whether and where `/android/v4` is served since the ingress API moved to `ttnmapper-services`. *Risk 2026-12-20:* the service itself may close. Its maintainer asked on The Things Network forum whether to shut ttnmapper.org down ([thread](https://www.thethingsnetwork.org/forum/t/ttn-mapper-time-to-shut-down/72749), opened 2025-12-04): he looks for a skilled successor and a way to fund the service, declines offers of free hosting alone, and would not release the collected data; his last post there is from 2026-01-16. On 2026-12-20 the coverage heatmap did not show and the endpoint answered `404`. The community alternatives in a second [thread](https://www.thethingsnetwork.org/forum/t/ttn-mapper-alternatives/73697) — LoRa NextGEN Mapper (`ttnmapper.live`, since 2026-05) and a copy of the TTN Mapper code at `ttn-mapper.org` (test phase, 2025-12) — take uplinks from the network server. *Verified 2026-12-20* from their documentation and read-only requests: both accept only a webhook from The Things Stack — `ttnmapper.live` per application after registering (or an MQTT connection with an API key the user hands over), `ttn-mapper.org` with the settings of TTN Mapper's webhook and only the base URL changed — and both need the device to report its position in the uplink; neither documents or routes `/android/v4` or any other upload for phone positions. TTN Mapper's own webhook (`integrations.ttnmapper.org/tts/v3`) failed on 2026-12-20 too. Recorded as risk R-16 (07) and TDS-R-15. | Maintainer | before first public beta |
+| OP-1 | Agreement with the TTN Mapper maintainer on Things Mapper's use of `/android/v4`, its User-Agent string and acceptable request rates. *Partly settled 2026-12-19:* permission to rebuild and reuse was given in person on 22–23 September 2026, with the unique installation id as the only mandatory condition (REQ-C-012). Still to do: file a written confirmation of the permission and its condition; announce the User-Agent and the expected volumes. *New 2026-12-20:* on the day of the GUI walkthrough the endpoint answered `404` to every request, uploads of the original app included (EVAL-33); ask whether and where `/android/v4` is served since the ingress API moved to `ttnmapper-services`. *Risk 2026-12-20:* the service itself may close. Its maintainer asked on The Things Network forum whether to shut ttnmapper.org down ([thread](https://www.thethingsnetwork.org/forum/t/ttn-mapper-time-to-shut-down/72749), opened 2025-12-04): is looking for a skilled successor and a way to fund the service, declines offers of free hosting alone, and would not release the collected data; the last post from the TTN Mapper maintainer there is from 2026-01-16. On 2026-12-20 the coverage heatmap did not show and the endpoint answered `404`. The community alternatives in a second [thread](https://www.thethingsnetwork.org/forum/t/ttn-mapper-alternatives/73697) — LoRa NextGEN Mapper (`ttnmapper.live`, since 2026-05) and a copy of the TTN Mapper code at `ttn-mapper.org` (test phase, 2025-12) — take uplinks from the network server. *Verified 2026-12-20* from their documentation and read-only requests: both accept only a webhook from The Things Stack — `ttnmapper.live` per application after registering (or an MQTT connection with an API key the user hands over), `ttn-mapper.org` with the settings of TTN Mapper's webhook and only the base URL changed — and both need the device to report its position in the uplink; neither documents or routes `/android/v4` or any other upload for phone positions. TTN Mapper's own webhook (`integrations.ttnmapper.org/tts/v3`) failed on 2026-12-20 too. Recorded as risk R-16 (07) and TDS-R-15. *Off the critical path since 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): the coordination continues, but no release waits for it. | Maintainer | before a release offers the ttnmapper.org target |
 | OP-2 | Network-id convention for ChirpStack v4 measurements as expected by ttnmapper.org (`chirp/v4` integration); fallback: omit `network_id` for ChirpStack. *Update 2026-12-19:* the ingress API's `chirp/v4` integration stores `NS_CHIRP://{network name}`, with the name chosen by the network operator; proposal: the same form, with a per-profile network name defaulting to the MQTT host (doc 09 §10) — to be confirmed by the TTN Mapper maintainer. | Maintainer (check ingress-api source) | FDS review |
 | OP-3 | Google Play acceptance of the POI category for an app whose "points of interest" are gateways; fallback IoT category (REQ-F-121). | Maintainer | phase 3 |
 | OP-4 | Reference GNSS hardware for the Pi (u-blox USB receiver via gpsd assumed). | Maintainer | phase 3 |
@@ -486,13 +503,14 @@ Maintainer decisions of 2026-10-24, recorded in
 | OP-6 | Whether Compose for Desktop performance on Pi 4 with software rendering meets REQ-NF-003; otherwise Pi 5 becomes the minimum (spike in WP-2.4). | Developer | phase 2 |
 | OP-7 | *Decided 2026-10-24:* sponsor catalogue without SDK is the only ad source (ADR-0007 D4). | Maintainer | done |
 | OP-8 | *Decided 2026-10-24:* route L-A — clean implementation of `app/` (REQ-C-009) plus the GPLv3 §7 additional permission now in license.md (ADR-0007 D5). | Maintainer | done |
-| OP-9 | Whether the Free FOSS variant (sponsor ads) is published on F-Droid and GitHub Releases. | Maintainer | M3.3 |
+| OP-9 | Whether the Free FOSS variant (no ads until release 1.2, then sponsor ads) is published on F-Droid and GitHub Releases. | Maintainer | M2.4 (release 1.0, ADR-0012) |
 | OP-10 | Edition names and icon badge; contact details for the EU DSA trader declaration; GitHub Sponsors profile. (Prices decided 2026-10-24: Paid €6 once, supporter €5 per year, tips €2 / €5 / €10.) | Maintainer | WP-3.7 |
 | OP-11 | Go/no-go for the Apple investment (Mac, iPhone, Apple Developer Program; doc 08 I-11…I-13). Recommended when the Android editions have covered their recurring costs for 12 months (TGT-09) and iOS demand is visible. | Maintainer | before phase 4 |
 | OP-12 | Whether the TTN Mapper author's permission also covers the additional permission in license.md (store and platform vendor libraries, app-store distribution) for reused upstream code — licence route L-B (ADR-0007 D5). If yes, REQ-C-009 can be relaxed; until then it stays in force. | Maintainer | before upstream code is copied into `app/` |
 | OP-13 | **Linking without a typed key** (maintainer, 2026-12-20: "such a long password is terrible to submit by hand"). Evaluate (a) The Things Stack's account server — OAuth 2.0 in the system browser with PKCE, which REQ-F-009 does not exclude — to obtain the access for a profile without typing an API key: client registration on The Things Network, the rights granted, token lifetime and refresh, storage under REQ-NF-021; and (b) a simple import of the link settings *including* the secret, for example a QR code or file that carries the key by the user's explicit choice, which REQ-F-006 excludes today. Outcome: an ADR, and REQ-F-006/009 changed if adopted. *Evaluated 2026-12-20:* [ADR-0011](adr/ADR-0011-linking-without-typed-key.md) (*Proposed*) recommends paste helpers for every server and a profile transfer with the key by explicit choice. *Sign in with The Things Network*, creating an API key with only `RIGHT_APPLICATION_TRAFFIC_READ`, is deferred and outside the critical path: it needs an OAuth client approved by The Things Industries, and no aid from them is expected (maintainer, 2026-12-20). Its questions stay open in the ADR for completeness; nothing waits for them. | Maintainer, developer | before WP-2.12 |
+| OP-14 | Agreement with the operators of community mapping services (LoRa NextGEN Mapper at `ttnmapper.live`, the copy at `ttn-mapper.org`, or a successor of ttnmapper.org) before Things Mapper offers a preset for their service in the uplink-message format (REQ-F-173, REQ-C-013). Nothing waits for it. | Maintainer | never blocks a release |
 | A-1 | Users provide their own mapping device and network-server credentials. | — | — |
-| A-2 | ttnmapper.org continues to serve coverage tiles per network id. | — | — |
+| A-2 | ttnmapper.org continues to serve coverage tiles per network id. *Uncertain since 2026-12-20* (R-16): without them the coverage overlay (REQ-F-062) is not available. | — | — |
 
 ## Appendix A — Traceability: evaluation findings → requirements
 

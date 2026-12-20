@@ -2,7 +2,8 @@
 
 Status: **Accepted** — maintainer decisions of 2026-10-24: editions with
 Paid-only Android Auto; ad source = sponsor catalogue (OP-7); licence route =
-L-A (OP-8) · Date: 2026-10-24
+L-A (OP-8) · Date: 2026-10-24; timing amended by
+[ADR-0012](ADR-0012-standalone-survey-tool.md) (2026-12-20)
 
 ## Context
 
@@ -249,6 +250,13 @@ supporting the project, convenience and store updates. This is accepted.
   L-A); REQ-F-155 (ad consent) and TC-ED-07 are withdrawn; the additional
   permission is in force in `license.md`; the clean-implementation rule
   applies from WP-2.1.
+
+## Amendment (2026-12-20)
+
+[ADR-0012](ADR-0012-standalone-survey-tool.md) changes the timing, not the
+decisions: release 1.0 is the Free build on Android without advertising
+code, and the editions with the sponsor catalogue come with release 1.2,
+together with Android Auto.
 
 ## Links
 

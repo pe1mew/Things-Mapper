@@ -8,8 +8,8 @@ source of truth. This file only says where to look and why it matters.
 
 At The Things Conference (22–23 September 2026), JP Meijers, the author of
 TTN Mapper, gave the maintainer permission to rebuild TTN Mapper and reuse
-its code. His one condition: every installed copy of Things Mapper sends a
-unique id, so he can filter each installation's data on ttnmapper.org.
+its code. The one condition: every installed copy of Things Mapper sends a
+unique id, so that each installation's data can be filtered on ttnmapper.org.
 Recorded in `license.md` § Permission from the original author, REQ-C-012
 and FDS §3.8.
 
@@ -61,7 +61,7 @@ ingress-api `4e93ff6`) and the original app at commit `be325ba`.
 - **The service may close (recorded 2026-12-20).** JP Meijers asked on The
   Things Network forum whether to shut ttnmapper.org down
   (<https://www.thethingsnetwork.org/forum/t/ttn-mapper-time-to-shut-down/72749>,
-  opened 2025-12-04; his last post there 2026-01-16). Community
+  opened 2025-12-04; the last post from JP Meijers there 2026-01-16). Community
   alternatives are collected in
   <https://www.thethingsnetwork.org/forum/t/ttn-mapper-alternatives/73697>;
   verified on 2026-12-20, neither accepts phone uploads: `ttnmapper.live`

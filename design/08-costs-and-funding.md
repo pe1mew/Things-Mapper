@@ -5,6 +5,7 @@ Status: **Draft**
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-10-24 | R. Welling (with Claude) | First version: investments, recurring costs, income per sale, break-even, funding data |
+| 0.2 | 2026-12-20 | R. Welling (with Claude) | Timing note in §5 (ADR-0012): no income before release 1.2 |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -111,6 +112,11 @@ imbalance the awareness measures of ADR-0008 address.
 
 Each yearly supporter replaces roughly 0.8 Paid sales per year; sponsor
 fees go in full towards the costs.
+
+*Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): release
+1.0 is the Free build without ads or support products, so income starts
+with release 1.2 at the earliest. Until then the maintainer carries the
+costs of §2 and §3; TGT-09 counts from release 1.2.
 
 ### Recommendation for the Apple investment (OP-11)
 

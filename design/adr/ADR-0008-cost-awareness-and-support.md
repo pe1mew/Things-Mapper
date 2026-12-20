@@ -1,6 +1,7 @@
 # ADR-0008 — Cost awareness and voluntary support
 
-Status: **Accepted** (maintainer decisions, 2026-10-24) · Date: 2026-10-24
+Status: **Accepted** (maintainer decisions, 2026-10-24) · Date: 2026-10-24;
+timing amended by [ADR-0012](ADR-0012-standalone-survey-tool.md) (2026-12-20)
 
 ## Context
 
@@ -91,6 +92,12 @@ blocks for longer than one tap.
 - The funding data must be kept current (at least quarterly) — otherwise the
   cost page shows its `updated` date as stale.
 - A GitHub Sponsors profile and `.github/FUNDING.yml` are set up in WP-3.7.
+
+## Amendment (2026-12-20)
+
+[ADR-0012](ADR-0012-standalone-survey-tool.md) changes the timing, not the
+decisions: release 1.0 has no start screen, cost page, yearly card, support
+products or funding data; they come with release 1.2.
 
 ## Links
 

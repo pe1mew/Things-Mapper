@@ -21,6 +21,7 @@ Status: **Draft**
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): TC-PR-11…13 secret fields, TC-SE-08 start after the permission flow, TC-SE-09 notification posts, TC-ST-11 export file names, TC-MA-12…14 gateway markers and first zoom; traceability |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | TC-UP-15 builds the ingress API as doc 09 §11 prescribes: the archived, MIT-licensed ingress-api `4e93ff6` while it handles Things Mapper's payloads like the pinned `ttnmapper-services` commit |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | TC-UP-17: an upload target whose endpoint is not found pauses and resumes (REQ-F-172) |
+| 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: fixture GOLD-UPLINK, TC-UP-18 uplink-message format, TC-UP-19 no third-party presets; §11 exit criteria for release 1.0 (M2.4), 1.1 (M3.1) and 1.2 (M3.2), M3.3 withdrawn |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -72,7 +73,7 @@ are reviewed, not tested; review checklists are in §9.
 | Unit (U) | Rules, adapters, payload builder, exporters, state machines, renderer geometry, view-model reducers | Library tests on JVM, Android host and iOS simulator in CI on every PR (shell code: JVM) | 100 % pass, coverage of `core` ≥ 80 % lines (REQ-NF-041) |
 | Integration (I) | Pipeline + SQLDelight + fake link + replay positions; MQTT link against a Mosquitto container; upload worker against a stub ingress server; migrations | CI on every PR (containers) | 100 % pass |
 | System (S) | Built apps on emulator/desktop: onboarding, profiles, session, map, export, diagnostics; Compose UI tests; screenshot tests | CI nightly + before each milestone | No open High defects |
-| Field (F) | Real node, real network server(s), real movement, side-by-side with TTN Mapper v3, Pi in a car, Android Auto head unit | Before beta and before 1.0 | Protocol §7 passed |
+| Field (F) | Real node, real network server(s), real movement, side-by-side with TTN Mapper v3, Pi in a car, Android Auto head unit | Before beta and before each release (1.0, 1.1, 1.2; ADR-0012) | Protocol §7 passed |
 | Acceptance (A) | Success targets TGT-01…08 | Milestone reviews | Targets met or consciously deferred |
 
 ### 2.2 Entry and exit criteria (per milestone)
@@ -128,6 +129,7 @@ contract behaviour.
 | FIX-CS3 | 2 ChirpStack v3 events (legacy detection) | upstream fixture |
 | FIX-BAD | Malformed JSON, empty payload, 100 kB payload, wrong topic, binary protobuf payload | synthetic |
 | GOLD-INGRESS | Expected `/android/v4` JSON for each FIX-TTS/FIX-CS4 message with a fixed position (golden files) | derived; reviewed against TTN Mapper v3 output for the upstream fixtures |
+| GOLD-UPLINK | Expected uplink-message JSON (FDS-10.6) for each FIX-TTS message with a fixed position | derived from FDS-10.6 |
 | TRACK-URBAN | 1 h GPX, 30 km/h average, tunnels (fix gaps) | recorded drive |
 | TRACK-HIGHWAY | 20 min GPX at 100–130 km/h | recorded drive |
 | TRACK-WALK | 30 min GPX walking | recorded |
@@ -285,6 +287,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build the ingress API in a container as doc 09 §11 prescribes — today the archived, MIT-licensed ingress-api at `4e93ff6`, which handles these payloads like the pinned `ttnmapper-services` commit — with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6, and `IngressCheck` (FDS-10.5) withholds exactly these payloads with the same rule while passing every accepted one; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
 | TC-UP-16 | Upload check | U + I | REQ-F-089, NF-007, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled; then the override on, and off again while the custom stub is down | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged; then switch on the custom endpoint's override: the warning is shown and *Cancel* leaves it off; after *Send anyway* new failing measurements reach the custom stub and keep their check result after the send, but still get `WITHHELD` for ttnmapper.org, and items withheld before the change stay withheld; switching it off needs no dialog and turns the custom items of failing measurements still pending or retrying into `WITHHELD`, which the stub never receives once it is up |
 | TC-UP-17 | Endpoint not found pauses the target | U + I | REQ-F-172, NF-007 | stub ingress and stub custom endpoint with a test clock; measurements queued for both; the ingress stub answers `404` (repeat with `405` and `410`), later `200` with `success:true`; also a single `404` between successes | after the third consecutive not-found response no further request to that target until a probe; the custom endpoint keeps sending; affected items *pending* or *retry*, none *rejected* or *expired*; one notice per pause; indicator `paused`; still paused after a restart; probes only at session start and at most once per 24 h of test clock; a transport failure during a probe keeps the pause; a `200` ends it and all items are sent in order; *retry now* ends it; a single `404` does not pause |
+| TC-UP-18 | Uplink-message format | U + I | REQ-F-173, NF-007 | stored FIX-TTS measurements with fixes (with and without altitude, HDOP, satellites, accuracy) → `UplinkMessagePayloadBuilder`; custom endpoint stub with the format *The Things Stack uplink with phone position* and two headers, one with `{experiment}`; sessions with and without experiment name; a ChirpStack profile session; a measurement without position | golden JSON per FDS-10.6 (GOLD-UPLINK): only the listed members, 64-bit integers as strings, unknown members omitted, position in `decoded_payload`; no raw payload, device decoded fields, version or correlation ids or installation id; headers sent as configured, `{experiment}` replaced (empty without experiment); ChirpStack and position-less measurements not queued; upload-check verdict equals the `/android/v4` verdict of the same measurement |
+| TC-UP-19 | No presets for third-party services | U (CI) | REQ-C-013 | scan default settings, provisioning-file examples, string resources and user documentation for upload URLs | only ttnmapper.org and reserved example domains (`example.org`, `example.com`) appear; the custom endpoint has no default URL |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -512,6 +516,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-168, 169 | TC-MA-12, 13 |
 | REQ-F-170, 171 | TC-PR-11…13 |
 | REQ-F-172 | TC-UP-17 |
+| REQ-F-173 | TC-UP-18 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05 |
 | REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-KI-04, TC-KI-08 |
@@ -522,6 +527,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-ED-02, TC-ED-12 |
 | REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |
 | REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
+| REQ-C-013 | TC-UP-19 |
 | TGT-01…09 | parity checklist (M2.4 review), TC-F-01…05, TC-P-*, CI gates, adapter-guide review, store revenue reports (TGT-09) |
 
 ## 9. Review checklists (design and code)
@@ -551,18 +557,18 @@ and coverage.
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN, TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-01/02/13 |
-| M2.4 Parity | TC-F-01, TC-F-02, TC-F-05, TC-ST-09, TC-SO-03, TC-ED-15, TC-SU-01…04, 06…08, TGT-01/03 review |
-| M3.1 Kiosk | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi |
-| M3.2 Android Auto (Paid) | TC-CA-*, TC-F-04, TC-ED-13 |
-| M3.3 Release 1.0 | TC-CX-*, TC-F-06, TC-ED-*, TC-SU-*, full regression on both editions, TGT-06 |
+| M2.3 Android MVP | TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
+| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
+| M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
+| M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |
+| M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |
 
 ## 12. Risks to testing
 
 | Risk | Mitigation |
 |---|---|
 | ttnmapper.org processing delay makes TC-UP-11 slow | Evaluate after 24 h; use `success:true` as the immediate criterion |
-| No real Android Auto head unit available | DHU covers most; borrow a unit for TC-F-04 before 1.0 |
+| No real Android Auto head unit available | DHU covers most; borrow a unit for TC-F-04 before release 1.2 |
 | Flaky broker/container tests | Testcontainers with health checks; retries only at the container level |
 | Battery test variance | Same device, same route, three runs, median |
 | Fixture privacy (device ids, positions) | Fixtures anonymised (ids replaced, positions shifted) before commit |

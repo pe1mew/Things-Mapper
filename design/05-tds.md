@@ -24,6 +24,7 @@ Status: **Draft**
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | TDS-4.5 upload check and TDS-R-5 refer to the server commit pinned in doc 09 §11, now `ttnmapper-services` `27fd73d` |
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | New TDS-R-15: ttnmapper.org closes or its endpoint disappears (R-16) |
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | `UploadWorker` pauses a target whose endpoint is not found (FDS-10.2, REQ-F-172); TDS-R-15 mitigation follows |
+| 0.21 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: `UplinkMessagePayloadBuilder` and `CustomEndpointConfig` (FDS-10.6, REQ-F-173, REQ-C-013); TDS-9.5 and TDS-9.6 built for release 1.2 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -274,6 +275,7 @@ link, replay position source).
 | `FixSelector` | Implements FDS-4.2/4.3 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) | FDS-4 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, apply FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410 and probe it (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
+| `UplinkMessagePayloadBuilder` | Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
@@ -667,6 +669,11 @@ publish and track from a bundled recording.
 ### 9.5 Editions and advertising (TDS-9.5)
 
 Realises FDS-17 and [ADR-0007](adr/ADR-0007-editions-and-monetisation.md).
+*Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): built for
+release 1.2 (WP-2.16, M3.2). Releases 1.0 and 1.1 distribute only the
+`free` variants, bound to `NoAdProvider` and without `SponsorAdProvider`,
+start screen, upgrade entry and `support` module (TDS-9.6), so they contain
+no advertising or billing code; the `paid` variants are built in CI only.
 
 #### Build variants (Android)
 
@@ -767,7 +774,8 @@ on Apple two App Store records with the Paid Applications agreement
 
 Realises FDS-17.5 (start screen) and FDS-18; decision record
 [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md); figures in
-[08 Costs and funding](08-costs-and-funding.md).
+[08 Costs and funding](08-costs-and-funding.md). *Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
+built for release 1.2 (WP-2.17, M3.2).
 
 Module `support` (TDS-3.11), common Kotlin:
 
@@ -894,7 +902,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Static analysis | `ktlint` (Gradle plugin), `detekt` with the project rule set, Android Lint (`warningsAsErrors` for `HardcodedText`, `MissingPermission`, `UnusedResources`), a custom detekt rule forbidding `println`/`Log` outside the logging sink |
 | Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests with a Mosquitto container (Testcontainers) driven by the replay tool, screenshot tests for the wireframe screens |
 | CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a `macos-latest` job that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 30, 34), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02) |
-| Release | Tag → `release.yml` builds signed APK/AAB (`freePlay` and `paidPlay` AABs for the two Play listings, `freeFoss` APK for GitHub/F-Droid per OP-9) with signing material from repository secrets, `.deb` x86_64 and arm64, `SHA256SUMS`, licence report (`licensee`), CycloneDX SBOM; changelog section becomes the release notes, which must contain a *Why this update* line (store changelog files in fastlane format per `versionCode`, also read by F-Droid; CI fails without it) |
+| Release | Tag → `release.yml` builds signed APK/AAB (the `freePlay` AAB and, from release 1.2 (ADR-0012), the `paidPlay` AAB for the Play listings, `freeFoss` APK for GitHub/F-Droid per OP-9) with signing material from repository secrets, `.deb` x86_64 and arm64, `SHA256SUMS`, licence report (`licensee`), CycloneDX SBOM; changelog section becomes the release notes, which must contain a *Why this update* line (store changelog files in fastlane format per `versionCode`, also read by F-Droid; CI fails without it) |
 | Distribution | GitHub Releases (desktop/Pi `.deb`; Android `freeFoss` per OP-9), Google Play Free and Paid listings (internal → closed → production tracks), F-Droid (reproducible `freeFoss` build, later, OP-9), App Store Free and Paid (phase 4), `.deb` repository (later) |
 
 ## 12. Dependencies (planned)
@@ -977,7 +985,7 @@ exact versions.
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
-| REQ-F-080…089, 172 | TDS-4.3 `UploadWorker`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
+| REQ-F-080…089, 172, 173 | TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds/notification |
 | REQ-F-100…103 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |
@@ -995,3 +1003,4 @@ exact versions.
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |
 | REQ-C-012 | TDS-5.5, TDS-5.1 (`session.installation_id`), TDS-9.5 edition transfer, TDS-10.4 |
+| REQ-C-013 | TDS-4.3 `CustomEndpointConfig` (no service presets) |

@@ -110,6 +110,29 @@ software. Design documents carry their own revision table in their header.
   - rejected: the OAuth token as MQTT password, and embedded web views.
 
   OP-13 points to it; requirements follow when the ADR is accepted.
+- ADR-0012 *Accepted* (2026-12-20), maintainer decisions: Things Mapper is
+  a standalone survey tool with a smaller first release.
+  - Uploading is optional; ttnmapper.org is one target beside the custom
+    endpoint, and no release waits for OP-1 or any operator. REQ-F-062 and
+    REQ-F-080 become *should*.
+  - Release 1.0 is the Free build on Android without money features (no
+    advertising code, billing, support products or cost screens), at M2.4
+    (new WP-2.18). Release 1.1 (M3.1) brings the kiosk and the supported
+    desktop and Pi builds; release 1.2 (M3.2) brings Android Auto, the Paid
+    edition and the features of ADR-0007 and ADR-0008. M3.3 is withdrawn.
+  - New REQ-F-173 and FDS-10.6: the custom endpoint may send The Things
+    Stack's uplink message with the phone's position as decoded payload and
+    user-defined headers; URL and header values are secrets. New REQ-C-013:
+    no preset for a third-party service without its operator's agreement
+    (OP-14). TC-UP-18, TC-UP-19.
+  - An upload gate before WP-2.8 decides which targets are built.
+
+  Followed in 02, 03, 04 (SCR-09; §5a and §5b from 1.2), 05
+  (`UplinkMessagePayloadBuilder`, `CustomEndpointConfig`; TDS-9.5 and 9.6
+  from 1.2), 06 (§11 exit criteria), 07 (milestones, work packages,
+  sequencing, release strategy, budget), 08 (§5: no income before 1.2),
+  ADR-0004, ADR-0007 and ADR-0008
+  (timing amended), the ADR index and `AGENTS.md`.
 
 **Changed**
 - Endpoint not found (2026-12-20): new REQ-F-172. An upload target that

@@ -52,7 +52,8 @@ Automotive OS is a later packaging variant of the same car module.
 - The map renderer must draw to an Android `Surface` (ADR-0003).
 - The car UI never asks for text input; profiles come from the phone.
 - Testing on the Desktop Head Unit in CI-adjacent manual runs and on a real
-  head unit before 1.0 (TC-CA, TC-F-04).
+  head unit before the release that brings the car (1.2 since ADR-0012;
+  TC-CA, TC-F-04).
 - Play requires an explicit Android Auto review; plan for review time and
   the fallback decision (WP-3.3).
 

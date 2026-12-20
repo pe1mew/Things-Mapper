@@ -18,6 +18,7 @@ Status: **Draft**
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): FDS-1.1 secret fields (REQ-F-170/171), FDS-1.2 check of the API key's form; FDS-2.1 the start continues after the permission flow; FDS-2.3 notification posted only on change; FDS-7.1 file names without colons; FDS-8.1 compact gateway markers below the points (REQ-F-168/169); FDS-8.4 first fix zooms in |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | §3.4: the upload contract is pinned to `ttnmapper-services` `27fd73d` (doc 09 rev 0.4) |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | FDS-10.2: an upload target whose endpoint is not found (three consecutive 404/405/410) is paused and probed instead of rejecting each item (REQ-F-172); Upload indicator `paused`, §5.3 transitions and §6 error row follow |
+| 0.15 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: FDS-10.4 custom endpoint gains payload format, headers with `{experiment}`, URL and header values as secrets, no presets; new FDS-10.6 uplink-message format; FDS-17 and FDS-18 from release 1.2 |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -906,8 +907,24 @@ header (bearer token or basic credentials from secure storage); plain HTTP
 only with acknowledgement. Its items pass the same upload check as
 ttnmapper.org items (FDS-10.5), unless the user has switched on *Send
 measurements that fail the upload check* for this endpoint (FDS-10.5,
-override). Its results are shown separately. *Realises* REQ-F-085,
-REQ-F-089, REQ-NF-007.
+override). Its results are shown separately.
+
+Settings of the endpoint ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3):
+
+- **Payload format:** *TTN Mapper* (`/android/v4` JSON, default) or *The
+  Things Stack uplink with phone position* (FDS-10.6). With the second
+  format only measurements of The Things Stack profiles are queued for the
+  endpoint; others are not.
+- **Headers:** any number of name/value pairs sent with every request. A
+  value may contain `{experiment}`, replaced by the session's experiment
+  name (empty when there is none) — the way TTN Mapper's webhook passes it.
+- **Secrets:** the URL (some services put a token in its path) and the
+  header values are kept in secure storage and shown as secret fields
+  (REQ-F-170).
+- **No presets:** the settings offer no list of services and no default
+  URL (REQ-C-013).
+
+*Realises* REQ-F-085, REQ-F-089, REQ-F-173, REQ-NF-007.
 
 #### FDS-10.5 Upload check
 Before an item for ttnmapper.org or the custom endpoint is queued (FDS-10.1),
@@ -969,6 +986,33 @@ When the pinned server version changes, the rules here change with it
 (doc 09 §9 obligation 8); TC-UP-15 proves that the device withholds exactly
 the payloads the pinned server rejects. *Realises* REQ-F-089, REQ-NF-007,
 REQ-NF-010.
+
+#### FDS-10.6 Uplink-message format
+For the custom endpoint with the format *The Things Stack uplink with phone
+position* (FDS-10.4). The body is built from the stored measurement at send
+time, like the `/android/v4` payload (FDS-10.3), in the structure of The
+Things Stack's uplink message, so that a service which takes uplinks from
+The Things Stack's webhooks can read it. Types follow The Things Stack's
+JSON (64-bit integers as strings, for example `frequency`); members whose
+value is unknown are omitted.
+
+| Member | Source |
+|---|---|
+| `end_device_ids.device_id`, `.dev_eui`, `.application_ids.application_id` | measurement and profile |
+| `received_at`, `uplink_message.received_at` | the network's receive time (FDS §3.2), RFC 3339 |
+| `uplink_message.f_port`, `.f_cnt` | measurement |
+| `uplink_message.settings.frequency`, `.settings.data_rate` (`lora`: `bandwidth`, `spreading_factor`, `coding_rate`; `fsk`: `bit_rate`) | measurement |
+| `uplink_message.rx_metadata[]`: `gateway_ids.gateway_id`, `gateway_ids.eui`, `time`, `timestamp`, `rssi` and `channel_rssi` (both the stored RSSI), `signal_rssi`, `snr`, `channel_index`, `location` (`latitude`, `longitude`, `altitude`, `source`) | one entry per stored reception |
+| `uplink_message.network_ids` (`net_id`, `tenant_id`, `cluster_id`) | when known (FDS §3.3) |
+| `uplink_message.decoded_payload`: `latitude`, `longitude`, `altitude`, `hdop`, `sats`, `accuracy` | the measurement's fix (FDS-4); `accuracy` is the horizontal accuracy in metres |
+
+Nothing else is sent: no raw payload, no decoded fields of the device, no
+device version or correlation ids, no installation id (REQ-NF-007). Only
+measurements with a position are queued; the upload check uses the verdict
+of the `/android/v4` payload of the same measurement (FDS-10.5). Whether a
+service accepts these messages from Things Mapper is for the user to
+establish; Things Mapper names no service (REQ-C-013). *Realises* REQ-F-173,
+REQ-NF-007.
 
 ### FDS-11 Alerts and sounds
 Per-packet sound (and vibration on phones) when enabled; alert conditions
@@ -1091,6 +1135,9 @@ files. *Realises* REQ-F-140, REQ-F-141.
 ### FDS-17 Editions and advertising
 
 Decision record: [ADR-0007](adr/ADR-0007-editions-and-monetisation.md).
+*Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): from release 1.2. Release 1.0 is the Free
+build without advertising code — the reserved slots stay empty — and
+without the upgrade entry.
 
 #### FDS-17.1 Editions
 The edition is a build-time constant; there is no runtime unlock.
@@ -1236,7 +1283,8 @@ diagnostics. The system test suite runs against both editions (TC-ED-01).
 ### FDS-18 Cost awareness and support
 
 Decision record: [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md);
-figures: [08 Costs and funding](08-costs-and-funding.md).
+figures: [08 Costs and funding](08-costs-and-funding.md). *Timing*
+([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): from release 1.2, like FDS-17.
 
 #### FDS-18.1 Funding data
 The signed funding file of doc 08 §6 is used by every build (Free, Paid,
@@ -1421,7 +1469,7 @@ expiry.
 | FDS-7.1–7.3 | REQ-F-052…054 |
 | FDS-8.1–8.5 | REQ-F-060…069, 073, 168, 169, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, REQ-NF-030 |
-| FDS-10.1–10.5 | REQ-F-080…089, REQ-F-172, REQ-NF-007, REQ-NF-010 |
+| FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-C-013, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |

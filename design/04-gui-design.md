@@ -14,6 +14,7 @@ Status: **Draft**
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | SCR-09: override caption in plain words; switching off without a dialog; read-only with *Set by the provisioning file* when provisioned |
 | 0.9 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9) and the maintainer's verdicts: SCR-02 gateway markers (REQ-F-168/169) and no overlapping controls; SCR-08 secret field hidden by default with an eye icon (REQ-F-170/171); §9 local time; new GUI-OP-8 gateway symbol |
 | 0.10 | 2026-12-20 | R. Welling (with Claude) | Upload chip state `paused` with its detail and a one-time banner (FDS-10.2, REQ-F-172) |
+| 0.11 | 2026-12-20 | R. Welling (with Claude) | SCR-09: custom endpoint URL as a secret field, payload format and headers (FDS-10.4, FDS-10.6, ADR-0012); §5a and §5b from release 1.2 |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -270,6 +271,20 @@ upload check* is off by default. Switching it on opens a short dialog with
 the warning text of FDS-10.5 and the actions *Send anyway* and *Cancel*;
 while it is on, the switch row carries a warning icon and the caption
 "Sends measurements that ttnmapper.org would reject" (REQ-NF-007).
+
+The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
+
+- **URL** as a secret field (REQ-F-170), because some services put a token
+  in the path;
+- **Payload format** as two choices, *TTN Mapper* (default) and *The Things
+  Stack uplink with phone position*, with the caption "Only measurements of
+  The Things Stack profiles are sent in this format" (FDS-10.6);
+- **Headers** as a list of name and value rows with *Add header*; values are
+  secret fields; the caption explains that `{experiment}` in a value is
+  replaced by the session's experiment name.
+
+No list of services and no example URL of a real service is shown
+(REQ-C-013).
 Switching it off needs no dialog. When the provisioning file sets the switch
 (desktop and Pi, FDS §3.7), the row is read-only, keeps the warning icon and
 adds the caption "Set by the provisioning file".
@@ -337,6 +352,11 @@ Applies to the **Free** edition unless stated otherwise
 ([ADR-0007](adr/ADR-0007-editions-and-monetisation.md)). The Paid edition
 shows the same screens without ad slots and without the upgrade entry, and
 adds Android Auto (SCR-40/41). Desktop and kiosk builds never show ads.
+
+*Timing* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): the screens of §5a and §5b come with release
+1.2. Release 1.0 is the Free build without advertising code: the reserved
+slots stay empty, and there is no start screen, upgrade entry, cost page,
+yearly card or support screen.
 
 ![free edition wireframes](gui/free-edition-ads.svg)
 

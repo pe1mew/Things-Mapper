@@ -20,6 +20,7 @@ Status: **Draft**
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): WP-2.4 compact gateway markers (REQ-F-168/169), WP-2.10 `SecretField` (REQ-F-170/171), WP-2.12 TC-SE-08/09, WP-2.13 TC-ST-11 |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | New risk R-16: ttnmapper.org closes or stays unavailable (OP-1) |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the pause of a target whose endpoint is not found (REQ-F-172, TC-UP-17); R-16: the alternatives verified |
+| 0.17 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: release 1.0 is the Free build on Android at M2.4 (new WP-2.18); M3.1 is release 1.1 (supported desktop and Pi), M3.2 release 1.2 (Android Auto, editions, support; WP-2.16, 2.17, 3.7 moved there), M3.3 withdrawn; upload gate before WP-2.8; WP-2.8, 2.15, 3.5, 3.6, R-2, sequencing, release strategy and budget follow |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -38,8 +39,12 @@ milestone), [changelog](../changelog.md).
   (no emulator, no signing) and is needed anyway for the Pi; the map
   renderer spike happens there.
 - **Parity, then new ground.** Phase 2 ends with feature parity with TTN
-  Mapper v3 on Android and desktop (TGT-01). Phase 3 adds what the original
-  never had: the Pi kiosk and Android Auto.
+  Mapper v3 on Android and desktop (TGT-01) and with release 1.0: the Free
+  build on Android as a standalone survey tool, without money features
+  ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)). Phase 3 adds what the original never had:
+  the Pi kiosk together with the supported desktop build (release 1.1), and
+  Android Auto with the Paid edition and the money features of ADR-0007 and
+  ADR-0008 (release 1.2).
 - **Every platform from the first build.** WP-2.1 already packages a bare
   desktop window as `.deb` for x86_64 and arm64 and builds a skeleton iOS
   app in CI, so packaging problems show up in week one and phase 4 starts
@@ -63,11 +68,11 @@ no new High defects.
 | **Phase 1 — Design** (done with this repository state) | Evaluation, requirements, FDS, GUI, TDS, test plan, this plan, ADRs | design review checklist | `design/` |
 | **M2.1 Foundation** | Repository/build/CI with the early packaging check and the iOS skeleton, core domain and ports, adapters with fixtures, pipeline, SQLDelight store and outbox, upload worker against stub, replay tool | U/I suites, TC-LB, TC-PK-01/02, TC-IO-01/02, coverage gate | `core`, `data`, `net` libraries (build `lib/`); `thingsmapper-replay`; CI artefacts: bare-window `.deb` (amd64, arm64), iOS simulator build |
 | **M2.2 Desktop MVP** | Map renderer spike and go/no-go, desktop shell with map, indicators, session control, gpsd/NMEA/replay sources, profiles editor, TLS MQTT | TC-MA, TC-P-02/03 desktop, TC-PK-01 | `thingsmapper_0.1.0_amd64.deb` (pre-release) |
-| **M2.3 Android MVP** | Android shell: onboarding, profiles, foreground service, map, drive view, upload with consent, secure store, diagnostics | TC-SE, TC-PR, TC-SO, TC-DS | APKs 0.2.0 (`freeFoss`, `paidFoss`), Play internal track for both editions |
-| **M2.4 Parity release** | Sessions, exports (CSV/GeoJSON), statistics, alerts/sounds, legacy import, Dutch translation, editions and ad slot (WP-2.16), field tests, ingress coordination (OP-1) | TC-F-01/02/05, TC-ED, TGT-01/03 | 0.3.0 APK + deb; closed beta |
-| **M3.1 Raspberry Pi kiosk** | Kiosk layouts, on-screen keyboard, provisioning file, systemd, arm64 packaging, Pi field test | TC-KI, TC-PK-02, TC-F-03, TGT-04 | `thingsmapper_0.4.0_arm64.deb`, Pi guide |
-| **M3.2 Android Auto (Paid edition)** | Car App service, map template, profiles list, IoT fallback, DHU and head-unit tests, Play car review | TC-CA, TC-F-04, TGT-05 | Paid edition 0.5.0 with car support |
-| **M3.3 Release 1.0** | Hardening, accessibility, Data Safety, licence report/SBOM, documentation, store publishing of both editions (WP-3.7), Play production, F-Droid submission (OP-9) | full regression on both editions, TC-ED, TGT-06 | 1.0.0 all channels |
+| **M2.3 Android MVP** | Android shell: onboarding, profiles, foreground service, map, drive view, upload with consent, secure store, diagnostics | TC-SE, TC-PR, TC-SO, TC-DS | APK 0.2.0 (`freeFoss`), Play internal track for the Free build (the Paid edition from M3.2, ADR-0012) |
+| **M2.4 Release 1.0 — survey tool on Android** | Sessions, exports (CSV/GeoJSON), statistics, alerts/sounds, legacy import, Dutch translation, field tests and closed beta, release of the Free build without money features (WP-2.18); uploads as decided at the upload gate ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)) | TC-F-01/02/05/06, TGT-01/03, TGT-06 | 1.0.0 APK: Google Play (`freePlay`), GitHub (`freeFoss`), F-Droid if OP-9 says yes; the desktop `.deb` stays a pre-release |
+| **M3.1 Raspberry Pi kiosk — release 1.1** | Kiosk layouts, on-screen keyboard, provisioning file, systemd, arm64 packaging, Pi field test; the desktop and Pi `.deb` become supported releases (WP-3.5, 3.6) | TC-KI, TC-PK-02, TC-F-03, TGT-04 | `thingsmapper_1.1.0_amd64.deb`, `thingsmapper_1.1.0_arm64.deb`, Pi guide |
+| **M3.2 Android Auto and editions — release 1.2** | Car App service, map template, profiles list, IoT fallback, DHU and head-unit tests, Play car review; editions and sponsor ad slot (WP-2.16), cost awareness and support (WP-2.17), store publishing with payments profile and trader declaration (WP-3.7) | TC-CA, TC-F-04, TC-ED, TC-SU, TGT-05 | 1.2.0: Paid edition with Android Auto; Free edition with sponsor slot and start screen |
+| **M3.3** | *Withdrawn 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): release 1.0 moved to M2.4; hardening, store publishing and the further channels moved to M3.1 (release 1.1) and M3.2 (release 1.2) | — | — |
 | **Phase 4 (later)** | Apple investment decision (OP-11, doc 08), iOS shell with Free and Paid editions (Compose Multiplatform or SwiftUI on the core), generic MQTT/JSON adapter (TGT-08), multi-device sessions, AAOS packaging, status page | — | — |
 
 ## 3. Work packages
@@ -87,16 +92,32 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 | WP-2.5 | Storage and outbox | SQLDelight schema, drivers, repositories, transactional `storeUplink`, outbox queries, migrations framework, settings store, installation id store with machine fingerprint (TDS-5.5); TC-ST-01/02, TC-UP-04, TC-UP-14, TC-RU-08 | WP-2.2 | REQ-F-050, 056, REQ-NF-010, 013, REQ-C-012 | M | M2.1 |
 | WP-2.6 | Pipeline and session controller | Bounded actor, dedupe (optional), fix attach, gateway registry, session state machine, diagnostics events/counters; TC-SE-01, TC-IN-15/16, TC-P-05 | WP-2.2, 2.5 | REQ-F-010, 012, 043…045, 110 | M | M2.1 |
 | WP-2.7 | MQTT link | `MqttLink` on HiveMQ, TLS + custom CA, link state machine with backoff, connection test; Testcontainers Mosquitto; TC-IN-09…13, TC-PR-06 | WP-2.6 | REQ-F-004, 025, 027, REQ-NF-020 | M | M2.1 |
-| WP-2.8 | Upload workers and payload | `IngressPayloadBuilder` with golden files (incl. equality with TTN Mapper v3 outputs), workers with retry schedule, custom endpoint, connectivity monitor, stub ingress for tests, payload per the `/android/v4` contract (doc 09), on-device upload check `IngressCheck` with `WITHHELD` outbox rows and the custom-endpoint override (FDS-10.5), the pause of a target whose endpoint is not found (FDS-10.2); TC-UP-01…08, TC-UP-15…17 | WP-2.5, 2.6 | REQ-F-080…089, 172, REQ-NF-007 | M | M2.1 |
+| WP-2.8 | Upload workers and payload | Scope set by the upload gate below (ADR-0012 D4). `IngressPayloadBuilder` with golden files (incl. equality with TTN Mapper v3 outputs), workers with retry schedule, custom endpoint, connectivity monitor, stub ingress for tests, payload per the `/android/v4` contract (doc 09), on-device upload check `IngressCheck` with `WITHHELD` outbox rows and the custom-endpoint override (FDS-10.5), the pause of a target whose endpoint is not found (FDS-10.2), the uplink-message format with headers for the custom endpoint (`UplinkMessagePayloadBuilder`, FDS-10.6); TC-UP-01…08, TC-UP-15…19 | WP-2.5, 2.6 | REQ-F-080…089, 172, 173, REQ-C-013, REQ-NF-007 | M | M2.1 |
 | WP-2.9 | Replay tool | `record`, `publish`, `track`, `demo`; JSON-lines format; `ReplayLink`/`ReplayPositionSource`; TC-RT | WP-2.7 | REQ-F-140, 141 | S | M2.1 |
 | WP-2.10 | UI foundation | Compose Multiplatform module: theme tokens, typography, navigation, adaptive scaffolds, resources/i18n infrastructure, chip components, `SecretField`, view-model base; screenshot test harness | WP-2.1 | REQ-NF-030, 031, REQ-F-102, 170, 171 | M | M2.2 |
 | WP-2.11 | Desktop shell | `main()`, window, DI wiring, provisioning file (TOML, precedence of FDS §3.7), settings store with atomic writes (TDS-5.3), gpsd and NMEA sources, XDG paths, logging with rotation, `--version`, the full application through the packaging pipeline of WP-2.1 (x86_64); screens: map, drive view, profiles/editor, settings (subset), diagnostics; TC-PO-05/06, TC-MA-06…08, TC-SO-06, TC-KI-09, TC-PK-01 | WP-2.4, 2.6…2.10 | REQ-P-003, REQ-F-030, 060…067, 070, 072, REQ-C-008 | L | M2.2 |
 | WP-2.12 | Android shell | Application, `MainActivity`, `MappingService`, notification with Stop, permissions flow, `LocationManagerSource` + `GnssStatus`, secure store (Keystore), sounds, flavours `foss`/`play`, R8; screens: onboarding, map, drive, profiles/editor, settings, diagnostics; TC-SE-02…05, TC-SE-08/09, TC-PR-*, TC-SO-01/02, TC-DS-*; Play internal track | WP-2.10, 2.11 | REQ-P-001, 008, REQ-F-011, 014, 015, 090, 092, 100, 101, REQ-NF-021, 060, REQ-C-012 (installation id file excluded from backup and device-to-device transfer, TC-UP-09/12/13) | L | M2.3 |
 | WP-2.13 | Sessions, statistics, export/import | Sessions and session detail screens, statistics engine and screen, CSV/GeoJSON exporters (streamed), SAF/share on Android, legacy CSV import, retention warning; TC-ST-03…11, TC-IS-03/04 | WP-2.12 | REQ-F-051…055, 065, 071, 073 | M | M2.4 |
 | WP-2.14 | Alerts, sounds, polish | Alert engine, packet sound picker, legend, gateway sheet, earlier sessions on map, keep-screen-on, Dutch translation, accessibility pass; TC-AL, TC-SO-03, TC-CX-01/02 | WP-2.13 | REQ-F-066, 090, 091, REQ-NF-033, 034 | M | M2.4 |
-| WP-2.15 | Field validation and ingress coordination | OP-1 agreement (user agent, volumes), field tests TC-F-01/02/05/07 with protocol §7, fixes, parity checklist TGT-01/03, closed beta | WP-2.13, 2.14 | TGT-01…03, 07, REQ-C-002 | M (+ waiting) | M2.4 |
-| WP-2.16 | Editions and ad slot | Build variants `free`/`paid` × `foss`/`play`, `Edition` constant, `ads` module with `AdPolicy`, `AdSlot`, `NoAdProvider`, `SponsorAdProvider` + catalogue signing script and `gh-pages` publication, upgrade entry, `EditionTransferProvider` and Paid import, CI manifest checks (no ad code in Paid, no car service in Free, no `AD_ID` anywhere); TC-ED-01…06, 08…11, 13, 14; the transfer carries no installation id (REQ-C-012) | WP-2.12 | REQ-F-150…161 | M | M2.4 |
-| WP-2.17 | Cost awareness and support | Funding file format, ledger and signing script (`tools/funding/`), `FundingRepository`; cost page (SCR-15); Free start screen (SCR-14) with `StartScreenPolicy`; yearly thank-you card (SCR-16) with `YearlyCardPolicy`; support (SCR-17): Play Billing provider in the `play` variants, GitHub Sponsors link in `foss` and desktop; *What's new* in About; release-notes template with the *Why this update* line and its CI check; TC-ED-15, TC-SU-01…04, 06…08 | WP-2.16 | REQ-F-162…167, REQ-C-011 | M | M2.4 |
+| WP-2.15 | Field validation | Field tests TC-F-01/02/05/06/07 with protocol §7, fixes, parity checklist TGT-01/03, closed beta; release check of the ttnmapper.org endpoint (doc 09 obligation 8), which decides whether release 1.0 offers that target; the OP-1 coordination continues, but no release waits for it (ADR-0012) | WP-2.13, 2.14 | TGT-01…03, 07, REQ-C-002 | M | M2.4 |
+| WP-2.16 | Editions and ad slot (release 1.2, ADR-0012) | Build variants `free`/`paid` × `foss`/`play`, `Edition` constant, `ads` module with `AdPolicy`, `AdSlot`, `NoAdProvider`, `SponsorAdProvider` + catalogue signing script and `gh-pages` publication, upgrade entry, `EditionTransferProvider` and Paid import, CI manifest checks (no ad code in Paid, no car service in Free, no `AD_ID` anywhere); TC-ED-01…06, 08…11, 13, 14; the transfer carries no installation id (REQ-C-012) | WP-2.12, 2.18 | REQ-F-150…161 | M | M3.2 |
+| WP-2.17 | Cost awareness and support (release 1.2, ADR-0012) | Funding file format, ledger and signing script (`tools/funding/`), `FundingRepository`; cost page (SCR-15); Free start screen (SCR-14) with `StartScreenPolicy`; yearly thank-you card (SCR-16) with `YearlyCardPolicy`; support (SCR-17): Play Billing provider in the `play` variants, GitHub Sponsors link in `foss` and desktop; *What's new* in About; release-notes template with the *Why this update* line and its CI check; TC-ED-15, TC-SU-01…04, 06…08 | WP-2.16 | REQ-F-162…167, REQ-C-011 | M | M3.2 |
+| WP-2.18 | Release 1.0 on Android | The Free build as a standalone survey tool (ADR-0012 D2): full regression of `freeFoss` and `freePlay`, TC-CX on Android, Data Safety form (no ads, no tracking), privacy page, licence report and SBOM, reproducible `freeFoss` build, Android user documentation in `documentation/`, a Google Play listing that is not monetised (I-1), staged production rollout, GitHub release, F-Droid metadata if OP-9 says yes, tag 1.0.0, announcement; no advertising code, billing, support products or cost screens (TC-ED-13, and the ad-code scan of TC-ED-02 run on the Free build) | WP-2.15 | REQ-NF-023, 024, 044, 060…062, TGT-06 | M | M2.4 |
+
+### Upload gate (before WP-2.8)
+
+Decided by the maintainer before WP-2.8 starts and recorded here
+([ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D4):
+
+| Target | Built when | Outcome |
+|---|---|---|
+| ttnmapper.org (`/android/v4`) | the endpoint answers (doc 09 obligation 8; TC-UP-15 against the pinned version) | *open* |
+| Custom endpoint with both formats (FDS-10.4, FDS-10.6) | the maintainer, or users the maintainer knows, will use it: an own receiver, or a service whose operator agreed (OP-14) | *open* |
+| None | neither of the above | *open* |
+
+With no target, WP-2.8 delivers only the outbox and the upload state on the
+device (ADR-0005), and REQ-F-080…089, 172 and 173 move to a later release.
+The ttnmapper.org check is repeated before each release (R-16).
 
 ### Phase 3
 
@@ -106,9 +127,9 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 | WP-3.2 | Kiosk resilience and Pi field test | Connectivity toggling, cache behaviour, unsynced-clock flag, optional status page, 4 h drive test TC-F-03, performance TC-P-01/03 on Pi 4 (decide Pi 4 vs Pi 5 minimum, OP-6) | WP-3.1 | REQ-F-132, 133, 135, TGT-04 | M | M3.1 |
 | WP-3.3 | Android Auto (Paid edition) | Car App service in the `paid` source set, `MapCarScreen` with `SurfaceCallback` renderer, profiles list, fallback grid/list behind build flag, host validator, DHU tests TC-CA-01…04/06, car location source; Play "Android Auto" review submission (OP-3) | WP-2.12, 2.4 | REQ-P-002, REQ-F-120…123 | L | M3.2 |
 | WP-3.4 | Car field test and quality checklist | Real head unit test TC-F-04, checklist TC-CA-05, night mode, fixes | WP-3.3 | REQ-NF-032, TGT-05 | S | M3.2 |
-| WP-3.5 | Hardening and compliance | Full regression, TC-CX, Data Safety form, privacy page, licence report and SBOM in release, reproducible `foss` build, crash-free monitoring without third-party SDK (Play vitals only), documentation set (`documentation/`) | WP-3.2, 3.4 | REQ-NF-023, 024, 044, 060…062, TGT-06 | M | M3.3 |
-| WP-3.6 | Release 1.0 | Tag, signed artefacts, Play production rollout (staged), GitHub release, F-Droid metadata submission, announcement to the TTN Mapper community | WP-3.5 | — | S | M3.3 |
-| WP-3.7 | Store publishing and compliance | Google Play payments profile, EU DSA trader declaration, two listings (Free, Paid) with a shared app-signing key, "contains ads" and Data Safety per edition, Android Auto review for the Paid app, Paid price €6 and edition names, supporter (€5/year) and tip (€2/€5/€10) products in both listings, GitHub Sponsors profile and `.github/FUNDING.yml`, sponsor catalogue go-live with the *Become a sponsor* page, first funding data publication; TC-ED-12, TC-SU-05, 09, 10 | WP-3.5 | REQ-C-010, REQ-NF-060, REQ-NF-064, TGT-09 | S | M3.3 |
+| WP-3.5 | Hardening and compliance (releases 1.1 and 1.2) | As WP-2.18, for the desktop and Pi builds (1.1) and for both editions with Android Auto (1.2): full regression, TC-CX, Data Safety forms, privacy page, licence report and SBOM, reproducible `foss` builds, crash-free monitoring without third-party SDK (Play vitals only), documentation set (`documentation/`) | WP-3.2 (1.1); WP-3.4, 2.17 (1.2) | REQ-NF-023, 024, 044, 060…062, TGT-06 | M | M3.1, M3.2 |
+| WP-3.6 | Releases 1.1 and 1.2 | 1.1: tag, signed desktop and Pi `.deb` as supported releases on GitHub; 1.2: Paid edition with Android Auto on Google Play (staged), update of the Free edition with sponsor slot and start screen, whose notes say so, F-Droid metadata update; announcements | WP-3.5; WP-3.7 (1.2) | — | S | M3.1, M3.2 |
+| WP-3.7 | Store publishing and compliance | Google Play payments profile, EU DSA trader declaration, the Paid listing beside the Free listing of release 1.0 (shared app-signing key), the Free listing switched to monetised, "contains ads" and Data Safety per edition, Android Auto review for the Paid app, Paid price €6 and edition names, supporter (€5/year) and tip (€2/€5/€10) products in both listings, GitHub Sponsors profile and `.github/FUNDING.yml`, sponsor catalogue go-live with the *Become a sponsor* page, first funding data publication; TC-ED-12, TC-SU-05, 09, 10 | WP-2.16, 2.17, 3.5 | REQ-C-010, REQ-NF-060, REQ-NF-064, TGT-09 | S | M3.2 |
 
 ### Phase 4 (not planned in detail)
 
@@ -141,27 +162,35 @@ gantt
     WP-2.11 Desktop shell          :b11, after a9, 3
     section M2.3 Android MVP
     WP-2.12 Android shell          :c12, after b11, 4
-    section M2.4 Parity
+    section M2.4 Release 1.0
     WP-2.13 Sessions, stats, export:d13, after c12, 2
     WP-2.14 Alerts and polish      :d14, after d13, 2
     WP-2.15 Field validation       :d15, after d14, 2
-    WP-2.16 Editions and ad slot   :d16, after c12, 2
-    WP-2.17 Costs and support      :d17, after d16, 2
-    section Phase 3
-    WP-3.1 Kiosk shell             :e1, after d15, 3
+    WP-2.18 Release 1.0 Android    :d18, after d15, 2
+    section M3.1 Release 1.1
+    WP-3.1 Kiosk shell             :e1, after d18, 3
     WP-3.2 Kiosk field test        :e2, after e1, 2
-    WP-3.3 Android Auto            :e3, after d15, 3
+    WP-3.5 Hardening for 1.1       :e5, after e2, 1
+    WP-3.6 Release 1.1             :e6, after e5, 1
+    section M3.2 Release 1.2
+    WP-3.3 Android Auto            :e3, after d18, 3
     WP-3.4 Car field test          :e4, after e3, 1
-    WP-3.5 Hardening               :e5, after e2, 2
-    WP-3.7 Store publishing        :e7, after e5, 1
-    WP-3.6 Release 1.0             :e6, after e7, 1
+    WP-2.16 Editions and ad slot   :d16, after d18, 2
+    WP-2.17 Costs and support      :d17, after d16, 2
+    WP-3.5 Hardening for 1.2       :e5b, after e4 d17, 1
+    WP-3.7 Store publishing        :e7, after e5b, 1
+    WP-3.6 Release 1.2             :e6b, after e7, 1
 ```
 
-Critical path: WP-2.1 → 2.2 → 2.5 → 2.6 → 2.7 → 2.9 → 2.11 → 2.12 → 2.13 →
-2.14 → 2.15 → 3.1/3.3 → 3.5 → 3.6. The map spike (WP-2.4) runs in parallel
-with the core packages and must conclude before WP-2.11 starts.
+Critical path to release 1.0: WP-2.1 → 2.2 → 2.5 → 2.6 → 2.7 → 2.9 → 2.11 →
+2.12 → 2.13 → 2.14 → 2.15 → 2.18. Releases 1.1 (3.1 → 3.2 → 3.5 → 3.6) and
+1.2 (3.3 → 3.4 and 2.16 → 2.17, then 3.5 → 3.7 → 3.6) follow on paths of
+their own. The map spike (WP-2.4) runs in parallel with the core packages
+and must conclude before WP-2.11 starts.
 
-Indicative totals: phase 2 ≈ 37 person-weeks, phase 3 ≈ 16 person-weeks.
+Indicative totals: ≈ 35 person-weeks up to release 1.0, ≈ 19 person-weeks
+for releases 1.1 and 1.2, including WP-2.16 and WP-2.17, which ADR-0012
+moved there.
 At a part-time pace these are calendar quarters, not weeks; the milestones
 are ordered so that something usable exists from M2.2 onwards.
 
@@ -172,7 +201,7 @@ are ordered so that something usable exists from M2.2 onwards.
   CI. Commits and pushes are performed by the maintainer (never by the
   assistant); the assistant prepares staged changes and commit messages.
   Conventional Commits.
-- **Tracking:** GitHub Issues with milestones M2.1…M3.3 and labels
+- **Tracking:** GitHub Issues with milestones M2.1…M3.2 and labels
   `area:*`, `platform:*`, `type:*`; work packages become epics; requirement
   IDs are referenced in issues and PRs.
 - **Reviews:** every PR is reviewed against the checklist of test plan §9;
@@ -187,9 +216,10 @@ are ordered so that something usable exists from M2.2 onwards.
 - **Clean implementation:** the `ttnmapper-android-v3` submodule is read as
   a reference only; no code is copied from it into `app/` (REQ-C-009,
   ADR-0007 D5). Pull requests confirm this in the checklist.
-- **Release notes and funding data:** every release carries a *Why this
-  update* line (REQ-F-164); the funding data is refreshed at every release
-  and at least quarterly (doc 08 §6).
+- **Release notes and funding data:** from release 1.2 on (ADR-0012),
+  every release carries a *Why this update* line (REQ-F-164) and the
+  funding data is refreshed at every release and at least quarterly (doc 08
+  §6).
 - **Secrets and signing:** never in the repository; GitHub Actions secrets
   for release signing; local `signing.properties` ignored by git.
 
@@ -198,22 +228,23 @@ are ordered so that something usable exists from M2.2 onwards.
 | Channel | From | Notes |
 |---|---|---|
 | GitHub Releases (pre-release) | M2.2 | `.deb` x86_64; `freeFoss` APK from M2.3 (OP-9); arm64 `.deb` from M3.1; checksums |
-| Google Play internal testing | M2.3 | Free and Paid listings (`freePlay`, `paidPlay`); small tester list |
+| GitHub Releases (release) | M2.4 | `freeFoss` APK from 1.0; supported `.deb` (x86_64, arm64) from M3.1 (1.1); checksums |
+| Google Play internal testing | M2.3 | Free listing (`freePlay`); Paid listing (`paidPlay`) from M3.2; small tester list |
 | Google Play closed beta | M2.4 | community testers from the TTN Mapper user base |
-| Google Play production (staged) | M3.3 | Free and Paid listings; Android Auto in the Paid app after the WP-3.3 review |
-| F-Droid | after 1.0 | `freeFoss` variant (sponsor ads, flagged "Ads"), reproducible build metadata — if OP-9 says yes |
+| Google Play production (staged) | M2.4 (1.0) | Free listing, not monetised; from M3.2 (1.2) the Paid listing with Android Auto after the WP-3.3 review, and the Free listing with sponsor ads |
+| F-Droid | from 1.0 | `freeFoss` variant, reproducible build metadata — if OP-9 says yes; flagged "Ads" from 1.2 (sponsor ads) |
 | App Store (Free and Paid) | phase 4 | under additional permission (b) (license.md) |
 | Debian package repository | later | until then GitHub Releases |
 
-Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3, 0.3 M2.4,
-0.4 M3.1, 0.5 M3.2), 1.0.0 at M3.3; SemVer thereafter.
+Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
+1.0.0 at M2.4, 1.1.0 at M3.1 and 1.2.0 at M3.2 (ADR-0012); SemVer thereafter.
 
 ## 7. Risks and mitigations (project level)
 
 | ID | Risk | Likelihood / impact | Mitigation |
 |---|---|---|---|
 | R-1 | Map renderer spike fails performance on Pi 4 | M / M | Time-boxed spike (3 weeks); fallback MapComposeMP; Pi 5 minimum as last resort (OP-6) |
-| R-2 | ttnmapper.org maintainer declines or delays acceptance of a new client (OP-1) | L / H | Permission given 22–23 September 2026 on condition of a unique installation id (REQ-C-012); file a written confirmation and announce User-Agent and volumes before the beta; custom endpoint and local storage keep the app useful; respect rate limits |
+| R-2 | ttnmapper.org maintainer declines or delays acceptance of a new client (OP-1) | L / H | Permission given 22–23 September 2026 on condition of a unique installation id (REQ-C-012); file a written confirmation and announce User-Agent and volumes before a release offers the ttnmapper.org target (no release waits for it, ADR-0012); custom endpoint and local storage keep the app useful; respect rate limits |
 | R-3 | Google Play rejects POI category (OP-3) | M / M | IoT fallback built in WP-3.3; personal use via developer mode |
 | R-4 | Single maintainer bandwidth | H / M | Small milestones, each shippable; strict scope (MoSCoW); phase 4 parking lot |
 | R-5 | Compose Multiplatform / KMP tooling churn | M / L | Pin versions per milestone; upgrade at milestone boundaries only |
@@ -262,6 +293,6 @@ are in [08 Costs and funding](08-costs-and-funding.md).
 | Every year | R-1…R-8: Android only ≈ €95–155; with iOS ≈ €340–565 | — |
 
 Hardware that is already owned enters the funding data at €0. The funding
-data is first published in WP-3.7 (M3.3) and refreshed at every release and
+data is first published in WP-3.7 (M3.2, release 1.2) and refreshed at every release and
 at least quarterly.
 

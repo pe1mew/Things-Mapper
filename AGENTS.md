@@ -9,8 +9,9 @@ source of truth for people and agents alike.
 
 Things Mapper is a GPL-3.0-only, multi-platform remake of the TTN Mapper
 Android app: it maps LoRaWAN coverage from MQTT uplinks (The Things Stack v3,
-ChirpStack v4) plus a GNSS position, shows it on a map and contributes it to
-ttnmapper.org. Targets: Android (+ Android Auto), Linux desktop / Raspberry
+ChirpStack v4) plus a GNSS position, shows it on a map, keeps it on the
+device and — when the user wants — contributes it to ttnmapper.org or another
+endpoint (a standalone survey tool, ADR-0012). Targets: Android (+ Android Auto), Linux desktop / Raspberry
 Pi kiosk, later iOS. **Status: phase 1 — design.** There is no application
 code yet; the deliverables are the documents in `design/`. Phase 2 builds
 Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.

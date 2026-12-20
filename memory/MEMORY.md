@@ -37,6 +37,15 @@ topic file.
     markers below the points (REQ-F-168/169, symbol open as GUI-OP-8) and
     secret fields hidden by default with an eye icon, untouched by the
     keyboard (REQ-F-170/171).
+  - **ADR-0012 (Accepted 2026-12-20): a standalone survey tool.** Uploads
+    are optional and nothing waits for ttnmapper.org or any operator.
+    Release 1.0 = Free build on Android, no money features, at M2.4
+    (WP-2.18); 1.1 = kiosk and supported desktop/Pi (M3.1); 1.2 = Android
+    Auto, Paid edition, ADR-0007/0008 features (M3.2); M3.3 withdrawn.
+    The custom endpoint gains The Things Stack uplink format with the phone
+    position (REQ-F-173, FDS-10.6); no third-party presets without the
+    operator's agreement (REQ-C-013, OP-14). An **upload gate** before
+    WP-2.8 decides the targets (07 §3, outcomes still *open*).
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
@@ -51,6 +60,7 @@ topic file.
     (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15;
     a target whose endpoint is not found is paused (REQ-F-172). Neither
     community alternative accepts phone uploads (verified 2026-12-20).
+    Since ADR-0012 OP-1 is off the critical path.
   - **OP-13** — linking without a typed API key. Evaluated in
     ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
     with the key by choice. *Sign in with The Things Network* is deferred
@@ -66,8 +76,9 @@ topic file.
   - **OP-11** — the Apple hardware purchase decides when iOS (WP-4.1) starts.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
-  - Before store publishing (WP-3.7, release 1.0 at M3.3): OP-10 /
-    GUI-OP-5 edition names, GUI-OP-1 icon.
+  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
+    Before store publishing of the editions (WP-3.7, release 1.2 at
+    M3.2): OP-10 / GUI-OP-5 edition names.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 
