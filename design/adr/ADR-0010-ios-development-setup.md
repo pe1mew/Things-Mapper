@@ -157,6 +157,16 @@ Multiplatform support, chosen in WP-2.1 and reviewed in WP-4.1.
   happen at milestone boundaries, like the other toolchain versions
   (risk R-5).
 
+## Note (2026-12-20)
+
+The maintainer bought a second-hand MacBook Air with Apple silicon and a
+second-hand iPhone XR and enrolled in the Apple Developer Program (doc 08
+I-11…I-13; OP-11 settled). The path
+from a clean checkout to the running app (REQ-P-010, TC-IO-03) can now be
+run on Apple hardware. The XR runs iOS 18 at
+most; newer iOS versions are tested in the simulator. The decisions of this
+record are unchanged.
+
 ## Links
 
 [ADR-0009](ADR-0009-shared-libraries.md), [ADR-0007](ADR-0007-editions-and-monetisation.md),

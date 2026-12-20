@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | TC-UP-15 builds the ingress API as doc 09 §11 prescribes: the archived, MIT-licensed ingress-api `4e93ff6` while it handles Things Mapper's payloads like the pinned `ttnmapper-services` commit |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | TC-UP-17: an upload target whose endpoint is not found pauses and resumes (REQ-F-172) |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: fixture GOLD-UPLINK, TC-UP-18 uplink-message format, TC-UP-19 no third-party presets; §11 exit criteria for release 1.0 (M2.4), 1.1 (M3.1) and 1.2 (M3.2), M3.3 withdrawn |
+| 0.19 | 2026-12-20 | R. Welling (with Claude) | LAB-Mac: the MacBook Air and iPhone XR bought second-hand, Apple Developer Program enrolled (doc 08 I-11…I-13) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -112,7 +113,7 @@ contract behaviour.
 | LAB-Tablet | 10" tablet (expanded layout) | S |
 | LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, official 7" display 800×480, u-blox USB GNSS via gpsd, LTE hotspot | S, F, performance |
 | LAB-Pi5 | Raspberry Pi 5, Touch Display 2 (720×1280) | S |
-| LAB-Mac | Mac with Apple silicon (doc 08 I-11, after OP-11), Xcode, JDK 21, XcodeGen; later an iPhone (I-12) | X (TC-IO-03), S (phase 4) |
+| LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
 | LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired) on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
 | LAB-Billing | Play Console license testers and test products for both listings (StoreKit sandbox in phase 4) | S |

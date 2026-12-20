@@ -21,6 +21,7 @@ Status: **Draft**
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | New risk R-16: ttnmapper.org closes or stays unavailable (OP-1) |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the pause of a target whose endpoint is not found (REQ-F-172, TC-UP-17); R-16: the alternatives verified |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | ADR-0012: release 1.0 is the Free build on Android at M2.4 (new WP-2.18); M3.1 is release 1.1 (supported desktop and Pi), M3.2 release 1.2 (Android Auto, editions, support; WP-2.16, 2.17, 3.7 moved there), M3.3 withdrawn; upload gate before WP-2.8; WP-2.8, 2.15, 3.5, 3.6, R-2, sequencing, release strategy and budget follow |
+| 0.18 | 2026-12-20 | R. Welling (with Claude) | Mac and iPhone bought second-hand, Apple Developer Program enrolled (doc 08 I-11…I-13; OP-11 settled): phase 4 row, WP-4.1, R-14, R-15 (likelihood L), budget §9 |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -73,7 +74,7 @@ no new High defects.
 | **M3.1 Raspberry Pi kiosk — release 1.1** | Kiosk layouts, on-screen keyboard, provisioning file, systemd, arm64 packaging, Pi field test; the desktop and Pi `.deb` become supported releases (WP-3.5, 3.6) | TC-KI, TC-PK-02, TC-F-03, TGT-04 | `thingsmapper_1.1.0_amd64.deb`, `thingsmapper_1.1.0_arm64.deb`, Pi guide |
 | **M3.2 Android Auto and editions — release 1.2** | Car App service, map template, profiles list, IoT fallback, DHU and head-unit tests, Play car review; editions and sponsor ad slot (WP-2.16), cost awareness and support (WP-2.17), store publishing with payments profile and trader declaration (WP-3.7) | TC-CA, TC-F-04, TC-ED, TC-SU, TGT-05 | 1.2.0: Paid edition with Android Auto; Free edition with sponsor slot and start screen |
 | **M3.3** | *Withdrawn 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): release 1.0 moved to M2.4; hardening, store publishing and the further channels moved to M3.1 (release 1.1) and M3.2 (release 1.2) | — | — |
-| **Phase 4 (later)** | Apple investment decision (OP-11, doc 08), iOS shell with Free and Paid editions (Compose Multiplatform or SwiftUI on the core), generic MQTT/JSON adapter (TGT-08), multi-device sessions, AAOS packaging, status page | — | — |
+| **Phase 4 (later)** | Apple hardware and Developer Program in place since 2026-12-20 (OP-11, doc 08), iOS shell with Free and Paid editions (Compose Multiplatform or SwiftUI on the core), generic MQTT/JSON adapter (TGT-08), multi-device sessions, AAOS packaging, status page | — | — |
 
 ## 3. Work packages
 
@@ -135,7 +136,7 @@ The ttnmapper.org check is repeated before each release (R-16).
 
 | WP | Title | Note |
 |---|---|---|
-| WP-4.1 | iOS shell | Starts from the skeleton of ADR-0010 (`app/ios-kit`, XcodeGen project `app/ios/`, Free and Paid targets), which CI has built and tested since WP-2.1, and from libraries tested on the iOS simulator (ADR-0009); run TC-IO-03 on the first Mac; choose a Compose Multiplatform or a SwiftUI UI; decide how flows and `suspend` functions reach Swift (wrappers in `ios-kit` or Kotlin Swift export); needs Darwin HTTP engine, an MQTT implementation (CocoaMQTT via expect/actual or a pure-Kotlin client), Core Location source, `CoreGraphicsDrawTarget`; needs the Apple hardware of doc 08 (I-11…I-13) after the OP-11 decision; Free and Paid editions per REQ-P-009 (App Group import, sponsor ads from common code); App Store distribution relies on additional permission (b) in license.md (route L-A, ADR-0007 D5) |
+| WP-4.1 | iOS shell | Starts from the skeleton of ADR-0010 (`app/ios-kit`, XcodeGen project `app/ios/`, Free and Paid targets), which CI has built and tested since WP-2.1, and from libraries tested on the iOS simulator (ADR-0009); run TC-IO-03 on the Mac (available since 2026-12-20, so it can run earlier); choose a Compose Multiplatform or a SwiftUI UI; decide how flows and `suspend` functions reach Swift (wrappers in `ios-kit` or Kotlin Swift export); needs Darwin HTTP engine, an MQTT implementation (CocoaMQTT via expect/actual or a pure-Kotlin client), Core Location source, `CoreGraphicsDrawTarget`; uses the Mac and the iPhone XR of doc 08 (I-11, I-12; the XR runs iOS 18 at most, newer versions in the simulator) and the Apple Developer Program (I-13, enrolled 2026-12-20) for App Groups, TestFlight and the App Store; Free and Paid editions per REQ-P-009 (App Group import, sponsor ads from common code); App Store distribution relies on additional permission (b) in license.md (route L-A, ADR-0007 D5) |
 | WP-4.2 | Generic MQTT/JSON adapter | Proves TGT-08 |
 | WP-4.3 | Multi-device sessions and device colouring | REQ-F-005 extension |
 | WP-4.4 | Android Automotive OS packaging | Same car module, AAOS target and Play AAOS review |
@@ -256,8 +257,8 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
 | R-11 | Store rejection over ad placement or the car category | M / M | Conservative placement (FDS-17.2), car only in the ad-free Paid app, IoT fallback (ADR-0004) |
 | R-12 | The EU DSA trader declaration publishes the publisher's address and phone number | H / M | Decide the contact details before WP-3.7 (OP-10) |
 | R-13 | Awareness measures perceived as nagging, hurting reviews | M / M | One start screen (Free only), at most one card a year, thank-you tone, no countdowns (ADR-0008 D7); watch reviews and adjust |
-| R-14 | Hardware costs higher than estimated | M / L | Ranges in doc 08; refurbished hardware; Apple purchase gated by OP-11 |
-| R-15 | The iOS skeleton decays before anybody in the project has a Mac | M / M | macOS CI job on every pull request (TC-IO-01/02); Xcode version selected explicitly; toolchain upgrades at milestone boundaries (R-5); README verified on the first Mac (TC-IO-03) |
+| R-14 | Hardware costs higher than estimated | M / L | Ranges in doc 08; refurbished hardware (the Mac and iPhone were bought second-hand below the estimate); OP-11 settled |
+| R-15 | The iOS skeleton decays before anybody in the project has a Mac | L / M (a Mac is available since 2026-12-20) | macOS CI job on every pull request (TC-IO-01/02); Xcode version selected explicitly; toolchain upgrades at milestone boundaries (R-5); README verified on the Mac (TC-IO-03) |
 | R-16 | ttnmapper.org closes or stays unavailable: its maintainer is considering shutting it down and has no successor or funding; on 2026-12-20 the heatmap did not show and the upload endpoint answered `404` (OP-1, EVAL-33) | H / M | Things Mapper's own functions do not depend on ttnmapper.org: measurements are stored, drawn and exported on the device (REQ-F-050…055), and the custom endpoint (REQ-F-085) takes the same JSON. The endpoint is checked before the beta and before each release (doc 09 obligation 8); if the service closes, a release switches the ttnmapper.org target off (TDS-R-15). A vanished endpoint pauses the target instead of rejecting each measurement (REQ-F-172). Successor services are re-assessed at each release; checked on 2026-12-20, neither alternative accepts phone uploads — both take only webhooks from The Things Stack with the position reported by the device (OP-1) |
 
 ## 8. Entry criteria for phase 2
@@ -289,7 +290,7 @@ are in [08 Costs and funding](08-costs-and-funding.md).
 | M2.3 | I-1 Google Play registration, I-2 Android test phone, I-3 older Android phone | €373–573 |
 | M3.1 | I-7…I-10 Raspberry Pi 5 kit, Touch Display 2, Raspberry Pi 4, GNSS receiver | €235–325 |
 | M3.2 | I-5, I-6 Android Auto bench (head unit, 12 V supply, cables) | €200–450 |
-| Phase 4, after OP-11 | I-11…I-13 Mac, iPhone, first year of the Apple Developer Program | €900–1,800 |
+| Bought (recorded 2026-12-20) | I-11 MacBook Air and I-12 iPhone XR, both second-hand; I-13 first year of the Apple Developer Program | ≈ €800 spent |
 | Every year | R-1…R-8: Android only ≈ €95–155; with iOS ≈ €340–565 | — |
 
 Hardware that is already owned enters the funding data at €0. The funding

@@ -135,6 +135,18 @@ software. Design documents carry their own revision table in their header.
   (timing amended), the ADR index and `AGENTS.md`.
 
 **Changed**
+- README follows ADR-0012 (2026-12-20): a standalone survey tool, a new
+  *Objectives* section with the release plan (1.0 Android Free, 1.1 kiosk
+  and supported desktop, 1.2 Android Auto and editions, iOS in phase 4),
+  first release per target, roadmap and the timing of editions and
+  support; the status note's cut-off sentence about the rename is
+  completed; the Mac and iPhone for the iOS app are ready.
+- Apple investment made (2026-12-20): a MacBook Air with Apple silicon
+  (€500) and an iPhone XR (€200), both bought second-hand, and enrolment in
+  the Apple Developer Program. OP-11 settled; doc 08 I-11…I-13, subtotals,
+  break-even and R-1 (from 2026-12-20); 07 phase 4, WP-4.1, R-14, R-15 and budget; 06 LAB-Mac;
+  TDS-R-13; a note in ADR-0010. The XR runs iOS 18 at most, so newer iOS
+  versions are tested in the simulator.
 - Endpoint not found (2026-12-20): new REQ-F-172. An upload target that
   answers three requests in a row with `404`, `405` or `410` is paused
   instead of rejecting every measurement: no further requests, nothing

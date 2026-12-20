@@ -4,22 +4,24 @@
 
 Things Mapper pairs the reception metadata of a LoRaWAN mapping device
 (RSSI, SNR, receiving gateways) with the position of the surveyor and turns
-it into a live coverage map. Measurements are stored locally and — with the
-user's consent — contributed to the community coverage map at
-[ttnmapper.org](https://ttnmapper.org).
+it into a live coverage map. It is a **standalone survey tool**: the map,
+the gateways that hear the device, statistics, sessions and exports all
+work on the device, without any online service. When you want, it also
+contributes measurements to the community coverage map at
+[ttnmapper.org](https://ttnmapper.org) or to an endpoint of your choice.
 
 It is a ground-up remake of JP Meijers' **TTN Mapper** Android app
 ([ttnmapper-android-v3](https://github.com/ttnmapper/ttnmapper-android-v3),
 GPL-3.0), re-designed for today's network servers (The Things Stack v3,
 ChirpStack v4), today's platform rules, and more than one kind of device:
 
-| Target | Form factor | Status |
-|---|---|---|
-| Android phone / tablet | touch, on the move | designed |
-| Android Auto | car head unit (projection from the phone) — Paid edition | designed |
-| Linux desktop (x86-64) | mouse/keyboard, development and desk use | designed |
-| Raspberry Pi 4/5 + touch display | dedicated in-vehicle mapping box | designed |
-| iOS | phase 4 — the repository is set up for iOS development on a Mac from phase 2: a skeleton app is built and tested in CI ([app/ios](app/ios/README.md), ADR-0010) | prepared |
+| Target | Form factor | First release | Status |
+|---|---|---|---|
+| Android phone / tablet | touch, on the move | 1.0 | designed |
+| Linux desktop (x86-64) | mouse/keyboard, development and desk use | pre-releases from phase 2, supported from 1.1 | designed |
+| Raspberry Pi 4/5 + touch display | dedicated in-vehicle mapping box | 1.1 | designed |
+| Android Auto | car head unit (projection from the phone) — Paid edition | 1.2 | designed |
+| iOS | phase 4 — the repository is set up for iOS development on a Mac from phase 2: a skeleton app is built and tested in CI ([app/ios](app/ios/README.md), ADR-0010); a Mac with Apple silicon, an iPhone and an Apple Developer Program membership for developing the iOS app are ready | phase 4 | prepared |
 
 > **Project status: Phase 1 — design.** There is no application code yet.
 > Phase 1 delivers the evaluation of the original app, the requirements,
@@ -27,8 +29,40 @@ ChirpStack v4), today's platform rules, and more than one kind of device:
 > implementation plans. See [design/README.md](design/README.md).
 >
 > The project started under the name *Chirp Mapper* and was renamed to
+> *Things Mapper* on 2026-10-24.
+
+## Objectives
+
+Decided on 2026-12-20 in
+[ADR-0012](design/adr/ADR-0012-standalone-survey-tool.md):
+
+- **Useful on its own.** The survey happens on the device: live map,
+  receiving gateways, signal levels, statistics, sessions and exports.
+  Nothing depends on an online service, and no release waits for one.
+- **Any node can map.** The position comes from the phone (or a GNSS
+  receiver on the Raspberry Pi), so a node without GNSS can map coverage
+  too.
+- **Uploading is optional.** ttnmapper.org is one target. It may close —
+  its maintainer has asked the community whether to shut it down — so
+  Things Mapper offers it only while it accepts uploads. A custom endpoint
+  is the other target; for The Things Stack it can also send an uplink
+  message with the phone's position, the shape that webhook-based mapping
+  services read. Things Mapper sends no data that cannot serve its purpose
+  and runs no server of its own.
+- **A small first release.** Release 1.0 is the Free edition on Android,
+  without advertisements, purchases or cost screens. The rest follows:
+
+  | Release | Content |
+  |---|---|
+  | 1.0 | Android phone and tablet, Free edition: mapping, sessions, statistics, exports, uploads as far as a target accepts them |
+  | 1.1 | Raspberry Pi kiosk; the Linux desktop and Pi packages become supported releases |
+  | 1.2 | Android Auto in the Paid edition; sponsor banners in the Free edition; costs and support (below) |
+  | phase 4 | iOS — a Mac and an iPhone for its development are ready |
 
 ## Editions
+
+The editions arrive with release 1.2; release 1.0 is the Free edition
+without advertisements.
 
 | Edition | Where | Price | Advertisements | Android Auto |
 |---|---|---|---|---|
@@ -50,12 +84,16 @@ and the development time is volunteered. Indicative figures (details in
 | | One-time | Per year |
 |---|---|---|
 | Android, Android Auto test bench, Raspberry Pi kit | ≈ €850–1,450 | ≈ €95–155 |
-| Starting on iOS (Mac, iPhone, Apple Developer Program) | ≈ €900–1,800 | ≈ €245–410 extra |
+| Starting on iOS (Mac, iPhone, Apple Developer Program) | ≈ €800, spent | ≈ €245–410 extra |
+
+The Mac (a MacBook Air with Apple silicon, €500) and the iPhone (an iPhone
+XR, €200) were bought second-hand, and the Apple Developer Program
+membership is active.
 
 A Paid sale brings in about €4.20 after VAT and store fees — once, for the
 lifetime of the app — while Google and Apple demand updates every year.
 *Voor niets gaat de zon op*: if you use Things Mapper year after year,
-consider the yearly supporter option in the app, or
+consider the yearly supporter option in the app (from release 1.2), or
 [GitHub Sponsors](https://github.com/sponsors/pe1mew) for the desktop and
 Raspberry Pi builds. The app shows the current figures on its *What Things
 Mapper costs* page. No paid support or custom work is offered
@@ -124,8 +162,8 @@ Reading order:
 | Phase | Content |
 |---|---|
 | 1 | Evaluation, requirements, FDS, GUI design, TDS, test plan, implementation plan *(this repository state)* |
-| 2 | Core library + replay tool, desktop application, Android application (feature parity with TTN Mapper for TTS v3 / ChirpStack v4) |
-| 3 | Raspberry Pi kiosk build with GNSS, Android Auto, hardening and first public release |
+| 2 | Core library + replay tool, desktop application (pre-releases), Android application with feature parity with TTN Mapper for TTS v3 / ChirpStack v4 — ends with **release 1.0** on Android |
+| 3 | **Release 1.1**: Raspberry Pi kiosk with GNSS and supported desktop builds; **release 1.2**: Android Auto, the Free and Paid editions, costs and support |
 | later | iOS shell (Free and Paid editions), additional network servers, multi-device sessions |
 
 ## Contributing

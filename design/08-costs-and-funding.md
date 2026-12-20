@@ -6,6 +6,7 @@ Status: **Draft**
 |---|---|---|---|
 | 0.1 | 2026-10-24 | R. Welling (with Claude) | First version: investments, recurring costs, income per sale, break-even, funding data |
 | 0.2 | 2026-12-20 | R. Welling (with Claude) | Timing note in §5 (ADR-0012): no income before release 1.2 |
+| 0.3 | 2026-12-20 | R. Welling (with Claude) | I-11…I-13: MacBook Air (€500) and iPhone XR (€200) bought second-hand, Apple Developer Program enrolled (OP-11 settled): subtotals, break-even, R-1 from 2026-12-20, update to the Apple recommendation |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -46,15 +47,15 @@ October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
 | I-8 | Raspberry Pi Touch Display 2 (7") | kiosk display | €60–75 | M3.1 |
 | I-9 | Raspberry Pi 4 (2 GB) | minimum-spec performance tests | €45–60 | M3.1 |
 | I-10 | USB GNSS receiver (u-blox class) | gpsd/NMEA position source | €30–60 | M3.1 |
-| I-11 | Apple computer — Mac mini, Apple silicon, 16 GB RAM | Xcode, iOS builds, signing and debugging; there is no supported way to develop and publish iOS apps without a Mac | €500–1,000 (base model launched at €719; refurbished or second-hand cheaper) | phase 4 |
-| I-12 | iPhone that runs the current iOS | iOS test device | €300–700 (refurbished … new entry model) | phase 4 |
-| I-13 | Apple Developer Program, first year | signing and App Store publication | ≈ €99 (99 USD; afterwards R-1) | phase 4 |
+| I-11 | Apple computer with Apple silicon — bought: MacBook Air, second-hand (planned: Mac mini, 16 GB RAM) | Xcode, iOS builds, signing and debugging; there is no supported way to develop and publish iOS apps without a Mac | **€500 spent** (estimate was €500–1,000) | available (recorded 2026-12-20) |
+| I-12 | iPhone — bought: iPhone XR, second-hand (planned: one that runs the current iOS) | iOS test device; the XR runs iOS 18 at most (iOS 26 needs an iPhone 11 or later), so newer iOS versions are tested in the simulator | **€200 spent** (estimate was €300–700) | available (recorded 2026-12-20) |
+| I-13 | Apple Developer Program, first year | signing and App Store publication | **≈ €99 spent** (afterwards R-1) | enrolled 2026-12-20 |
 
 | Subtotal | Range |
 |---|---|
 | Android, Android Auto and Raspberry Pi (I-1…I-10) | ≈ €850–1,450 |
-| Starting on iOS (I-11…I-13) | ≈ €900–1,800 |
-| **Total** | **≈ €1,750–3,250** |
+| Starting on iOS (I-11…I-13) | ≈ €800, spent |
+| **Total** | **≈ €1,650–2,250** |
 
 Items the maintainer already owns are entered with amount 0 in the funding
 data. A test phone that doubles as a personal phone counts only partly.
@@ -63,7 +64,7 @@ data. A test phone that doubles as a personal phone counts only partly.
 
 | ID | Item | Per year | From |
 |---|---|---|---|
-| R-1 | Apple Developer Program | ≈ €99 | phase 4 |
+| R-1 | Apple Developer Program | ≈ €99 | 2026-12-20 (enrolled) |
 | R-2 | Google Play | €0 (registration was one-time) | — |
 | R-3 | Android phone renewal (mid-range, every ~4 years; Play requires a new target API every year and old phones stop getting updates) | €75–115 | M2.3 |
 | R-4 | iPhone renewal (every ~5 years) | €60–140 | phase 4 |
@@ -108,7 +109,7 @@ imbalance the awareness measures of ADR-0008 address.
 | Recurring, Android only | €95–155 / year | 23–37 per year |
 | Recurring, Android and iOS | €340–565 / year | 81–134 per year (both stores together) |
 | One-time, Android + Android Auto + Pi | €850–1,450 | 202–345 |
-| One-time, starting on iOS | €900–1,800 | 214–428 |
+| One-time, starting on iOS | ≈ €800 (spent) | ≈ 190 |
 
 Each yearly supporter replaces roughly 0.8 Paid sales per year; sponsor
 fees go in full towards the costs.
@@ -131,6 +132,12 @@ iPhone (I-11, I-12) only when:
 
 Refurbished hardware covers the need; a cloud Mac rental is an alternative
 for an occasional build but impractical for day-to-day debugging.
+
+*Update 2026-12-20:* the maintainer bought the Mac and the iPhone
+second-hand (I-11, I-12; €700 together) and enrolled in the Apple Developer
+Program (I-13) before these conditions were met; OP-11 is settled. iOS
+stays in phase 4 (ADR-0012), so until the iOS app brings income the yearly
+membership (R-1) is a cost on top of the Android costs of the table above.
 
 ## 6. Funding data (published figures)
 

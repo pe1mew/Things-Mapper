@@ -73,7 +73,10 @@ topic file.
     permission in `license.md` for reused code: (a) store and platform
     vendor libraries, (b) app-store distribution. REQ-C-009 stays in force
     until then.
-  - **OP-11** — the Apple hardware purchase decides when iOS (WP-4.1) starts.
+  - **OP-11** — settled 2026-12-20: a MacBook Air (Apple silicon) and an
+    iPhone XR, both second-hand (€700), and an Apple Developer Program
+    membership. The XR runs iOS 18 at most. iOS stays in phase 4; the
+    yearly membership fee (R-1) runs from now.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
