@@ -135,6 +135,13 @@ software. Design documents carry their own revision table in their header.
   (timing amended), the ADR index and `AGENTS.md`.
 
 **Changed**
+- ADR-0011 revised (2026-12-20, still *Proposed*): D1 now links with the
+  pasted key alone. The Things Stack's `auth_info` tells which application
+  the key belongs to and which rights it has, so the app fills the rest; no
+  OAuth client is needed, as with the maintainer's Balena gateways. Paste
+  helpers stay as the fallback. Signing in as The Things Stack's CLI
+  (client `cli`, code pasted from its code page) is considered and
+  rejected (O7). OP-13, the ADR index and memory follow.
 - Access refused pauses an upload target (2026-12-20): HTTP 401 and 403
   count towards the pause of REQ-F-172 like a missing endpoint, instead of
   rejecting every measurement one by one. The notice asks to check the URL,

@@ -16,7 +16,7 @@ decision → consequences. Status values: *Proposed*, *Accepted*,
 | [ADR-0008](ADR-0008-cost-awareness-and-support.md) | Cost awareness and voluntary support; Paid price €6; no commercial services | Accepted; timing amended by ADR-0012 |
 | [ADR-0009](ADR-0009-shared-libraries.md) | Shared code as libraries in a build of their own (`lib/`), reused by the shells in `app/` | Accepted, D7 amended by ADR-0010 |
 | [ADR-0010](ADR-0010-ios-development-setup.md) | iOS development setup: `app/ios-kit` + XcodeGen project in `app/ios/`, direct integration, two edition targets, skeleton in CI from WP-2.1 | Accepted |
-| [ADR-0011](ADR-0011-linking-without-typed-key.md) | Linking a device without typing an API key: paste helpers, *Sign in with The Things Network* creating a read-only key, profile transfer with the key by choice | Proposed (OP-13; sign-in D2 deferred, outside the critical path) |
+| [ADR-0011](ADR-0011-linking-without-typed-key.md) | Linking a device without typing an API key: paste only the key and let the app look up the rest (`auth_info`), *Sign in with The Things Network* creating a read-only key (deferred), profile transfer with the key by choice; sign-in as The Things Stack's CLI rejected | Proposed (OP-13; sign-in D2 deferred, outside the critical path) |
 | [ADR-0012](ADR-0012-standalone-survey-tool.md) | A standalone survey tool: uploads optional, nothing waits for an upload service; release 1.0 is the Free build on Android without money features; uplink-message format for the custom endpoint; upload gate before WP-2.8 | Accepted |
 
 To add one: copy the structure of ADR-0006, take the next number, link it

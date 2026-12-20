@@ -74,8 +74,13 @@ topic file.
     Neither community alternative accepts phone uploads (verified
     2026-12-20). Since ADR-0012 OP-1 is off the critical path.
   - **OP-13** — linking without a typed API key. Evaluated in
-    ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
-    with the key by choice. *Sign in with The Things Network* is deferred
+    ADR-0011 (*Proposed*, 2026-12-20): link with the pasted key alone —
+    the app asks the cluster's `auth_info` which application the key
+    belongs to and fills the rest, as with the maintainer's Balena
+    gateways (no OAuth client needed) — with paste helpers as the
+    fallback, and profile transfer with the key by choice. Signing in as
+    The Things Stack's CLI (client `cli`) is rejected. *Sign in with The
+    Things Network* is deferred
     and outside the critical path: no aid from The Things Industries is
     expected, so its questions are documented only and nothing waits for
     them. Awaits the maintainer's decision before WP-2.12.

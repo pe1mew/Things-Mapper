@@ -3,7 +3,8 @@
 Status: **Proposed** (evaluation of OP-13; awaits the maintainer's
 decision) · Date: 2026-12-20 (revised the same day: no aid from The Things
 Industries is expected, so D2 and its questions are outside the critical
-path)
+path; revised again: D1 links with the pasted key alone, and the sign-in as
+The Things Stack's CLI is considered and rejected)
 
 ## Context
 
@@ -23,6 +24,12 @@ in an *embedded web view* — the original app logged in to TTN v2 that way
 out of profile files and QR codes, so that a shared file or a photographed
 screen does not leak it.
 
+The maintainer's Balena gateways show a pattern that needs no OAuth client:
+the person logs in to the network's console in a browser, creates the
+credential there and hands it to the device once; the device takes its
+settings from what it was given. The question is how far Things Mapper can
+get with that pattern on The Things Stack.
+
 ## Decision drivers
 
 - No typing of long secrets; as few fields as possible.
@@ -41,17 +48,20 @@ screen does not leak it.
 The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
 (2026-12-17, branch `v3.38`), its OAuth library `openshift/osin` at
 `0f4d38c6e53f`, the documentation on thethingsindustries.com (read
-2026-12-20), and requests to the TTN clusters on 2026-12-20.
+2026-12-20), and requests to the TTN clusters on 2026-12-20. Paths below are
+in `lorawan-stack` unless stated otherwise.
 
 | Item | Finding | Source |
 |---|---|---|
 | Grant types | Authorization code, refresh token and password. No client credentials and no device authorization grant (RFC 8628). The documentation says the password grant should never be used. | `pkg/oauth/server.go` lines 85–100; docs *Adding OAuth clients* |
 | PKCE | Supported by the library (`S256`, `plain`) and optional; The Things Stack does not require it for any client (`RequirePKCEForPublicClients` not set). The documentation does not mention it. | osin `authorize.go` lines 168–185; `pkg/oauth/server.go` |
-| Client secret | Every client has one: the Identity Server generates a secret when none is given and stores it hashed. A public client without a secret cannot be registered the normal way. | `pkg/identityserver/client_registry.go` lines 109–120; `pkg/oauth/storage.go` lines 45–51 |
+| Client secret | Every client has one: the Identity Server generates a secret when none is given and stores it hashed. A public client without a secret cannot be registered the normal way; only an administrator's database command can create one (`--no-secret`, see *CLI client*). | `pkg/identityserver/client_registry.go` lines 109–120; `pkg/oauth/storage.go` lines 45–51 |
 | Registration | A user may register a client when the server allows it; it stays *requested* ("admin approval required") until an administrator approves it. On The Things Network the network's administrators review it. | `client_registry.go` lines 86, 123; docs *Adding OAuth clients* |
 | Redirect URIs | Scheme and host must match a registered URI; the path must be equal or a sub-path. A registered `http` loopback address matches any port (RFC 8252 §7.3). Several URIs per client are stored. | osin `urivalidate.go` lines 23–125; `storage.go` (`GetRedirectUri`) |
 | Tokens | Authorization code valid 5 minutes, access token 1 hour; refresh tokens are replaced on every use. The rights are fixed by the client registration; the `scope` parameter is ignored. | `server.go` lines 86–100; docs *OAuth access tokens* |
 | MQTT | The Application Server passes the MQTT password unchanged as a bearer token to the rights check, and the Identity Server accepts API keys *and* OAuth access tokens — so an access token works technically. The documentation names API keys only. | `pkg/applicationserver/io/mqtt/mqtt.go` lines 133–166; `pkg/identityserver/entity_access.go` lines 138–248; docs *MQTT* |
+| What a key reveals | `GET /api/v3/auth_info` with an API key as bearer token returns the identifiers of the entity the key belongs to (for an application key: the application id) and the key's rights, without the secret. Any valid key may call it; no extra right is needed. The response carries no tenant: on The Things Network it is `ttn`, on The Things Stack Cloud it is part of the host name. | `api/ttn/lorawan/v3/identityserver.proto` lines 59–60; `pkg/identityserver/entity_access.go` lines 140–165, 352–355 |
+| CLI client | `ttn-lw-cli login` uses the OAuth client `cli` without a secret. With `--callback=false` the redirect URI is `code`: after the login The Things Stack shows the authorization code on a page of its own, and the user pastes it into the CLI. Administrators create such a client with `ttn-lw-stack is-db create-oauth-client --no-secret`; that command marks it pre-authorized (no consent screen) and endorsed and gives it all rights (`RIGHT_ALL`). Whether The Things Network's cluster has it cannot be seen without logging in: its authorize endpoint sends every request to the login page first (probe 2026-12-20). | `cmd/ttn-lw-cli/commands/login.go` lines 100, 127, 143; `cmd/ttn-lw-cli/commands/root.go` lines 248–255; `pkg/oauth/server.go` line 227; `cmd/ttn-lw-stack/commands/is_db_create_oauth_client.go` lines 62–77, 127–133, 177–181 |
 | API key by API | `POST /api/v3/applications/{application_id}/api-keys`; the caller needs `RIGHT_APPLICATION_SETTINGS_API_KEYS` and at least the rights it gives the key; an expiry is optional. | `api/ttn/lorawan/v3/application_services.proto` lines 112–117; `pkg/identityserver/application_access.go` (`createApplicationAPIKey`) |
 | TTN host | OAuth for The Things Network runs on `eu1.cloud.thethings.network` only; its login page hands over to *The Things ID*. `nam1` and `au1` answer `404` for `/oauth/login`. | requests 2026-12-20 |
 | Console | The console shows a new API key only once and gives the MQTT username as `{application id}@{tenant}`; the pages read describe no export of complete link settings. | docs *MQTT* |
@@ -62,16 +72,27 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
 |---|---|
 | **O1** Manual entry only, with the protected secret field (REQ-F-170/171) | Works everywhere, no dependency. The user still copies the key from the console and fills five fields. |
 | **O2** Manual entry with paste helpers | Pasting the console's MQTT username `app@tenant` fills application id and tenant; the cluster is a preset; the key is pasted from the console and checked (FDS-1.2); the connection test subscribes to all devices of the application and offers the device ids it sees. Works for every The Things Stack deployment, no dependency. Still a round trip to the console. |
+| **O2b** Link with the pasted key alone | The user creates the key in the console, as for the maintainer's Balena gateways, and pastes only the key; the cluster is a preset (The Things Network `eu1` by default). Things Mapper asks that cluster's `auth_info` which application the key belongs to and which rights it has, fills application id and MQTT username (tenant from the cluster), checks that the key may read traffic, and the connection test offers the device ids. No OAuth client, no approval, works on every The Things Stack deployment; one request at linking time, to the chosen cluster only. Still a round trip to the console. |
 | **O3** OAuth sign-in, then a narrow API key | *Sign in with The Things Network* in the system browser (authorization code with PKCE `S256`). The user picks application and devices from lists; Things Mapper creates an application API key with only `RIGHT_APPLICATION_TRAFFIC_READ`, stores it, and discards the OAuth tokens (no refresh-token grant). Nothing to type or copy; least standing access. Depends on the network's administrators approving a client whose secret cannot be kept secret in an open-source app; the consent screen asks for the right to manage API keys; private deployments need their own registration; every linking leaves a key in the user's application. |
 | **O4** OAuth sign-in, access token as MQTT password | No key created, but relies on undocumented behaviour, needs a refresh and an MQTT reconnect every hour and keeps a refresh token with broad rights. Rejected. |
 | **O5** OAuth in an embedded web view | Excluded by REQ-F-009 and RFC 8252: the app could read the user's password. Rejected. |
+| **O7** OAuth sign-in as The Things Stack's CLI (client `cli`, authorization code pasted from the code page) | Needs no client of Things Mapper's own and no approval. But Things Mapper would present itself as another application, The Things Industries' own tool; the token holds every right of the user's account, granted without a consent screen, even if Things Mapper keeps it only to create a narrow key; The Things Industries may change or withdraw the client at any time; and the user still copies a long code, which gains little over pasting the key (O2b). Rejected. |
 | **O6** Transfer a profile *with* its key between Things Mapper installations | Export file or on-screen QR code that includes the key by explicit choice; import shows the content before saving. Covers desktop → phone and phone → kiosk (USB file); the kiosk also keeps its provisioning file (FDS §3.7). A file or a photographed screen can leak the key; changes REQ-F-006. |
 
 ## Proposed decision
 
-- **D1 — Paste helpers for every server (O2).** Part of the profile editor
-  in WP-2.12 and the desktop editor in WP-2.11; no outside dependency.
-  Manual entry with the protected secret field stays available everywhere.
+- **D1 — Link with the pasted key alone (O2b), with paste helpers (O2) as
+  the fallback.** For The Things Stack the profile editor asks for the
+  cluster and the key; after the paste it calls `auth_info` on that cluster
+  once, fills application id and MQTT username, and says plainly when the
+  key lacks the right to read traffic, belongs to something other than an
+  application, or is not known on the chosen cluster (then it suggests
+  another cluster, without trying the key there). When the cluster cannot
+  be reached, the paste helpers and the manual fields take over. The key
+  is sent only to the chosen cluster, over HTTPS, and stored under
+  REQ-NF-021. Part of the profile editor in WP-2.12 and the desktop editor
+  in WP-2.11; no outside dependency. Manual entry with the protected secret
+  field stays available everywhere.
 - **D2 — *Sign in with The Things Network* (O3): deferred, outside the
   critical path.** It needs an OAuth client approved by the network's
   administrators, and no aid from The Things Industries is expected
@@ -100,15 +121,17 @@ The Things Stack source `TheThingsNetwork/lorawan-stack` at commit `8647e9f5aa`
   a brief warning; the import shows profile and source before saving; the
   installation id is never included (REQ-C-012). REQ-F-006 changes
   accordingly.
-- **D4 — O4 and O5 are rejected.**
+- **D4 — O4, O5 and O7 are rejected.**
 
 ## Consequences
 
 If accepted:
 
 - REQ-F-006 is changed for D3 and new requirements cover D1; FDS-1.2,
-  FDS-1.4, FDS-1.5, SCR-08, TDS (`ProfileFieldSpec` paste rules), test
-  cases and WP-2.11/2.12 follow.
+  FDS-1.4, FDS-1.5, SCR-08, TDS (`ProfileFieldSpec` paste rules and an
+  `auth_info` call in the `net` module), test cases and WP-2.11/2.12
+  follow. The `auth_info` call is the only request D1 adds: once per
+  linking, and it serves its purpose (REQ-NF-007).
 - D2 changes no document now. REQ-F-009 is clarified (OAuth in the system
   browser allowed) only when D2 is taken up; then D2 gets its own
   requirements, TDS part (`net`: OAuth client with PKCE, loopback receiver
