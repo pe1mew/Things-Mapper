@@ -9,6 +9,7 @@ TTN Mapper maintainer (OP-1)
 | 0.2 | 2026-12-20 | R. Welling (with Claude) | Things Mapper checks §6 on the device and withholds failing measurements (obligation 9, FDS-10.5) |
 | 0.3 | 2026-12-20 | R. Welling (with Claude) | §1: the ingress API moved to `ttnmapper-services` (`ingress-api` archived); the endpoint answered `404` on 2026-12-20 (EVAL-33, OP-1) |
 | 0.4 | 2026-12-20 | R. Welling (with Claude) | Re-pinned to `ttnmapper-services` `27fd73d` after comparing it with ingress-api `4e93ff6`: `/android/v4` unchanged for what Things Mapper sends; §4 the legacy members `network_type` and `network_address` are parsed again, §5 new reception member `name`; §11 TC-UP-15 keeps building the MIT-licensed `ingress-api`; §13 two questions added |
+| 0.5 | 2026-12-20 | R. Welling (with Claude) | §11: the risk that ttnmapper.org closes (OP-1, R-16, TDS-R-15) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -307,7 +308,8 @@ maintainer confirms this, Things Mapper omits `network_id` for ChirpStack
   records for `27fd73d`; when a later check finds a difference, TC-UP-15
   follows the pinned commit once its licence allows it.
 - **Risk:** the contract exists only as code and can change without notice
-  (TDS-R-5).
+  (TDS-R-5), and the service itself may close: its maintainer is considering
+  shutting it down (OP-1, R-16, TDS-R-15).
 
 ## 12. Example
 

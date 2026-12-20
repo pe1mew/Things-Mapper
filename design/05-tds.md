@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | TDS-5.4: a refused secret file of the provisioned custom endpoint leaves the endpoint off; ttnmapper.org uploads are not affected |
 | 0.17 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): `MarkerLayer` draws compact gateway symbols below the points, spreads or groups overlapping gateways (REQ-F-168/169); TDS-8 `SecretField` (REQ-F-170/171); traceability |
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | TDS-4.5 upload check and TDS-R-5 refer to the server commit pinned in doc 09 §11, now `ttnmapper-services` `27fd73d` |
+| 0.19 | 2026-12-20 | R. Welling (with Claude) | New TDS-R-15: ttnmapper.org closes or its endpoint disappears (R-16) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -960,6 +961,7 @@ exact versions.
 | TDS-R-12 | Composite-build configuration (two builds, shared `build-logic/` and catalogue) confuses tooling, or a library change breaks a shell | Root settings includes both builds so the IDE sees one project; `app.yml` runs on every pull request, so breakage shows in the same pull request; iOS job moves to nightly if the repository becomes private (macOS minutes) |
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the first Mac |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
+| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails, and under FDS-10.2 each item ends *rejected* with the `404` | Each upload target is a separate `UploadTarget` with its own outbox state, so a release can switch the ttnmapper.org target off without touching the custom endpoint (REQ-F-085); measurements stay stored and exportable, and rejected items stay manually retryable (REQ-F-082); the endpoint is checked before each release (doc 09 obligation 8) |
 
 ## 15. Traceability (requirements → design)
 

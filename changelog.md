@@ -112,6 +112,14 @@ software. Design documents carry their own revision table in their header.
   OP-13 points to it; requirements follow when the ADR is accepted.
 
 **Changed**
+- Risk that ttnmapper.org closes (2026-12-20): its maintainer asked on The
+  Things Network forum whether to shut it down and looks for a successor
+  and funding; on 2026-12-20 the heatmap did not show and the upload
+  endpoint answered `404`. OP-1 records it with the community alternatives
+  (LoRa NextGEN Mapper, a copy at `ttn-mapper.org`; neither is known to
+  accept phone uploads); new risks R-16 (07) and TDS-R-15; REQ-F-085 names
+  the custom endpoint as the target independent of ttnmapper.org; doc 09
+  §11 follows.
 - Upload contract re-pinned (2026-12-20): doc 09 now follows
   `ttnmapper/ttnmapper-services` `27fd73d`, the new home of the archived
   ingress API. Compared with ingress-api `4e93ff6`: `/android/v4` handles

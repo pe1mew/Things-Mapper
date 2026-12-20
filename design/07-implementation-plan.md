@@ -18,6 +18,7 @@ Status: **Draft**
 | 0.12 | 2026-12-20 | R. Welling (with Claude) | WP-2.8 adds the custom-endpoint override of the upload check (REQ-NF-007) |
 | 0.13 | 2026-12-20 | R. Welling (with Claude) | WP-3.1 provisions the custom endpoint and its upload-check override (REQ-NF-007) |
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | From the GUI walkthrough (01 §9): WP-2.4 compact gateway markers (REQ-F-168/169), WP-2.10 `SecretField` (REQ-F-170/171), WP-2.12 TC-SE-08/09, WP-2.13 TC-ST-11 |
+| 0.15 | 2026-12-20 | R. Welling (with Claude) | New risk R-16: ttnmapper.org closes or stays unavailable (OP-1) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -225,6 +226,7 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3, 0.3 M2.4,
 | R-13 | Awareness measures perceived as nagging, hurting reviews | M / M | One start screen (Free only), at most one card a year, thank-you tone, no countdowns (ADR-0008 D7); watch reviews and adjust |
 | R-14 | Hardware costs higher than estimated | M / L | Ranges in doc 08; refurbished hardware; Apple purchase gated by OP-11 |
 | R-15 | The iOS skeleton decays before anybody in the project has a Mac | M / M | macOS CI job on every pull request (TC-IO-01/02); Xcode version selected explicitly; toolchain upgrades at milestone boundaries (R-5); README verified on the first Mac (TC-IO-03) |
+| R-16 | ttnmapper.org closes or stays unavailable: its maintainer is considering shutting it down and has no successor or funding; on 2026-12-20 the heatmap did not show and the upload endpoint answered `404` (OP-1, EVAL-33) | H / M | Things Mapper's own functions do not depend on ttnmapper.org: measurements are stored, drawn and exported on the device (REQ-F-050…055), and the custom endpoint (REQ-F-085) takes the same JSON. The endpoint is checked before the beta and before each release (doc 09 obligation 8); if the service closes, a release switches the ttnmapper.org target off (TDS-R-15). Successor services are re-assessed at each release; on 2026-12-20 none was known to accept phone uploads in the `/android/v4` format |
 
 ## 8. Entry criteria for phase 2
 
