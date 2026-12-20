@@ -14,14 +14,29 @@ topic file.
 ## Current state (2026-12-20)
 
 - Phase 1 (design). No application code; `lib/` and `app/` hold READMEs only.
-- Recently settled: the original author's permission and the unique
-  installation id (REQ-C-012), the written `/android/v4` contract (doc 09),
-  the on-device upload check (REQ-F-089), the resource-economy principle
-  (REQ-NF-007), shared libraries (ADR-0009) and the iOS setup (ADR-0010).
-- Open points that block or shape work — full list in
-  `design/02-requirements.md` §10:
-  - **OP-1** — the permission is not yet confirmed in writing; the TTN
-    Mapper maintainer has not yet reviewed doc 09.
+  All design documents are *Draft*; `scripts/check-docs.py` passes.
+- Settled 2026-12-19…20:
+  - The original author's permission and its one condition, a unique
+    installation id per installed copy (REQ-C-012, FDS §3.8, TDS-5.5).
+  - The `/android/v4` contract, written down and pinned to ingress-api
+    `4e93ff6` (doc 09).
+  - The on-device upload check: a measurement the server would reject is
+    stored but *withheld*, never sent (REQ-F-089, FDS-10.5, TC-UP-16).
+  - The resource-economy principle (REQ-NF-007): data that cannot serve its
+    purpose is not sent. The only override is a deliberate per-target
+    switch with a brief warning. The custom endpoint has one, *Send
+    measurements that fail the upload check* (default off; the desktop/Pi
+    provisioning file may set it). ttnmapper.org has none, because the
+    server rejects such data anyway.
+  - Shared libraries (ADR-0009), the iOS setup (ADR-0010), the Paid
+    application id `nl.pe1mew.thingsmapper.paid` (TDS-OP-4 closed).
+  - Agent context: `AGENTS.md`, this folder, `scripts/check-docs.py` in CI.
+- Open points that block or shape work — full lists in
+  `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
+  (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
+  - **OP-1** — the permission is not yet confirmed in writing; User-Agent
+    and expected volumes not yet announced; the TTN Mapper maintainer has
+    not yet reviewed doc 09 (its §13 lists the questions).
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional
@@ -29,6 +44,9 @@ topic file.
     vendor libraries, (b) app-store distribution. REQ-C-009 stays in force
     until then.
   - **OP-11** — the Apple hardware purchase decides when iOS (WP-4.1) starts.
+  - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
+    OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
+  - Before the first release: OP-10 / GUI-OP-5 edition names, GUI-OP-1 icon.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 
