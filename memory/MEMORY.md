@@ -46,6 +46,19 @@ topic file.
     position (REQ-F-173, FDS-10.6); no third-party presets without the
     operator's agreement (REQ-C-013, OP-14). An **upload gate** before
     WP-2.8 decides the targets (07 §3, outcomes still *open*).
+  - How upload answers are handled (FDS-10.2): a success rule per target
+    (REQ-F-174) — ttnmapper.org needs a 2xx with its JSON and
+    `success:true`, the custom endpoint any 2xx that is not a web page.
+    Redirects are not followed. Three answers in a row of *endpoint not
+    found* (404/405/410), *access refused* (401/403) or *unexpected answer*
+    (any other 2xx, every 3xx) pause the target instead of rejecting each
+    measurement (REQ-F-172); probes, *retry now* or a changed target end
+    the pause. Lesson behind it: a catch-all server answers 200 for any
+    path (gotcha log).
+  - OP-11, the Apple investment: a MacBook Air (Apple silicon) and an
+    iPhone XR, both second-hand (€700), and an Apple Developer Program
+    membership. The XR runs iOS 18 at most, newer iOS in the simulator.
+    iOS stays in phase 4; the yearly membership fee (R-1) runs from now.
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
@@ -57,10 +70,9 @@ topic file.
     uploads included (EVAL-33). The ingress API moved to
     `ttnmapper-services`; doc 09 is re-pinned to it (compared 2026-12-20:
     unchanged for what Things Mapper sends). The service itself may close
-    (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15;
-    a target whose endpoint is not found is paused (REQ-F-172). Neither
-    community alternative accepts phone uploads (verified 2026-12-20).
-    Since ADR-0012 OP-1 is off the critical path.
+    (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15.
+    Neither community alternative accepts phone uploads (verified
+    2026-12-20). Since ADR-0012 OP-1 is off the critical path.
   - **OP-13** — linking without a typed API key. Evaluated in
     ADR-0011 (*Proposed*, 2026-12-20): paste helpers and profile transfer
     with the key by choice. *Sign in with The Things Network* is deferred
@@ -73,15 +85,13 @@ topic file.
     permission in `license.md` for reused code: (a) store and platform
     vendor libraries, (b) app-store distribution. REQ-C-009 stays in force
     until then.
-  - **OP-11** — settled 2026-12-20: a MacBook Air (Apple silicon) and an
-    iPhone XR, both second-hand (€700), and an Apple Developer Program
-    membership. The XR runs iOS 18 at most. iOS stays in phase 4; the
-    yearly membership fee (R-1) runs from now.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
+- Waiting for the maintainer: the upload gate (07 §3) and the decision on
+  ADR-0011 (OP-13).
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
 
