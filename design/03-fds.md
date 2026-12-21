@@ -24,6 +24,7 @@ Status: **Draft**
 | 0.18 | 2026-12-20 | R. Welling (with Claude) | ADR-0011 accepted: FDS-1.2 linking with the pasted key (`auth_info`) and paste helper; FDS-1.4 offers the devices heard; FDS-1.5 and §3.7 profile transfer with the key by explicit choice |
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | Live view kept for the RF engineer (REQ-F-179…182): FDS-4.3 takes the position at the reception time (interpolated; provisional until settled; at arrival only without a usable time) and tells live from late; new FDS-4.5 session track and FDS-8.6 live view; FDS-6.1 a provisional measurement gets its outbox rows when settled; FDS-8.1 late points, FDS-9.1 delivery delay, FDS-12.2 live threshold; §2.3, §3.1 `method`, §3.5 `PositionMethod` and `DeliveryDelayMs` |
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.19: FDS-4.3 interpolates only between fixes at most 2 s apart (no position across a tunnel) and cites The Things Stack source for `uplink_message.received_at`; §2.3 provisional positions get their outbox rows when they settle; §3.1 `deliveryDelayMs`; §3.6, FDS-4.5 and FDS-7.2: the session track as an optional GeoJSON line, with `position_method` and `delivery_delay_ms` on measurement points |
+| 0.21 | 2026-12-21 | R. Welling (with Claude) | New FDS-1.7 nodes of an application (REQ-F-183): help sheet *Setting up an application for mapping*, devices heard counted per session, one-time hint for unselected devices; FDS-1.4 links to it; FDS-9.2 lists the devices heard; traceability |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -589,8 +590,10 @@ received but not parseable, success with device/gateway summary). The test
 subscribes to all devices of the application (`+`) for its wait; after a
 successful test the editor offers the device ids (The Things Stack) or EUIs
 (ChirpStack) it received uplinks from, for selection, and only those
-selected are saved. The test never stores anything and never uploads.
-*Realises* REQ-F-004, REQ-F-176.
+selected are saved; the list asks to select only the nodes that travel
+with the phone and links to the help sheet of FDS-1.7. The test never
+stores anything and never uploads. *Realises* REQ-F-004, REQ-F-176,
+REQ-F-183.
 
 #### FDS-1.5 Import, export, QR
 *Behaviour.* Export writes the profile JSON of §3.7 as a file or shows it
@@ -607,6 +610,36 @@ never part of the JSON (REQ-C-012). *Realises* REQ-F-006 (ADR-0011 D3).
 Exactly one profile is active. Activating another while a session runs asks
 to stop the session first. The active profile is shown on the main screen.
 *Realises* REQ-F-007.
+
+#### FDS-1.7 Nodes of an application
+The app cannot limit which devices an application holds. With the
+application wildcard (FDS-1.2, FDS-1.3, FDS-1.4) — and with a proxy
+stream, which carries the whole application (ADR-0013) — every uplink of
+the application reaches the phone, and the app keeps only those of the
+profile's devices (REQ-F-005).
+
+*Help sheet* "Setting up an application for mapping", opened from the
+*Devices heard* list (FDS-1.4), the devices of the session statistics
+(FDS-9.2) and the hint below:
+
+1. Put the nodes that travel with you in an application of their own:
+   uplinks of other devices in the application reach the phone too and
+   use data for nothing (REQ-NF-007).
+2. Select only nodes that travel with you: a node that stays behind
+   would be placed at your position.
+3. More nodes along give more points: every node that travels with you
+   is geo-tagged alike and adds measurements and detail to a campaign,
+   as long as each keeps the region's duty cycle and the network's fair
+   use policy (The Things Network limits each node's airtime per day).
+
+*Overview.* A session counts the uplinks of every device it hears,
+mapped or not (TDS-4.4); the session statistics list them (FDS-9.2). Of
+an unselected device's uplinks nothing is kept but the count and the
+time it was last heard. *Hint.* The first uplink of an unselected device
+in a session raises a one-time banner: "Your application also sends
+uplinks of devices you do not map — they use data for nothing." with
+*How to set up an application* (opens the help sheet) and *Dismiss*.
+*Realises* REQ-F-183.
 
 ### FDS-2 Session control
 
@@ -945,8 +978,9 @@ unique gateways, distance (sum of great-circle distances between successive
 geo-tagged measurements, ignoring jumps > 1 km within 1 s), best and worst
 level, histogram of levels in the six legend classes, per-gateway table
 (receptions, best level, maximum distance measurement↔gateway), uploads by
-state (done, pending, rejected, expired, withheld by reason). *Realises*
-REQ-F-071, REQ-F-089.
+state (done, pending, rejected, expired, withheld by reason), and the
+devices heard, each with its uplinks, *mapped* or *not mapped* (FDS-1.7).
+*Realises* REQ-F-071, REQ-F-089, REQ-F-183.
 
 #### FDS-9.3 Drive view
 The indicators of FDS-9.1 in large type with the primary control; no map
@@ -1600,7 +1634,7 @@ expiry.
 
 | Function | Requirements |
 |---|---|
-| FDS-1.1–1.6 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, REQ-NF-021 |
+| FDS-1.1–1.7 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, 183, REQ-NF-021 |
 | FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.5 | REQ-F-020…027, REQ-F-112, REQ-NF-011, REQ-NF-020 |
 | FDS-4.1–4.5 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-NF-062 |
@@ -1608,7 +1642,7 @@ expiry.
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |
 | FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
 | FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-061, REQ-C-007 |
-| FDS-9.1–9.3 | REQ-F-070…072, 083, 181, REQ-NF-030 |
+| FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |

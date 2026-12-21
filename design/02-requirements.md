@@ -32,6 +32,7 @@ Status: **Draft**
 | 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: new REQ-NF-046 (every interface a module, selected by the build) and REQ-NF-047 (no single-instance assumption); new REQ-F-177 (RFM95 radio node on the Pi) and REQ-F-178 (several nodes, each with its own network source and targets), both *Could*; OP-16. FDS and GUI follow when REQ-F-177 or REQ-F-178 is planned |
 | 0.27 | 2026-12-20 | R. Welling (with Claude) | Live view kept as a use case (maintainer): new stakeholder *RF engineer*; new REQ-F-179 position at the reception time, REQ-F-180 live view, REQ-F-181 late points, REQ-F-182 session track; REQ-F-031 freshness counted from the reception time; REQ-NF-002 for every source; TGT-03 lets the position differ from TTN Mapper v3's; §1.4 reception time, arrival, delivery delay |
 | 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: REQ-F-179 interpolates only between fixes at most 2 s apart, else takes the nearest fix; REQ-F-182 and REQ-F-052: the session track may be included in the GeoJSON export (the export of REQ-NF-062) |
+| 0.29 | 2026-12-21 | R. Welling (with Claude) | New REQ-F-183 nodes of an application (maintainer): the app cannot limit the devices of an application (REQ-NF-007), so it shows which devices it hears and maps and explains how to set up an application for mapping; several nodes that travel with the phone raise measurements and resolution; appendix A |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -201,6 +202,7 @@ provisioning.
 | REQ-F-176 | **Paste helpers and device offer:** pasting The Things Stack's MQTT username (`{application}@{tenant}`) into the application field shall fill application id and tenant; a successful connection test (REQ-F-004) shall offer the device ids or EUIs it received uplinks from, for selection. | S | EVAL-36; [ADR-0011](adr/ADR-0011-linking-without-typed-key.md) D1 |
 | REQ-F-177 | **Radio node on the Raspberry Pi:** the Pi build may drive an RFM95 (SX1276) LoRa module directly (SPI and GPIO) as its own LoRaWAN class A end device on the network server of its binding, and record per uplink what it sent and the downlinks it received, within the region's duty cycle and the network's fair use policy; a separate unconnected node stays possible. Details are open (OP-16). | C | Maintainer 2026-12-20; [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D4 |
 | REQ-F-178 | **Several nodes:** several nodes, each with its own network source and its own upload targets, may be mapped at the same time; REQ-F-007 (one active profile) changes when this is built. | C | Maintainer 2026-12-20; [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D3 |
+| REQ-F-183 | **Nodes of an application:** the app cannot limit which devices an application holds, and where it receives a whole application — the wildcard of REQ-F-005, a proxy stream ([ADR-0013](adr/ADR-0013-things-mapper-proxy.md)) — the uplinks of every device reach the phone. The app shall therefore show which devices it hears and which of them it maps, with their uplink counts, and explain how to set up an application for mapping: the nodes that travel with the phone in an application of their own; only those nodes selected, since a node that stays behind would be placed at the phone's position; each node within the region's duty cycle and the network's fair use policy. Several nodes that travel with the phone are geo-tagged alike and raise the number of measurements and the resolution of a campaign. | S | Maintainer 2026-12-21; REQ-NF-007 |
 
 ### 6.2 Session control and background operation
 
@@ -594,4 +596,5 @@ community alternatives (2026-12-20); OP-15 from the maintainer's proposal
 of a proxy (ADR-0013); REQ-F-177, REQ-F-178, REQ-NF-046, REQ-NF-047 and
 OP-16 from the maintainer's decision on interface modules (ADR-0014).
 REQ-F-179…182 keep the maintainer's live-view use case of the RF engineer
-(2026-12-20).
+(2026-12-20); REQ-F-183 follows from the maintainer's note on resource
+economy with whole applications (2026-12-21).

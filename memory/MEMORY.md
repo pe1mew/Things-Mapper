@@ -78,6 +78,13 @@ topic file.
     delivery delay is shown (REQ-F-180/181). The track leaves the device
     only in a GeoJSON export that includes it. Open: the looks (GUI-OP-9);
     risk: a wrong network-server clock (TDS-R-18).
+  - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
+    FDS-1.7): the app cannot limit the devices of an application, so it
+    shows the devices it hears and maps (statistics *Devices*, table
+    `device_heard`) and a help sheet on setting up an application for
+    mapping: only nodes that travel with the phone, an application of
+    their own, duty cycle and fair use; several such nodes add points
+    and resolution.
   - **ADR-0014 (Accepted): every interface a module of its own** —
     network sources, nodes and upload targets (TDS-3.13…3.25), chosen by
     the build's interface list and created per binding; nothing assumes a
@@ -118,11 +125,18 @@ topic file.
     integration, The Things Stack webhooks); uplinks only; simple and
     self-contained (one process, one HTTPS port, one store, 24 h retention
     for catch-up); delivery to the app by HTTPS long polling with a cursor;
-    MQTT optional and not in the first version; pairing by a QR profile
-    with a mapper token; not before release 1.0. Open questions in the ADR:
+    MQTT optional and not in the first version; transparent, with the
+    least admin work: one stream code, sent by the network server's
+    webhook in a header and used by the app to name the stream; the
+    filter is on the full code, allow and deny lists as in the
+    maintainer's `lorawan-multiplexer-converter` but closed by default
+    (dropped silently until the operator enters the code); no accounts,
+    no per-mapper keys; the proxy reads nothing from the uplinks and the
+    app keeps its devices itself, as on MQTT; generated codes with a QR
+    code are a *maybe* for the proxy's FDS; not before release 1.0. Open questions in the ADR:
     long polling or Server-Sent Events, retention cap, protobuf, GPL or
     AGPL, MQTT later (built-in server or external broker, WebSocket on
-    443). When accepted: the ripple listed in its *Consequences*.
+    443), per-mapper read keys. When accepted: the ripple listed in its *Consequences*.
   - The RFM95 stack study (OP-16): the maintainer has studied several
     LoRaWAN stacks for driving an RFM95 and will add the findings. Ask for
     them before researching stacks or the receive-window timing; they are

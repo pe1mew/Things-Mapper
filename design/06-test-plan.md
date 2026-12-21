@@ -29,6 +29,7 @@ Status: **Draft**
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: TC-LB-05 interfaces chosen by the build, TC-LB-06 no module names an interface module, TC-LB-07 two bindings side by side |
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | Live view and position at the reception time (REQ-F-179…182): new TC-PO-10…14, TC-MA-15, TC-IS-06, TC-F-08; TC-PO-01 counts from the reception time; TC-P-02 includes provisional points; TC-F-02 lets the position differ (TGT-03); M2.4 and traceability |
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.24: TC-PO-09 and TC-PO-10 check that no position is interpolated across a gap; TC-PO-14 and TC-ST-06 cover the track in the GeoJSON export |
+| 0.26 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183): new TC-PR-17; traceability |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -168,6 +169,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-14 | Link with the pasted key | U + I | REQ-F-175 | stub Identity Server answering `auth_info` with: an application key with `RIGHT_APPLICATION_TRAFFIC_READ`, one with `RIGHT_APPLICATION_ALL` (implied), one without traffic read, a user key, `401 api_key_not_found`, `401 api_key_expired`, a timeout; host `eu1` preset and a Cloud tenant host; paste the same key twice | application id filled and username derived (`ttn` tenant on TTN hosts, the tenant from the Cloud host name); each other case shows its message of FDS-1.2 and fills nothing or only the application id; exactly one request per key value, only to the chosen host, over HTTPS, with the key only in the `Authorization` header; nothing saved before *Save*; the fields stay editable |
 | TC-PR-15 | Paste helper and devices heard | U + I | REQ-F-176, F-004 | paste `my-app@ttn` and `my-app@acme` into the application field; connection test against Mosquitto with uplinks from three devices, two of them in the wildcard subscription (TTS ids and ChirpStack EUIs) | application id and tenant filled; *Devices heard* lists the devices that sent uplinks during the test; only the selected ones are saved |
 | TC-PR-16 | Profile transfer with the key by explicit choice | S | REQ-F-006, C-012 | export a TTS profile as file and as QR code, without and with *Include key*; cancel the warning once; import each on a second installation (file; QR by scanning on Android); a ChirpStack profile with password | default exports have no `secret`; *Include key* shows the warning, *Cancel* exports without key, *Include* adds `secret`; the option is off again for the next export; the import sheet shows the fields, *Key included* and the source; a carried key lands in secure storage and works; without key the editor asks for it; no export contains the installation id |
+| TC-PR-17 | Nodes of an application | U + I | REQ-F-183, F-005 | profile with two of three devices selected and the application wildcard; Mosquitto publishes uplinks of all three during two sessions; open *Devices heard* after a connection test, the session statistics and the help sheet | the statistics list three devices with their uplink counts, two *mapped* and one *not mapped*; the banner appears once per session, at the first uplink of the unselected device, and opens the help sheet; of the unselected device only its count and last time are stored; the help sheet names an application of its own, selecting only nodes that travel along, duty cycle and fair use |
 
 ### 6.2 Session control (TC-SE)
 
@@ -522,6 +524,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006) |
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
+| REQ-F-183 | TC-PR-17 |
 | REQ-F-010…015 | TC-SE-01…09 |
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-F-07 |

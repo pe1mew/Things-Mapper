@@ -20,6 +20,7 @@ Status: **Draft**
 | 0.14 | 2026-12-20 | R. Welling (with Claude) | SCR-08: key-first linking with lookup status and the *Devices heard* list; SCR-07: export as file or QR code with an *Include key* option, import confirmation (ADR-0011) |
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | Live view for the RF engineer (FDS-8.6, REQ-F-180/181): SCR-02 newest point with a ring, provisional points move to their final place, late points with a dashed outline; Last-packet chip `late` with the delivery delay; GUI-OP-9 |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | SCR-05/06: the GeoJSON export offers *Include track* (FDS-7.2, REQ-F-182) |
+| 0.17 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (FDS-1.7, REQ-F-183): SCR-08 *Devices heard* asks to select only the nodes that travel along and links to the help sheet; SCR-04 card *Devices*; one-time banner on SCR-02 for unselected devices |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -253,7 +254,10 @@ unique gateways), *Signal* (best/worst level, histogram of six classes as
 horizontal bars in legend colours with counts), *Gateways* (table: id or
 description, receptions, best level, max distance; tap → SCR-12), *Upload*
 (done/pending/rejected/expired with retry/discard actions, and *withheld*
-with a count per reason — e.g. *accuracy over 15 m: 7* — without actions).
+with a count per reason — e.g. *accuracy over 15 m: 7* — without actions),
+*Devices* (each device heard: id or EUI, uplinks, *mapped* or *not
+mapped*; with a device not mapped, the link *How to set up an
+application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
 
@@ -290,7 +294,11 @@ status line under the key shows the lookup: a spinner, then for example
 "Key of application *my-app* — may read uplinks" (ok) or one of the
 messages of FDS-1.2 (warn); application id and tenant appear filled but
 stay editable. After a successful *Test connection* a checklist "Devices
-heard" offers the device ids or EUIs that sent uplinks during the test.
+heard" offers the device ids or EUIs that sent uplinks during the test,
+with the caption "Select only the nodes that travel with you" and the
+link *How to set up an application*. It opens the help sheet of FDS-1.7,
+a bottom sheet with its three points; the one-time hint of FDS-1.7 is a
+dismissible banner on the map (SCR-02) with the same link.
 
 Export (SCR-07 overflow) offers *Save as file* and *Show QR code*, each
 with an *Include key* checkbox, off by default; ticking it shows a brief

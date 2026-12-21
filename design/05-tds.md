@@ -32,6 +32,7 @@ Status: **Draft**
 | 0.26 | 2026-12-20 | R. Welling (with Claude) | ADR-0014: every interface a module of its own — §2.1, §3 interface modules TDS-3.13…3.25 with selection by the build and instances per binding, §4.2 `InterfaceModule` and `NodeSource`, §4.4 adapters in the format libraries, new §6.4 radio node (RFM95), TDS-R-16/17 |
 | 0.27 | 2026-12-20 | R. Welling (with Claude) | Position at the reception time and live view (REQ-F-179…182): `GeoTagger` and `TrackStore` (TDS-4.3), `PositionAt` and `DeliveryDelay` rules (TDS-4.5), `fix` table and `position_method`/`delivery_delay_ms` (TDS-5.1), settling writes the outbox rows (TDS-5.2), `PointLayer` live and late looks (TDS-7.3), arrival on the GNSS time scale (TDS-10.5), TDS-R-18 |
 | 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: `Exporters` stream the optional track from the `fix` table into GeoJSON (FDS §3.6); §13 a provisional position settles in a second transaction |
+| 0.29 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183, FDS-1.7): `DevicesHeard` counts every uplink per device before the device filter; table `device_heard`; `Statistics` lists the devices heard; traceability |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -369,7 +370,7 @@ link, replay position source).
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
-| `Statistics` | Session statistics and per-gateway aggregates from the store | FDS-9.2 |
+| `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet | FDS-11 |
@@ -396,6 +397,12 @@ interface UplinkAdapter {
   RFC 3339 timestamps with nanoseconds are parsed by a dedicated parser (no
   platform date APIs).
 - `PacketBrokerRules` (FDS §3.3), `Normalisation` (FDS-5.5) are shared.
+- `DevicesHeard` (in `core`) counts, per session, every uplink that
+  reaches the link by device — the id or EUI from the topic on MQTT, from
+  the item on a proxy stream — before `accepts` decides; a refused uplink
+  is then dropped and nothing else of it is kept (FDS-1.7). The tally is
+  written to `device_heard` once a minute and when the session closes,
+  and raises the one-time hint at the first refused uplink of a session.
 - `AdapterRegistry` (in `core`) maps `NetworkServerType` → adapter and is
   filled from `InstalledInterfaces`; adding a network server is a new
   format library and source module plus one entry in the shells' interface
@@ -453,6 +460,10 @@ CREATE TABLE fix (
   session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, fix_time INTEGER NOT NULL,
   lat REAL NOT NULL, lon REAL NOT NULL, alt REAL, accuracy_m REAL, speed REAL, bearing REAL, source TEXT NOT NULL,
   PRIMARY KEY (session_id, fix_time));
+CREATE TABLE device_heard (
+  session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, device TEXT NOT NULL,
+  mapped INTEGER NOT NULL, uplinks INTEGER NOT NULL, last_heard INTEGER NOT NULL,
+  PRIMARY KEY (session_id, device));
 CREATE TABLE reception (
   measurement_id TEXT NOT NULL REFERENCES measurement(id) ON DELETE CASCADE, idx INTEGER NOT NULL,
   network_id TEXT, gateway_id TEXT NOT NULL, gateway_eui TEXT, antenna INTEGER,
@@ -480,7 +491,8 @@ CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER
 ```
 
 Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades,
-its track (`fix`, FDS-4.5) included. `measurement.position_method` is
+its track (`fix`, FDS-4.5) and its devices heard (`device_heard`, FDS-1.7)
+included. `measurement.position_method` is
 `INTERPOLATED`, `NEAREST`, `PROJECTED` (provisional, not yet settled) or
 `ARRIVAL`; `fix_time` is the time the position applies to.
 `outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
@@ -1131,6 +1143,7 @@ exact versions.
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
+| REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |

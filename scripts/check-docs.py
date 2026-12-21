@@ -6,8 +6,11 @@
 Run from anywhere: python3 scripts/check-docs.py
 Exit status 0 when every check passes, 1 when a problem is found.
 
-Checks every Markdown file of the repository (the ttnmapper-android-v3
-submodule and git-ignored scratch/ excluded):
+Checks every Markdown file that git would commit: tracked files and
+untracked files that are not ignored (.gitignore, .git/info/exclude), so
+local folders such as scratch/, secrets/ or an excluded clone are skipped;
+the ttnmapper-android-v3 submodule is skipped too. Without git (an exported
+tree) it checks every Markdown file outside SKIP_DIRS:
 
 1. Leftover merge-conflict markers.
 2. Table rows with a different number of cells than their header row.
@@ -22,6 +25,7 @@ submodule and git-ignored scratch/ excluded):
 """
 import os
 import re
+import subprocess
 import sys
 import unicodedata
 
@@ -37,7 +41,29 @@ LINK_RE = re.compile(r"\]\(([^)\s]+)\)")
 CODE_SPAN_RE = re.compile(r"`[^`]*`")
 
 
+def git_markdown_files():
+    """Markdown files git would commit, or None when git cannot tell."""
+    try:
+        out = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard",
+             "--", "*.md"],
+            cwd=ROOT, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    files = []
+    for rel in sorted(set(p for p in out.decode("utf-8").split("\0") if p)):
+        parts = rel.split("/")
+        path = os.path.join(ROOT, *parts)
+        if not SKIP_DIRS.intersection(parts[:-1]) and os.path.isfile(path):
+            files.append(path)
+    return files
+
+
 def markdown_files():
+    files = git_markdown_files()
+    if files is not None:
+        yield from files
+        return
     for dirpath, dirnames, filenames in os.walk(ROOT):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for name in sorted(filenames):

@@ -6,8 +6,11 @@ only, uplinks only, ChirpStack and The Things Stack, its own repository —
 server instead of Server-Sent Events, after the maintainer asked to
 consider any MQTT broker; revised again: delivery over HTTPS, MQTT
 optional, because the proxy shall be simple and self-contained; the ways
-to deliver weighed for the live view (REQ-F-180); awaits the maintainer's
-decision; OP-15) · Date: 2026-12-20
+to deliver weighed for the live view (REQ-F-180); 2026-12-21:
+transparent, with the least admin work — one stream code in the
+integration's header and in the app; the operator enters the stream
+codes to relay and everything else is dropped silently; the app keeps
+its own devices from the stream; replaces the pairing of mappers; awaits the maintainer's decision; OP-15) · Date: 2026-12-20
 
 ## Context
 
@@ -48,17 +51,35 @@ simple and self-contained, preferred HTTPS that the app uses actively, and
 asked for the pros and cons of both approaches (§ *HTTPS and MQTT
 compared*).
 
+On 2026-12-21 the maintainer added how a stream is named and how the
+proxy is run. The network server's webhook adds a header with a code
+that identifies the stream (for example `97AAF8DDACC2AE47435A735CEF1D9`),
+and the app uses the same code to name the stream it wants the proxy to
+pass on. The proxy shall be as transparent as possible, so that its
+operator has the least admin work. It filters on the full stream code
+with an allow list and a deny list, as the maintainer's
+`lorawan-multiplexer-converter` filters its traffic, but closed by
+default: everything is dropped silently until the operator enters a
+stream code. A proxy that generates stream codes, with a QR code that
+simplifies enrolling the app, is a *maybe* for the proxy's FDS (D4).
+This replaces the pairing of mappers with tokens of the earlier D4, and
+the per-mapper read keys weighed the same day (open question 6).
+
 ## Findings
 
 ChirpStack `chirpstack/chirpstack` at commit `fbdd5bf` (master, read
 2026-12-20); `ttnmapper/ttnmapper-services` at `27fd73d` (the commit doc 09
 pins); Eclipse Mosquitto at tag `v2.0.22`; Moquette at `f605d75`, HiveMQ
 Community Edition at `1d21583` and Mochi MQTT at `5b7f94b` (default
-branches, read 2026-12-20).
+branches, read 2026-12-20); `pe1mew/lorawan-multiplexer-converter` at
+`8ca1ac0` (MIT, master, read 2026-12-21).
 
 | Item | Finding | Source |
 |---|---|---|
 | HTTP integration | ChirpStack posts every event to the configured URL with the query parameter `event` (`up`, `join`, `status` …), as JSON or protobuf (`Content-Type` `application/json` or `application/octet-stream`), with headers the operator configures | `chirpstack/src/integration/http.rs` lines 51–70 |
+| The Things Stack webhook headers | A webhook sends the HTTP headers the operator sets for it; webhook templates may set headers too | `api/ttn/lorawan/v3/applicationserver_web.proto` lines 82–83 and 177–178 (lorawan-stack `8647e9f`, read 2026-12-21) |
+| Integrations per application | A The Things Stack webhook is identified by its application and a webhook id; a ChirpStack HTTP integration belongs to one application. A stream code in the integration's header therefore names an application, never a device | lorawan-stack `api/ttn/lorawan/v3/applicationserver_web.proto` lines 31–36 (`8647e9f`); ChirpStack `api/proto/api/application.proto` lines 583–585 |
+| Filtering in `lorawan-multiplexer-converter` | Allow and deny lists set directly on each output in a TOML file: deny wins, an empty allow list passes everything. Gateway ids, DevAddrs and JoinEUIs match as prefixes with a bit length (`0102030400000000/32`), input names exactly; an input without a name passes a deny list but not an allow list. Values may come from environment variables (`$ENV_VAR`) | `README.md` lines 21, 226–266; `src/filters.rs` lines 3–43, 128–155 |
 | Listing tenants | Only an admin API key may list tenants | `chirpstack/src/api/auth/validator.rs` (`ValidateTenantsAccess::validate_key`) |
 | MQTT client certificates | With `[integration.mqtt.client] ca_cert` and `ca_key` set, `GenerateMqttIntegrationClientCertificate` returns a certificate (common name = application id), its key, the CA and an expiry; it needs update access to the application | `api/proto/api/application.proto` lines 421–423, 1026–1042; `chirpstack/src/api/application.rs` lines 1796–1828; `chirpstack/src/cmd/configfile.rs` lines 575–592 |
 | API transport | The web interface talks gRPC-web; REST is the separate project `chirpstack/chirpstack-rest-api` | `ui/package.json` line 18 |
@@ -80,13 +101,21 @@ branches, read 2026-12-20).
   for the operator to install, secure and keep running.
 - MQTT to the app is optional (maintainer, 2026-12-20): the proxy works
   fully without it.
+- **One stream code** (maintainer, 2026-12-21): the code that the network
+  server's webhook sends in a header identifies the stream, and the app
+  names the stream it wants with the same code.
+- **Transparent, with the least admin work** (maintainer, 2026-12-21):
+  the proxy relays what it receives; the operator enters stream codes,
+  not accounts — an allow list and a deny list as in the maintainer's
+  `lorawan-multiplexer-converter`, but closed by default.
 - **The live view** (REQ-F-180, the RF engineer's use case): an uplink
   reaches the app one network trip after it reaches the proxy. The delay
   no longer moves the point — the app places it at its reception time
   (REQ-F-179) — but it decides when the point appears.
 - The app reuses what it already has where it can — its HTTP client, its
   parsers and the profile code of REQ-F-006.
-- The network's operator decides which devices a mapper may see.
+- The network's operator decides what the proxy relays: by what the
+  integration posts and by the proxy's filters.
 - The project runs no service: no hosting costs (doc 08 has none besides
   GitHub Pages), no responsibility for other people's device data
   (02 §4.2, ADR-0012).
@@ -151,54 +180,144 @@ and the phone's mobile radio waking from idle (up to about 1.3 s, at most
 places each uplink at its reception time (REQ-F-179), these delays decide
 when a point appears, not where (FDS-4.3).
 
+### Long polling over time
+
+One request is always waiting at the proxy: an uplink answers it at once,
+and the app asks again straight away. Times in seconds; the cursor is the
+id of the last uplink the app has.
+
+```mermaid
+sequenceDiagram
+    participant App as App (phone)
+    participant P as Proxy
+    participant NS as Network server
+    App->>P: 0.0 s GET /v1/uplinks?after=41&wait=30
+    Note over P: nothing newer than 41, the request is held
+    NS->>P: 12.3 s POST uplink 42 with the stream code
+    P-->>App: 12.3 s 200 [uplink 42], next=42
+    App->>P: 12.4 s GET ?after=42&wait=30
+    Note over App,P: 30 s without uplinks
+    P-->>App: 42.4 s 200 [], next=42 (wait over)
+    App->>P: 42.5 s GET ?after=42&wait=30
+    Note over App: 50 s connection lost (tunnel)
+    NS->>P: 50.0 s POST uplink 43
+    NS->>P: 55.0 s POST uplink 44
+    Note over P: 43 and 44 kept (retention, D3)
+    App->>P: 61.0 s GET ?after=42&wait=30
+    P-->>App: 61.1 s 200 [43, 44], next=44 (catch-up)
+    App->>P: 61.2 s GET ?after=44&wait=30
+```
+
+- An uplink reaches the app one network trip after it reaches the proxy
+  (12.3 s). One that arrives between an answer and the next request waits
+  at most that round trip: the next request finds it at once.
+- Without uplinks a request ends empty after 30 s (42.4 s) — under 1 kB
+  per 30 s — and the app asks again; 30 s stays below the 60 s timeout
+  common in reverse proxies.
+- After a gap the cursor makes the catch-up exact (61.0 s), as far as the
+  retention reaches (D3); the app places those uplinks at their reception
+  time and draws them as late (D6, REQ-F-181).
+- Every request carries the stream code in the header
+  `Things-Mapper-Stream` (D4, D5), never in the URL.
+
 ## Proposed decision
 
 - **D1 — An optional, self-hosted proxy.** The project ships the proxy as
   software (a container image), not as a service: each network operator,
   or a community that runs a network, hosts its own. The project runs no
-  public instance. The proxy does not parse uplinks: it reads only the
-  device id (`end_device_ids.device_id`, The Things Stack) or EUI
-  (`deviceInfo.devEui`, ChirpStack) to decide who may see an uplink, and
-  passes the JSON on unchanged — so it needs none of the libraries in
-  `lib/`. It is one component: one process with one HTTPS port for the
-  network servers and the app (D2, D5) and one store.
+  public instance. It is one component: one process with one HTTPS port
+  for the network servers and the app (D2, D5) and one store. The proxy
+  does not parse uplinks and passes the JSON on unchanged, so it needs none
+  of the libraries in `lib/`. Its filter is on the stream code in the
+  header alone (D2, D4), and it reads nothing from the uplinks
+  (maintainer, 2026-12-21). A stream code names an application, since
+  both network servers set up their integrations per application
+  (§ Findings), so an app receives every uplink of its stream and keeps
+  the devices of its profile itself, by DevEUI or device id — as it does
+  on MQTT with the application wildcard (REQ-F-005, D5).
 - **D2 — Inbound: the network servers' own integrations, on TTN Mapper's
   paths,** so that an operator who knows TTN Mapper's integrations sets up
   the same one with another host:
   - ChirpStack v4 HTTP integration: `POST /chirp/v4/events?event=up`,
     JSON (protobuf later if needed);
   - The Things Stack webhooks: `POST /tts/v3/uplink-message`;
-  - each integration authenticates with a secret header that the operator
-    sets in the network server and in the proxy's configuration (compared
-    in constant time); other events are answered `200` and dropped.
-- **D3 — Keep only what mappers need.** The proxy keeps the uplinks of
-  devices that are assigned to at least one mapper and drops all others on
-  arrival; it keeps them at most 24 hours by default (configurable, at
-  most 7 days) so that a mapper can catch up after a gap (D5), and nothing
-  else. It never receives the phone's position.
-- **D4 — Pairing like the maintainer's Balena gateways.** The operator adds
-  a mapper with the proxy's command line (`thingsmapper-proxy mapper add`):
-  a name and the devices it may see. The proxy creates a mapper token
-  (stored hashed) and prints a QR code with a Things Mapper profile in the
-  format of REQ-F-006, token included: the proxy's address, the devices and
-  the type `tts_v3_proxy` or `chirpstack_v4_proxy`. The app imports it like
-  any profile; the token goes to secure storage (REQ-NF-021). `mapper
-  remove` revokes the token. No web admin in the first version.
+  - each integration sends the header `Things-Mapper-Stream` with its
+    stream code (D4), for example
+    `Things-Mapper-Stream: 97AAF8DDACC2AE47435A735CEF1D9`. A post whose
+    stream code is not allowed (D4), or that carries none, is dropped
+    silently: answered `200` like any other, nothing stored. Other
+    events are answered `200` and dropped too.
+- **D3 — Keep only what mappers need.** The proxy keeps the uplinks that
+  pass its filters (D4) and drops all others on arrival; it keeps them at
+  most 24 hours by default (configurable, at most 7 days) so that a mapper
+  can catch up after a gap (D5), and nothing else. It never receives the
+  phone's position.
+- **D4 — Transparent: one stream code, entered by the operator**
+  (maintainer, 2026-12-21; replaces the pairing of mappers with tokens).
+  The proxy relays what it receives and keeps no record of devices or
+  mappers; its one list is the stream codes its operator entered. A
+  *stream* is what one integration posts, usually one application, and is
+  named by its stream code — a long random string like
+  `97AAF8DDACC2AE47435A735CEF1D9`, set in the integration's header (D2) and
+  in the app. The operator's whole work is to enter each stream code in the
+  proxy's configuration file, to set it in the integration, and to give it
+  with the proxy's address to the mappers. The app takes both as a *proxy*
+  profile (type `tts_v3_proxy` or `chirpstack_v4_proxy`), pasted or from a
+  profile QR code (REQ-F-006) that one mapper can show another from the
+  app; the code goes to secure storage (REQ-NF-021). No accounts, no keys
+  to issue, no web admin.
+
+  The filter is on the full stream code, with an allow list and a deny
+  list — the method of `lorawan-multiplexer-converter` (§ Findings) — with
+  two differences the maintainer set: it is closed by default, and a code
+  matches only in full, never by its beginning. What does not pass is
+  dropped silently (D2, D5). The deny list sets single codes aside, for a
+  while or for good, without taking them off the allow list. Values may
+  come from environment variables; the proxy refuses to start with a
+  configured code shorter than 16 characters.
+
+  ```toml
+  stream_code_allow = ["97AAF8DDACC2AE47435A735CEF1D9"]  # empty: nothing passes
+  stream_code_deny  = []                                  # takes precedence
+  ```
+
+  | Stream code of a post or request | What happens |
+  |---|---|
+  | None, or in neither list | Dropped silently (the default) |
+  | In the allow list | Relayed |
+  | In the deny list | Dropped silently, also when it is in the allow list |
+
+  *Maybe, for the proxy's FDS* (maintainer, 2026-12-21): the proxy may
+  generate stream codes — a command that creates a code, adds it to the
+  allow list and prints it for the integration's header and as a QR code
+  with the *proxy* profile, so that enrolling the app is one scan. Not
+  part of this decision; the proxy's FDS decides (D9).
 - **D5 — Outbound to the app: HTTPS; MQTT optional.**
   - *HTTPS, always (P3, long polling).* The app asks
-    `GET /v1/uplinks?after={cursor}&wait=30` with its mapper token as
-    bearer token. The proxy answers at once with the uplinks newer than the
-    cursor, oldest first and in pages, or holds the request until one
-    arrives or the wait ends. Each item carries the network server's JSON
-    unchanged, its source (`tts_v3`, `chirpstack_v4`) and its id; the answer
-    names the next cursor. After a gap the app asks with its last cursor and
-    receives what it missed, as far as the retention reaches (D3). Same port
-    and certificate as the inbound side (D2); the app uses its existing HTTP
-    client.
+    `GET /v1/uplinks?after={cursor}&wait=30` with the header
+    `Things-Mapper-Stream` and the stream code — the same code the network
+    server sends, so the app names the stream it wants passed on. The code
+    never goes in the URL, which ends up in logs. A request whose stream
+    code is not allowed (D4) gets, after the same wait, the answer for an
+    allowed stream without uplinks, so the answers tell a stranger nothing.
+    The answer holds every uplink of the stream; the app keeps those of its
+    profile's devices, by DevEUI or device id, and drops the rest, as on
+    MQTT (REQ-F-005). The app cannot limit the devices of an application: it
+    shows which devices it hears and maps, and explains how to set up an
+    application for mapping (REQ-F-183, REQ-NF-007). The proxy answers at
+    once with the uplinks newer than the cursor, oldest first and in pages,
+    or holds the request until one arrives or the wait ends. Each item
+    carries the network server's JSON unchanged, its source (`tts_v3`,
+    `chirpstack_v4`) and its id; the answer names the next cursor, and says
+    when the proxy holds nothing for the stream code (`seen: false`), so the
+    app can point at a mistyped code instead of waiting in silence. After a
+    gap the app asks with its last cursor and receives what it missed, as
+    far as the retention reaches (D3). Same port and certificate as the
+    inbound side (D2); the app uses its existing HTTP client.
   - *MQTT, optional — not in the first version.* A separable part of the
     proxy, off by default; the proxy builds and runs without it. If it is
     added, the built-in server of P6 keeps the proxy self-contained: the
-    mapper token is the MQTT password, topics
+    stream code is the MQTT password, topics
     `v1/tts/{application}/{device}/up` and
     `v1/chirpstack/{applicationId}/{devEui}/up`, persistent sessions with
     QoS 1. Whether and how is open question 5.
@@ -219,23 +338,26 @@ when a point appears, not where (FDS-4.3).
   own design documents, releases, issues and security policy; its users
   are network operators, not mappers. That repository owns the contract
   between proxy and app — the profile code, the HTTPS endpoint and its
-  payload, authentication, the cursor and retention rules, and the MQTT
-  topics if D5's option is built — versioned in the path (`/v1/…`).
-  Things-Mapper pins a released version of that contract in a consumer
-  document (doc 10), as doc 09 does for ttnmapper.org, and the app says
-  which contract versions it supports. The rules of this repository carry over: GPL-3.0-only
-  unless the maintainer decides otherwise (open question 4), clean
-  implementation (REQ-C-009), resource economy (REQ-NF-007).
+  payload, the stream code and its header, the answers, the cursor and
+  retention rules, and the MQTT topics if D5's option is built —
+  versioned in the path (`/v1/…`). Things-Mapper pins a released version
+  of that contract in a consumer document (doc 10), as doc 09 does for
+  ttnmapper.org, and the app says which contract versions it supports.
+  The rules of this repository carry over: GPL-3.0-only unless the
+  maintainer decides otherwise (open question 4), clean implementation
+  (REQ-C-009), resource economy (REQ-NF-007).
 
 ## Consequences
 
 If accepted:
 
 - The maintainer creates the proxy repository; its requirements, design,
-  tests, packaging and security policy live there, not here.
+  tests, packaging and security policy live there, not here. Its FDS
+  carries stream codes generated by the proxy, with a QR code for the
+  app, as a *may* (D4).
 - 02: §4.2 changes (a self-hosted proxy, in its own repository, is the one
   server-side component; downlinks stay out); new requirements for the
-  *proxy* profile, pairing and the catch-up; OP-15 closed.
+  *proxy* profile with its stream code and the catch-up; OP-15 closed.
 - 03: a *proxy* profile in FDS-1 and the catch-up; late uplinks are already
   placed at their reception time (FDS-4.3, FDS-4.5).
 - 04: importing the proxy's profile code (REQ-F-006); the proxy profile in
@@ -243,20 +365,27 @@ If accepted:
 - 05: `source-tts-proxy` and `source-chirpstack-proxy` (ADR-0014) share the
   building block `proxy-client` — the long-polling loop on the `net` HTTP
   client, the cursor per binding, the backoff of the link state machine —
-  and use the format libraries.
+  and use the format libraries and the device filter of the protocol
+  adapters (TDS-4.4), on the device of each item instead of the topic.
 - 06: tests of the app against a stub proxy (a test HTTP server serving
-  fixtures); the catch-up after a gap; a revoked token.
+  fixtures); the catch-up after a gap; a stream code that is not allowed,
+  mistyped or changed.
 - 07: app-side work packages in phase 3 or later; doc 08 unchanged for the
   project (each operator pays for its own host).
 - 09 stays the contract with ttnmapper.org; a new doc 10 pins the proxy
   contract.
 - Security, in the proxy repository: the proxy is reachable from the
   internet. TLS with its own certificate; secrets only in its
-  configuration; mapper tokens hashed; each mapper receives only its
-  devices' uplinks; rate limits on both sides.
+  configuration. Stream codes are long and random and handled like
+  passwords: sent only in a header, never in a URL, and kept in the store
+  only as a hash. Whoever knows an allowed stream code can read that
+  stream and post into it. Closed by default, the proxy relays only the
+  codes its operator entered; posts and requests with any other code get
+  the answers of an allowed stream without uplinks, so they reveal
+  nothing; rate limits on both sides.
 - Personal data: the operator who runs a proxy is responsible for the
-  uplinks it keeps; the proxy keeps no phone positions and no data of
-  devices that no mapper uses.
+  uplinks it keeps; the proxy keeps no phone positions and nothing its
+  filters refuse.
 
 ## Open questions
 
@@ -266,7 +395,7 @@ If accepted:
    (REQ-F-179), the difference — at most one round trip, and rarely —
    moves no point; it only delays its appearance.
 2. Retention: 24 hours enough for a day of mapping without mobile data, and
-   a cap on the number of uplinks per mapper (D3)?
+   a cap on the number of uplinks per stream (D3)?
 3. Protobuf for the ChirpStack HTTP integration from the start (D2)?
 4. Licence of the proxy repository: GPL-3.0-only like the app, or
    AGPL-3.0-only, which obliges an operator who runs a changed proxy to
@@ -277,10 +406,15 @@ If accepted:
    self-contained, and for ChirpStack little more than direct MQTT)? With
    MQTT, would WebSocket on port 443 be needed for networks that block
    8883?
-
+6. Per-mapper read keys were weighed on 2026-12-21 and are not proposed:
+   each mapper would be an entry for the operator to manage, against D4.
+   With one stream code, whoever holds it can also post into the stream, and
+   leaving out one mapper means a new stream code in the network server and
+   in every other app. Acceptable for the networks the proxy is meant
+   for, or add read keys later as an option?
 ## Links
 
-[02 Requirements §4.2, REQ-F-002, REQ-F-003, REQ-F-176, REQ-F-179…182, OP-15](../02-requirements.md),
+[02 Requirements §4.2, REQ-F-002, REQ-F-003, REQ-F-176, REQ-F-179…183, OP-15](../02-requirements.md),
 [03 FDS §3.2, FDS-1, FDS-4, FDS-8.6](../03-fds.md),
 [09 Interface contract §10](../09-ttnmapper-v4-contract.md),
 [ADR-0009](ADR-0009-shared-libraries.md),
