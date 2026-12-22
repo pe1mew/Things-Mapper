@@ -214,12 +214,12 @@ topic file.
     the app icon in (2) (GUI-OP-1), on which WP-2.1 does not depend. The
     ruleset on `main` refuses force pushes and deletion for everybody, so a
     pushed commit is never amended.
-  - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate 20
-    Lite, both Android 10, for daily tests; the Galaxy S23 is for acceptance
-    only, do not plan daily work on it (maintainer). Newer Android versions:
-    emulators (R-17). Raspberry Pi 4 with 7" display, Pi 500, two Dragino
-    LoRa/GPS HATs as GNSS receiver, no USB receiver. Still to buy: Touch
-    Display 2, before WP-3.1.
+  - **Test hardware** (test plan §4, doc 08 §2), nothing left to buy: Galaxy
+    S9 and Huawei Mate 20 Lite, both Android 10, for daily tests; the Galaxy
+    S23 is for acceptance only, do not plan daily work on it (maintainer).
+    Newer Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
+    Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino LoRa/GPS
+    HATs as GNSS receiver, no USB receiver.
   - **Where:** Android and iOS are developed on the maintainer's MacBook
     Air (maintainer, 2026-12-22), not on the Windows PC used for the
     design. Install no build tools and start no app code on the PC. Tools

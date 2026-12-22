@@ -537,8 +537,7 @@ software. Design documents carry their own revision table in their header.
   criteria 4 and 7 of 07 §8 are met, only the direction of the app icon is
   left. Daily tests run on two phones with Android 10, acceptance on a
   Galaxy S23 (test plan §4, new risk R-17). The investments still to make
-  shrink to the Touch Display 2 and an optional bench supply (08 §2,
-  README).
+  shrink to an optional bench supply (08 §2, README).
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

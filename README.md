@@ -84,7 +84,7 @@ and the development time is volunteered. Indicative figures (details in
 
 | | One-time | Per year |
 |---|---|---|
-| Android, Android Auto, Raspberry Pi (most hardware was already owned) | ≈ €85–200 | ≈ €95–155 |
+| Android, Android Auto, Raspberry Pi (most hardware was already owned) | ≈ €23–125 | ≈ €95–155 |
 | Starting on iOS (Mac, iPhone, Apple Developer Program) | ≈ €800, spent | ≈ €245–410 extra |
 
 The Mac (a MacBook Air with Apple silicon, €500) and the iPhone (an iPhone

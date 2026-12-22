@@ -40,6 +40,7 @@ Status: **Draft**
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): every test case and every *Must* requirement has a work package; desktop parity in release 1.1; upload gate names the switch, not the whole of REQ-F-086; `target-ttnmapper-chirpstack` built with WP-2.8; replay tool apart from the app (REQ-C-015); kiosk settings sheet, touch keyboard and shut down in WP-3.1; start from the car first in WP-3.3; Google Play's closed test (WP-2.18, §6); entry criteria 1 and 3 done, 4 updated (§8); purchases: Google Play paid, Pi 4 and GPS tracker available (§9) |
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | Entry criterion 5 done: ruleset on `main`, Dependabot on (§8); the rest of it in WP-2.1; WP-3.3 proves the start with a locked phone first |
 | 0.36 | 2026-12-22 | R. Welling (with Claude) | Entry criteria 4 and 7 done: accounts and hardware available, only the icon direction is left (§8); purchases reduced to the Touch Display 2 and, if wanted, a bench supply (§9); R-6 lower, new R-17 (daily test phones run Android 10); WP-3.1 guide: GPS on the serial port |
+| 0.37 | 2026-12-22 | R. Welling (with Claude) | The Touch Display 2 is available: no purchase left but an optional bench supply (§9, R-6) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -274,7 +275,7 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
 | R-3 | Google Play rejects POI category (OP-3) | M / M | IoT fallback built in WP-3.3; personal use via developer mode |
 | R-4 | Single maintainer bandwidth | H / M | Small milestones, each shippable; strict scope (MoSCoW); phase 4 parking lot |
 | R-5 | Compose Multiplatform / KMP tooling churn | M / L | Pin versions per milestone; upgrade at milestone boundaries only |
-| R-6 | Hardware availability (head unit, Pi displays, GNSS) | L / L | Everything but the Touch Display 2 is available since 2026-12-22; DHU covers most car testing |
+| R-6 | Hardware availability (head unit, Pi displays, GNSS) | L / L | Everything is available since 2026-12-22; DHU covers most car testing |
 | R-7 | Battery consumption on Android above target | M / M | Measure early (M2.3), tune keep-alive/GPS cadence; document expectation |
 | R-8 | TTS or ChirpStack JSON changes | L / M | Lenient parsers; fixtures updated per release; version pinning of tested stacks in docs |
 | R-9 | Upstream code copied into `lib/` or `app/` would fall outside the additional permission | L / H | Route L-A chosen 2026-10-24; rule REQ-C-009 in the contributing guide and PR checklist; review at every milestone. The upstream author's permission (22–23 September 2026) may open route L-B: ask whether it covers the additional permission (OP-12) before relaxing REQ-C-009 |
@@ -324,10 +325,9 @@ are in [08 Costs and funding](08-costs-and-funding.md).
 
 | When | Purchases (doc 08 ids) | Estimate |
 |---|---|---|
-| M3.1 | I-8 Touch Display 2, for the portrait layout of the kiosk (WP-3.1) | €60–75 |
 | M3.2 | I-6 12 V supply and cables, only when the head unit is run on the desk and not in the car | €0–100 |
 | Bought (recorded 2026-12-20) | I-11 MacBook Air and I-12 iPhone XR, both second-hand; I-13 first year of the Apple Developer Program | ≈ €800 spent |
-| Available (recorded 2026-12-22) | I-1 Google Play registration (paid); already owned: I-2 and I-3 three Android phones, I-4 node, I-5 Android Auto, I-7 Raspberry Pi 500, I-9 Raspberry Pi 4 with its display, I-10 GPS HAT, I-14 tracker with GPS | ≈ €23 spent |
+| Available (recorded 2026-12-22) | I-1 Google Play registration (paid); already owned: I-2 and I-3 three Android phones, I-4 node, I-5 Android Auto, I-7 Raspberry Pi 500, I-8 Touch Display 2, I-9 Raspberry Pi 4 with its display, I-10 GPS HAT, I-14 tracker with GPS | ≈ €23 spent |
 | Every year | R-1…R-8: Android only ≈ €95–155; with iOS ≈ €340–565 | — |
 
 Hardware that is already owned enters the funding data at €0. The funding

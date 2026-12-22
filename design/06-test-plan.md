@@ -40,6 +40,7 @@ Status: **Draft**
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): new TC-PR-21…23, TC-SE-11…13, TC-PO-18, TC-RU-09, TC-ST-12, TC-IS-07, TC-UP-25…29, TC-SO-10, TC-DS-08, TC-CA-07, TC-KI-10; TC-RT-03 withdrawn; many expected results follow the corrected 02 to 05; field protocol: the server of the custom endpoint is stopped instead of airplane mode, and stored measurements are counted against what the app received (§7); tests at the milestone where their function exists (§11); emulator with API 26, Pi 4 and GPS tracker available (§4) |
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | TC-CA-07: the start with a locked phone is expected to work (REQ-F-120) |
 | 0.36 | 2026-12-22 | R. Welling (with Claude) | The maintainer's hardware (§4): Galaxy S9 and Huawei for daily tests, new LAB-Phone-C (Galaxy S23) for acceptance, Raspberry Pi 500 for the Pi 5, GPS of a Dragino HAT, a phone's hotspot for the Pi; TC-KI-01, TC-UP-28, TC-F-03, §7 and §11 follow |
+| 0.37 | 2026-12-22 | R. Welling (with Claude) | The Touch Display 2 is available, on the Raspberry Pi 4 (§4) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -129,8 +130,8 @@ contract behaviour.
 | LAB-Phone-B | Huawei Mate 20 Lite, Android 10 with EMUI: the second phone of the field test (TTN Mapper v3), and a check of a maker with strict battery management. A mid-range phone of 2018, so a speed reached here should also be reached on the 2022-class phone of REQ-NF-001; one missed here is measured again on LAB-Phone-A and C. Android 8 is covered by the emulator with API 26 | S, F, performance |
 | LAB-Phone-C | Samsung Galaxy S23, Android 16 or newer: acceptance only, at the end of M2.3 and before each release, not for daily tests. Until then, what exists only since Android 13 or 14 (notification permission, foreground-service types, limits on starts from the background) is tested on emulators with API 34 and 36 | S, F, A |
 | LAB-Tablet | 10" tablet (expanded layout) | S |
-| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, 7" display 800×480, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) directly and through gpsd, internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
-| LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for the Touch Display 2, so SCR-31 (720×1280) is shown in a window of that size here, and with touch on LAB-Pi4 once that display is bought (doc 08 I-8) | S, performance |
+| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, Touch Display 2 (720×1280, connected) and the 7" display 800×480, one at a time, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) directly and through gpsd, internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
+| LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for the Touch Display 2, so SCR-31 (720×1280) is shown in a window of that size here, and with touch on LAB-Pi4 | S, performance |
 | LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
 | LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired), in the car or on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
@@ -140,10 +141,9 @@ contract behaviour.
 | TOOLS | replay tool (never part of an app package, REQ-C-015), stub ingress server, also as the server of a custom endpoint for the field test, `adb`, Perfetto, `dumpsys batterystats`, Battery Historian, `mitmproxy` (negative TLS tests), `tcpdump` | performance, security |
 
 All environments are available (maintainer, 2026-12-22): phones, tablet,
-Raspberry Pis, Linux desktop, car, both network servers, the node and the
-tracker. Only the Touch Display 2 is still to be bought, before WP-3.1.
-There is no USB GNSS receiver; a desktop without a receiver uses gpsd on the
-Raspberry Pi over the network (REQ-F-030).
+Raspberry Pis with both displays, Linux desktop, car, both network servers,
+the node and the tracker. There is no USB GNSS receiver; a desktop without a
+receiver uses gpsd on the Raspberry Pi over the network (REQ-F-030).
 
 ## 5. Test data
 
