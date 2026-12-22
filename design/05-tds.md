@@ -38,6 +38,7 @@ Status: **Draft**
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | Consistency review: `proxy-client` in the layer diagram and module range, with a 45 s timeout (TDS-6.2) and *Error* only before the proxy's first answer; `UplinkAdapter.deviceOf`, since proxy items have no topic (TDS-4.4); stream code masked in logs (TDS-10.2); threat table follows ADR-0011 D3 (*Include key*) |
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | TDS-9.2: a refused notification permission does not prevent the start; coarse and fine location requested together; clipboard read only on *Paste* (FDS-2.1, FDS-12.1) |
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | TDS-6.4: relation to the controlled node of ADR-0015 (*Proposed*); traceability REQ-F-186…189 |
+| 0.35 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: TDS-6.4 and traceability |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -687,8 +688,8 @@ binding. Planned design, to be confirmed by a spike:
   on an established open-source LoRaWAN stack that the module controls over
   a local socket.
 - **Relation to a controlled node.** [ADR-0015](adr/ADR-0015-controlled-node.md)
-  (*Proposed*) adds a separate node that the app controls over USB or
-  Bluetooth LE. If it is accepted, `NodeSource` gets commands, and the
+  adds a separate node that the app controls over USB or Bluetooth LE
+  (WP-4.7, after release 1.0). `NodeSource` then gets commands, and the
   native helper above speaks the same protocol over its socket.
 
 ## 7. Map (TDS-7)
@@ -1184,7 +1185,7 @@ exact versions.
 | REQ-NF-046, 047 | TDS-2.1, TDS-3 (*Interface modules*), TDS-4.2 (`InterfaceModule`), ADR-0014 |
 | REQ-F-177 | TDS-3.21 `node-rfm95`, TDS-4.2 (`NodeSource`), TDS-6.4 |
 | REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
-| REQ-F-186…189 | — (design with WP-4.7, when ADR-0015 is accepted; port TDS-4.2 `NodeSource`) |
+| REQ-F-186…189 | — (design with WP-4.7, after its trial, ADR-0015; port TDS-4.2 `NodeSource`) |
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |

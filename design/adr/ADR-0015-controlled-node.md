@@ -1,10 +1,11 @@
 # ADR-0015 — A node controlled from the app
 
-Status: **Proposed** · Date: 2026-12-22 (the maintainer's question how the
-app can control a node that tells more about the network's performance and
-logs downlinks). Nothing of it is part of release 1.0. Builds on
-[ADR-0014](ADR-0014-interfaces-as-modules.md) D4; when accepted, it decides
-the order of WP-4.7 and WP-4.5.
+Status: **Accepted** (maintainer decision, 2026-12-22; OP-17 stays open for
+the trial and the firmware) · Date: 2026-12-22 (the maintainer's question
+how the app can control a node that tells more about the network's
+performance and logs downlinks). Nothing of it is part of release 1.0.
+Builds on [ADR-0014](ADR-0014-interfaces-as-modules.md) D4 and decides the
+order of WP-4.7 and WP-4.5.
 
 ## Context
 
@@ -52,11 +53,11 @@ Facts checked on 2026-12-22:
 | Option | Assessment |
 |---|---|
 | **O1** Unconnected node only (today) | No work. Gaps in the frame counter show afterwards *that* uplinks were lost, but not where. Stays possible for every user. |
-| **O2** RFM95 on the Pi's pins (REQ-F-177) | No extra controller; the maintainer's study has it running with a native program. Pi only; inside the app the receive windows are a risk (TDS-R-16); RadioLib drives this chip on the Pi, USP has no Linux driver for it. |
+| **O2** RFM95 on the Pi's pins (REQ-F-177) | No extra controller; the maintainer's study has it running with a native program. Pi only; inside the app the receive windows are a risk (TDS-R-16); arduino-lmic and RadioLib drive this chip on the Pi, USP has no Linux driver for it. |
 | **O3** Ready-made node with text commands over USB | Quick to try and to buy. Each vendor has its own commands, and a report lacks details (send time, airtime, receive window). |
 | **O4** Separate node with its own controller and open firmware, one protocol over USB and Bluetooth LE | The node does the LoRaWAN timing, reports everything, and works with phones. Firmware is a second product to maintain. |
 
-## Decision (proposed)
+## Decision
 
 - **D1 — A separate node does the LoRaWAN work (O4).**
   The controlled node has its own microcontroller, radio and class A stack.
@@ -147,10 +148,11 @@ Facts checked on 2026-12-22:
 - 03: the help sheet of FDS-1.7 says what a network server of one's own
   changes. The functions follow when WP-4.7 is planned.
 - 07: new WP-4.7; WP-4.5 waits for its trial.
-- On acceptance, 05: `NodeSource` gets commands besides its observations;
-  new modules `node-usb`, `node-ble` and their protocol building block; the
-  store keeps sent uplinks and downlinks. 04: a symbol for *not heard* that
-  cannot be mistaken for a measured level, the budget, and the node's setup.
+- After a successful trial and before step 2 of WP-4.7, 05: `NodeSource`
+  gets commands besides its observations; new modules `node-usb`, `node-ble`
+  and their protocol building block; the store keeps sent uplinks and
+  downlinks. 04: a symbol for *not heard* that cannot be mistaken for a
+  measured level, the budget, and the node's setup.
 - Apart from that help sheet, release 1.0 does not change. The database has
   versioned migrations (REQ-F-050), so the new records can be added later.
 - The proxy relays uplinks only (ADR-0013 D7). Over a proxy the outcomes of
@@ -163,14 +165,26 @@ Facts checked on 2026-12-22:
 ## Open questions (OP-17)
 
 1. The result of the trial (D10).
-2. Which stack for the firmware? RadioLib is the first candidate: it is
-   maintained and the maintainer has worked with it. LoRa Basics Modem (USP)
-   is the alternative on Semtech's newer radios. A new firmware does not
-   start on LoRaMac-node.
-3. Which board, with USB and Bluetooth LE?
+2. Which stack for the firmware? Not LoRaMac-node, which is archived. The
+   first candidate is RadioLib, the second arduino-lmic (comparison below).
+3. Which board, with USB, Bluetooth LE and an SX1262 radio?
 4. How does the node get its keys, and which regions come first?
 5. How long does the app wait before *not heard* (D5)?
 6. Licence and name of the firmware's repository.
+
+### Stacks that can replace LoRaMac-node (checked 2026-12-22)
+
+| Stack | Licence, latest release | For | Against |
+|---|---|---|---|
+| **RadioLib** | MIT, 8.0.0 of 2026-11-07 | Class A complete and pre-certified (the LoRa Alliance's test tool passed for EU868 and US915); SX126x without limitations; ESP32 and nRF52 boards; duty cycle, dwell time, time on air and link check; in the maintainer's study | On an SX127x (RFM95) DIO0 and DIO1 must be wired together, or downlinks in the second receive window are missed; the SNR is read from the radio driver; 8.0 changed the API and the stored session |
+| **arduino-lmic** (MCCI) | MIT, 6.1.0 of 2026-11-16 | SX127x and SX126x; reports the SNR; link check and session storage new in 6.1; tested by its maintainers on ESP32-S3 boards with an SX1262; in the maintainer's study | LoRaWAN 1.0.2 and 1.0.3 according to its README; no statement on certification found there |
+| **LoRa Basics Modem** in USP (Semtech) | Clear BSD, 1.3.0 of 2026-11-17 | Semtech's own successor, with the most complete reports | Validated on Semtech's newer radios only; SX126x *buildable*, SX127x *experimental* and not on Linux |
+| **Zephyr**, its own new LoRaWAN stack | Apache-2.0, in development | Reports RSSI, SNR and link check | Zephyr marks its LoRaWAN support *experimental*; the stack still changes from week to week |
+
+Sources: the README, releases and header files of each project;
+RadioLib's wiki pages *Certification* and *Radio compatibility*. For the
+RFM95 on the Pi (WP-4.5) arduino-lmic is the first candidate, because it
+needs no change of the wiring.
 
 ## Links
 

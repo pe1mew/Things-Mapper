@@ -156,15 +156,16 @@ topic file.
     (04) and the contract (05). Contract version 1 starts WP-4.6 and doc
     10; 02 §6 of the proxy lists what then changes in this repository.
 - Waiting for the maintainer:
-  - ADR-0015 (*Proposed*, 2026-12-22), a node controlled from the app:
-    accept, change or reject (OP-17). Its first step, a trial without app
-    code, uses the node program of the maintainer's stack study.
-  - The upload gate (07 §3): which upload targets WP-2.8 builds.
+  - The trial of ADR-0015 (*Accepted* 2026-12-22), a node controlled from
+    the app (WP-4.7, OP-17): it needs no app code, only the node program of
+    the maintainer's stack study with a small extension. The rest of WP-4.7
+    depends on its result. Firmware stack: RadioLib first, arduino-lmic
+    second.
   - OP-16, the RFM95 on the Pi: the maintainer's study of LoRaWAN stacks is
     the input; read it before researching stacks or the receive-window
-    timing. ADR-0015 uses it for its trial and proposes that WP-4.5 waits
-    for the result. LoRaMac-node, the study's first choice, is archived
-    since 2026-11-02.
+    timing. ADR-0015 uses it for its trial; WP-4.5 waits for the result.
+    LoRaMac-node, the study's first choice, is archived since 2026-11-02;
+    alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
   - **Where:** Android and iOS are developed on the maintainer's MacBook

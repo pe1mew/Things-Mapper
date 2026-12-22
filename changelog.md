@@ -453,7 +453,7 @@ software. Design documents carry their own revision table in their header.
   04 §9; maintainer, 2026-12-22): texts of the profile editor, the
   statistics, the help sheet and the banner, and the phone drawings.
   Identifiers and file formats are unchanged.
-- ADR-0015 a node controlled from the app (*Proposed*, 2026-12-22): it would
+- ADR-0015 a node controlled from the app (*Accepted*, 2026-12-22): it will
   record the uplinks the network did not hear, and the downlinks. New
   REQ-F-186…189 (*Could*, after release 1.0), OP-17 and WP-4.7; WP-4.5 waits
   for its trial.

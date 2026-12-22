@@ -34,6 +34,7 @@ Status: **Draft**
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | WP-2.12: TC-SO-07 and TC-SO-08 (onboarding: permission answers, interruption) |
 | 0.29 | 2026-12-22 | R. Welling (with Claude) | WP-2.12: *Nodes heard* (GUI-OP-10) |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | New WP-4.7 controlled node (ADR-0015, *Proposed*); WP-4.5 waits for its trial |
+| 0.31 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: WP-4.5 and WP-4.7 |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -152,9 +153,9 @@ The ttnmapper.org check is repeated before each release (R-16).
 | WP-4.2 | Generic MQTT/JSON adapter | Proves TGT-08 |
 | WP-4.3 | Multi-device sessions and device colouring | REQ-F-005 extension; several nodes, each with its own network source and upload targets (REQ-F-178, ADR-0014) |
 | WP-4.4 | Android Automotive OS packaging | Same car module, AAOS target and Play AAOS review |
-| WP-4.5 | Radio node on the Pi (RFM95) | After the trial of WP-4.7 (ADR-0015 D10, *Proposed*). Settle OP-16; spike on the receive-window timing (TDS-R-16) with go/no-go; then `node-rfm95` (TDS-6.4) with FDS, GUI and test cases; REQ-F-177 |
+| WP-4.5 | Radio node on the Pi (RFM95) | After the trial of WP-4.7 (ADR-0015 D10). Settle OP-16; spike on the receive-window timing (TDS-R-16) with go/no-go; then `node-rfm95` (TDS-6.4) with FDS, GUI and test cases; REQ-F-177 |
 | WP-4.6 | Proxy profile and link (app side) | ADR-0013: `proxy-client` (TDS-3.26), `source-tts-proxy` and `source-chirpstack-proxy` (TDS-3.18/3.19), the proxy profile and its connection test (FDS-1.8), long polling and catch-up (FDS-3.6), doc 10 pinning the proxy's contract version 1; TC-PR-18, TC-IN-17…19, TC-F-08 over a proxy; REQ-F-184, 185. Starts when the proxy repository has released its contract version 1, after release 1.0. *On hold (maintainer, 2026-12-22):* the proxy has lower priority; not continued until the maintainer asks |
-| WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (*Proposed*, OP-17), REQ-F-186…189. (1) Trial without app code: the node program of the maintainer's stack study logs what it sends, compared with what the network heard; go/no-go. (2) Protocol and firmware in a repository of its own, `node-usb`. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
+| WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (OP-17), REQ-F-186…189. (1) Trial without app code: the node program of the maintainer's stack study logs what it sends, compared with what the network heard; go/no-go. (2) Protocol and firmware in a repository of its own, `node-usb`. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
 
 ## 4. Sequencing
 
