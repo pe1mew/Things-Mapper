@@ -66,7 +66,9 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
 | Working on the build, libraries or iOS (phase 2) | ADR-0009, ADR-0010, `lib/README.md`, `app/README.md`, `app/ios/README.md`, TDS §3 and §11 |
 | Editions, ads, prices or costs | ADR-0007, ADR-0008, `design/08-costs-and-funding.md` |
 | Checking a statement about the original app | `design/01-evaluation.md`; the submodule (`git submodule update --init`) |
-| Looking for current state and open points | `memory/MEMORY.md` |
+| Picking up where the last session left off, or looking for current state and open points | `memory/MEMORY.md` |
+| Proposing a feature or a change, or about to ask the maintainer a question | `memory/settled-decisions.md` — it may be settled already |
+| Working on the Raspberry Pi kiosk, or testing on a real device | `memory/kiosk-and-hardware.md` |
 | Something behaves strangely, or you are stuck | `memory/gotcha-log.md` |
 
 ## Ripple checklist — changing a requirement

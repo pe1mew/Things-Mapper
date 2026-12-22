@@ -30,7 +30,7 @@ server), and measure against what the app could have received.
 ### The design review found gaps that every identifier check passed (2026-12-22, R. Welling (with Claude))
 **Problem**: 28 test cases and several *Must* requirements were in no work
 package, tests came milestones before their function, and rows marked *in
-flight* were never sent again, while `check-docs.py` passed.
+flight* were never sent again, while `scripts/check-docs.py` passed.
 **Root cause**: The traceability tables show that an identifier is
 mentioned, not that a state has a way out or that a plan covers it.
 **Fix**: For each change, also ask: which work package builds and tests it,
@@ -160,7 +160,7 @@ just its identifiers.
 
 ### Parallel branches reused a sequential identifier (2026-12-19, R. Welling) [x2]
 **Problem**: Merging PR #2 (from 2026-10-25) after PR #4 put two different
-`TDS-R-12` risks in `05-tds.md`. Both branches had also added revision rows
+`TDS-R-12` risks in `design/05-tds.md`. Both branches had also added revision rows
 0.6 and 0.7 to the same four documents.
 **Root cause**: Identifiers and revision numbers are taken as "next free
 number" on each branch, and git cannot see that two of them clash.

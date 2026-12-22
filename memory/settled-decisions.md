@@ -1,0 +1,176 @@
+# Settled decisions — Things Mapper
+
+Read before proposing a feature or a change, and before asking the maintainer
+a question: it may be settled already. Each entry says what was decided, where
+it is recorded, and what one would not expect. The documents named are the
+source of truth; settled between 2026-12-19 and 2026-12-22 unless a date says
+otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
+
+## The project
+
+- The original author's permission and its one condition, a unique
+  installation id per installed copy (REQ-C-012, FDS §3.8, TDS-5.5).
+- Shared libraries (ADR-0009), the iOS setup (ADR-0010), the Paid
+  application id `nl.pe1mew.thingsmapper.paid` (TDS-OP-4 closed).
+- OP-11, the Apple investment: a MacBook Air (Apple silicon) and an
+  iPhone XR, both second-hand (€700), and an Apple Developer Program
+  membership. The XR runs iOS 18 at most, newer iOS in the simulator.
+  iOS stays in phase 4; the yearly membership fee (R-1) runs from now.
+- Agent context: `AGENTS.md`, this folder, `scripts/check-docs.py` in CI.
+- **Design review of 01–07** (2026-12-22,
+  `design/reviews/2026-12-22-design-review.md`): 55 findings, each with the
+  maintainer's decision and where it went. Look there before asking about
+  any of these again. Decisions that are not what one would expect:
+  - *Stop* clears the upload queue; nothing is uploaded after it unless the
+    user presses *Upload again*. Only a crash or power cut keeps the queue.
+  - *Wi-Fi only* means Wi-Fi or cable, never "unmetered": the maintainer's Pi
+    gets its internet from the Wi-Fi hotspot of an Android phone.
+  - No demo or replay data in the app, in no build (REQ-C-015). Tests bring
+    their own in test source sets; the replay tool is separate.
+  - An uplink without a gateway in its metadata is a good reception: stored
+    and uploaded.
+  - The kiosk always uses the app's own touch keyboard and has a *Shut down*
+    button.
+  - The network name of a ChirpStack profile has no default from the broker's
+    address.
+
+## Uploads and servers
+
+- **ADR-0012 (Accepted 2026-12-20): a standalone survey tool.** Uploads
+  are optional and nothing waits for ttnmapper.org or any operator.
+  Release 1.0 = Free build on Android, no money features, at M2.4
+  (WP-2.18); 1.1 = kiosk and supported desktop/Pi (M3.1); 1.2 = Android
+  Auto, Paid edition, ADR-0007/0008 features (M3.2); M3.3 withdrawn.
+  The custom endpoint gains The Things Stack uplink format with the phone
+  position (REQ-F-173, FDS-10.6); no third-party presets without the
+  operator's agreement (REQ-C-013, OP-14). **Upload gate**
+  (07 §3): the custom endpoint is built for release 1.0 (maintainer
+  2026-12-22); ttnmapper.org stays *open* until its endpoint answers.
+- **Upload is the only connection to ttnmapper.org** (maintainer
+  2026-12-22, ADR-0012 D5, REQ-C-014). The app is a data collection tool:
+  no coverage overlay (REQ-F-062 withdrawn) and no other data from that
+  service. Nothing may depend on it, because it may end; a release can
+  leave its upload target out (FDS-10.1). Do not propose features that
+  read from it.
+- The `/android/v4` contract, written down and pinned to
+  `ttnmapper-services` `27fd73d`, imported from ingress-api `4e93ff6`
+  (doc 09).
+- The on-device upload check: a measurement the server would reject is
+  stored but *withheld*, never sent (REQ-F-089, FDS-10.5, TC-UP-16).
+- The resource-economy principle (REQ-NF-007): data that cannot serve its
+  purpose is not sent. The only override is a deliberate per-target
+  switch with a brief warning. The custom endpoint has one, *Send
+  measurements that fail the upload check* (default off; the desktop/Pi
+  provisioning file may set it). ttnmapper.org has none, because the
+  server rejects such data anyway.
+- How upload answers are handled (FDS-10.2): a success rule per target
+  (REQ-F-174) — ttnmapper.org needs a 2xx with its JSON and
+  `success:true`, the custom endpoint any 2xx that is not a web page.
+  Redirects are not followed. Three answers in a row of *endpoint not
+  found* (404/405/410), *access refused* (401/403) or *unexpected answer*
+  (any other 2xx, every 3xx) pause the target instead of rejecting each
+  measurement (REQ-F-172); probes, *retry now* or a changed target end
+  the pause. Lesson behind it: a catch-all server answers 200 for any
+  path (gotcha log). A target that does not answer at all is tried with
+  its oldest item only and paused after 24 h (2026-12-22).
+- OP-13, linking without a typed key: ADR-0011 accepted. A The Things
+  Stack profile links with the cluster and the pasted API key alone —
+  `auth_info` names the application and checks the right to read
+  traffic (REQ-F-175), as with the maintainer's Balena gateways, no
+  OAuth client needed; paste helper and *Nodes heard* (REQ-F-176);
+  profile file or QR code may carry the key by explicit choice
+  (REQ-F-006). Sign-in as The Things Stack's CLI rejected; *Sign in
+  with The Things Network* deferred, off the critical path.
+- **ADR-0013 (Accepted 2026-12-22, OP-15 closed): the Things Mapper
+  proxy.** Optional and self-hosted by network operators, in its own
+  repository, which owns the contract (pinned here as doc 10, not yet
+  written); inbound on TTN Mapper's paths; uplinks only; one process and
+  one store behind a web server that ends TLS (PX-ADR-0002); HTTPS long
+  polling with a cursor, MQTT optional and not in the first version.
+  Transparent, with the least admin work: one stream code in the
+  integration's header and in the app, filtered on the full code with
+  allow and deny lists as in `lorawan-multiplexer-converter`, but closed
+  by default; no answer at all to a message without an allowed code
+  (security measure). The proxy reads nothing from the uplinks; the app
+  keeps its own devices from the stream. App side, phase 4 after release
+  1.0: REQ-F-184/185, FDS-1.8 and FDS-3.6, `proxy-client`, TC-PR-18 and
+  TC-IN-17…19, WP-4.6. Stream codes generated by the proxy, with a QR
+  code, are a *maybe* for the proxy's FDS.
+
+## Nodes, positions and interfaces
+
+- **ADR-0016 (accepted 2026-12-22): the mapper is independent of the node.**
+  The maintainer's foundation principle: `AGENTS.md`, hard constraint 9. It
+  holds on the phone first and on the kiosk too.
+  The contract is `design/11-node-interface.md`,
+  interface version 0.1, built on neither side yet; the RadioLib test node
+  of the kiosk repository does not speak it. Its example lines are test
+  data. Accepted with it (maintainer, 2026-12-22), so do not ask again:
+  - An uplink carries one byte; the position only when the user switches
+    that on.
+  - The node sends at once or refuses; there is no queue.
+  - The node keeps the region's radio rules; the mapper plans the fair use
+    policy, because only the mapper knows the network.
+  - After 90 s without a message from the mapper the node may send by
+    itself again.
+  - Bluetooth LE uses the Nordic UART service.
+  - Version 1.0 follows when two node programs on different stacks have
+    passed the tests.
+- **ADR-0014 (Accepted): every interface a module of its own** — network
+  sources, nodes, upload targets and position sources (TDS-3.16…3.31 with
+  their building blocks), chosen by the build's interface list and created
+  per binding; nothing assumes a single instance (REQ-NF-046/047). A radio
+  node on the Pi (REQ-F-177) and several nodes with their own network
+  servers and targets (REQ-F-178) are *Could*. Position sources (D6,
+  maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
+  a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
+  is outside the applications, in `tools/replay/` (not built yet).
+- **Two position modes per node** (maintainer 2026-12-22, REQ-F-190/191,
+  FDS-4.6): a node without GPS takes the app's position; a node with GPS
+  sends its own in the decoded payload (FDS §3.2.3) and the app's position
+  is never used for it, not even when a message has none. The first uplink
+  with a decoded payload sets the mode; the app corrects a mode it chose
+  itself when a position arrives, never one the user chose. With such nodes
+  only: no location permission, no position source, no track; the Android
+  service type `connectedDevice` is to be accepted by Google Play
+  (TDS-R-19).
+- Nodes of an application (maintainer 2026-12-21, REQ-F-183, FDS-1.7): the
+  app cannot limit the devices of an application, so it shows the devices
+  it hears and maps (statistics *Nodes*, table `device_heard`) and a help
+  sheet on setting up an application for mapping: nodes that travel with
+  the phone or send their own position, an application of their own, duty
+  cycle and fair use; several such nodes add points and resolution.
+- The live view as a use case (the RF engineer, maintainer 2026-12-20):
+  every uplink is placed at its reception time on the session's track, not
+  where the phone is when the message arrives (REQ-F-179…182,
+  FDS-4.3/4.5/8.6). TTN Mapper v3 takes the position on arrival (lines
+  327–333 of
+  `ttnmapper-android-v3/app/src/main/java/org/ttnmapper/phonesurveyor/aggregates/AppAggregate.kt`),
+  so TGT-03 now lets the position differ. Interpolation only between fixes
+  at most 2 s apart, else the nearest fix. Points still appear at once
+  (provisional for at most 2 s); late points (after a gap) have a dashed
+  outline and the delivery delay is shown (REQ-F-180/181). The track leaves
+  the device only in a GeoJSON export that includes it. Looks:
+  `design/gui/map-symbols.svg` (GUI-OP-9 settled 2026-12-22); risk: a wrong
+  network-server clock (TDS-R-18).
+
+## Screens
+
+- The GUI of TTN Mapper 2024.10.25 evaluated hands-on on a phone
+  (01 §9, EVAL-33…42). From the maintainer's verdicts: compact gateway
+  markers below the points (REQ-F-168/169, a diamond, GUI-OP-8) and
+  secret fields hidden by default with an eye icon, untouched by the
+  keyboard (REQ-F-170/171).
+- Onboarding (2026-12-22, FDS-12.1, 04 §6, `design/gui/onboarding.svg`):
+  four steps, permissions last; a refused notification permission does not
+  prevent the start; a profile is kept as soon as its key is accepted,
+  also without a node (*incomplete*).
+- The screens (04, `design/gui/`): every release 1.0 screen has a drawing,
+  the *Map layers* sheet and About since 2026-12-22
+  (`design/gui/phone-screens-3.svg`). Settled with them: points of earlier
+  sessions are smaller with a grey outline (GUI-OP-11); the *Standard* map
+  turns dark with the app's dark theme (GUI-OP-12). Screens say *node*,
+  never *device*; identifiers and documents keep *device* (GUI-OP-10, 04
+  §9). The drawings of release 1.2 (`design/gui/free-edition-ads.svg`,
+  `design/gui/support-and-costs.svg`) still have the old look; nothing
+  before 1.2 needs them.

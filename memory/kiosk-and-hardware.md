@@ -1,0 +1,43 @@
+# Raspberry Pi kiosk and test hardware
+
+Read when working on the kiosk, or before planning a test on a real device.
+
+## The kiosk repository
+
+- **The Raspberry Pi kiosk is developed in a repository of its own**
+  (maintainer, 2026-12-22): `pe1mew/Things-Mapper-rpi3b-draginoshield`,
+  public. State at its commit `e5e23a2`, the same day:
+  - Hardware: Raspberry Pi 3 Model B Rev 1.2, 800×480 DSI touch display,
+    Dragino LoRa/GPS HAT (RFM95, Quectel L80), Raspberry Pi OS on Debian 13,
+    64-bit. The GPS is on `/dev/ttyAMA0`; the LoRa pins are in its README.
+  - There: scripts that strip the system and start one app full screen in
+    labwc (`pi/`), and test code, "not the app": a GPS screen in C with GTK3
+    and a movable keypad, and a LoRaWAN node with RadioLib (`preliminary/`).
+  - Proven according to its READMEs: GPS fix, LoRaWAN join, position uplink
+    decoded by the network, a downlink in the first receive window, a restart
+    without a new join. Not proven: the second receive window, where ADR-0015
+    expects losses with RadioLib on this radio unless DIO0 and DIO1 are wired
+    together; range; touch with a real finger.
+  - **The radio side there is independent of the mapper** (maintainer,
+    2026-12-22; `AGENTS.md`, hard constraint 9), and the mapper on the kiosk
+    is a variant of the one modular application (ADR-0014), not an app of
+    its own. **The Pi 3B is a supported kiosk** (REQ-P-004). With 1 GB it is
+    the tightest target: 400 MB for the application (REQ-NF-004), measured
+    as early as the first package of WP-2.1 (OP-6, R-18); nothing has been
+    measured with the application yet.
+  - That repository has no licence file and no `AGENTS.md`; the rules here
+    (installation id, resource economy, no upstream code) are therefore not
+    visible there.
+
+## Test hardware
+
+- **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate
+  20 Lite, both Android 10, for daily tests; the Galaxy S23 is for
+  acceptance only, do not plan daily work on it (maintainer). Newer
+  Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
+  Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino
+  LoRa/GPS HATs as GNSS receiver. The Pi 3B of the kiosk repository is
+  LAB-Pi3. A GNSS receiver on USB is not there and is bought for M3.1
+  (I-16, €30–60); until then the GPS of the shield serves the Pi. The map
+  must reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
+  WP-2.4.
