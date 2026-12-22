@@ -126,7 +126,7 @@ topic file.
     - *Stop* clears the upload queue; nothing is uploaded after it unless the
       user presses *Upload again*. Only a crash or power cut keeps the queue.
     - *Wi-Fi only* means Wi-Fi or cable, never "unmetered": the maintainer's Pi
-      and phone use a mobile Wi-Fi router (MiFi).
+      gets its internet from the Wi-Fi hotspot of an Android phone.
     - No demo or replay data in the app, in no build (REQ-C-015). Tests bring
       their own in test source sets; the replay tool is separate.
     - An uplink without a gateway in its metadata is a good reception: stored
@@ -210,12 +210,16 @@ topic file.
     alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
-  - **Entry criteria** (07 §8, 2026-12-22): (1) the design review and (3) the
-    permission are done. Still open: (2) the direction of the app icon
-    (GUI-OP-1); (5) on GitHub, `main` is not protected and Dependabot is off;
-    (4) and (7) test accounts and hardware: the Raspberry Pi 4 and a tracker
-    with GPS are available, for the rest the repository does not record it.
-    Google Play and Apple accounts exist and are paid.
+  - **Entry criteria** (07 §8, 2026-12-22): all done except the direction of
+    the app icon in (2) (GUI-OP-1), on which WP-2.1 does not depend. The
+    ruleset on `main` refuses force pushes and deletion for everybody, so a
+    pushed commit is never amended.
+  - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate 20
+    Lite, both Android 10, for daily tests; the Galaxy S23 is for acceptance
+    only, do not plan daily work on it (maintainer). Newer Android versions:
+    emulators (R-17). Raspberry Pi 4 with 7" display, Pi 500, two Dragino
+    LoRa/GPS HATs as GNSS receiver, no USB receiver. Still to buy: Touch
+    Display 2, before WP-3.1.
   - **Where:** Android and iOS are developed on the maintainer's MacBook
     Air (maintainer, 2026-12-22), not on the Windows PC used for the
     design. Install no build tools and start no app code on the PC. Tools

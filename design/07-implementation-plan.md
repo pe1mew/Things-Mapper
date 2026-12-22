@@ -38,6 +38,8 @@ Status: **Draft**
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | About page (SCR-11) in WP-2.11 and WP-2.12, complete in WP-2.18 (TC-SO-09); layers sheet in WP-2.11 (TC-MA-16); TC-MA-09/10 in WP-2.14, where their parts are built; REQ-C-014 in WP-2.8 (TC-UP-23/24) and WP-2.18 (TC-UP-22), R-16; upload gate: the custom endpoint is built |
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | Position per node (REQ-F-190, REQ-F-191) in WP-2.2, 2.3, 2.6, 2.11, 2.12, 2.13 and 2.15 |
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): every test case and every *Must* requirement has a work package; desktop parity in release 1.1; upload gate names the switch, not the whole of REQ-F-086; `target-ttnmapper-chirpstack` built with WP-2.8; replay tool apart from the app (REQ-C-015); kiosk settings sheet, touch keyboard and shut down in WP-3.1; start from the car first in WP-3.3; Google Play's closed test (WP-2.18, §6); entry criteria 1 and 3 done, 4 updated (§8); purchases: Google Play paid, Pi 4 and GPS tracker available (§9) |
+| 0.35 | 2026-12-22 | R. Welling (with Claude) | Entry criterion 5 done: ruleset on `main`, Dependabot on (§8); the rest of it in WP-2.1; WP-3.3 proves the start with a locked phone first |
+| 0.36 | 2026-12-22 | R. Welling (with Claude) | Entry criteria 4 and 7 done: accounts and hardware available, only the icon direction is left (§8); purchases reduced to the Touch Display 2 and, if wanted, a bench supply (§9); R-6 lower, new R-17 (daily test phones run Android 10); WP-3.1 guide: GPS on the serial port |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -103,7 +105,7 @@ parties. Sizes: S ≈ 0.5–1 week, M ≈ 1–2, L ≈ 2–4.
 
 | WP | Title | Scope and deliverables | Depends on | Requirements | Size | Milestone |
 |---|---|---|---|---|---|---|
-| WP-2.1 | Repository and build | Two Gradle KTS builds per ADR-0009 — `lib/` with the library modules (targets `jvm`, `android` where an SDK is configured, `iosArm64`, `iosSimulatorArm64`) and `app/` with the shell modules, joined as a composite build (TDS §3); root wrapper, shared version catalogue and convention plugins, ktlint/detekt, ABI dumps, contract-suite scaffolding in `testing`, the convention plugin for interface modules with the generated `InstalledInterfaces` and the dependency-graph check (ADR-0014), GitHub Actions `lib.yml` (Ubuntu and macOS iOS-simulator job) and `app.yml`, coverage gate, SPDX headers with the additional-permission line (license.md), PR checklist item "no upstream code copied", issue/PR templates, `lib/README.md` and `app/README.md`, `CLAUDE.md` for the code base; **early packaging check:** a bare `desktop` window with `--version`, `packageDeb` x86_64 and arm64 in the `debian:12` container with the install tests (`desktop.yml`, TDS-9.3); **iOS skeleton** per ADR-0010: `app/ios-kit`, XcodeGen project `app/ios/` with Free and Paid targets, `Local.xcconfig.example`, `app/ios/README.md`, macOS job in `app.yml`; TC-LB-01, 02, 04, 05, 06, TC-PK-01/02, TC-IO-01/02 | — | REQ-NF-040…042, REQ-NF-045, 046, REQ-P-005, 010, REQ-C-001, REQ-C-008 | L | M2.1 |
+| WP-2.1 | Repository and build | Two Gradle KTS builds per ADR-0009 — `lib/` with the library modules (targets `jvm`, `android` where an SDK is configured, `iosArm64`, `iosSimulatorArm64`) and `app/` with the shell modules, joined as a composite build (TDS §3); root wrapper, shared version catalogue and convention plugins, ktlint/detekt, ABI dumps, contract-suite scaffolding in `testing`, the convention plugin for interface modules with the generated `InstalledInterfaces` and the dependency-graph check (ADR-0014), GitHub Actions `lib.yml` (Ubuntu and macOS iOS-simulator job) and `app.yml`, coverage gate, SPDX headers with the additional-permission line (license.md), PR checklist item "no upstream code copied", issue/PR templates, `.github/dependabot.yml` for GitHub Actions and both Gradle builds with grouped pull requests, the CI checks required by the ruleset on `main`, `lib/README.md` and `app/README.md`, `CLAUDE.md` for the code base; **early packaging check:** a bare `desktop` window with `--version`, `packageDeb` x86_64 and arm64 in the `debian:12` container with the install tests (`desktop.yml`, TDS-9.3); **iOS skeleton** per ADR-0010: `app/ios-kit`, XcodeGen project `app/ios/` with Free and Paid targets, `Local.xcconfig.example`, `app/ios/README.md`, macOS job in `app.yml`; TC-LB-01, 02, 04, 05, 06, TC-PK-01/02, TC-IO-01/02 | — | REQ-NF-040…042, REQ-NF-045, 046, REQ-P-005, 010, REQ-C-001, REQ-C-008 | L | M2.1 |
 | WP-2.2 | Core domain, ports, rules | Domain model, value classes, ports, `Level`/`LevelClass`, gateway validation, normalisation, freshness, fix selection, position at the reception time (interpolation, projection, delivery delay), position mode per node (FDS-4.6), the port for upload targets (TDS-4.2); unit tests TC-RU-01…07, 09, TC-PO-01…03, TC-PO-10, TC-PO-11, TC-PO-13 | WP-2.1 | REQ-F-040…047, REQ-F-031…033, 179, 190 | M | M2.1 |
 | WP-2.3 | Protocol adapters and fixtures | `TtsV3Adapter` and `ChirpStackV4Adapter` in the building blocks `format-tts` and `format-chirpstack` (ADR-0014), Packet Broker rules, network id of ChirpStack from the profile's network name (REQ-F-024), adapter registry, position in the decoded payload (`PayloadPosition`, FDS §3.2.3), `ProfileFieldSpec`; fixtures FIX-TTS/CS4/CS3/BAD recorded and anonymised, FIX-POS; TC-IN-01…08, TC-PO-15 | WP-2.2, NS-TTS/NS-CS4 access | REQ-F-020…024, REQ-F-008, 190 | L | M2.1 |
 | WP-2.4 | **Map renderer spike** | Projection, tile set, `DrawTarget`, tile cache, point/line/marker layers (compact gateway symbols below the points, spread or grouped when they overlap; TC-MA-12/13), live view (ring of the newest point, late points dashed, provisional points updated in place with their lines; TC-MA-15), rings for Packet Broker only, points of earlier sessions (their choice on the map comes with WP-2.14), Compose `MapView`; benchmark scene (20 k points/lines, with all these looks) on desktop and Pi 4; **go/no-go on ADR-0003** (fallback MapComposeMP); TC-MA-01…04, TC-MA-11, TC-N-06 | WP-2.1 | REQ-F-060…064, 168, 169, 180, 181, REQ-NF-003, 006 | L | M2.2 |
@@ -144,9 +146,9 @@ Mapper is not tested yet; that needs its operator's agreement (OP-14).
 
 | WP | Title | Scope and deliverables | Depends on | Requirements | Size | Milestone |
 |---|---|---|---|---|---|---|
-| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, touch keyboard of the app, settings sheet with *Sessions*, *Exit* and *Shut down*, links as QR codes, export to a USB stick, watchdog, a new session after a crash and a new attempt after an error, provisioning file with secrets from file/env (owner/mode check) and the custom endpoint with its upload-check override (FDS §3.7, FDS-10.5), systemd user unit started from the session autostart, the full kiosk as arm64 `.deb` through the packaging pipeline of WP-2.1, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, secret-file ownership, preparing an image for cloning without sharing the installation id, TDS-R-14); TC-KI-01…04, TC-KI-08, TC-KI-10, TC-SE-06, TC-ST-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-013, 130, 131, 134, REQ-NF-012, REQ-NF-007, REQ-C-008, REQ-C-012 | L | M3.1 |
+| WP-3.1 | Kiosk shell | Kiosk scaffold for 800×480 and 720×1280, touch keyboard of the app, settings sheet with *Sessions*, *Exit* and *Shut down*, links as QR codes, export to a USB stick, watchdog, a new session after a crash and a new attempt after an error, provisioning file with secrets from file/env (owner/mode check) and the custom endpoint with its upload-check override (FDS §3.7, FDS-10.5), systemd user unit started from the session autostart, the full kiosk as arm64 `.deb` through the packaging pipeline of WP-2.1, software-rendering default decision, Pi guide in `documentation/` (autologin, labwc autostart lines, a GPS on the serial port of the GPIO header with the serial console switched off, secret-file ownership, preparing an image for cloning without sharing the installation id, TDS-R-14); TC-KI-01…04, TC-KI-08, TC-KI-10, TC-SE-06, TC-ST-08, TC-PK-02 | WP-2.11, 2.15 | REQ-P-004, REQ-F-013, 130, 131, 134, REQ-NF-012, REQ-NF-007, REQ-C-008, REQ-C-012 | L | M3.1 |
 | WP-3.2 | Kiosk resilience and Pi field test | Connectivity toggling, cache behaviour, unsynced-clock flag, optional status page, 4 h drive test TC-F-03, TC-KI-05…07, performance TC-P-01…03 on Pi 4 (decide Pi 4 vs Pi 5 minimum, OP-6) | WP-3.1 | REQ-F-132, 133, 135, TGT-04 | M | M3.1 |
-| WP-3.3 | Android Auto (Paid edition) | First step: does a session start from the car while the phone is locked (TC-CA-07, FDS-14.2)? Then the Car App service in the `paid` source set, `MapCarScreen` with `SurfaceCallback` renderer, profiles list with the sound switch, permissions for the map template and its surface, fallback grid/list behind build flag, host validator, DHU tests TC-CA-01…04/06, car location source; Play "Android Auto" review submission (OP-3) | WP-2.12, 2.4 | REQ-P-002, REQ-F-120…123 | L | M3.2 |
+| WP-3.3 | Android Auto (Paid edition) | First step: prove that a session starts from the car while the phone is locked (TC-CA-07, FDS-14.2). Then the Car App service in the `paid` source set, `MapCarScreen` with `SurfaceCallback` renderer, profiles list with the sound switch, permissions for the map template and its surface, fallback grid/list behind build flag, host validator, DHU tests TC-CA-01…04/06, car location source; Play "Android Auto" review submission (OP-3) | WP-2.12, 2.4 | REQ-P-002, REQ-F-120…123 | L | M3.2 |
 | WP-3.4 | Car field test and quality checklist | Real head unit test TC-F-04, checklist TC-CA-05, night mode, fixes | WP-3.3 | REQ-NF-032, TGT-05 | S | M3.2 |
 | WP-3.5 | Hardening and compliance (releases 1.1 and 1.2) | As WP-2.18, for the desktop and Pi builds (1.1, with TGT-01 for the desktop) and for both editions with Android Auto (1.2): full regression, TC-CX, Data Safety forms, privacy page, licence report and SBOM, reproducible `foss` builds, crash-free monitoring without third-party SDK (Play vitals only), documentation set (`documentation/`) | WP-3.2 (1.1); WP-3.4, 2.17 (1.2) | REQ-NF-023, 024, 044, 060…062, TGT-06 | M | M3.1, M3.2 |
 | WP-3.6 | Releases 1.1 and 1.2 | 1.1: tag, signed desktop and Pi `.deb` as supported releases on GitHub; 1.2: Paid edition with Android Auto on Google Play (staged), update of the Free edition with sponsor slot and start screen, whose notes say so, F-Droid metadata update; announcements | WP-3.5; WP-3.7 (1.2) | — | S | M3.1, M3.2 |
@@ -272,7 +274,7 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
 | R-3 | Google Play rejects POI category (OP-3) | M / M | IoT fallback built in WP-3.3; personal use via developer mode |
 | R-4 | Single maintainer bandwidth | H / M | Small milestones, each shippable; strict scope (MoSCoW); phase 4 parking lot |
 | R-5 | Compose Multiplatform / KMP tooling churn | M / L | Pin versions per milestone; upgrade at milestone boundaries only |
-| R-6 | Hardware availability (head unit, Pi displays, GNSS) | M / L | Order at phase 2 start; DHU covers most car testing |
+| R-6 | Hardware availability (head unit, Pi displays, GNSS) | L / L | Everything but the Touch Display 2 is available since 2026-12-22; DHU covers most car testing |
 | R-7 | Battery consumption on Android above target | M / M | Measure early (M2.3), tune keep-alive/GPS cadence; document expectation |
 | R-8 | TTS or ChirpStack JSON changes | L / M | Lenient parsers; fixtures updated per release; version pinning of tested stacks in docs |
 | R-9 | Upstream code copied into `lib/` or `app/` would fall outside the additional permission | L / H | Route L-A chosen 2026-10-24; rule REQ-C-009 in the contributing guide and PR checklist; review at every milestone. The upstream author's permission (22–23 September 2026) may open route L-B: ask whether it covers the additional permission (OP-12) before relaxing REQ-C-009 |
@@ -283,6 +285,7 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
 | R-14 | Hardware costs higher than estimated | M / L | Ranges in doc 08; refurbished hardware (the Mac and iPhone were bought second-hand below the estimate); OP-11 settled |
 | R-15 | The iOS skeleton decays before anybody in the project has a Mac | L / M (a Mac is available since 2026-12-20) | macOS CI job on every pull request (TC-IO-01/02); Xcode version selected explicitly; toolchain upgrades at milestone boundaries (R-5); README verified on the Mac (TC-IO-03) |
 | R-16 | ttnmapper.org closes or stays unavailable: its maintainer is considering shutting it down and has no successor or funding; on 2026-12-20 the heatmap did not show and the upload endpoint answered `404` (OP-1, EVAL-33) | H / M | Upload is the only connection to ttnmapper.org (REQ-C-014); Things Mapper's own functions do not depend on it: measurements are stored, drawn and exported on the device (REQ-F-050…055), and the custom endpoint (REQ-F-085) takes the same JSON. The endpoint is checked before the beta and before each release (doc 09 obligation 8); if the service closes, a release leaves the ttnmapper.org target out (FDS-10.1, TDS-R-15). A vanished or silent endpoint pauses the target instead of rejecting each measurement (REQ-F-172). Successor services are re-assessed at each release; checked on 2026-12-20, neither alternative accepts phone uploads — both take only webhooks from The Things Stack with the position reported by the device (OP-1) |
+| R-17 | Both phones for daily tests run Android 10; faults that occur only from Android 13 or 14 on (notification permission, foreground-service types, starts from the background) show up late | M / M | Emulators with API 34 and 36 from WP-2.12 on, in CI and on the Mac; acceptance on the Galaxy S23 already at the end of M2.3, not only before release 1.0 (test plan §4, §11) |
 
 ## 8. Entry criteria for phase 2
 
@@ -300,13 +303,19 @@ Versioning: 0.x pre-releases per milestone (0.1 M2.2, 0.2 M2.3), then
    original app.
 4. Test accounts and hardware: TTS Sandbox application and API key,
    ChirpStack v4 test instance, one mapping node, one tracker with GPS
-   (TC-F-09), Raspberry Pi 4 with display and GNSS receiver. The Raspberry
-   Pi 4 and the tracker are available (maintainer, 2026-12-22).
-5. Repository settings: branch protection on `main`, Actions enabled,
-   Dependabot enabled.
+   (TC-F-09), Raspberry Pi 4 with display and GNSS receiver (done: all
+   available, maintainer, 2026-12-22; the receiver is the GPS of a Dragino
+   LoRa/GPS HAT).
+5. Repository settings (done 2026-12-22): a ruleset on `main` refuses force
+   pushes and deletion, Actions are enabled, Dependabot alerts and security
+   updates are on. Version updates and required checks come with the first
+   code (WP-2.1).
 6. Clean-implementation rule (REQ-C-009) and the additional permission
    published in the contributing guide and license.md (done 2026-10-24).
-7. Hardware for M2.1–M2.3 available (doc 08 I-1…I-4).
+7. Hardware for M2.1–M2.3 available (doc 08 I-1…I-4; done 2026-12-22, test
+   plan §4).
+
+So one point is left, the icon direction in 2. WP-2.1 does not depend on it.
 
 ## 9. Budget and purchases
 
@@ -315,12 +324,10 @@ are in [08 Costs and funding](08-costs-and-funding.md).
 
 | When | Purchases (doc 08 ids) | Estimate |
 |---|---|---|
-| M2.1 | I-4 LoRaWAN mapping node (if not owned) | €40–100 |
-| M2.3 | I-2 Android test phone, I-3 older Android phone | €350–550 |
-| M3.1 | I-7, I-8, I-10 Raspberry Pi 5 kit, Touch Display 2, GNSS receiver (the receiver already for WP-2.11 when none is at hand) | €190–265 |
-| M3.2 | I-5, I-6 Android Auto bench (head unit, 12 V supply, cables) | €200–450 |
+| M3.1 | I-8 Touch Display 2, for the portrait layout of the kiosk (WP-3.1) | €60–75 |
+| M3.2 | I-6 12 V supply and cables, only when the head unit is run on the desk and not in the car | €0–100 |
 | Bought (recorded 2026-12-20) | I-11 MacBook Air and I-12 iPhone XR, both second-hand; I-13 first year of the Apple Developer Program | ≈ €800 spent |
-| Available (recorded 2026-12-22) | I-1 Google Play registration (paid), I-9 Raspberry Pi 4, needed from M2.2 (WP-2.4), I-14 tracker with GPS, needed from M2.4 (TC-F-09) | — |
+| Available (recorded 2026-12-22) | I-1 Google Play registration (paid); already owned: I-2 and I-3 three Android phones, I-4 node, I-5 Android Auto, I-7 Raspberry Pi 500, I-9 Raspberry Pi 4 with its display, I-10 GPS HAT, I-14 tracker with GPS | ≈ €23 spent |
 | Every year | R-1…R-8: Android only ≈ €95–155; with iOS ≈ €340–565 | — |
 
 Hardware that is already owned enters the funding data at €0. The funding

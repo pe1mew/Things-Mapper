@@ -5,6 +5,7 @@ Status: Done — all 55 findings decided by the maintainer and worked in
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-22 | R. Welling (with Claude) | Findings, the maintainer's decisions and where each was worked in |
+| 0.2 | 2026-12-22 | R. Welling (with Claude) | 43: the maintainer confirmed the start from the car with a locked phone |
 
 This is the review that 07 §8 asks for before phase 2 starts. It looked at
 `main` at commit `9fd7025`. **Numbers such as 03:1914 mean document 03, line
@@ -18,8 +19,9 @@ written. B: fix before the work it concerns starts. C: small inconsistency.
 **How sure.** Class A and the main claims of class B were read back in the
 documents. The class C items, and details inside B, are as the reviewers
 reported them. Statements about Android, SQLite and Google Play come from
-the vendors' documentation. One is *not verified*: whether a session can start
-from the car while the phone is locked (43).
+the vendors' documentation. One was *not verified*: whether a session can
+start from the car while the phone is locked (43); the maintainer confirmed
+it afterwards.
 
 **Reading an entry.** The finding with its *recommendation* or proposed
 *decision* is as the maintainer received it. *Outcome* says what was decided
@@ -396,7 +398,8 @@ the GNSS state. *Not verified:* whether a start from the car works with a
 locked phone. Test that first in WP-3.3.
 
 > **Outcome:** Agreed. REQ-F-122; FDS-14; 04 §5; TDS-9.2; ADR-0004; WP-3.3;
-> TC-CA-03, 04, 07.
+> TC-CA-03, 04, 07. The maintainer confirmed that the start works with a
+> locked phone (REQ-F-120); WP-3.3 still proves it first.
 
 ---
 

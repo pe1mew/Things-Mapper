@@ -38,6 +38,8 @@ Status: **Draft**
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-09 About, TC-MA-16 base map follows the theme; TC-MA-06 and TC-MA-09 made precise (04 *Map layers*); TC-MA-09/10 at M2.4, when their parts exist. Upload is the only connection to ttnmapper.org: TC-MA-05 withdrawn, new TC-UP-22…24 (REQ-C-014, REQ-F-172), TC-UP-05 follows; TC-UP-18/19 without condition, the custom endpoint is built |
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | Position per node (REQ-F-190, REQ-F-191): new FIX-POS, TC-PO-15…17, TC-PR-20, TC-SE-10, TC-MA-17, TC-F-09; TC-PR-17, TC-SE-03 and TC-UP-18 follow |
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): new TC-PR-21…23, TC-SE-11…13, TC-PO-18, TC-RU-09, TC-ST-12, TC-IS-07, TC-UP-25…29, TC-SO-10, TC-DS-08, TC-CA-07, TC-KI-10; TC-RT-03 withdrawn; many expected results follow the corrected 02 to 05; field protocol: the server of the custom endpoint is stopped instead of airplane mode, and stored measurements are counted against what the app received (§7); tests at the milestone where their function exists (§11); emulator with API 26, Pi 4 and GPS tracker available (§4) |
+| 0.35 | 2026-12-22 | R. Welling (with Claude) | TC-CA-07: the start with a locked phone is expected to work (REQ-F-120) |
+| 0.36 | 2026-12-22 | R. Welling (with Claude) | The maintainer's hardware (§4): Galaxy S9 and Huawei for daily tests, new LAB-Phone-C (Galaxy S23) for acceptance, Raspberry Pi 500 for the Pi 5, GPS of a Dragino HAT, a phone's hotspot for the Pi; TC-KI-01, TC-UP-28, TC-F-03, §7 and §11 follow |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -123,18 +125,25 @@ contract behaviour.
 | CI-Android | Emulators API 26 (the oldest supported, with SQLite 3.18), 30, 34, 36 (x86_64), `freeFoss` and `paidFoss` variants | I (service, secret store), S (UI tests) |
 | CI-Desktop | Compose UI tests headless (x86_64), `packageDeb` in a `debian:12` container on x86_64 and arm64 runners, install tests in clean distribution containers (TC-PK) | S |
 | CI-iOS | GitHub-hosted macOS runner with Xcode and the iOS simulator (free for public repositories): `iosSimulatorArm64Test` of every library; XcodeGen + `xcodebuild` build and test of the iOS app, both editions (TC-IO) | U, I, S |
-| LAB-Phone-A | Current mid-range phone, Android 15/16, `freePlay`, `paidPlay` and `freeFoss` variants | S, F |
-| LAB-Phone-B | Older phone, Android 8.1 or 10 (minSdk coverage) | S |
+| LAB-Phone-A | Samsung Galaxy S9, Android 10 (its last version): the phone for daily tests, `freePlay`, `paidPlay` and `freeFoss` variants | S, F, performance |
+| LAB-Phone-B | Huawei Mate 20 Lite, Android 10 with EMUI: the second phone of the field test (TTN Mapper v3), and a check of a maker with strict battery management. A mid-range phone of 2018, so a speed reached here should also be reached on the 2022-class phone of REQ-NF-001; one missed here is measured again on LAB-Phone-A and C. Android 8 is covered by the emulator with API 26 | S, F, performance |
+| LAB-Phone-C | Samsung Galaxy S23, Android 16 or newer: acceptance only, at the end of M2.3 and before each release, not for daily tests. Until then, what exists only since Android 13 or 14 (notification permission, foreground-service types, limits on starts from the background) is tested on emulators with API 34 and 36 | S, F, A |
 | LAB-Tablet | 10" tablet (expanded layout) | S |
-| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, official 7" display 800×480, u-blox USB GNSS via gpsd, mobile Wi-Fi router (MiFi); available (maintainer, 2026-12-22) | S, F, performance |
-| LAB-Pi5 | Raspberry Pi 5, Touch Display 2 (720×1280) | S |
+| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, 7" display 800×480, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) directly and through gpsd, internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
+| LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for the Touch Display 2, so SCR-31 (720×1280) is shown in a window of that size here, and with touch on LAB-Pi4 once that display is bought (doc 08 I-8) | S, performance |
 | LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
-| LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired) on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
+| LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired), in the car or on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
 | LAB-Billing | Play Console license testers and test products for both listings (StoreKit sandbox in phase 4) | S |
-| NS-TTS | The Things Stack Sandbox application `thingsmapper-test` with two devices (`mapper-01`, `mapper-02`) and an MQTT API key; one real node transmitting every 10 s at SF7 (GPS-less payload), and from WP-2.15 a tracker with GPS (available, maintainer, 2026-12-22) and a payload formatter | I (recording), F |
+| NS-TTS | The Things Stack Sandbox application `thingsmapper-test` with two devices (`mapper-01`, `mapper-02`) and an MQTT API key; one real node transmitting every 10 s at SF7 (GPS-less payload), and from WP-2.15 a tracker with GPS and a payload formatter | I (recording), F |
 | NS-CS4 | ChirpStack v4 in docker (with MQTT broker), one simulated device (ChirpStack simulator) and — where available — the same real node through a private gateway | I (recording), F |
 | TOOLS | replay tool (never part of an app package, REQ-C-015), stub ingress server, also as the server of a custom endpoint for the field test, `adb`, Perfetto, `dumpsys batterystats`, Battery Historian, `mitmproxy` (negative TLS tests), `tcpdump` | performance, security |
+
+All environments are available (maintainer, 2026-12-22): phones, tablet,
+Raspberry Pis, Linux desktop, car, both network servers, the node and the
+tracker. Only the Touch Display 2 is still to be bought, before WP-3.1.
+There is no USB GNSS receiver; a desktop without a receiver uses gpsd on the
+Raspberry Pi over the network (REQ-F-030).
 
 ## 5. Test data
 
@@ -347,7 +356,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-25 | Process killed while sending | I | REQ-F-082, NF-010 | stub that accepts the request and holds the answer; kill the process between send and mark; start again; repeat with 100 random moments | no row stays `IN_FLIGHT`; every measurement reaches the stub at least once and at most twice; none is lost |
 | TC-UP-26 | Switching an upload off | U + S | REQ-F-081, F-085, F-086 | items pending, retrying, expired and rejected for both targets and two profiles, one request under way; switch off in turn: *Contribute* of one profile, *Send to my server* of the other, the custom endpoint, the consent; each time first *Cancel*, then *Switch off*; switch on again | the question names the right number; *Cancel* changes nothing and leaves the switch on; *Switch off* discards exactly the items of that switch, the request under way completes; nothing is sent afterwards, also not after switching on again; without waiting items no question |
 | TC-UP-27 | Upload again | S | REQ-F-082 | stopped session with discarded, expired, rejected, withheld and sent items; press *Upload again*; the same with the target switched off, and with an imported session | offered with the right number; the first three kinds are sent, withheld and sent ones not; not offered while the target is off or for the imported session; nothing is sent before the press |
-| TC-UP-28 | Wi-Fi only | S | REQ-F-088 | setting on; upload over mobile data, over Wi-Fi, over a mobile router that Android marks as metered, over a cable, over a VPN on each; mapping over mobile data for 25 h of test clock | requests only over Wi-Fi and cable, the metered Wi-Fi included; on mobile data the chip reads *waiting for Wi-Fi*, no target pauses and nothing expires; mapping and map tiles work on every network |
+| TC-UP-28 | Wi-Fi only | S | REQ-F-088 | setting on; upload over mobile data, over Wi-Fi, over the hotspot of another Android phone, which may be marked as metered, over a cable, over a VPN on each; mapping over mobile data for 25 h of test clock | requests only over Wi-Fi and cable, the metered Wi-Fi included; on mobile data the chip reads *waiting for Wi-Fi*, no target pauses and nothing expires; mapping and map tiles work on every network |
 | TC-UP-29 | No contact without need | S | REQ-C-014, NF-007 | desktop and Android, idle and in a session with every upload off, 30 min, all name look-ups and connections recorded; pull the network cable and plug it in | contact only with the network server and the map tiles in view; no probe of any host; the loss and return of the network are noticed within 10 s |
 
 ### 6.10 Alerts and sounds (TC-AL)
@@ -398,13 +407,13 @@ verifies that the Free edition has no car service.
 | TC-CA-04 | Fallback grid/list | S | REQ-F-121 | build with `carCategory=iot` | tiles, GNSS among them, and recent list work; both actions present |
 | TC-CA-05 | Car app quality checklist | X | REQ-NF-032, TGT-05 | walk the checklist on DHU and real head unit | all items pass |
 | TC-CA-06 | Car location source | S | REQ-F-123 | grant car location | used when better |
-| TC-CA-07 | Start from the car with a locked phone | S (DHU) + F | REQ-F-120 | first step of WP-3.3: phone locked, app not in front; press *Start* in the car; Android 14, 15 and 16 | the session starts with a location; if Android refuses, the car screen says *Start on the phone*, nothing crashes, and FDS-14.2 records the result |
+| TC-CA-07 | Start from the car with a locked phone | S (DHU) + F | REQ-F-120 | first step of WP-3.3: phone locked, app not in front; press *Start* in the car; Android 14, 15 and 16; repeat with the location permission withdrawn | the session starts and has a position while the phone stays locked; in a second run without the location permission the car screen says *Start on the phone* and nothing crashes |
 
 ### 6.14 Kiosk (TC-KI)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4/Pi5 | layouts SCR-30/31; targets ≥ 64 px |
+| TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4 with each display, and on LAB-Pi5 | layouts SCR-30/31; targets ≥ 64 px |
 | TC-KI-02 | Touch keyboard | S (Pi) | REQ-F-130 | edit a profile, a number field and a secret, with and without a system keyboard installed and a USB keyboard connected | the app's own keyboard appears for every field; all symbols of keys, hosts and topics can be entered; the USB keyboard works too |
 | TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with a `secret_file` of mode 0644; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; custom endpoint stays off with the same diagnostic, ttnmapper.org uploads continue; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
 | TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill the process; in another run let its window hang (`SIGSTOP`) | restarted in ≤ 10 s, the hanging one after the watchdog's 2 min; a new session starts (TC-SE-06) |
@@ -446,7 +455,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % of what the app received stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
 | TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent`, `userid` and the position, which lies earlier on the track by about speed × delivery delay (REQ-F-179, TGT-03) |
-| TC-F-03 | Pi in car, gpsd, mobile Wi-Fi router (MiFi) | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
+| TC-F-03 | Pi in car, gpsd, internet over a phone's Wi-Fi hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
 | TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works; with a network name uploaded with `NS_CHIRP://…` |
@@ -534,8 +543,9 @@ Things Mapper (`freePlay`, `paidPlay` or `freeFoss` as under test), phone B
 with TTN Mapper v3 linked to the same device; both subscribed (MQTT allows
 several subscribers); on phone A uploads to ttnmapper.org on and a custom
 endpoint set to a server of the tester that answers like the ingress API and
-can be stopped; Pi 4 box powered from the car with gpsd running and a mobile
-Wi-Fi router; note app versions, git SHA, weather, time.
+can be stopped; Pi 4 box powered from the car with gpsd running and on the
+Wi-Fi hotspot of a third phone, so that sharing the connection does not
+weigh on the battery of phone A; note app versions, git SHA, weather, time.
 
 **Route.** Fixed 1 h urban loop with at least one tunnel or underground car
 park (fix loss), one stretch ≥ 80 km/h, and known gateways of two networks
@@ -656,8 +666,8 @@ and coverage.
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window); TC-IO-01, 02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04…06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
-| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TGT-01 (Android) and TGT-03 review, TGT-06 |
+| M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012); TC-SE-02, 03, 08, 10, 12 and TC-SO-07 also on LAB-Phone-C |
+| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TC-F-01 and TC-CX also on LAB-Phone-C, TGT-01 (Android) and TGT-03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, TGT-01 for the desktop, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, TC-UP-12 (needs the Paid edition), full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |

@@ -33,6 +33,7 @@ Status: **Draft**
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | FDS-8.1: measurement points can be switched off too (REQ-F-063), with a notice on the map; earlier sessions look different; FDS-8.2: the standard map turns dark with the app's theme; FDS-12.2: contents of About. Upload is the only connection to ttnmapper.org (REQ-C-014): FDS-8.3 coverage overlay withdrawn; FDS-10.1 a release without the target; FDS-10.2 a target that does not answer at all |
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | Position per node (REQ-F-190, REQ-F-191): new §3.2.3 position in the decoded payload and FDS-4.6 with the two modes, their choice, the hints and what a session needs; FDS-1.4, 1.7 (step 5), 2.1, 2.3, 2.4, 4.3, 4.4, 8.4–8.6, 9.1, 9.2, 11, 12.1, §3.1, §3.7 and §6 follow; the uplink-message format is called *with position* (FDS-10.4, 10.6) |
 | 0.29 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 with the maintainer's answers ([review](reviews/2026-12-22-design-review.md)): *Stop* ends uploading and clears the queue, new FDS-2.5 interrupted session (FDS-2.1, FDS-10.2, §5.1, §5.3); *Upload again*, *Wi-Fi only*, what the 24 h count, HTTP 429 (FDS-10.2); switching an upload off, a switch per target and profile (FDS-10.1); indicator over two targets (FDS-9.1); position mode from the first decoded payload (FDS-4.6); *coarser* and the quality of an interpolated position (FDS-4.2, FDS-4.3); form for the position source (FDS-4.1); network name for ChirpStack (FDS-1.3); changes during a session, *all nodes*, own certificate (FDS-1.1, FDS-1.2); new FDS-6.4 delete all data; redaction of whole keys and of the custom endpoint (FDS-13.2); kiosk with *Sessions*, *Exit*, *Shut down*, own keyboard and QR codes for links (FDS-15.1); no demo or replay data in the app (FDS-16); an uplink without a gateway entry is uploaded; domain model, files, CSV columns and settings completed (§3, FDS-12.2) |
+| 0.30 | 2026-12-22 | R. Welling (with Claude) | FDS-14.2: a session starts from the car while the phone is locked (REQ-F-120, maintainer); FDS-10.2: the hotspot of another phone counts as Wi-Fi |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1470,9 +1471,11 @@ imported sessions are never part of it. Nothing is sent again by itself.
 **Wi-Fi only.** With this setting on, uploads use only Wi-Fi or a wired
 network; on any other network the workers wait as if there were none, and
 the indicator says *waiting for Wi-Fi*. The kind of the network counts, not
-whether the system calls it metered: a mobile Wi-Fi router (MiFi) in the car
-is Wi-Fi. Mapping itself, the base map included, uses any network. The
-Raspberry Pi and the desktop have the same setting.
+whether the system calls it metered: a mobile Wi-Fi router (MiFi) or the
+hotspot of another phone in the car is Wi-Fi. A phone that shares its own
+mobile data is itself on mobile data, so its own uploads wait. Mapping
+itself, the base map included, uses any network. The Raspberry Pi and the
+desktop have the same setting.
 
 **Success rule** (REQ-F-174). The first matching row applies:
 
@@ -1836,10 +1839,11 @@ The car session is the phone session: starting from the car starts the
 foreground service on the phone; stopping in either place stops both. No
 text entry, no settings other than profile choice and sound on/off, both in
 the list *Profiles*. Position from the car host is used when granted and
-more accurate than the phone's (REQ-F-123). Whether the car can start a
-session while the phone is locked is tested first in WP-3.3; when Android
-refuses, the car screen asks to start on the phone. *Realises* REQ-F-120,
-REQ-NF-032.
+more accurate than the phone's (REQ-F-123). The car can start a session
+while the phone is locked (maintainer, 2026-12-22); WP-3.3 proves it first,
+on Android 14, 15 and 16 (TC-CA-07). When a start is refused all the same,
+for example because the location permission is missing, the car screen says
+"Start on the phone". *Realises* REQ-F-120, REQ-NF-032.
 
 ### FDS-15 Kiosk mode (Raspberry Pi and desktop)
 

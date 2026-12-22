@@ -527,6 +527,18 @@ software. Design documents carry their own revision table in their header.
   - The rule "no upstream code" names `lib/` beside `app/` in `license.md`,
     `contributing.md`, REQ-C-009 and ADR-0007. The licence itself is
     unchanged.
+- A session can be started from the car while the phone is locked
+  (maintainer, 2026-12-22; REQ-F-120, FDS-14.2, TC-CA-07); WP-3.3 proves it
+  first.
+- GitHub: a ruleset protects `main` against force pushes and deletion, and
+  Dependabot alerts and security updates are on (entry criterion 5 of 07 §8,
+  2026-12-22).
+- Test accounts and hardware are available (maintainer, 2026-12-22): entry
+  criteria 4 and 7 of 07 §8 are met, only the direction of the app icon is
+  left. Daily tests run on two phones with Android 10, acceptance on a
+  Galaxy S23 (test plan §4, new risk R-17). The investments still to make
+  shrink to the Touch Display 2 and an optional bench supply (08 §2,
+  README).
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are
