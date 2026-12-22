@@ -513,8 +513,30 @@
 <path transform="translate(24 28) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="48" y="34" font-size="20" fill="#1b1f23" font-weight="bold">About</text>
 <rect x="12" y="52" width="336" height="72" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<rect x="26" y="64" width="48" height="48" rx="11" fill="#fafafa" stroke="#4b5563" stroke-width="1.3" stroke-dasharray="4 3"/>
-<text x="50" y="92" font-size="12" fill="#4b5563" text-anchor="middle">icon</text>
+<svg x="26" y="64" width="48" height="48" viewBox="18 18 72 72">
+<clipPath id="icon-m"><rect x="18" y="18" width="72" height="72" rx="17"/></clipPath>
+<g clip-path="url(#icon-m)">
+<rect width="108" height="108" fill="#13203D"/>
+<circle cx="78" cy="140" r="81.88" fill="#1F3059"/>
+<g fill="none" stroke="#2B3F70">
+<circle cx="78" cy="140" r="44.88" stroke-width="1.3"/>
+<circle cx="78" cy="140" r="49.88" stroke-width="1.3"/>
+<circle cx="78" cy="140" r="54.88" stroke-width="1.3"/>
+<circle cx="78" cy="140" r="77.88" stroke-width="1.3"/>
+<circle cx="78" cy="140" r="67.88" stroke-width="12"/>
+</g>
+<path d="M60.77 74.34A67.88 67.88 0 0 1 141.50 116.00" fill="none" stroke="#7F93C4" stroke-width="1.8" stroke-dasharray="5 4"/>
+<path d="M11.01 129.03A67.88 67.88 0 0 1 54.00 76.50" fill="none" stroke="#FFB020" stroke-width="4"/>
+<clipPath id="icon-k"><circle cx="78" cy="140" r="81.88"/></clipPath>
+<path clip-path="url(#icon-k)" d="M43.77 51.39A10.23 10.23 0 0 1 64.23 51.39C64.23 61.62 54 76.5 54 76.5C54 76.5 43.77 61.62 43.77 51.39Z" fill="none" stroke="#1F3059" stroke-width="8.4" stroke-linejoin="round"/>
+<path d="M43.77 51.39A10.23 10.23 0 0 1 64.23 51.39C64.23 61.62 54 76.5 54 76.5C54 76.5 43.77 61.62 43.77 51.39Z" fill="none" stroke="#FFFFFF" stroke-width="4.3" stroke-linejoin="round"/>
+<g fill="none" stroke="#FFB020" stroke-width="3.2" stroke-linecap="round">
+<path d="M47.73 35.87A16.74 16.74 0 0 1 67.54 41.55"/>
+<path d="M45.57 30.52A22.51 22.51 0 0 1 72.21 38.16"/>
+<path d="M43.41 25.18A28.27 28.27 0 0 1 76.87 34.77"/>
+</g>
+</g>
+</svg>
 <text x="88" y="84" font-size="20" fill="#1b1f23" font-weight="bold">Things Mapper</text>
 <text x="88" y="106" font-size="14" fill="#4b5563">Version 1.0.0 · Free edition</text>
 <rect x="12" y="134" width="336" height="96" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>

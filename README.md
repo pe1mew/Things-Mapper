@@ -131,7 +131,7 @@ Design goals of the remake:
 | Path | Contents |
 |---|---|
 | `design/` | All design documents of phase 1 (evaluation, requirements, FDS, GUI design, TDS, test plan, implementation plan, ADRs) |
-| `design/gui/` | Wireframes (SVG) referenced by the GUI design |
+| `design/gui/` | Wireframes and the app icon (SVG), referenced by the GUI design |
 | `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); lands in phase 2 |
 | `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS, replay tool) built on `lib/` — lands in phase 2 (see the implementation plan); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
 | `documentation/` | End-user documentation — written alongside the implementation |

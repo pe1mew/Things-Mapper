@@ -29,6 +29,7 @@ Status: **Draft**
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | New drawing `phone-screens-3.svg`: *Map layers* sheet (SCR-02) and About (SCR-11), both now specified; notice while points are hidden; looks of earlier sessions' points; help sheet of FDS-1.7 has four points; GUI-OP-11 and GUI-OP-12 settled, §7 follows; no coverage of ttnmapper.org on the map (REQ-C-014), also removed from `desktop-main.svg`; `paused` also when a target has not answered for a day |
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190): SCR-08 shows with each node whose position its points take, with a sheet to change it (new drawing `node-position.svg`); GNSS chip, last-packet detail, SCR-04 and §6 follow; `phone-screens.svg` and `onboarding.svg` updated; the custom endpoint's format is called *with position* |
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): one text per chip state, with the profile's name (§2.4); session bar on every screen without the primary control (§3); new section SCR-13 with the order and texts of banners and dialogs; way out of the error state; upload state per target and *Upload again* (SCR-04/05/06); network name, all nodes, own certificate, duplicate, delete, QR scanner (SCR-07/08); form for the position source (SCR-09, §6); kiosk with *Sessions*, *Exit*, *Shut down*, its own touch keyboard and QR codes for links (settles GUI-OP-2); sound switch and GNSS tile in the car; ways out while no node is selected (§6); black in the legend; text colours, 24 sp in the drive view, chips 48 dp apart; owners for the open points; drawings follow |
+| 0.26 | 2026-12-22 | R. Welling (with Claude) | App icon (§2.5, GUI-OP-1 settled): new drawings `app-icon.svg` and `app-icon-master.svg`; About (SCR-11, `phone-screens-3.svg`) shows it |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -158,6 +159,33 @@ the authorisation and the headers and, for the custom endpoint, offer *Edit
 endpoint*, which opens its group in SCR-09; saving a change there ends the
 pause.
 
+### 2.5 App icon
+
+![app icon: canvas and safe area, sizes and shapes, one colour, colours](gui/app-icon.svg)
+
+Chosen by the maintainer on 2026-12-22 (GUI-OP-1). A map pin, drawn as an
+outline only, rides a curved road like the needle of a record player in its
+groove. The road behind it is mapped (solid amber), the road ahead is not
+yet (dashed). Three waves leave the top of the pin, 16° to the right of
+vertical, in the driving direction: the node's radio signal.
+
+- **Master:** [gui/app-icon-master.svg](gui/app-icon-master.svg), drawn for
+  this project, in the layers *background*, *foreground* and *monochrome*.
+  The icons of all shells are made from it and never drawn again by hand:
+  the adaptive icon of Android with these three layers, the square icon of
+  iOS (its rounding is the system's), the icons of the Linux package.
+- **Notification** of a session on Android: the pin and the waves alone, in
+  one colour; the road is too fine at 24 dp.
+- **Colours** as in the drawing. They belong to the icon alone; the app
+  keeps the tokens of §2.1.
+- **Limits:** no cloud, no map sheet and no filled blue pin, which together
+  make the TTN Mapper icon ([Google
+  Play](https://play.google.com/store/apps/details?id=org.ttnmapper.phonesurveyor),
+  seen 2026-12-22); no logo of a third party (REQ-C-006); no text in the
+  icon.
+- **With the name:** the icon at the left, *Things Mapper* beside it in the
+  title style, as in SCR-11.
+
 ## 3. Information architecture and navigation
 
 ```mermaid
@@ -230,15 +258,15 @@ duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
 08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 09,
 10, 12), [gui/phone-screens-3.svg](gui/phone-screens-3.svg) (map layers
-sheet, SCR-11), [gui/node-position.svg](gui/node-position.svg) (SCR-08, SCR-02
-with a node that has GPS), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
-[gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
+sheet, SCR-11), [gui/node-position.svg](gui/node-position.svg) (SCR-08,
+SCR-02 with a node that has GPS), [gui/onboarding.svg](gui/onboarding.svg)
+(SCR-01), [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
 [gui/android-auto.svg](gui/android-auto.svg) (SCR-40, 41),
 [gui/free-edition-ads.svg](gui/free-edition-ads.svg) (Free edition ad slots
 and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
-(SCR-14…17).
+(SCR-14…17). App icon: [gui/app-icon.svg](gui/app-icon.svg) (§2.5).
 
 ## 5. Screen specifications
 
@@ -543,7 +571,7 @@ the files of the report use UTC, and say so.
 One page (drawing: [gui/phone-screens-3.svg](gui/phone-screens-3.svg)), from
 top to bottom:
 
-- app icon, name, version and edition;
+- app icon (§2.5), name, version and edition;
 - the installation id with *Copy*, as in SCR-09;
 - *Privacy*: what is stored, what is sent and to whom, on a page of the app
   that also reads without a connection (REQ-NF-023);
@@ -890,7 +918,7 @@ products write them.
 
 | ID | Item | Owner, by |
 |---|---|---|
-| GUI-OP-1 | Final app icon and name lock-up (must not resemble the TTN Mapper icon). | Maintainer, before the first store upload (WP-2.18) |
+| GUI-OP-1 | Final app icon and name lock-up (must not resemble the TTN Mapper icon). *Settled 2026-12-22 (maintainer)*: §2.5, drawn in [gui/app-icon.svg](gui/app-icon.svg). | — |
 | GUI-OP-2 | Whether the kiosk on-screen keyboard is in-app or delegated to an OS keyboard. *Settled 2026-12-22 (maintainer)*: always the app's own touch keyboard (SCR-30, REQ-F-130). | — |
 | GUI-OP-3 | Heading-up rotation on the phone map: on by default in follow mode or opt-in (motion sickness reports from other apps suggest opt-in). | Maintainer, before WP-2.4 |
 | GUI-OP-4 | Exact car pane rows allowed by the host's row limit (6 on most hosts) — currently 5. | WP-3.3 |

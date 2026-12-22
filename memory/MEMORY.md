@@ -182,7 +182,7 @@ topic file.
     then; nothing else waits for it.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
-  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
+  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
@@ -210,10 +210,11 @@ topic file.
     alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
-  - **Entry criteria** (07 §8, 2026-12-22): all done except the direction of
-    the app icon in (2) (GUI-OP-1), on which WP-2.1 does not depend. The
-    ruleset on `main` refuses force pushes and deletion for everybody, so a
-    pushed commit is never amended.
+  - **Entry criteria** (07 §8): all met since 2026-12-22, so WP-2.1 can start.
+    The app icon is chosen (04 §2.5): make every icon from
+    `design/gui/app-icon-master.svg`, never draw it again. The ruleset on
+    `main` refuses force pushes and deletion for everybody, so a pushed commit
+    is never amended.
   - **Test hardware** (test plan §4, doc 08 §2), nothing left to buy: Galaxy
     S9 and Huawei Mate 20 Lite, both Android 10, for daily tests; the Galaxy
     S23 is for acceptance only, do not plan daily work on it (maintainer).

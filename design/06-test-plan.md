@@ -41,6 +41,8 @@ Status: **Draft**
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | TC-CA-07: the start with a locked phone is expected to work (REQ-F-120) |
 | 0.36 | 2026-12-22 | R. Welling (with Claude) | The maintainer's hardware (§4): Galaxy S9 and Huawei for daily tests, new LAB-Phone-C (Galaxy S23) for acceptance, Raspberry Pi 500 for the Pi 5, GPS of a Dragino HAT, a phone's hotspot for the Pi; TC-KI-01, TC-UP-28, TC-F-03, §7 and §11 follow |
 | 0.37 | 2026-12-22 | R. Welling (with Claude) | The Touch Display 2 is available, on the Raspberry Pi 4 (§4) |
+| 0.38 | 2026-12-22 | R. Welling (with Claude) | TC-P-03: on the Raspberry Pi 4 once with each display (REQ-NF-003) |
+| 0.39 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-11 (app icon, REQ-C-006), at M2.3 |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -380,6 +382,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SO-08 | Onboarding interrupted | S (Android) | REQ-F-100, NF-021 | in step 3 rotate; change to the browser and back; end the process while in the browser (`adb shell am kill`) and reopen: (a) with a key pasted but not accepted; (b) while listening | same step with server and entered values; (a) the key field is empty and no key is in the app's files; (b) the incomplete profile is there with its key in secure storage, and it listens again; the clipboard is not read before *Paste* is pressed |
 | TC-SO-09 | About | S | REQ-F-101, F-087, C-001, NF-023 | open About with and without a connection; every entry; font size 200 % | version, edition and the installation id of Settings; copyright, no warranty and licence on the page itself; the privacy page, the licence text with the additional permission and the third-party notices open without a connection; *Source code* and *User guide* open the browser |
 | TC-SO-10 | Delete all data | S | REQ-F-051, C-012, NF-062 | sessions, profiles with keys, logs, tiles, waiting uploads; try during a session; then *Delete all data*; look at the app's files; on a kiosk with a provisioning file restart | disabled during a session; afterwards the onboarding, no session, profile, secret, log or tile left, consent off; the installation id is the same and the dialog said so; the values of the file apply again |
+| TC-SO-11 | App icon | S | REQ-C-006 | Android: launcher with a round and a square mask, themed icons on Android 13 or newer, the notification of a session; Linux: the application menu; iOS simulator: the home screen; compare with 04 §2.5 | the icon of the master everywhere, nothing of the pin or the waves cut off; one colour in the themed icon and the notification; no template icon of a build tool left; no logo of a third party |
 
 ### 6.12 Diagnostics and security (TC-DS)
 
@@ -445,7 +448,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame | median ≤ 3 s (phone), ≤ 8 s (Pi 4) |
 | TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
-| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 |
+| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi4 once with each display (800×480 and 720×1280); pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 on each display |
 | TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map | heap ≤ 256 MB, no OOM |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
 
@@ -632,7 +635,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-186…189 | — (test cases with WP-4.7, after OP-17) |
 | REQ-NF-050 | TC-DS-03 |
 | REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-SO-10, TC-ED-02, TC-ED-12 |
-| REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `lib/` and `app/` for upstream code (REQ-C-009) |
+| REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, TC-SO-11 (REQ-C-006), review of `lib/` and `app/` for upstream code (REQ-C-009) |
 | REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-SO-10, TC-RU-08 |
 | REQ-C-013 | TC-UP-19 |
 | REQ-C-014 | TC-UP-22, TC-UP-23, TC-UP-24, TC-UP-29 |
@@ -666,7 +669,7 @@ and coverage.
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window); TC-IO-01, 02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04…06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012); TC-SE-02, 03, 08, 10, 12 and TC-SO-07 also on LAB-Phone-C |
+| M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, 11, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012); TC-SE-02, 03, 08, 10, 12 and TC-SO-07 also on LAB-Phone-C |
 | M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TC-F-01 and TC-CX also on LAB-Phone-C, TGT-01 (Android) and TGT-03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, TGT-01 for the desktop, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, TC-UP-12 (needs the Paid edition), full regression on both editions |

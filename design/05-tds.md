@@ -43,6 +43,7 @@ Status: **Draft**
 | 0.37 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190/191): `PayloadPosition` (TDS-4.4), `GeoTagger`, `SessionController`, `ProfileService`, `Statistics` and `AlertEngine` (TDS-4.3), `profile.position_modes` and `measurement.no_position_reason` (TDS-5.1), service type `connectedDevice` for sessions without the app's position (TDS-9.1), TDS-R-19 |
 | 0.38 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): recovery step at start-up, rows under way are sent again, `discard` and *Upload again* (TDS-4.3, TDS-5.2); upload workers in the application scope; one writer, SQL for SQLite 3.18, pragmas per connection, `auto_vacuum` (TDS-2.3, TDS-5.1); schema completed (`target_state`, `binding_id`, `reception_time`, quality in `fix`, profile and session fields); port for upload targets, two targets with two modules each (TDS-3, TDS-4.2); connectivity without a probe host and with the kind of network (TDS-6.3); redaction of whole keys and known secrets (TDS-10.2); nothing moves to a new phone, unreadable secret = not set (TDS-5.4, TDS-5.5); certificates on Linux and the TLS interface of the MQTT library (TDS-6.1); looks in the renderer (TDS-7.3); touch keyboard, QR code, session bar (TDS-8); `ACCESS_SURFACE`, sound switch and GNSS tile (TDS-9.2); kiosk exit, shut down, export folder, watchdog, repacking (TDS-9.3); replay only in `testing` and the developer tool (REQ-C-015); API 26 in CI |
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | TDS-9.2: start from the car while the phone is locked (REQ-F-120) |
+| 0.40 | 2026-12-22 | R. Welling (with Claude) | §13, TDS-R-1: 15 fps on both displays of the Raspberry Pi 4 (REQ-NF-003) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1283,7 +1284,7 @@ exact versions.
 |---|---|---|
 | Start ≤ 3 s phone / ≤ 8 s Pi (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
 | Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message (a second when a provisional position settles, drawn as an in-place update), incremental layer append, no full redraw | TC-P-02 |
-| ≥ 30 / 15 fps with 20 k points + 20 k lines (REQ-NF-003) | World-coordinate buffers, batched draws per class, LOD binning, no allocation in the frame | TC-P-03, spike WP-2.4 |
+| ≥ 30 fps phone / 15 fps Pi 4 on both displays, with 20 k points + 20 k lines (REQ-NF-003) | World-coordinate buffers, batched draws per class, LOD binning, no allocation in the frame | TC-P-03, spike WP-2.4 |
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
 | Tile traffic (REQ-NF-006) | Disk cache with validators, per-host semaphore 2, no prefetch | TC-N-06 |
@@ -1293,7 +1294,7 @@ exact versions.
 
 | ID | Item | Mitigation |
 |---|---|---|
-| TDS-R-1 | Own map renderer underperforms on Pi 4 | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) or Pi 5 minimum |
+| TDS-R-1 | Own map renderer underperforms on Pi 4, most likely on the Touch Display 2 with 2.4 times the pixels of 800×480 | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) or Pi 5 minimum |
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |

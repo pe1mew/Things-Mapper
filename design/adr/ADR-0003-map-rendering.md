@@ -11,9 +11,9 @@ ttnmapper.org coverage overlay, tens of thousands of coloured points and
 lines, gateway markers and the own position — on Compose (phone, desktop,
 kiosk) **and** on an Android Auto `Surface` (app-drawn map in
 `MapWithContentTemplate`, REQ-F-120), and later on iOS. Performance targets:
-≥ 30 fps on a phone and ≥ 15 fps on a Raspberry Pi 4 at 800×480 with
-20 k points and 20 k lines (REQ-NF-003). The original used osmdroid with one
-overlay object per point (EVAL-18).
+≥ 30 fps on a phone and ≥ 15 fps on a Raspberry Pi 4 with 20 k points and
+20 k lines (REQ-NF-003). The original used osmdroid with one overlay object
+per point (EVAL-18).
 
 ## Decision drivers
 
@@ -39,10 +39,15 @@ Implement an **own lightweight raster-tile renderer** (TDS §7) with a
 minimal `DrawTarget` interface and two implementations (Compose, Android
 Canvas). The decision is **gated by the spike WP-2.4**: if the benchmark
 scene (20 k points, 20 k lines, 200 markers) does not reach ≥ 30 fps on the
-reference phone and ≥ 15 fps on a Pi 4 within the time box (3 weeks), the
-Compose shells switch to **MapComposeMP** for map display while the car
-keeps the own renderer (which then only needs the car's smaller feature
-set), and the tile cache/projection code is shared where possible.
+reference phone and ≥ 15 fps on a Pi 4 with each display within the time box
+(3 weeks), the Compose shells switch to **MapComposeMP** for map display
+while the car keeps the own renderer (which then only needs the car's
+smaller feature set), and the tile cache/projection code is shared where
+possible.
+
+*Changed 2026-12-22 (maintainer):* the target for the Pi 4 counts for both
+supported displays, 800×480 and the Touch Display 2 with 720×1280, which has
+2.4 times the pixels; before, it was set for 800×480 only.
 
 ## Consequences
 

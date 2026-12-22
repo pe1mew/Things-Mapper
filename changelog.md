@@ -158,6 +158,11 @@ software. Design documents carry their own revision table in their header.
   and the delivery delay is shown (REQ-F-180, REQ-F-181, FDS-8.6). TGT-03
   lets the position differ from TTN Mapper v3's. 02, 03, 04, 05, 06 and 07
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
+- App icon, chosen by the maintainer: an outlined map pin rides a curved
+  road like the needle of a record player, with three radio waves from its
+  top (04 §2.5, GUI-OP-1 settled; drawings `design/gui/app-icon.svg` and
+  `app-icon-master.svg`; new TC-SO-11). With it all entry criteria for phase
+  2 are met (07 §8).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
@@ -534,10 +539,14 @@ software. Design documents carry their own revision table in their header.
   Dependabot alerts and security updates are on (entry criterion 5 of 07 §8,
   2026-12-22).
 - Test accounts and hardware are available (maintainer, 2026-12-22): entry
-  criteria 4 and 7 of 07 §8 are met, only the direction of the app icon is
-  left. Daily tests run on two phones with Android 10, acceptance on a
-  Galaxy S23 (test plan §4, new risk R-17). The investments still to make
-  shrink to an optional bench supply (08 §2, README).
+  criteria 4 and 7 of 07 §8 are met. Daily tests run on two phones with
+  Android 10, acceptance on a Galaxy S23 (test plan §4, new risk R-17). The
+  investments still to make shrink to an optional bench supply (08 §2,
+  README).
+- The map must reach 15 frames per second on the Raspberry Pi 4 on both
+  displays, 800×480 and 720×1280, not only on the smaller one; the map
+  renderer spike measures both (REQ-NF-003, TGT-04, TC-P-03, WP-2.4,
+  ADR-0003).
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are
