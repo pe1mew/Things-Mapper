@@ -47,8 +47,9 @@ topic file.
     Auto, Paid edition, ADR-0007/0008 features (M3.2); M3.3 withdrawn.
     The custom endpoint gains The Things Stack uplink format with the phone
     position (REQ-F-173, FDS-10.6); no third-party presets without the
-    operator's agreement (REQ-C-013, OP-14). An **upload gate** before
-    WP-2.8 decides the targets (07 §3, outcomes still *open*).
+    operator's agreement (REQ-C-013, OP-14). **Upload gate**
+    (07 §3): the custom endpoint is built for release 1.0 (maintainer
+    2026-12-22); ttnmapper.org stays *open* until its endpoint answers.
   - How upload answers are handled (FDS-10.2): a success rule per target
     (REQ-F-174) — ttnmapper.org needs a 2xx with its JSON and
     `success:true`, the custom endpoint any 2xx that is not a web page.
@@ -86,8 +87,8 @@ topic file.
     four steps, permissions last; a refused notification permission does
     not prevent the start; a profile is kept as soon as its key is
     accepted, also without a node (*incomplete*). Every release 1.0
-    screen has a drawing except SCR-11 About and the layers sheet; the
-    drawings of release 1.2 still have the old look.
+    screen has a drawing (GUI-OP-11 and GUI-OP-12 settled 2026-12-22);
+    the drawings of release 1.2 still have the old look.
   - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
     FDS-1.7): the app cannot limit the devices of an application, so it
     shows the devices it hears and maps (statistics *Nodes*, table
@@ -131,6 +132,11 @@ topic file.
     (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15.
     Neither community alternative accepts phone uploads (verified
     2026-12-20). Since ADR-0012 OP-1 is off the critical path.
+  - **Upload is the only connection to ttnmapper.org** (maintainer
+    2026-12-22, ADR-0012 D5, REQ-C-014): the app is a data collection tool;
+    no coverage overlay, no other data from that service, and nothing may
+    depend on it, because it may end. Do not propose features that read from
+    it.
   - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
     Until it is confirmed, `network_id` is omitted.
   - **OP-12** — whether the permission also covers the additional

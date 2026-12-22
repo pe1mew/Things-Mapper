@@ -4,6 +4,8 @@ Status: **Accepted** (maintainer decisions, 2026-12-20) · Date: 2026-12-20.
 *Corrected 2026-12-20:* the exclusion of a server was attributed to
 ADR-0008 D6, which excludes only commercial services; it rests on the scope
 of 02 §4.2 and on doc 08, which plans no hosting.
+*Amended 2026-12-22 (maintainer):* D5, upload is the only connection to
+ttnmapper.org.
 Amends the timing of [ADR-0007](ADR-0007-editions-and-monetisation.md) and
 [ADR-0008](ADR-0008-cost-awareness-and-support.md); their decisions stay.
 
@@ -69,10 +71,11 @@ only for that release.
   beside the custom endpoint (REQ-F-085, REQ-F-173). No requirement, work
   package or release waits for OP-1 or for the operator of any upload
   service; OP-1 continues as documented. REQ-F-080 (upload to ttnmapper.org)
-  and REQ-F-062 (its coverage overlay) become *should*. Whether a release
-  offers the ttnmapper.org target follows the release check of doc 09
-  obligation 8 (R-16). REQ-C-012 is unchanged: every installation keeps its
-  own id for the uploads it may make.
+  and REQ-F-062 (its coverage overlay) become *should* (the overlay is
+  withdrawn since, D5). Whether a release offers the ttnmapper.org target
+  follows the release check of doc 09 obligation 8 (R-16). REQ-C-012 is
+  unchanged: every installation keeps its own id for the uploads it may
+  make.
 - **D2 — Release 1.0 is the Free build on Android, without money
   features.**
   - Included: profiles, mapping, map and drive view, sessions, statistics,
@@ -118,6 +121,20 @@ only for that release.
   For the ttnmapper.org target the check is repeated before each release
   (R-16).
 
+  *Outcome so far (maintainer, 2026-12-22):* (b) is built, so (c) no longer
+  applies; (a) stays open until its endpoint answers.
+- **D5 — Upload is the only connection to ttnmapper.org** (maintainer,
+  2026-12-22). Things Mapper is a tool that collects data. What
+  ttnmapper.org makes of that data is shown on ttnmapper.org, not in the
+  app. The app therefore has no coverage overlay (REQ-F-062 is withdrawn)
+  and fetches nothing else from that service. What it took over from TTN
+  Mapper — the colour scale, the upload rules and the JSON format — is
+  written down in this design and built in, not looked up. The service may
+  end at any time (R-16), and the app is prepared for it (REQ-C-014):
+  nothing but the upload notices, a silent server is not asked over and over
+  (FDS-10.2), and a release can leave the target out (FDS-10.1). The custom
+  endpoint is then the way to upload.
+
 ## Consequences
 
 - **02:** §1.3, §4.1, §4.2, REQ-F-062 and REQ-F-080 (M → S), REQ-F-085,
@@ -138,12 +155,19 @@ only for that release.
 - **Money:** income starts with release 1.2 at the earliest. Until then the
   maintainer carries the costs of doc 08 (Google Play registration and
   hardware); doc 08 §5 notes it.
+- **D5 (2026-12-22):** 01 §6 and EVAL-19; 02 §1.3, §3, REQ-F-062 and A-2
+  withdrawn, REQ-F-172, new REQ-C-014; 03 FDS-8.3 withdrawn, FDS-10.1 and
+  FDS-10.2; 04 *Map layers* and the drawings; 05 TDS-5.2, TDS-7, TDS-R-15;
+  06 TC-MA-05 withdrawn, TC-UP-22…24; 07 WP-2.8, WP-2.18, R-16; 09 §9. The
+  user no longer sees in the app where others have measured already;
+  ttnmapper.org shows that in a browser.
 - **If the gate builds no target** (D4 c), release 1.0 is a survey tool that
   keeps everything on the device; exports remain the way to share data.
+  *Does not apply since 2026-12-22:* the custom endpoint is built.
 
 ## Links
 
-[02 Requirements REQ-F-062, REQ-F-080, REQ-F-085, REQ-F-173, REQ-C-013, OP-1, OP-14](../02-requirements.md),
+[02 Requirements REQ-F-062, REQ-F-080, REQ-F-085, REQ-F-173, REQ-C-013, REQ-C-014, OP-1, OP-14](../02-requirements.md),
 [03 FDS FDS-10.4, FDS-10.6](../03-fds.md),
 [07 Implementation plan §2, §3](../07-implementation-plan.md),
 [ADR-0005](ADR-0005-storage-and-outbox.md),

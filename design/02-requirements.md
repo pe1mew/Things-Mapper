@@ -37,6 +37,7 @@ Status: **Draft**
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | Consistency review: the proxy in the system context (§3, §4.1); REQ-F-025 and REQ-NF-011 cover the proxy (a proxy that restarts does not end a session); stream codes named as secrets (REQ-F-170, REQ-NF-021); REQ-NF-021 names the *Include key* exception of REQ-F-006; OP-15 done |
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 (*Proposed*): new REQ-F-186…189 controlled node, uplinks not heard, downlink log and airtime budget, all *Could* and after release 1.0; new OP-17; §4.2 downlinks; REQ-F-183: on a network server of one's own only the region's radio rules apply, not the fair use policy |
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: REQ-F-186…189 no longer *Proposed*; OP-17 keeps the trial and the firmware |
+| 0.34 | 2026-12-22 | R. Welling (with Claude) | Upload is the only connection to ttnmapper.org (maintainer): REQ-F-062 coverage overlay and A-2 withdrawn, new REQ-C-014 prepared for the end of ttnmapper.org, §1.3, §2 and §3 follow; REQ-F-172 also covers a target that does not answer at all; REQ-F-085 custom endpoint is part of release 1.0 |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -71,10 +72,12 @@ plan. It is the single place where scope is decided.
 ### 1.3 Relationship to TTN Mapper
 
 Things Mapper is a remake of the TTN Mapper Android app (GPL-3.0) and a
-*client* of the TTN Mapper platform: it uploads measurements to the
-ttnmapper.org ingress API in the format that platform expects and shows the
-platform's coverage tiles. It does not replace any server-side component and
-does not change the semantics of the data it contributes.
+*client* of the TTN Mapper platform in one respect only: when the user
+wants, it uploads measurements to the ttnmapper.org ingress API in the
+format that platform expects. It fetches and shows nothing from
+ttnmapper.org: Things Mapper collects data, and what that platform makes of
+it is shown there (REQ-C-014). It does not replace any server-side component
+and does not change the semantics of the data it contributes.
 
 **Permission.** At The Things Conference 2026 (22–23 September 2026) JP
 Meijers, author of TTN Mapper, gave the maintainer permission to develop
@@ -116,7 +119,7 @@ the message reaches the app; the difference is the *delivery delay*. A
 | **Maintainer / contributor** | Sustainable, testable code base | Layered architecture, tests, CI, one core for all platforms, room for iOS |
 | **Maintainer as publisher** (hobby, not a living) | Cover the money costs of development and publication — store accounts, Android and Apple test hardware, Android Auto bench, Raspberry Pi kit (doc 08) — and make users aware of them | Free edition with sponsor banners and a start screen, Paid edition (€6 once) without both and with Android Auto, cost page, yearly thank-you card, voluntary support; no paid services (ADR-0007, ADR-0008) |
 | **TTN Mapper platform (JP Meijers)** — external | Data quality and server load | Contract compliance, identifying user agent, retry discipline; a unique id per installation so that each installation's data can be filtered out (condition of the permission, REQ-C-012) |
-| **Map data providers** (OpenStreetMap, ttnmapper.org tiles) — external | Fair use | Attribution, caching, identifying user agent |
+| **Map data providers** (OpenStreetMap) — external | Fair use | Attribution, caching, identifying user agent |
 
 ## 3. System context
 
@@ -135,7 +138,6 @@ flowchart LR
     CORE -->|measurements JSON| ING[ttnmapper.org<br/>ingress /android/v4]
     CORE -->|measurements JSON| CUST[Custom HTTPS endpoint]
     TILES[OSM / custom XYZ tiles] --> SH1 & SH2 & SH3
-    COV[tms.ttnmapper.org coverage tiles] --> SH1 & SH2 & SH3
     USER((Surveyor)) --> SH1 & SH2 & SH3
     FILES[(CSV / GeoJSON / config files)] <--> CORE
 ```
@@ -144,7 +146,7 @@ External interfaces (detailed in the FDS): MQTT uplink streams of The Things
 Stack v3 and ChirpStack v4; from phase 4 the optional Things Mapper proxy
 (ADR-0013), which passes on the same uplinks over HTTPS; GNSS sources; the ttnmapper.org ingress API
 (`POST /android/v4`); optional custom HTTPS endpoint; raster tile servers
-(XYZ) and the ttnmapper.org coverage TMS; local files for export, import and
+(XYZ); local files for export, import and
 provisioning.
 
 ## 4. Scope
@@ -288,7 +290,7 @@ provisioning.
 |---|---|---|---|
 | REQ-F-060 | The map shall support pan and zoom (pinch, wheel, buttons), a *follow position* mode with auto-centre and a re-centre control, and shall show the own position with heading and accuracy circle from the same position source that geo-tags measurements. | M | EVAL-20 |
 | REQ-F-061 | Base maps: OpenStreetMap standard, greyscale and dark/night rendering, plus a user-configurable XYZ tile URL with attribution text. The map shall always show the attribution of the active source; tile requests shall carry an identifying User-Agent and go through a size-limited disk cache; at most two concurrent requests per host. | M | EVAL-19; OSMF tile usage policy |
-| REQ-F-062 | The ttnmapper.org **coverage overlay** shall be available as a toggle with adjustable opacity and shall use the network id of the active profile. | S | EVAL-19. *Changed 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): was M; the overlay depends on ttnmapper.org (R-16) |
+| REQ-F-062 | *Withdrawn 2026-12-22* (maintainer). Was: the ttnmapper.org coverage overlay as a toggle with adjustable opacity. The app shows what it measured itself; see REQ-C-014. | — | EVAL-19; [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D5 |
 | REQ-F-063 | Layers: measurement points (coloured, PB rings), reception lines to gateways (LoRdrive mode, toggle), gateway markers with id/description on tap, all toggleable. | M | Kept feature |
 | REQ-F-064 | The map shall stay responsive with at least 20 000 measurement points, 20 000 lines and 200 gateway markers of the current session (see REQ-NF-003). | M | EVAL-18 |
 | REQ-F-065 | Previously recorded sessions should be selectable for display on the map. | S | Stakeholder "private network operator" |
@@ -319,12 +321,12 @@ provisioning.
 | REQ-F-082 | Uploads shall use a **persistent queue**: store first, then upload; retry with exponential backoff (up to 24 h); order preserved per session; survives restarts and network changes; queue length and last error are visible; the user can retry now or discard. | M | EVAL-23 |
 | REQ-F-083 | The server response (`success`, `message`) shall be evaluated: non-success responses are recorded per measurement and surfaced in the diagnostics and — when repeated — as an indicator warning. | M | EVAL-23 |
 | REQ-F-084 | The experiment flag and name shall be transmitted as `experiment`. | M | EVAL-17 |
-| REQ-F-085 | An optional **custom endpoint** (HTTPS URL, optional bearer or basic authorisation header) shall receive the same JSON — or, for The Things Stack profiles, the uplink-message format of REQ-F-173 — subject to the same upload check (REQ-F-089); it has its own queue state. A setting *Send measurements that fail the upload check* (default off) lets the user deliberately override the check for this endpoint only (REQ-NF-007); switching it on shows a brief warning; switching it off also withholds the items of failing measurements that are not yet sent. On desktop and Raspberry Pi the provisioning file (REQ-F-131) may set it. | S | Kept feature; REQ-NF-007; the one upload target that does not depend on ttnmapper.org (R-16, ADR-0012) |
+| REQ-F-085 | An optional **custom endpoint** (HTTPS URL, optional bearer or basic authorisation header) shall receive the same JSON — or, for The Things Stack profiles, the uplink-message format of REQ-F-173 — subject to the same upload check (REQ-F-089); it has its own queue state. A setting *Send measurements that fail the upload check* (default off) lets the user deliberately override the check for this endpoint only (REQ-NF-007); switching it on shows a brief warning; switching it off also withholds the items of failing measurements that are not yet sent. On desktop and Raspberry Pi the provisioning file (REQ-F-131) may set it. | S | Kept feature; REQ-NF-007; the one upload target that does not depend on ttnmapper.org (R-16, ADR-0012). *Decided 2026-12-22 (maintainer):* part of release 1.0 (07 §3) |
 | REQ-F-086 | Each profile shall have a *contribute to ttnmapper.org* switch so that private networks can be surveyed without uploading. | S | Stakeholder "private network operator" |
 | REQ-F-087 | The installation id (REQ-C-012, sent as `userid`) shall be shown in the settings and can be copied. It shall **not** be resettable by the user; a new id exists only for a new installation (reinstall, or the platform's *clear app data*). *Changed 2026-12-19:* was "shown and resettable"; a reset would let one installation escape the filtering that REQ-C-012 exists for. | M | REQ-C-012; transparency |
 | REQ-F-088 | Upload concurrency shall be limited (≤ 2 parallel requests); a *Wi-Fi only* option may be offered on metered networks. | M / C | Server load |
 | REQ-F-089 | **Upload check:** before an item for ttnmapper.org or the custom endpoint (REQ-F-085) is queued, the measurement shall be checked on the device against the validation rules of the ingress API at the commit pinned in [09](09-ttnmapper-v4-contract.md) §6 (satellites, accuracy, HDOP, position plausibility) — skipped for measurements with an experiment name, as the server skips them. A measurement that fails is stored, drawn and exported as usual but **not sent**: its upload state is *withheld* with the failed rule and value; it is counted separately from rejections, is not shown as an error and is never retried. The custom endpoint is treated the same way, so it receives exactly the measurements that ttnmapper.org would accept, unless the user has switched on its override (REQ-F-085). There is no override for ttnmapper.org: the server would reject the measurement anyway. | M | Doc 09 §6; REQ-NF-007; meaningful upload indicators |
-| REQ-F-172 | **Endpoint not found or access refused:** when an upload target answers three consecutive requests with HTTP 404, 405 or 410, with HTTP 401 or 403 (*access refused*), or with an *unexpected answer* (REQ-F-174), in any mix — responses that say the endpoint does not exist or does not accept the request, not that the measurement is wrong — the system shall pause that target: it sends no further requests, the affected and later items stay queued (not rejected, not expired), and the user is told once that uploads to that target are paused, why, and that the measurements are kept. A paused target is probed with its oldest waiting item when a mapping session starts and at most once every 24 h; any other response ends the pause, as do the user's *retry now* and a change of the target's URL, authorisation or headers. The pause survives restarts and applies to each target on its own. | M | EVAL-33; REQ-NF-007; R-16. *Changed 2026-12-20*: unexpected answers count too (REQ-F-174); then 401 and 403 too, and a changed target ends the pause |
+| REQ-F-172 | **Endpoint not found or access refused:** when an upload target answers three consecutive requests with HTTP 404, 405 or 410, with HTTP 401 or 403 (*access refused*), or with an *unexpected answer* (REQ-F-174), in any mix — responses that say the endpoint does not exist or does not accept the request, not that the measurement is wrong — the system shall pause that target: it sends no further requests, the affected and later items stay queued (not rejected, not expired), and the user is told once that uploads to that target are paused, why, and that the measurements are kept. A paused target is probed with its oldest waiting item when a mapping session starts and at most once every 24 h; any other response ends the pause, as do the user's *retry now* and a change of the target's URL, authorisation or headers. The pause survives restarts and applies to each target on its own. **No answer at all:** while a target only fails to answer (timeout, connection error, HTTP 5xx) although the device has a network, the system shall try only its oldest waiting item, and after 24 h without any other answer it shall pause the target in the same way; a probe without an answer keeps the pause. | M | EVAL-33; REQ-NF-007; R-16. *Changed 2026-12-20*: unexpected answers count too (REQ-F-174); then 401 and 403 too, and a changed target ends the pause. *Changed 2026-12-22*: a target that does not answer at all (REQ-C-014) |
 | REQ-F-173 | **Uplink-message format:** for The Things Stack profiles the custom endpoint (REQ-F-085) shall offer, besides the `/android/v4` JSON, an uplink message in The Things Stack's structure that carries the phone's position as `decoded_payload` (`latitude`, `longitude`, and when known `altitude`, `hdop`, `sats`, `accuracy`) and only the members a mapping service needs (FDS-10.6), with user-defined request headers whose values may contain `{experiment}`. The endpoint URL and the header values are stored and shown as secrets (REQ-F-170). | S | [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3; REQ-NF-007 |
 | REQ-F-174 | **Upload success rule:** the system shall mark an upload *done* only on an answer from an upload endpoint: for ttnmapper.org an HTTP 2xx with a JSON body whose `success` is `true`; for the custom endpoint an HTTP 2xx whose body is not an HTML page and, when it is JSON with a `success` member, has `success: true`. Upload requests shall not follow redirects. Any other 2xx answer, and every 3xx, is an *unexpected answer*: the item is retried, neither *done* nor *rejected*, and the answer counts towards the pause of REQ-F-172 (FDS-10.2). | M | A web server's catch-all page answers HTTP 200 for any path (`memory/gotcha-log.md`, 2026-12-20); FDS-10.4 had no success rule; REQ-NF-007 |
 
@@ -341,7 +343,7 @@ provisioning.
 | ID | Requirement | Prio | Rationale |
 |---|---|---|---|
 | REQ-F-100 | A first-run **onboarding** shall explain the purpose, show what data is collected and shared, obtain the upload consent, request permissions with a rationale, and create the first profile. | M | EVAL-25 |
-| REQ-F-101 | Settings shall cover: profiles; mapping (freshness window, accuracy warning threshold, experiment); map (base map, custom source, overlays, legend); upload (consent, custom endpoint, Wi-Fi only); alerts and sounds; display (theme light/dark/auto, keep screen on, units); diagnostics; about (version, licence, third-party notices, installation id). | M | |
+| REQ-F-101 | Settings shall cover: profiles; mapping (freshness window, accuracy warning threshold, experiment); map (base map, custom source, layers, legend); upload (consent, custom endpoint, Wi-Fi only); alerts and sounds; display (theme light/dark/auto, keep screen on, units); diagnostics; about (version, licence, third-party notices, installation id). | M | |
 | REQ-F-102 | All user-visible strings shall be externalised; English is the baseline and a Dutch translation should be provided. | M (infrastructure) / S (nl) | EVAL-25 |
 | REQ-F-103 | Metric units by default; imperial distance/speed may be offered. | C | |
 
@@ -517,6 +519,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | REQ-C-011 | Payment rules: in store builds every purchase (Paid edition, supporter subscription, tips) goes through the store's billing, and no link to outside payment appears inside the app; external payment links (GitHub Sponsors) appear only in the `foss`, desktop and Raspberry Pi builds and on the project website. | Google Play payments policy, App Store guidelines; ADR-0008 D4 |
 | REQ-C-012 | **Unique installation id** — the mandatory condition of the TTN Mapper author's permission (§1.3). Every installed copy of Things Mapper (each edition on each device, each desktop or Raspberry Pi installation) shall create one random identifier on its first start and send it as `userid` with every measurement it uploads to ttnmapper.org. The identifier shall never be shared between installations: it is not copied by backups or device-to-device transfer, profile export or QR codes, provisioning files, the Free → Paid import or a cloned Raspberry Pi image, and it cannot be reset (REQ-F-087). Measurements keep the id of the installation that recorded them. Format and rules: FDS §3.8. | Permission of JP Meijers, 22–23 September 2026 |
 | REQ-C-013 | Things Mapper shall ship no preset, default or example that points uploads to a service of a third party unless its operator has agreed (OP-14); ttnmapper.org is covered by OP-1. The user may configure any endpoint. | [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3 |
+| REQ-C-014 | **Prepared for the end of ttnmapper.org:** the optional upload (REQ-F-080) is the only connection between Things Mapper and ttnmapper.org. The app shall fetch no coverage, gateway or other data from it and show none. Every other function shall work unchanged when the service is gone. A release shall be able to leave the upload target out without changes elsewhere; the user is then told once, items still waiting for it are *discarded*, and the measurements stay on the device. | [ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D5; maintainer 2026-12-22; R-16 |
 
 ## 9. Success targets (TGT)
 
@@ -554,7 +557,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | OP-16 | Radio node on the Pi (REQ-F-177, [ADR-0014](adr/ADR-0014-interfaces-as-modules.md)): what it delivers (sent frames, downlinks, LinkCheck), when it sends (interval, distance, on demand), how it is registered and keyed, which regions first, and whether its MAC runs on the JVM or in a native helper (TDS-6.4, TDS-R-16). | Maintainer, developer | before WP-4.5 |
 | OP-17 | Controlled node (REQ-F-186…189, [ADR-0015](adr/ADR-0015-controlled-node.md)): the result of the trial, the firmware's stack and board, keys and regions, the waiting time before *not heard*, and the firmware's repository. ADR-0015 accepted 2026-12-22. Nothing in release 1.0 waits for this. | Maintainer | trial first; the rest before step 2 of WP-4.7 |
 | A-1 | Users provide their own mapping device and network-server credentials. | — | — |
-| A-2 | ttnmapper.org continues to serve coverage tiles per network id. *Uncertain since 2026-12-20* (R-16): without them the coverage overlay (REQ-F-062) is not available. | — | — |
+| A-2 | *Withdrawn 2026-12-22* with REQ-F-062. Was: ttnmapper.org continues to serve coverage tiles per network id. | — | — |
 
 ## Appendix A — Traceability: evaluation findings → requirements
 
@@ -577,7 +580,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | EVAL-16 | REQ-F-034, REQ-F-070 |
 | EVAL-17 | REQ-F-031, REQ-F-040, REQ-F-041, REQ-F-042, REQ-F-044, REQ-F-046, REQ-F-087, REQ-C-012 |
 | EVAL-18 | REQ-F-064, REQ-NF-003 |
-| EVAL-19 | REQ-F-061, REQ-F-062, REQ-F-069, REQ-NF-006, REQ-NF-061, REQ-C-007 |
+| EVAL-19 | REQ-F-061, REQ-F-062 (withdrawn), REQ-F-069, REQ-NF-006, REQ-NF-061, REQ-C-007 |
 | EVAL-20 | REQ-F-060 |
 | EVAL-21 | REQ-F-050, REQ-F-052, REQ-F-053, REQ-NF-013 |
 | EVAL-22 | REQ-F-043 |
@@ -605,14 +608,14 @@ the requirements of this section apply from release 1.2, like §6.16.
 Not derived from the evaluation: REQ-F-150…167, REQ-P-009, REQ-NF-063/064,
 REQ-C-010/011 and TGT-09 implement the maintainer's monetisation and
 cost-awareness decisions (ADR-0007, ADR-0008). REQ-C-012 is the condition of
-the TTN Mapper author's permission (§1.3). REQ-F-173, REQ-C-013 and OP-14
-follow from ADR-0012; REQ-F-174 from checking the servers of the
-community alternatives (2026-12-20); OP-15 from the maintainer's proposal
-of a proxy (ADR-0013), REQ-F-184 and REQ-F-185 from its acceptance
-(2026-12-22); REQ-F-177, REQ-F-178, REQ-NF-046, REQ-NF-047 and
-OP-16 from the maintainer's decision on interface modules (ADR-0014).
-REQ-F-179…182 keep the maintainer's live-view use case of the RF engineer
-(2026-12-20); REQ-F-183 follows from the maintainer's note on resource
-economy with whole applications (2026-12-21). REQ-F-186…189 and OP-17
-follow from the maintainer's question about a node controlled from the app
-(2026-12-22, ADR-0015).
+the TTN Mapper author's permission (§1.3). REQ-F-173, REQ-C-013, REQ-C-014
+and OP-14 follow from ADR-0012; REQ-F-174 from checking the servers of the
+community alternatives (2026-12-20); OP-15 from the maintainer's proposal of
+a proxy (ADR-0013), REQ-F-184 and REQ-F-185 from its acceptance
+(2026-12-22); REQ-F-177, REQ-F-178, REQ-NF-046, REQ-NF-047 and OP-16 from
+the maintainer's decision on interface modules (ADR-0014). REQ-F-179…182
+keep the maintainer's live-view use case of the RF engineer (2026-12-20);
+REQ-F-183 follows from the maintainer's note on resource economy with whole
+applications (2026-12-21). REQ-F-186…189 and OP-17 follow from the
+maintainer's question about a node controlled from the app (2026-12-22,
+ADR-0015).

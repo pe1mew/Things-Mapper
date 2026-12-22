@@ -39,6 +39,7 @@ Status: **Draft**
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | TDS-9.2: a refused notification permission does not prevent the start; coarse and fine location requested together; clipboard read only on *Paste* (FDS-2.1, FDS-12.1) |
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | TDS-6.4: relation to the controlled node of ADR-0015 (*Proposed*); traceability REQ-F-186…189 |
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: TDS-6.4 and traceability |
+| 0.36 | 2026-12-22 | R. Welling (with Claude) | Upload is the only connection to ttnmapper.org (REQ-C-014): `OverlayTileLayer` removed (TDS-7), TDS-5.2 rows of a target the build does not have, `UploadWorker` with a target that does not answer, TDS-R-15; custom-endpoint targets decided for release 1.0 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -271,12 +272,12 @@ both, so every pull request covers every target.
 - **Tests.** Each module carries its own tests and fixtures; the contract
   suites of `testing` run against every module that implements a port.
 
-Interfaces per build (the upload gate of 07 §3 still decides which targets
-are built at all):
+Interfaces per build (whether the ttnmapper.org target is built is still
+open at the upload gate of 07 §3):
 
 | Build | Network sources | Nodes | Upload targets |
 |---|---|---|---|
-| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | as the upload gate decides |
+| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` as the upload gate decides |
 | Desktop and Pi, release 1.1 | as Android | as Android; `node-rfm95` on the Pi when WP-4.5 is done | as Android |
 | Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
 | Any build, when OP-2 is settled | — | — | adds `target-ttnmapper-chirpstack` |
@@ -375,7 +376,7 @@ link, replay position source).
 | `GeoTagger` | FDS-4.3 inside the pipeline actor: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
-| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it, and end the pause when the target's settings change (FDS-10.2: `TargetState` with count, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
+| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that (`Connectivity.online` time only); end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
@@ -540,6 +541,11 @@ only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers re
 mark the result. A crash between send and mark leads to at most one
 duplicate upload, which ttnmapper.org tolerates (at-least-once,
 REQ-NF-010). See [ADR-0005](adr/ADR-0005-storage-and-outbox.md).
+
+At start-up, rows of a target that this build has no module for and that are
+not final (`PENDING`, `IN_FLIGHT`, `RETRY`, `EXPIRED`) become `DISCARDED` in
+one transaction, which also yields the number for the notice of FDS-10.1
+(REQ-C-014).
 
 A measurement whose position is still provisional (`position_method =
 PROJECTED`, FDS-4.3) is stored without outbox rows. `settle` writes its
@@ -735,7 +741,7 @@ FDS-8.1:
 
 | Layer | Data structure | Technique |
 |---|---|---|
-| `TileLayer`, `OverlayTileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night, opacity for coverage |
+| `TileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night |
 | `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096) | one `drawLines` call per class per chunk; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | points per `LevelClass` and look (live, late); a per-zoom grid bin (cell = 1 px at current zoom) built incrementally; an index by measurement id, so that a settled point replaces its provisional place in O(1) | one `drawCircles` per class and look (late: dashed outline); the ring of the newest live point drawn last (FDS-8.6); at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
@@ -1146,7 +1152,7 @@ exact versions.
 | TDS-R-12 | Composite-build configuration (two builds, shared `build-logic/` and catalogue) confuses tooling, or a library change breaks a shell | Root settings includes both builds so the IDE sees one project; `app.yml` runs on every pull request, so breakage shows in the same pull request; iOS job moves to nightly if the repository becomes private (macOS minutes) |
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the Mac, available since 2026-12-20 (doc 08 I-11) |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
-| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | After three consecutive `404`/`405`/`410` the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release that switches the ttnmapper.org target off — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
+| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | Upload is the only connection to ttnmapper.org (REQ-C-014), so nothing else is affected. After three consecutive `404`/`405`/`410`, or 24 h without any answer, the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release built without the ttnmapper.org target modules (TDS-3.22, TDS-3.23) — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
 | TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 | TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
@@ -1191,3 +1197,4 @@ exact versions.
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |
 | REQ-C-012 | TDS-5.5, TDS-5.1 (`session.installation_id`), TDS-9.5 edition transfer, TDS-10.4 |
 | REQ-C-013 | TDS-4.3 `CustomEndpointConfig` (no service presets) |
+| REQ-C-014 | TDS-3.22 and TDS-3.23 target modules (left out of a build), TDS-4.3 `UploadWorker`, TDS-5.2 |

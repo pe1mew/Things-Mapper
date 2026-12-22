@@ -26,6 +26,7 @@ Status: **Draft**
 | 0.20 | 2026-12-22 | R. Welling (with Claude) | Drawings redone to match the text, with a new sheet `map-symbols.svg` (settles GUI-OP-8 and GUI-OP-9); SCR-02: chips in two rows, map controls above the session pill, attribution strip; group count in a badge; points opaque; token `on-stop` and a darker `stop` by day; SCR-03: level shown as a colour bar beside the figure. Desktop, kiosk and car drawings redone alike; SCR-20: Stop below the tabs, on all three; SCR-30/31: the gear is a 64 px control on the map; SCR-41: the packet list is a second screen |
 | 0.21 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (§6) with nine drawings `onboarding.svg`; new `phone-screens-2.svg` for SCR-05, 06, 07, 09, 10 and 12, their texts made more precise; §10 incomplete profile; new GUI-OP-10 *node* or *device* |
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | *Node* on every screen (GUI-OP-10 settled, rule in §9): SCR-04, SCR-07, SCR-08, §6 and the drawings `phone-screens.svg` and `onboarding.svg` |
+| 0.23 | 2026-12-22 | R. Welling (with Claude) | New drawing `phone-screens-3.svg`: *Map layers* sheet (SCR-02) and About (SCR-11), both now specified; notice while points are hidden; looks of earlier sessions' points; help sheet of FDS-1.7 has four points; GUI-OP-11 and GUI-OP-12 settled, §7 follows; no coverage of ttnmapper.org on the map (REQ-C-014), also removed from `desktop-main.svg`; `paused` also when a target has not answered for a day |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -124,7 +125,8 @@ means that it arrived more than the live threshold after the network
 received it (FDS-4.3), for example after a connection gap.
 
 `paused` means that a target's endpoint was not found, does not answer as an
-upload endpoint or refuses access, and its uploads wait (FDS-10.2). The chip's detail names
+upload endpoint, refuses access or has not answered for a day, and its
+uploads wait (FDS-10.2). The chip's detail names
 the target, the HTTP status (with the content type, or a redirect's target)
 and the time of the last attempt and the next probe, says that the measurements are kept,
 and offers *Retry now*. The notice that starts a pause appears once, as a
@@ -194,7 +196,8 @@ flowchart TB
 
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
 08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 09,
-10, 12), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
+10, 12), [gui/phone-screens-3.svg](gui/phone-screens-3.svg) (map layers
+sheet, SCR-11), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
 [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
@@ -214,7 +217,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 | Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden by scrolling; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
 | Map | Layers of FDS-8.1; pinch/drag; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12 |
 | Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4) |
-| Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Sheet with base map, coverage overlay + opacity, lines, gateways, legend, earlier sessions |
+| Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Opens the *Map layers* sheet (below) |
 | Legend (bottom-left, optional) | Six colour swatches with dBm labels; collapsible |
 | Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page |
 | Session pill (right of the primary control, while running) | Duration and distance, e.g. `42 min · 6.3 km`; tap opens SCR-04 |
@@ -254,6 +257,31 @@ final place in 200 ms, within 2 s of the uplink; it jumps when the system's
 animations are switched off. The newest live point carries a neutral 2 dp
 ring, 20 dp across, around the 12 dp point, until the next one arrives. Late
 points have a dashed outline and never take the ring.
+
+**Map layers** (FDS-8.1, FDS-8.2, REQ-F-061…067), the sheet of the layers
+control:
+
+![map layers sheet by day and by night, the map with these layers, About](gui/phone-screens-3.svg)
+
+- *Behaviour.* The sheet leaves the upper part of the map visible and does
+  not dim it, so that every change shows at once; while follow is on, the
+  own position moves to the visible part. A swipe down, the cross or *Back*
+  closes it. There is no *Apply*. Desktop: a card beside the map; kiosk: an
+  overlay card.
+- *Base map.* Four small pictures: *Standard*, *Grey*, *Night* and *Own
+  map* (FDS-8.2); the chosen one has a tick. *Own map* opens the settings of
+  the source as long as none is entered. While the app shows its dark
+  theme, *Standard* is drawn like *Night*, so that the map does not dazzle
+  at dusk; the tick stays on *Standard* (GUI-OP-12).
+- *On the map.* Four toggles with a tick box, so that colour is not the only
+  cue: *Points*, *Lines*, *Gateways*, *Legend*. As the choice survives a
+  restart, a map without points could look broken: while *Points* is off, a
+  line below the chips says "Your points are hidden" with *Show*.
+- *Earlier sessions.* Says how many are shown and opens the session list
+  (SCR-05) in its selection, with *Show on map*. Their points are smaller
+  than those of the running session (8 instead of 12 dp), with a grey
+  outline, opaque, and lie below them; they bring no lines or gateways
+  (GUI-OP-11).
 
 ### SCR-03 Drive view
 
@@ -331,7 +359,7 @@ stay editable. After a successful *Test connection* a checklist "Nodes
 heard" offers the ids or EUIs of the nodes that sent uplinks during the test,
 with the caption "Select only the nodes that travel with you" and the
 link *How to set up an application*. It opens the help sheet of FDS-1.7,
-a bottom sheet with its three points; the hint of FDS-1.7 is a dismissible
+a bottom sheet with its four points; the hint of FDS-1.7 is a dismissible
 banner on the map (SCR-02), shown once per session, with the same link.
 
 Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
@@ -356,8 +384,8 @@ state in a second line, so that most questions are answered without opening
 it. Destructive items (clear tile cache, delete all data) sit in a separate
 *Danger zone* group with confirmation dialogs stating the consequence. The
 installation id is shown read-only in the *Upload* group (and in *About*) as
-a monospace line with a *Copy* action and the caption "Identifies this
-installation on ttnmapper.org"; there is no reset (FDS §3.8). *Delete all
+a monospace line with a *Copy* action and the caption "Marks the
+uploads of this installation"; there is no reset (FDS §3.8). *Delete all
 data* states that the installation id is kept. Under the custom endpoint,
 the switch *Send measurements that fail the upload check* is off by default.
 Switching it on opens a short dialog with the warning text of FDS-10.5 and
@@ -388,6 +416,28 @@ Counters as a compact grid; event list newest first with filter chips (link,
 GNSS, upload, parse), each event in words with its cause and local time;
 *Export bug report* with a checkbox "include last raw messages (redacted)";
 the redaction is explained on the same screen.
+
+### SCR-11 About
+
+One page (drawing: [gui/phone-screens-3.svg](gui/phone-screens-3.svg)), from
+top to bottom:
+
+- app icon, name, version and edition;
+- the installation id with *Copy*, as in SCR-09;
+- *Privacy*: what is stored, what is sent and to whom, on a page of the app
+  that also reads without a connection (REQ-NF-023);
+- *User guide* and *Source code*, which open the browser and carry an arrow
+  pointing out instead of a chevron;
+- *Report a problem*, which opens Diagnostics (SCR-10) with its bug report;
+- *Libraries and map data*: the third-party notices, generated per release
+  (REQ-NF-024);
+- the licence: copyright, what the user may do, no warranty, the origin in
+  TTN Mapper with its author's permission, and *Read the licence* with the
+  full text and the additional permission. The GPL requires these notices in
+  an interactive program (GPLv3 §5 d), so they stand on the page itself.
+
+From release 1.2 the page also holds *What's new* (FDS-18.3), *What Things
+Mapper costs* (§5b) and the entries of §5a.
 
 ### SCR-12 Gateway sheet
 
@@ -608,9 +658,9 @@ first two screens of step 3; in steps 1 and 2 there is nothing to skip.
 
 Light and dark colour schemes from §2.1; *auto* follows the system on
 Android and desktop, and sunset/sunrise on the kiosk. The map has its own
-rendering mode (standard, greyscale, night) independent of the UI theme,
-with *auto* mapping light→standard/greyscale (user choice) and dark→night.
-Level colours never change (§2.1).
+base map as chosen in *Map layers*: *Standard* is drawn in the *Night*
+rendering while the app shows its dark theme (GUI-OP-12), *Grey*, *Night*
+and *Own map* stay as chosen. Level colours never change (§2.1).
 
 ## 8. Accessibility
 
@@ -666,3 +716,5 @@ console, stay as those products write them.
 | GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). |
 | GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. |
 | GUI-OP-10 | One word for the LoRaWAN device in the app. *Settled 2026-12-22 (maintainer)*: *node* on every screen (§9). |
+| GUI-OP-11 | Looks of the points of earlier sessions on the map. *Settled 2026-12-22 (maintainer)*, drawn in [gui/phone-screens-3.svg](gui/phone-screens-3.svg): 8 dp with a grey outline, below the running session's points, without lines or gateways. |
+| GUI-OP-12 | Whether the base map *Standard* turns into *Night* by itself when the app shows its night theme. *Settled 2026-12-22 (maintainer)*: yes, so that the map does not dazzle at dusk; *Grey* and *Own map* stay as chosen. |

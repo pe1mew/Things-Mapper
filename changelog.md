@@ -460,6 +460,21 @@ software. Design documents carry their own revision table in their header.
 - REQ-F-183 and the help sheet of FDS-1.7 explain that the fair use policy
   belongs to The Things Network: on a network server of one's own only the
   region's radio rules apply, such as the duty cycle in EU868.
+- The last two screens of release 1.0 without a drawing: the *Map layers*
+  sheet and the About page, both in `gui/phone-screens-3.svg` and specified
+  in 04. The map says so while the points are switched off. The points of
+  earlier sessions are smaller with a grey outline, and the standard map
+  turns dark with the app's night theme (GUI-OP-11 and GUI-OP-12, settled by
+  the maintainer 2026-12-22). New TC-SO-09 and TC-MA-16.
+- Upload is the only connection to ttnmapper.org (maintainer, 2026-12-22;
+  ADR-0012 D5, new REQ-C-014). The coverage overlay is dropped: REQ-F-062,
+  A-2, FDS-8.3 and TC-MA-05 are withdrawn, and the drawings no longer show
+  it. The app is prepared for the end of the service: a target that does not
+  answer at all is tried with one item at a time and paused after 24 h
+  (REQ-F-172, FDS-10.2), and a release can leave the target out (FDS-10.1).
+  New TC-UP-22…24.
+- The custom endpoint is part of release 1.0 (maintainer, 2026-12-22; upload
+  gate, 07 §3), so that uploading does not depend on ttnmapper.org.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

@@ -1,6 +1,8 @@
 # ADR-0003 — Map rendering: own raster renderer with `DrawTarget`, MapComposeMP fallback
 
-Status: **Accepted (gated by spike WP-2.4)** · Date: 2026-09-11
+Status: **Accepted (gated by spike WP-2.4)** · Date: 2026-09-11.
+*Note 2026-12-22:* the ttnmapper.org coverage overlay named below is dropped
+(ADR-0012 D5); the decision does not depend on it.
 
 ## Context
 

@@ -35,6 +35,7 @@ Status: **Draft**
 | 0.29 | 2026-12-22 | R. Welling (with Claude) | Onboarding (FDS-12.1): TC-SO-01 extended, new TC-SO-07 permission answers, TC-SO-08 interruption, TC-PR-19 nothing heard and incomplete profile; TC-SE-08 with notifications refused; traceability, M2.3 |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | *Nodes heard* on the screens (GUI-OP-10): TC-PR-03, 15 and 17; TC-SO-03 checks the word |
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | TC-PR-17: the help sheet names the fair use policy for The Things Network only; traceability REQ-F-186…189 (ADR-0015, *Proposed*) |
+| 0.32 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-09 About, TC-MA-16 base map follows the theme; TC-MA-06 and TC-MA-09 made precise (04 *Map layers*); TC-MA-09/10 at M2.4, when their parts exist. Upload is the only connection to ttnmapper.org: TC-MA-05 withdrawn, new TC-UP-22…24 (REQ-C-014, REQ-F-172), TC-UP-05 follows; TC-UP-18/19 without condition, the custom endpoint is built |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -272,17 +273,18 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-02 | Visible tile set | U | REQ-F-061 | camera cases incl. rotation, date line | correct z/x/y set |
 | TC-MA-03 | Tile cache and validators | I | REQ-F-061, NF-006 | stub tile server; repeated loads | second load from cache; `If-None-Match` sent; ≤ 2 concurrent per host |
 | TC-MA-04 | User-Agent and attribution | I/S | REQ-F-061, NF-061 | capture requests; view map | UA `ThingsMapper/…`; attribution visible for every preset and custom source |
-| TC-MA-05 | Coverage overlay URL follows network id | U | REQ-F-062 | TTS profile | `…/network/NS_TTS_V3%3A%2F%2Fttn%40000013/…`; ChirpStack → unavailable |
-| TC-MA-06 | Layers toggles and persistence | S | REQ-F-063, F-067 | toggle; restart | state restored |
+| TC-MA-05 | *Withdrawn 2026-12-22* with REQ-F-062 (ADR-0012 D5). Was: coverage overlay URL follows network id | — | — | — | — |
+| TC-MA-06 | Layers toggles and persistence | S | REQ-F-063, F-067 | toggle each layer of the sheet with the map in view; switch the points off; restart; tap *Show* | every change shows at once without closing the sheet; state restored; *Your points are hidden* is shown as long as they are, also after the restart; *Show* brings them back |
 | TC-MA-07 | Follow mode and re-centre | S | REQ-F-060 | pan → follow off, control visible; tap → follow on | per FDS-8.4 |
 | TC-MA-08 | Gateway tap → sheet | S | REQ-F-073 | tap marker | sheet with distance/bearing |
-| TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | select two sessions | both drawn, distinguishable |
+| TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | during a session select two earlier sessions in the layers sheet | both drawn, smaller and with a grey outline (04 SCR-02); no point of the running session is covered |
 | TC-MA-10 | Legend | S | REQ-F-066 | toggle | six classes with dBm |
 | TC-MA-11 | Renderer golden images | U | REQ-F-063 | render fixed scene to bitmap | pixel match within tolerance in light and night mode |
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17 | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
 | TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
 | TC-MA-15 | Live and late points | U/S | REQ-F-180, F-181 | golden scene with a newest live point, a provisional point and late points; then a settle and a catch-up of 50 late points | the newest point has the ring; the provisional point moves to its settled place; late points have a dashed outline and no ring; the catch-up does not move the map |
+| TC-MA-16 | Base map follows the theme | S | REQ-F-061, NF-031 | theme *auto*; for each base map switch the system from light to dark and back, without a network but with cached tiles | *Standard* is drawn in the night rendering while the theme is dark and light again after it, with the tick on *Standard*; *Grey*, *Night* and *Own map* do not change; no tile is requested for the change |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -303,7 +305,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-02 | Payload equals TTN Mapper v3 for upstream fixtures | U | TGT-03 | compare with recorded v3 uploads; the fixtures give Things Mapper the `userid` of the recording | only `useragent` differs |
 | TC-UP-03 | Consent gating | U | REQ-F-081, F-086 | consent off / profile contribute off / no position | no outbox row |
 | TC-UP-04 | Outbox with pipeline transaction | I | REQ-F-082, NF-010 | store 100 with stub ingress down | 100 pending; restart app; all sent when up |
-| TC-UP-05 | Retry schedule and expiry | U | REQ-F-082 | fake clock | 5 s, 30 s, 2 m, 10 m, 30 m, 1 h, hourly; expired at 24 h |
+| TC-UP-05 | Retry schedule and expiry | U | REQ-F-082 | fake clock; one item gets `500` each time while others succeed | 5 s, 30 s, 2 m, 10 m, 30 m, 1 h, hourly; expired at 24 h |
 | TC-UP-06 | Response handling | I | REQ-F-083 | stub returns 200 `success:false "rate limited"`, 429, 500, 400 | rejected/retry per FDS §5.3; message visible in diagnostics |
 | TC-UP-07 | Concurrency ≤ 2 | I | REQ-F-088 | 50 pending, slow stub | never > 2 in flight |
 | TC-UP-08 | Custom endpoint with auth header | I | REQ-F-085 | stub requiring bearer | header sent; separate queue state |
@@ -320,6 +322,9 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-UP-19 | No presets for third-party services | U (CI) | REQ-C-013 | scan default settings, provisioning-file examples, string resources and user documentation for upload URLs | only ttnmapper.org and reserved example domains (`example.org`, `example.com`) appear; the custom endpoint has no default URL |
 | TC-UP-20 | Success rule | U + I | REQ-F-174, F-172 | stub ingress and stub custom endpoint (both formats) answering, one case each: `200` with `{"success":true}`, `{"success":false,"message":"x"}`, an empty body, other JSON, plain text, an HTML page (`text/html`), `204`; `301` and `302` with a `Location` on another host; then three HTML answers in a row, and a mix of `404` and HTML answers | per the table of FDS-10.2: ttnmapper.org *done* only on `success:true`, empty, other JSON, text, `204` and HTML → *unexpected answer* (item *retry*); custom endpoint *done* on `success:true`, empty, other JSON, text and `204`, HTML → *unexpected answer*; `success:false` → *rejected* with its message on both; redirects never followed (the `Location` host receives nothing) and counted as unexpected; three unexpected answers, or a mix with `404`, pause the target with the content type or redirect target in the diagnostics; a probe answered with HTML keeps the pause |
 | TC-UP-21 | Access refused pauses the target | U + I | REQ-F-172, NF-007 | stub custom endpoint and stub ingress with a test clock; the custom stub answers `401` (repeat with `403`), then a mix of `403`, `404` and an HTML page; a single `403` between successes; then the user changes the custom endpoint's header value; the ingress stub answers `403` | after the third consecutive answer no further request until a probe; items *retry*, none *rejected*; the notice for 401/403 asks to check URL, authorisation and headers and offers *Edit endpoint* (custom endpoint only); the mix pauses as well, its notice after the last answer; a single `403` does not pause; saving the changed header ends the pause and the queue is sent in order; ttnmapper.org pauses on its own with the same notice without *Edit endpoint* |
+| TC-UP-22 | ttnmapper.org is gone | S | REQ-C-014 | full session with the replay tool, every `ttnmapper.org` name unresolvable, all requests and name look-ups recorded; once with *contribute* on, once off | *contribute* on: the only requests meant for ttnmapper.org are `POST /android/v4`; off: none, and no look-up; in both runs map, indicators, statistics, sessions, export and the custom endpoint work as with the service available |
+| TC-UP-23 | Release without the ttnmapper.org target | I + S | REQ-C-014 | database of a build with the target, rows in every outbox state for both targets; start a build without it, twice | waiting rows of the target *discarded*, final ones unchanged, custom-endpoint rows untouched; one notice with the right number, not repeated; measurements present and exportable; no contribute question, switch or setting for ttnmapper.org |
+| TC-UP-24 | Target does not answer at all | U + I | REQ-F-172, C-014, NF-007 | test clock, 100 items queued; the target refuses connections (repeat with a timeout, an unknown name and `503`); 6 h of it without a network; then `200` with `success:true` | after the third failure only the oldest item is tried, on the backoff schedule; paused after 24 h with a network, none *expired*; one notice; one probe per 24 h after it; the `200` ends it and all items are sent in order |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
@@ -340,6 +345,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SO-06 | Desktop settings survive a power cut | I | REQ-F-101, F-013 | JVM: a child process changes settings in a loop and is killed with `SIGKILL` at random moments (100 runs); load the settings after each kill | file always parses and holds either the previous or the new value; stored in `$XDG_CONFIG_HOME/thingsmapper/settings.properties`; nothing under `~/.java` |
 | TC-SO-07 | Answers to the permission dialogs | S (Android) | REQ-F-100, F-010 | per run a fresh install: (a) precise and notifications granted; (b) approximate only; (c) location refused once, (d) twice; (e) location switched off in the phone; (f) notifications refused; (g) *Go on without*, then Start | each reaction of the table in FDS-12.1; (d) opens the phone's settings, and the permission is recognised on return; (f) the session starts and records; (g) Start returns to the step and then continues by itself |
 | TC-SO-08 | Onboarding interrupted | S (Android) | REQ-F-100, NF-021 | in step 3 rotate; change to the browser and back; end the process while in the browser (`adb shell am kill`) and reopen: (a) with a key pasted but not accepted; (b) while listening | same step with server and entered values; (a) the key field is empty and no key is in the app's files; (b) the incomplete profile is there with its key in secure storage, and it listens again; the clipboard is not read before *Paste* is pressed |
+| TC-SO-09 | About | S | REQ-F-101, F-087, C-001, NF-023 | open About with and without a connection; every entry; font size 200 % | version, edition and the installation id of Settings; copyright, no warranty and licence on the page itself; the privacy page, the licence text with the additional permission and the third-party notices open without a connection; *Source code* and *User guide* open the browser |
 
 ### 6.12 Diagnostics and security (TC-DS)
 
@@ -546,13 +552,13 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-182 | TC-PO-14, TC-ST-06 |
 | REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
 | REQ-F-050…056 | TC-ST-01…11 |
-| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-N-06 |
+| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-N-06 |
 | REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
 | REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
 | REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
-| REQ-F-100…103 | TC-SO-01…08 |
+| REQ-F-100…103 | TC-SO-01…09 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
 | REQ-F-120…124 | TC-CA-01…06, TC-F-04 (Paid edition) |
 | REQ-F-130…135 | TC-KI-01…09, TC-F-03 |
@@ -561,7 +567,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-163…167 | TC-SU-01…10 |
 | REQ-F-168, 169 | TC-MA-12, 13 |
 | REQ-F-170, 171 | TC-PR-11…13 |
-| REQ-F-172 | TC-UP-17, TC-UP-20, TC-UP-21 |
+| REQ-F-172 | TC-UP-17, TC-UP-20, TC-UP-21, TC-UP-24 |
 | REQ-F-173 | TC-UP-18 |
 | REQ-F-174 | TC-UP-20 |
 | REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05, TC-F-08 |
@@ -580,6 +586,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |
 | REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
 | REQ-C-013 | TC-UP-19 |
+| REQ-C-014 | TC-UP-22, TC-UP-23, TC-UP-24 |
 | TGT-01…09 | parity checklist (M2.4 review), TC-F-01…05, TC-P-*, CI gates, adapter-guide review, store revenue reports (TGT-09) |
 
 ## 9. Review checklists (design and code)
@@ -608,9 +615,9 @@ and coverage.
 | Milestone | Must pass |
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
-| M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
+| M2.2 Desktop MVP | TC-MA-* (TC-MA-09/10 at M2.4, WP-2.14), TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
 | M2.3 Android MVP | TC-SE-02…05, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-SO-01/02, TC-SO-07/08, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
-| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
+| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-ST-09, TC-SO-03, TC-SO-09, TC-MA-09/10, TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |

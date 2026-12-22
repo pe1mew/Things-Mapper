@@ -30,6 +30,7 @@ Status: **Draft**
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (FDS-12.1): four steps, permissions last, answers to every permission outcome, interruption; FDS-1.1 incomplete profile (saved without a device); FDS-1.4 nothing heard within 60 s is not a failure; FDS-2.1 a refused notification permission does not prevent the start; FDS-8.1 outline in the text colour |
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | One word on the screens: *node* (GUI-OP-10): FDS-1.2, FDS-1.7 and FDS-1.8 name the list *Nodes heard*; help sheet and banner |
 | 0.26 | 2026-12-22 | R. Welling (with Claude) | FDS-1.7: the help sheet explains the limits — the region's radio rules always, the fair use policy only on The Things Network, not on a network server of one's own |
+| 0.27 | 2026-12-22 | R. Welling (with Claude) | FDS-8.1: measurement points can be switched off too (REQ-F-063), with a notice on the map; earlier sessions look different; FDS-8.2: the standard map turns dark with the app's theme; FDS-12.2: contents of About. Upload is the only connection to ttnmapper.org (REQ-C-014): FDS-8.3 coverage overlay withdrawn; FDS-10.1 a release without the target; FDS-10.2 a target that does not answer at all |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -78,7 +79,7 @@ Three principles run through every function:
 | Position source | Delivers fixes: platform GNSS, gpsd, serial NMEA, car, manual, replay |
 | ttnmapper.org ingress | Accepts measurements (HTTP POST) |
 | Custom endpoint | Optional second receiver of measurements |
-| Tile servers | Base map tiles; ttnmapper.org coverage tiles |
+| Tile servers | Base map tiles |
 | Operating system | Background execution, notifications, secure storage, files |
 
 ### 2.2 Function tree
@@ -975,7 +976,7 @@ value flagged *imported* (never uploaded), and shows it on the map.
 
 #### FDS-8.1 Map model and layers
 The map is a viewport (centre, zoom 2–19, optional rotation) over ordered
-layers: base tiles → coverage overlay → reception lines → gateway markers →
+layers: base tiles → reception lines → gateway markers →
 measurement points → own position → attribution, so that no gateway hides a
 point or the own position. Points: filled circle in the
 level colour with a thin outline in the text colour; late points: dashed outline
@@ -987,9 +988,13 @@ zoom are spread around their common position; below the zoom at which that
 fits they are drawn as one symbol with a count. The gateway id is drawn
 beside the symbol from the zoom at which labels no longer overlap. Tap target
 ≥ 48 dp; tapping opens the gateway sheet (`SCR-12`); a tap on a group zooms
-in on it. Layer toggles: coverage, lines,
-gateways, points of earlier sessions. *Realises* REQ-F-063, REQ-F-064,
-REQ-F-066, REQ-F-168, REQ-F-169.
+in on it. Layer toggles: measurement points, lines, gateways, legend,
+points of earlier sessions. While the measurement points are
+switched off, the map says so and offers to show them. Points of earlier
+sessions are drawn below those of the running session and look different
+(04 SCR-02). *Realises* REQ-F-063…067, REQ-F-168, REQ-F-169.
+The map shows what this app measured and nothing from ttnmapper.org
+(REQ-C-014).
 
 #### FDS-8.2 Base maps and attribution
 Presets: OpenStreetMap standard (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`),
@@ -1001,13 +1006,13 @@ acknowledged). Every tile request carries
 at most 2 concurrent requests per host; tiles are cached on disk (LRU,
 default 200 MB phone, 1 GB desktop/Pi, TTL 7 days honouring `Cache-Control`);
 the attribution of the active source is always visible. No imagery preset is
-shipped. *Realises* REQ-F-061, REQ-F-069, REQ-NF-006, REQ-NF-061, REQ-C-007.
+shipped. While the app shows its dark theme, the *standard* preset is drawn
+in the night rendering; the other choices stay as they are (04 GUI-OP-12).
+*Realises* REQ-F-061, REQ-F-069, REQ-NF-006, REQ-NF-031, REQ-NF-061,
+REQ-C-007.
 
 #### FDS-8.3 Coverage overlay
-Tile URL `https://tms.ttnmapper.org/circles/network/{urlencode(networkId)}/{z}/{x}/{y}.png`
-with the active profile's network id; when the network id is unknown (e.g.
-ChirpStack before OP-2 is settled) the overlay control shows *not available
-for this network*. Opacity 20–100 % (default 50 %). *Realises* REQ-F-062.
+*Withdrawn 2026-12-22* with REQ-F-062 (ADR-0012 D5).
 
 #### FDS-8.4 Follow mode
 *Follow* keeps the current fix centred (with an optional heading-up
@@ -1078,8 +1083,16 @@ has a position, likewise in state *pending* or *withheld* by the same upload
 check, except that it is *pending* while the endpoint's override is on
 (FDS-10.5). Consent changes apply
 to future measurements only; turning consent off also discards pending
-ttnmapper.org items after confirmation. *Realises* REQ-F-081, REQ-F-086,
-REQ-F-089.
+ttnmapper.org items after confirmation.
+
+**A release without the ttnmapper.org target** (REQ-C-014), after the
+service has ended: the question of the onboarding, the switch in the
+profiles and the target's settings are absent. At the first start after the
+update, items that still wait for the target become *discarded*, and one
+notice says that this version no longer uploads to ttnmapper.org, how many
+measurements were still waiting, and that they stay on the device and can be
+exported. Nothing else changes; the custom endpoint keeps its queue.
+*Realises* REQ-F-081, REQ-F-086, REQ-F-089, REQ-C-014.
 
 #### FDS-10.2 Queue and retry
 A worker per target sends items in order (per session), at most 2 in
@@ -1135,12 +1148,23 @@ answer resets the count. After **three in a row** the target is *paused*:
   the URL and the time;
 - the oldest waiting item is sent as a **probe** when a mapping session
   starts and at most once every 24 h. A 404, 405, 410, 401, 403 or an
-  unexpected answer keeps the pause; a transport failure leaves it until the
-  next probe; any other answer ends it, after which the queue is sent in
-  order as usual. The user's *retry now* also ends the pause, and so does a
-  change of the target's URL, authorisation or headers;
+  unexpected answer keeps the pause; a transport failure or an HTTP 5xx
+  leaves it until the next probe; any other answer ends it, after which the
+  queue is sent in order as usual. The user's *retry now* also ends the
+  pause, and so does a change of the target's URL, authorisation or headers;
 - the pause, its start and the count are stored with the target and survive
   restarts.
+
+**No answer at all.** A timeout, a connection error (name not found,
+connection refused, TLS failure) or an HTTP 5xx says nothing about the
+measurement either. After three in a row, while the device has a network,
+the worker holds back the other items of the target and tries only the
+oldest one, with the backoff above; any other answer releases the queue.
+After 24 h without another answer the target is *paused* as above, so that
+its items do not expire one by one; the notice then says that the service
+has not answered for a day. Time without a network does not count. So a
+service that is switched off costs about one small request an hour on the
+first day and one a day after it, however many measurements wait.
 
 Each target pauses on its own: a paused ttnmapper.org target does not stop
 the custom endpoint, and the other way round. *Realises* REQ-F-082,
@@ -1357,12 +1381,12 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 |---|---|
 | Profiles | list, add, edit, import, export, active |
 | Mapping | freshness window (5–30 s), live threshold (5–60 s, default 10 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name) |
-| Map | base map preset, custom source, coverage overlay + opacity, lines, gateways, legend, follow rotation, tile cache size + clear |
+| Map | base map preset, custom source, measurement points, lines, gateways, legend, follow rotation, tile cache size + clear |
 | Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (URL, auth, enabled, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
 | Display | theme light/dark/auto, keep screen on, units |
 | Diagnostics | open diagnostics, export bug report, log level |
-| About | version, edition, installation id (show, copy), licence (GPL-3.0) with the TTN Mapper author's permission, third-party notices, privacy page, links |
+| About | version, edition, installation id (show, copy), copyright, no warranty and licence (GPL-3.0) with the TTN Mapper author's permission, third-party notices, privacy page, user guide, report a problem, source code |
 | Edition | Free: *Get the ad-free edition with Android Auto*; Paid: *Import from Things Mapper (Free)* (FDS-17.5); both editions: *Become a sponsor* and *About sponsor banners* in About |
 | Support | *Support Things Mapper* (FDS-18.5), *What Things Mapper costs* (FDS-18.2), supporter status, *Restore purchases* and *Manage subscription* (store builds), *What's new* with *Why this update* (FDS-18.3) |
 *Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-087, REQ-F-157, REQ-F-158, REQ-F-163…166.
@@ -1745,11 +1769,13 @@ stateDiagram-v2
     Retry --> Expired : 24 h of attempts
     Expired --> Pending : manual retry
     Rejected --> Pending : manual retry
-    Pending --> Discarded : user discards / consent withdrawn
+    Pending --> Discarded : user discards / consent withdrawn / release without the target
+    Retry --> Discarded : release without the target
+    Expired --> Discarded : release without the target
 ```
 
-A target paused because its endpoint was not found, answered unexpectedly or
-refused access (FDS-10.2) holds each of
+A target paused because its endpoint was not found, answered unexpectedly,
+refused access or did not answer for 24 h (FDS-10.2) holds each of
 its items in *Pending* or *Retry*, except the probe, and stops their 24 h
 expiry.
 
@@ -1770,7 +1796,8 @@ expiry.
 | Upload rejected | `success:false` | Indicator `rejected (k)`; diagnostics show server message. Not expected in normal use because of FDS-10.5: it signals that the server's rules differ from the pinned contract | Check doc 09 against the current server (§9 obligation 8); manual retry after fix |
 | Upload endpoint not found | three consecutive HTTP 404/405/410 or unexpected answers (a web page, another body from ttnmapper.org, a redirect) from one target (FDS-10.2) | Upload indicator `paused`; one notice per pause; diagnostics show the status, the content type, a redirect's target, the URL and the time | Probe at session start and at most once every 24 h; *retry now*; check the endpoint (OP-1) or the custom endpoint's URL |
 | Upload access refused | three consecutive answers of FDS-10.2 that pause a target, the last one HTTP 401 or 403 | Upload indicator `paused`; one notice per pause asking to check the URL, the authorisation and the headers, with *Edit endpoint* for the custom endpoint; diagnostics as above | Correct the target's settings (ends the pause); probe at session start and at most once every 24 h; *retry now* |
-| Upload expired | 24 h | Indicator; sessions screen shows count | Manual retry |
+| Upload target does not answer | timeout, connection error or HTTP 5xx three times in a row while the device has a network (FDS-10.2) | Indicator `retrying`; after 24 h `paused`, with one notice that the service has not answered for a day and that the measurements are kept | Only the oldest item is tried until the pause, then the probe at session start and at most once every 24 h; *retry now* |
+| Upload expired | 24 h of attempts for one item while the target answers others | Indicator; sessions screen shows count | Manual retry |
 | Storage full / DB error | write failure | Session → Error with reason; export offered | Free space |
 | Permission revoked (Android) | callback | Session stops with notification; main screen explains | Re-grant |
 | Provisioning file error | parse at start | Start screen with line number | Fix file |
@@ -1790,9 +1817,9 @@ expiry.
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |
 | FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
-| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-061, REQ-C-007 |
+| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, REQ-NF-030 |
-| FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-NF-007, REQ-NF-010 |
+| FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-C-014, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |

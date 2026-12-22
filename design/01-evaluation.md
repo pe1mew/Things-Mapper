@@ -7,6 +7,7 @@ Status: **Draft**
 | 0.1 | 2026-09-11 | R. Welling (with Claude) | First complete evaluation |
 | 0.2 | 2026-12-19 | R. Welling (with Claude) | EVAL-32: installation id and the first-run experiment-name defect |
 | 0.3 | 2026-12-20 | R. Welling (with Claude) | New §9 hands-on walkthrough of the GUI on a phone: method, navigation map, screens, earlier findings confirmed, new findings EVAL-33…EVAL-42 with the maintainer's verdicts; §1, §6 and §8 follow |
+| 0.4 | 2026-12-22 | R. Welling (with Claude) | The ttnmapper.org coverage overlay is dropped (§6, EVAL-19; ADR-0012 D5) |
 
 Related: [02 Requirements](02-requirements.md) (uses the `EVAL-nn` findings as
 rationale), [license.md](../license.md), [ADR-0001](adr/ADR-0001-license.md).
@@ -173,7 +174,7 @@ classes.
 | ID | Sev. | Finding | Evidence | Consequence |
 |---|---|---|---|---|
 | EVAL-18 | Med | One overlay object per drawn item: each measurement becomes a `SimpleFastPointOverlay` containing a single point, each reception line a `Polyline`. Overlay count grows linearly with the session; `redrawMap()` clears and recreates all overlays on every fragment (re)creation. Long drives degrade rendering (inferred from the code, not measured). | `ui/MapFragment.kt` (`drawPointOnMap`, `drawLineOnMap`, `redrawMap`) | **Change** — layer-based renderer with batched geometry. |
-| EVAL-19 | Med | Tile sources: OSM tile servers are called directly with osmdroid's default User-Agent (the OSMF tile usage policy requires an identifying UA and limits use); Esri World Imagery / Shaded Relief are used without attribution or terms check; **no OSM attribution is shown on the map** (osmdroid's `CopyrightOverlay` is not added — ODbL/OSMF require it). The ttnmapper.org coverage overlay is hard-coded to network `NS_TTS_V3://ttn@000013` regardless of the linked network. Map centre/zoom are written to preferences on every scroll event. | `ui/MapFragment.kt` (`onCreate`, `onCreateView`), `aggregates/MapAggregate.kt` | **Change** — identifying UA, attribution, tile cache, configurable sources whose terms the user accepts, coverage overlay following the active network id. |
+| EVAL-19 | Med | Tile sources: OSM tile servers are called directly with osmdroid's default User-Agent (the OSMF tile usage policy requires an identifying UA and limits use); Esri World Imagery / Shaded Relief are used without attribution or terms check; **no OSM attribution is shown on the map** (osmdroid's `CopyrightOverlay` is not added — ODbL/OSMF require it). The ttnmapper.org coverage overlay is hard-coded to network `NS_TTS_V3://ttn@000013` regardless of the linked network. Map centre/zoom are written to preferences on every scroll event. | `ui/MapFragment.kt` (`onCreate`, `onCreateView`), `aggregates/MapAggregate.kt` | **Change** — identifying UA, attribution, tile cache, configurable sources whose terms the user accepts; the coverage overlay is dropped (ADR-0012 D5). |
 | EVAL-20 | Low | The own-location marker uses osmdroid's `GpsMyLocationProvider` (a second GNSS consumer) independent of the service's listener, so the marker and the recorded position can differ. | `ui/MapFragment.kt` (`redrawMap`) | **Change** — one position source feeds both. |
 
 ### 5.8 Storage, sessions and export
@@ -232,7 +233,7 @@ classes.
 | Start/stop with one control, foreground operation | **Keep** | Correct foreground-service start, notification with actions |
 | Map: OSM base maps, greyscale, night | **Keep / Change** | Attribution, identifying UA, cache, configurable XYZ source |
 | Map: Esri terrain / satellite | **Change** | Only as user-configured source with accepted terms |
-| ttnmapper.org coverage overlay | **Keep / Change** | Follows the active network id, opacity control |
+| ttnmapper.org coverage overlay | **Drop** | *Changed 2026-12-22 (maintainer):* Things Mapper collects data; what ttnmapper.org makes of it is shown there (ADR-0012 D5) |
 | LoRdrive lines, coloured points, PB rings | **Keep** | Batched layer rendering |
 | Gateway markers (network logo per gateway) | **Change** | Compact, distinct symbols that do not hide points; details on tap (EVAL-37) |
 | Auto-centre + centre FAB, own position arrow | **Keep** | Single position source |

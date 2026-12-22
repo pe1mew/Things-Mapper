@@ -83,7 +83,6 @@ Mermaid for flows, sequences and state machines (renders on GitHub); SVG in
 | Profile | The stored connection settings for one mapping device on one network server (broker, credentials, topic, filters) |
 | Packet Broker (PB) | The peering hub between LoRaWAN networks; receptions forwarded through it carry the forwarding network's id |
 | Ingress API | ttnmapper.org's HTTP endpoint that accepts measurements (`/android/v4`) |
-| Coverage tiles | Raster tiles served by tms.ttnmapper.org that show existing coverage per network |
 | LoRdrive mode | TTN Mapper's name for drawing gateway markers and reception lines on the map while driving |
 | Level | TTN Mapper's signal quality figure used for colouring: RSSI plus SNR when SNR is negative |
 | Edition | Free (with advertisements) or Paid (no advertisements, with Android Auto) build of the mobile app; see ADR-0007 |

@@ -13,6 +13,7 @@ TTN Mapper maintainer (OP-1)
 | 0.6 | 2026-12-20 | R. Welling (with Claude) | §9 obligation 5: `404`, `405` and `410` mean *endpoint not found* — the target pauses after three in a row (FDS-10.2, REQ-F-172) |
 | 0.7 | 2026-12-20 | R. Welling (with Claude) | §8 and §9 obligation 5: a 2xx without the JSON body, and every 3xx, is an *unexpected answer* — retried and counted towards the pause (FDS-10.2, REQ-F-174) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | §9 obligation 5: `401` and `403` → *access refused*, counted towards the pause (FDS-10.2, REQ-F-172) |
+| 0.9 | 2026-12-22 | R. Welling (with Claude) | §9 obligation 6: only the oldest item is tried while the server does not answer, pause after 24 h (FDS-10.2, REQ-F-172) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -272,7 +273,7 @@ the client treats that as an *unexpected answer* (§9 obligation 5).
 | 3 | Send integers for every member with an integer Go type, within its range: `time`, `port`, `counter`, `frequency`, `bandwidth`, `spreading_factor`, `bit_rate`, `satellites`, and in receptions `antenna_index`, `time`, `timestamp`, `fine_timestamp`, `channel`, `altitude`, `location_accuracy` | §4, §5 |
 | 4 | Omit unknown values instead of sending `null` or `0`; never send NaN or infinite numbers | FDS §3.4 |
 | 5 | Map responses: HTTP 2xx with a JSON body and `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; any other 2xx body and every `3xx` → *unexpected answer* (redirects are not followed): retry, counted like *endpoint not found* (FDS-10.2, REQ-F-174); timeout, connection error, `5xx` or `429` → retry with backoff; `404`, `405` or `410` → *endpoint not found*, `401` or `403` → *access refused* (the handler sends neither; a proxy in front may): retry, and after three in a row, in any mix with unexpected answers, the target pauses and is probed (FDS-10.2, REQ-F-172); other `4xx` → *rejected* | FDS-10.2 |
-| 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h | FDS-10.2 |
+| 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h; while the server gives no answer at all, only the oldest item is tried, and after 24 h the target pauses (REQ-F-172) | FDS-10.2 |
 | 7 | Send development and test data with an `experiment` name, so it stays out of the main coverage map | REQ-F-046 |
 | 8 | Before each release, compare the pinned server commit with the current one; update this document, the upload check and the tests when the handler, the types or the validator changed | §11 |
 | 9 | Check every non-experiment measurement against the rules of §6 before sending, in the server's order, and do not send one that fails: it is *withheld* on the device with the rule and value. A `success:false` is then an anomaly that points to a changed server (obligation 8) | FDS-10.5, REQ-F-089 |

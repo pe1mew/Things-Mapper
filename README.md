@@ -178,8 +178,8 @@ change process described in the contributing guide.
 ## Acknowledgements
 
 - **JP Meijers** and the TTN Mapper contributors for the original app, the
-  ttnmapper.org platform and its public ingress API and coverage tiles, on
-  which this remake builds.
+  ttnmapper.org platform and its public ingress API, on which this remake
+  builds.
 - **The Things Network / The Things Industries** for The Things Stack and its
   MQTT integration.
 - **Orne Brocaar** for ChirpStack.
