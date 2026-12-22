@@ -3,6 +3,9 @@
 Status: **Accepted** (maintainer decision, 2026-12-20) · Date: 2026-12-20.
 Amends [ADR-0009](ADR-0009-shared-libraries.md) D1: the interface modules
 and their building blocks are further libraries in `lib/`.
+*Amended 2026-12-22* by [ADR-0016](ADR-0016-node-interface.md): the app does
+not drive the RFM95 itself (D4); a node program does, behind the node
+interface.
 
 ## Context
 

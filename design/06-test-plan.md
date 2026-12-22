@@ -43,6 +43,7 @@ Status: **Draft**
 | 0.37 | 2026-12-22 | R. Welling (with Claude) | The Touch Display 2 is available, on the Raspberry Pi 4 (§4) |
 | 0.38 | 2026-12-22 | R. Welling (with Claude) | TC-P-03: on the Raspberry Pi 4 once with each display (REQ-NF-003) |
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-11 (app icon, REQ-C-006), at M2.3 |
+| 0.40 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: new TC-LB-08 (exchangeable nodes behind the node interface, REQ-NF-048); TC-F-03 with an unconnected node |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -458,7 +459,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % of what the app received stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
 | TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent`, `userid` and the position, which lies earlier on the track by about speed × delivery delay (REQ-F-179, TGT-03) |
-| TC-F-03 | Pi in car, gpsd, internet over a phone's Wi-Fi hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
+| TC-F-03 | Pi in car, unconnected node, gpsd, internet over a phone's Wi-Fi hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
 | TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works; with a network name uploaded with `NS_CHIRP://…` |
@@ -529,6 +530,7 @@ verifies that the Free edition has no car service.
 | TC-LB-05 | Interfaces chosen by the build | U (CI) | REQ-NF-046 | build the desktop shell with only `source-chirpstack-mqtt`, `node-unconnected` and `target-custom-v3` in its interface list | builds without a source change; the profile types offer only ChirpStack and the upload settings only the custom endpoint; importing a The Things Stack profile is refused with a message naming `source-tts-mqtt` |
 | TC-LB-06 | No module names an interface module | U (CI) | REQ-NF-046 | dependency-graph check over `lib/` and `app/`; in a test branch add a dependency from `core`, `ui` or another interface module to `target-custom-v3` | the check passes on `main`; with the added dependency CI fails; only the generated `InstalledInterfaces` refers to interface modules |
 | TC-LB-07 | Two bindings side by side | I | REQ-NF-047, F-178 | two bindings in one session: a scripted The Things Stack link with fake target A and a scripted ChirpStack link with fake target B; interleaved uplinks; then pause target A and stop the first binding | each measurement carries its binding id; each target receives only its binding's measurements; the pause of A does not touch B; the second binding keeps running |
+| TC-LB-08 | Exchangeable nodes behind the node interface | I | REQ-NF-048, F-186 | one build of the mapper, first with an unconnected node alone, then with two scripted nodes that differ in stack name, radio and abilities; change from one to the other; a node with unknown fields, with another major version, and one whose connection breaks during a session; search the dependencies of the build for a LoRaWAN stack or an SPI/GPIO library | all three work without a change in the mapper; with the unconnected node nothing is missing or shown as a fault; with the others the mapper offers only what each node can do; unknown fields ignored; the other major version refused with a message that names both; after the break the session goes on and the link returns by itself; no stack and no SPI/GPIO library in the build |
 
 ### 6.24 iOS development setup (TC-IO)
 
@@ -630,6 +632,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-NF-040…045 | CI gates (coverage, lint), review checklist §9, TC-LB-01…04 |
 | REQ-NF-046 | TC-LB-05, TC-LB-06 |
 | REQ-NF-047 | TC-LB-07 |
+| REQ-NF-048 | TC-LB-08 |
 | REQ-F-177 | — (test cases with WP-4.5, after OP-16) |
 | REQ-F-178 | TC-LB-07 (readiness); function tests with WP-4.3 |
 | REQ-F-186…189 | — (test cases with WP-4.7, after OP-17) |

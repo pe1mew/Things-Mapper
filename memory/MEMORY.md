@@ -141,9 +141,18 @@ topic file.
     network sources, nodes and upload targets (TDS-3.16…3.25; building
     blocks TDS-3.13…3.15 and `proxy-client` TDS-3.26), chosen by
     the build's interface list and created per binding; nothing assumes a
-    single instance (REQ-NF-046/047). An RFM95 driven by the Pi
+    single instance (REQ-NF-046/047). A radio node on the Pi
     (REQ-F-177) and several nodes with their own network servers and
     targets (REQ-F-178) are *Could*.
+  - **ADR-0016 (D1, D2 accepted 2026-12-22): the mapper is independent of the
+    node.** The maintainer's foundation principle. The base case is a node
+    that travels along without a connection, on the phone first and on the
+    kiosk too; no function may come to need a connection. A connected node is
+    an addition, reached through one node interface whatever its stack, radio
+    and connection (REQ-NF-048); never put a stack, a radio driver or LoRaWAN
+    keys into `lib/` or `app/`. The form (one JSON object per line over a
+    local socket, USB or Bluetooth LE; contract as document 11) is D3–D8,
+    *proposed*: get the maintainer's agreement before writing document 11.
   - **ADR-0013 (Accepted 2026-12-22, OP-15 closed): the Things Mapper
     proxy.** Optional and self-hosted by network operators, in its own
     repository, which owns the contract (pinned here as doc 10, not yet
@@ -201,11 +210,12 @@ topic file.
     without a new join. Not proven: the second receive window, where ADR-0015
     expects losses with RadioLib on this radio unless DIO0 and DIO1 are wired
     together; range; touch with a real finger.
-  - **The design does not follow this yet, and the maintainer has not decided
-    how it should:** REQ-P-004 supports the Pi 4 (2 GB or more) and the Pi 5,
-    not the Pi 3B; the kiosk is planned as part of the shared Kotlin app in
-    `app/desktop` (ADR-0002, ADR-0009, WP-3.1), not as an app of its own. Ask
-    before changing the design or choosing a language for the kiosk.
+  - **The radio side there is independent of the mapper** (maintainer,
+    2026-12-22, ADR-0016 below), and the mapper on the kiosk is a variant of
+    the one modular application (ADR-0014), not an app of its own. Not
+    decided: whether the Pi 3B becomes a supported device; REQ-P-004 names the
+    Pi 4 with 2 GB or more and the Pi 5, and the application has not been
+    measured on 1 GB. Ask before changing REQ-P-004.
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.

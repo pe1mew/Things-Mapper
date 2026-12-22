@@ -42,6 +42,11 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
 8. **Say what you checked.** Never claim a check passes, or that a file or
    commit says something, without having run or read it. Claims about the
    original app or the ttnmapper.org server cite file and commit.
+9. **The mapper is independent of the node** (REQ-NF-048, ADR-0016; the
+   maintainer's foundation principle). A node that travels along without a
+   connection is the base case, and no function may come to need one. No
+   LoRaWAN stack, radio driver or LoRaWAN keys in `lib/` or `app/`; a
+   connected node is reached through the node interface only.
 
 ## Before You Start
 

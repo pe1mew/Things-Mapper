@@ -5,7 +5,11 @@ the trial and the firmware) · Date: 2026-12-22 (the maintainer's question
 how the app can control a node that tells more about the network's
 performance and logs downlinks). Nothing of it is part of release 1.0.
 Builds on [ADR-0014](ADR-0014-interfaces-as-modules.md) D4 and decides the
-order of WP-4.7 and WP-4.5.
+order of WP-4.7 and WP-4.5. *Amended 2026-12-22* by
+[ADR-0016](ADR-0016-node-interface.md): the protocol of D2 becomes the one
+node interface for every stack, radio and connection, the Raspberry Pi's own
+radio included; the question in TDS-6.4 between the JVM and a native program
+is settled for the program.
 
 ## Context
 

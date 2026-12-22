@@ -547,6 +547,13 @@ software. Design documents carry their own revision table in their header.
   displays, 800×480 and 720×1280, not only on the smaller one; the map
   renderer spike measures both (REQ-NF-003, TGT-04, TC-P-03, WP-2.4,
   ADR-0003).
+- Foundation principle: the mapper is independent of the node, its LoRaWAN
+  stack and its radio (maintainer, 2026-12-22; ADR-0016, REQ-NF-048). A node
+  that travels along without a connection stays the base case; a connected
+  node is reached through one node interface, also a radio on the Raspberry
+  Pi, which a program of its own drives. The module `node-rfm95` (TDS-3.21)
+  is withdrawn; `node-link` and `node-socket` (TDS-3.27, 3.28) and TC-LB-08
+  are new. The form of the interface is proposed, not decided.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

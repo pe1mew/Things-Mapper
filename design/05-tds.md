@@ -44,6 +44,7 @@ Status: **Draft**
 | 0.38 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): recovery step at start-up, rows under way are sent again, `discard` and *Upload again* (TDS-4.3, TDS-5.2); upload workers in the application scope; one writer, SQL for SQLite 3.18, pragmas per connection, `auto_vacuum` (TDS-2.3, TDS-5.1); schema completed (`target_state`, `binding_id`, `reception_time`, quality in `fix`, profile and session fields); port for upload targets, two targets with two modules each (TDS-3, TDS-4.2); connectivity without a probe host and with the kind of network (TDS-6.3); redaction of whole keys and known secrets (TDS-10.2); nothing moves to a new phone, unreadable secret = not set (TDS-5.4, TDS-5.5); certificates on Linux and the TLS interface of the MQTT library (TDS-6.1); looks in the renderer (TDS-7.3); touch keyboard, QR code, session bar (TDS-8); `ACCESS_SURFACE`, sound switch and GNSS tile (TDS-9.2); kiosk exit, shut down, export folder, watchdog, repacking (TDS-9.3); replay only in `testing` and the developer tool (REQ-C-015); API 26 in CI |
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | TDS-9.2: start from the car while the phone is locked (REQ-F-120) |
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | §13, TDS-R-1: 15 fps on both displays of the Raspberry Pi 4 (REQ-NF-003) |
+| 0.41 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: the LoRaWAN stack and the radio stay outside the mapper — TDS-3.21 `node-rfm95` withdrawn, new TDS-3.27 `node-link` and TDS-3.28 `node-socket`, §6.4 rewritten as the node interface, TDS-R-16 moves to the node program |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -251,20 +252,23 @@ both, so every pull request covers every target.
 | `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy (ADR-0013): profile type `tts_v3_proxy`, `proxy-client`, `format-tts` (FDS-1.8, FDS-3.6); from WP-4.6 |
 | `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy (ADR-0013): profile type `chirpstack_v4_proxy`, `proxy-client`, `format-chirpstack` (FDS-1.8, FDS-3.6); from WP-4.6 |
 | `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node without a link to the app: one that travels with the mapper, or one with GPS: identity from the profile (device ids, EUIs) with the position mode of each (FDS-4.6), expected send interval; no live data |
-| `node-rfm95` (TDS-3.21) | lib | interface: node | jvm (Linux, Raspberry Pi) | `NodeSource` that drives an RFM95 (SX1276) on the Pi's SPI bus as a LoRaWAN class A end device (TDS-6.4, REQ-F-177, later) |
+| `node-rfm95` (TDS-3.21) | — | *withdrawn 2026-12-22* | — | The app drives no radio itself (ADR-0016); see TDS-3.27 and TDS-3.28 |
 | `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
 | `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://{network name}` with the name from the profile, doc 09 §10), `format-ingress-v4` |
 | `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | The uplink-message format of the custom endpoint, `UplinkMessagePayloadBuilder` (FDS-10.6); `format-ingress-v4` for the upload check |
 | `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | The TTN Mapper v4 format of the custom endpoint (FDS-10.4), `format-ingress-v4` |
 | `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
+| `node-link` (TDS-3.27) | lib | KMP library (building block) | android, jvm, iOS | The node interface (ADR-0016, TDS-6.4): messages, version and abilities, turning ages into times; `NodeSource` for every controlled node, on top of a byte stream that a connection module supplies; with WP-4.7 |
+| `node-socket` (TDS-3.28) | lib | interface: node | jvm (Linux) | Connection to a node program on the same computer over a Unix domain socket, `node-link`; with WP-4.5. `node-usb` and `node-ble` follow with WP-4.7 |
 
 #### Interface modules (ADR-0014)
 
 - **One module per interface.** Network sources, nodes and upload targets
-  are the modules TDS-3.16…3.25 in `lib/interfaces/`; code that several of
-  them share sits in the building blocks TDS-3.13…3.15 and TDS-3.26
-  (`proxy-client`, ADR-0013). An interface module depends on `core`, `net`,
-  `data` ports and building blocks only.
+  are the modules TDS-3.16…3.25 and TDS-3.28 in `lib/interfaces/`; code that
+  several of them share sits in the building blocks TDS-3.13…3.15, TDS-3.26
+  (`proxy-client`, ADR-0013) and TDS-3.27 (`node-link`, ADR-0016). An
+  interface module depends on `core`, `net`, `data` ports and building
+  blocks only.
 - **Registration.** Each interface module exports one object implementing
   `InterfaceModule` (TDS-4.2): its id, kind (network source, node, upload
   target), field spec and a factory for instances.
@@ -302,7 +306,7 @@ open at the upload gate of 07 §3):
 | Build | Network sources | Nodes | Upload targets |
 |---|---|---|---|
 | Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as the upload gate decides |
-| Desktop and Pi, release 1.1 | as Android | as Android; `node-rfm95` on the Pi when WP-4.5 is done | as Android |
+| Desktop and Pi, release 1.1 | as Android | as Android; `node-socket` when WP-4.5 is done | as Android |
 | Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
@@ -389,12 +393,12 @@ interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; sus
 interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
-interface InterfaceModule {                // one per interface module (TDS-3.16…3.25)
+interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28)
     val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET
     val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
     fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
 }
-interface NodeSource {                     // node-unconnected, node-rfm95
+interface NodeSource {                     // node-unconnected; node-socket, later node-usb, node-ble
     val identity: NodeIdentity                       // device ids / EUIs, expected send interval
     val observations: Flow<NodeObservation>          // sent uplink, received downlink, LinkCheck answer; empty for an unconnected node
     suspend fun start(); suspend fun stop()
@@ -796,36 +800,50 @@ learn when somebody maps.
 mobile router (MiFi) is Wi-Fi. A change to a usable network wakes the
 workers for an immediate attempt.
 
-### 6.4 Radio node on the Raspberry Pi (TDS-6.4)
+### 6.4 Node interface and radio node on the Raspberry Pi (TDS-6.4)
 
-`node-rfm95` (REQ-F-177, *Could*, details open in OP-16; WP-4.5) lets the Pi
-be the node itself: it drives an RFM95 module (Semtech SX1276) as a
-LoRaWAN class A end device registered on the network server of its
-binding. Planned design, to be confirmed by a spike:
+The mapper contains no LoRaWAN stack and drives no radio (REQ-NF-048,
+[ADR-0016](adr/ADR-0016-node-interface.md)). A node that travels along needs
+no connection at all (`node-unconnected`), and that stays the base case. A
+connected node is reached through the node interface; its messages are
+listed in ADR-0016 D5 and become a contract of their own, document 11,
+before anything is built. Of the points below only the separation is
+decided; the form awaits the maintainer (ADR-0016 D3–D8).
 
-- **Hardware access.** SPI through the Linux `spidev` device, `RESET` and
-  `DIO0`/`DIO1` through the GPIO character device; a Java library for both
-  (for example Pi4J) or the devices directly.
-- **MAC.** LoRaWAN 1.0.x, OTAA, EU868 first. Keys in the `SecretStore`
-  (REQ-NF-021); frame counters and the DevNonce persisted and never reused.
-  The module enforces the region's duty cycle and, on The Things Network,
-  its fair use policy, from the airtime of every frame.
-- **Observations.** Per uplink the module emits what it sent (frame counter,
-  frequency, data rate, TX power, time) and per downlink what it received
-  (RSSI, SNR, a LinkCheck answer's margin and gateway count). The pipeline
-  joins these with the network source's view of the same frame by DevEUI
-  and frame counter (FDS changes when OP-16 is settled).
-- **Timing risk (TDS-R-16).** The receive windows open 1 s and 2 s (or the
-  network's RX1 delay) after the end of the transmission, and the radio must
-  listen before the preamble has passed — a few milliseconds at SF7. A JVM
-  with garbage-collection pauses may miss that. The spike decides between
-  Kotlin on the JVM with interrupt-driven timing and a small native helper
-  on an established open-source LoRaWAN stack that the module controls over
-  a local socket.
-- **Relation to a controlled node.** [ADR-0015](adr/ADR-0015-controlled-node.md)
-  adds a separate node that the app controls over USB or Bluetooth LE
-  (WP-4.7, after release 1.0). `NodeSource` then gets commands, and the
-  native helper above speaks the same protocol over its socket.
+```mermaid
+flowchart LR
+  subgraph M["Mapper"]
+    S["NodeSource"] --- L["node-link<br/>messages, version, abilities"]
+    L --- C1["node-socket"]
+    L --- C2["node-usb, node-ble (later)"]
+  end
+  C1 -- "local socket" --- N1["Node program on the Pi<br/>stack A or B, radio X or Y"]
+  C2 -- "USB, Bluetooth LE" --- N2["Node with its own controller<br/>any stack, any radio"]
+  G["gpsd"] --> M
+  G --> N1
+  N0["Unconnected node<br/>travels along"] -. "uplinks, by way of the network server" .-> M
+```
+
+- **Layers.** A connection module supplies a stream of bytes and nothing
+  else. `node-link` reads and writes the messages, checks the version, and
+  offers `NodeSource` to `core`. `NodeSource` gets commands besides its
+  observations with WP-4.7 (ADR-0015).
+- **Node program on the Pi** (REQ-F-177, *Could*, OP-16, WP-4.5). A process
+  of its own with the stack, the radio driver, the keys, the frame counters
+  and the join counter, which it stores and never reuses. It keeps the
+  region's limits and, on The Things Network, the fair use policy. It lives
+  outside this repository. The first one exists as a test: RadioLib on an
+  RFM95 (ADR-0016, *Context*).
+- **Observations.** Per uplink what was sent (frame counter, frequency, data
+  rate, power, airtime, age), per downlink what was received (receive
+  window, RSSI, SNR), and the margin and number of gateways of a link check.
+  The pipeline joins these with the network source's view of the same frame
+  by DevEUI, join session and frame counter (ADR-0015 D5).
+- **Loss of the node.** When the connection breaks, the module tries again
+  with the backoff of the link state machine; the session goes on, and
+  Diagnostics shows the state. What was sent meanwhile is *unknown*.
+- **GPS.** `gpsd` serves the mapper and the node program; the interface
+  carries no positions.
 
 ## 7. Map (TDS-7)
 
@@ -1313,7 +1331,7 @@ exact versions.
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the Mac, available since 2026-12-20 (doc 08 I-11) |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
 | TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | Upload is the only connection to ttnmapper.org (REQ-C-014), so nothing else is affected. After three consecutive `404`/`405`/`410`, or 24 h without any answer, the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target has its own queue and `target_state`, so the pause — or a release built without the ttnmapper.org target modules (TDS-3.22, TDS-3.23) — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
-| TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
+| TDS-R-16 | A node program misses the receive windows, so joins and downlinks fail; with RadioLib on an RFM95 this is expected for the second window unless DIO0 and DIO1 are wired together (ADR-0015), and only the first window has been tested (maintainer, 2026-12-22) | A matter of the node program, not of the mapper (ADR-0016): the stack or the radio is exchanged, and nothing in the mapper changes. Measured in the trial of WP-4.7; the node is *Could* and outside every release so far |
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 | TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
 | TDS-R-19 | Google Play does not accept the foreground service type `connectedDevice` for a session with GPS nodes only (FDS-2.3), as the node is reached through the network server and not directly | Declare and test the type with the first internal-track upload (WP-2.12); fallback: the type `location` for every session, which then needs the location permission also with GPS nodes only; the position itself stays unused |
@@ -1351,7 +1369,8 @@ exact versions.
 | REQ-NF-030…034 | TDS-8 |
 | REQ-NF-040…045 | TDS-2.1, TDS-3, TDS-11, ADR-0009 |
 | REQ-NF-046, 047 | TDS-2.1, TDS-3 (*Interface modules*), TDS-4.2 (`InterfaceModule`), ADR-0014 |
-| REQ-F-177 | TDS-3.21 `node-rfm95`, TDS-4.2 (`NodeSource`), TDS-6.4 |
+| REQ-NF-048 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-6.4, ADR-0016 |
+| REQ-F-177 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-4.2 (`NodeSource`), TDS-6.4 |
 | REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
 | REQ-F-186…189 | — (design with WP-4.7, after its trial, ADR-0015; port TDS-4.2 `NodeSource`) |
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
