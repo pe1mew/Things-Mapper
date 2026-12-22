@@ -11,8 +11,7 @@ import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlinx.kover")
-    id("org.jlleitschuh.gradle.ktlint")
-    id("io.gitlab.arturbosch.detekt")
+    id("thingsmapper.lint")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
@@ -62,13 +61,4 @@ kotlin {
     sourceSets.commonTest.dependencies {
         implementation(kotlin("test"))
     }
-}
-
-ktlint {
-    version = catalogueVersion("ktlint")
-}
-
-detekt {
-    buildUponDefaultConfig = true
-    source.setFrom(files("src"))
 }

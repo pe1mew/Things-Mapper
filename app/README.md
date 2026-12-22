@@ -1,6 +1,7 @@
 # app/
 
-Application shells of Things Mapper. Empty in phase 1.
+Application shells of Things Mapper. Work package WP-2.1 has started:
+`desktop` exists as a bare window; `android`, `ios-kit` and `ios` follow.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
 together and own the platform lifecycle and packaging. `app/` is a Gradle
@@ -8,8 +9,8 @@ build of its own that includes `lib/` as a composite build
 ([ADR-0009](../design/adr/ADR-0009-shared-libraries.md)), so the shells
 always build against the current library source. The module layout is
 defined in the technical design specification
-([design/05-tds.md](../design/05-tds.md), section "Module structure"). It is
-created in phase 2, work package WP-2.1 of the
+([design/05-tds.md](../design/05-tds.md), section "Module structure"). The
+modules are created in the work packages of the
 [implementation plan](../design/07-implementation-plan.md):
 
 ```
@@ -23,6 +24,22 @@ app/
 
 The replay tool for developers is no application and stands outside this
 folder, in `tools/replay/`.
+
+## Build and test
+
+Needed: JDK 21, with the wrapper at the repository root:
+
+```sh
+./gradlew -p app check                 # lint and tests of the shells
+./gradlew -p app :desktop:run          # the desktop application, on Linux or a Mac
+./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
+```
+
+A package names its dependencies after the system it is built on, so one that
+is to be given to others is built in a `debian:12` container, as CI does
+(`.github/workflows/desktop.yml`). CI keeps the packages for amd64 and arm64
+of every run for 14 days as artifacts, and installs and starts them on every
+supported release with `desktop/packaging/test-install.sh`.
 
 The iOS app needs a Mac with Xcode; see [`ios/README.md`](ios/README.md)
 and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). The

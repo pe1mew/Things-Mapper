@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+
+# Differences from detekt's default rules, for lib/ and app/.
+naming:
+  FunctionNaming:
+    # Composable functions are named like the element they show
+    ignoreAnnotated: ['Composable']
+style:
+  MagicNumber:
+    # A named property, such as a colour token, is the name of its number
+    ignorePropertyDeclaration: true

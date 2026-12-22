@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+# Lint and tests of the shells in app/ against the current library source
+# (TDS §11). The iOS job follows with the iOS skeleton (ADR-0010).
+name: app
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  shells:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # Skia draws the application icon during the build
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libfontconfig1
+      - name: Lint and tests
+        run: ./gradlew -p app check --console=plain
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-app
+          path: app/*/build/reports

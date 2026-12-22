@@ -18,8 +18,8 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-22)
 
 - Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
-  the MacBook**, step 1 of 4 is done (below). `lib/core` builds and is tested
-  on the JVM, Android and the iOS simulator; `app/` holds READMEs only. The design documents are
+  the MacBook**, steps 1 and 2 of 4 are done (below). `lib/core` builds and is tested
+  on the JVM, Android and the iOS simulator; `app/desktop` is a bare window. The design documents are
   still marked *Draft*; the design review of 01–07 is done and worked in.
   `scripts/check-docs.py` passes. It checks only the Markdown files git
   would commit, so folders git ignores (`scratch/`, `secrets/`, a clone
@@ -46,9 +46,8 @@ disagree about current state, this index wins — then fix the topic file.
     permission also covers the additional permission in `license.md`.
     REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
     then; nothing else waits for it.
-  - Early in phase 2: TDS-OP-2 Compose version (WP-2.1),
-    OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4), OP-5 The Things Stack
-    endpoints.
+  - Early in phase 2: OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4),
+    OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
@@ -92,11 +91,14 @@ disagree about current state, this index wins — then fix the topic file.
     the Pi. In this repository the Windows PC is used for the design only:
     install no build tools for the apps and start no app code there.
   - Order, one commit each: (1) *done:* `lib/` with one tested function and
-    `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) the bare desktop
-    window and its `.deb` packages, in CI; (3) the iOS skeleton; (4) the
-    interface-module check (ADR-0014) and the remaining checks. Step 2
-    first settles the Compose version: 1.13.0 requires `compileSdk` 37.1, the
-    design says 36 (TDS-OP-2).
+    `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) *done:* the
+    bare desktop window and its `.deb` packages in CI, how to build:
+    `app/README.md`; (3) the iOS skeleton; (4) the
+    interface-module check (ADR-0014) and the remaining checks.
+  - **For the maintainer:** install the arm64 package of a `desktop` run on
+    the Raspberry Pi 3B and measure start time and memory (OP-6, R-18).
+  - `compileSdk` rises to 37.1 with the first Compose library for Android,
+    WP-2.10 (TDS-9.1); that needs the SDK platform 37.1 on the MacBook.
 
 ## Key paths
 

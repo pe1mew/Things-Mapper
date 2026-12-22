@@ -65,8 +65,9 @@ AI coding agents are welcome; you remain responsible for what you submit.
 ## Working on code (phase 2 onwards)
 
 - Kotlin Multiplatform with Gradle. Before a pull request, run
-  `./gradlew -p lib check`; the tools it needs and the other commands are in
-  [lib/README.md](lib/README.md).
+  `./gradlew -p lib check` and `./gradlew -p app check`; the tools they need
+  and the other commands are in [lib/README.md](lib/README.md) and
+  [app/README.md](app/README.md).
 - Every source file carries `SPDX-License-Identifier: GPL-3.0-only` and the
   line `Additional permission: see license.md (GPLv3 section 7)`.
 - New behaviour comes with tests in the core module; protocol changes come

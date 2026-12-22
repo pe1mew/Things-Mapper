@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+[Desktop Entry]
+Type=Application
+Name=Things Mapper
+Comment=Maps LoRaWAN coverage from received uplinks and a position
+Exec=thingsmapper
+Icon=thingsmapper
+Categories=Utility;Maps;
+Terminal=false
+StartupWMClass=nl-pe1mew-thingsmapper-desktop-MainKt

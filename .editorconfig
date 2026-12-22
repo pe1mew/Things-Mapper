@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+root = true
+
+[*.{kt,kts}]
+# Composable functions are named like the element they show
+ktlint_function_naming_ignore_when_annotated_with = Composable

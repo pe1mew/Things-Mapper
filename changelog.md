@@ -175,6 +175,12 @@ software. Design documents carry their own revision table in their header.
   The convention plugin in `build-logic/` gives every library ktlint, detekt,
   the ABI check and the coverage gate (80 % for `core`). New workflow
   `lib.yml`; Kotlin 2.5.0, AGP 9.4.1 and Gradle 9.8.1 are pinned (TDS-OP-2).
+- Desktop window (WP-2.1, step 2): `app/` is the build of the shells, with a
+  bare `desktop` window and `--version`, on Compose Multiplatform 1.13.0. Its
+  icon is drawn from the master during the build. New workflows: `app.yml`
+  (lint and tests) and `desktop.yml`, which builds the `.deb` for amd64 and
+  arm64 on Debian 12 and installs and starts it on every supported release
+  (TC-PK-01, TC-PK-02).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

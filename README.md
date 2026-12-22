@@ -26,7 +26,8 @@ ChirpStack v4), today's platform rules, and more than one kind of device:
 | iOS | phase 4 — the repository is set up for iOS development on a Mac from phase 2: a skeleton app is built and tested in CI ([app/ios](app/ios/README.md), ADR-0010); a Mac with Apple silicon, an iPhone and an Apple Developer Program membership for developing the iOS app are ready | phase 4 | prepared |
 
 > **Project status: phase 2 has started.** There is no application to
-> install yet; the shared libraries in `lib/` come first.
+> install yet; the shared libraries in `lib/` and a bare
+> desktop window exist.
 > Phase 1 delivered the evaluation of the original app, the requirements,
 > and the functional, GUI and technical designs plus the test and
 > implementation plans. See [design/README.md](design/README.md).
@@ -137,7 +138,7 @@ Design goals of the remake:
 | `design/gui/` | Wireframes and the app icon (SVG), referenced by the GUI design |
 | `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); so far `core` |
 | `gradle/`, `build-logic/`, `gradlew` | Versions, shared build rules and the Gradle wrapper for all builds; how to build: [lib/README.md](lib/README.md) |
-| `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS) built on `lib/` — lands in phase 2 (see the implementation plan); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
+| `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS) built on `lib/`; so far a bare desktop window ([how to build](app/README.md)); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
 | `tools/` | Tools for developers, outside the applications, such as the replay tool; lands in phase 2 |
 | `documentation/` | End-user documentation — written alongside the implementation |
 | `AGENTS.md`, `CLAUDE.md` | Project file for AI coding agents: constraints and where to read before a task (`CLAUDE.md` imports `AGENTS.md`) |

@@ -13,8 +13,8 @@ ChirpStack v4) plus a GNSS position, shows it on a map, keeps it on the
 device and — when the user wants — contributes it to ttnmapper.org or another
 endpoint (a standalone survey tool, ADR-0012). Targets: Android (+ Android Auto), Linux desktop / Raspberry
 Pi kiosk, later iOS. **Status: phase 2 has started**, with WP-2.1: Kotlin
-Multiplatform libraries in `lib/` (so far `core`) and, next, app shells in
-`app/`. The design in `design/` stays leading: code follows it.
+Multiplatform libraries in `lib/` (so far `core`) and app shells in `app/`
+(so far a bare `desktop` window). The design in `design/` stays leading: code follows it.
 
 ## Hard constraints
 
@@ -106,13 +106,15 @@ git diff --check                # whitespace errors
 
 CI (`.github/workflows/docs.yml`) runs both on every push and pull request.
 
-For code in `lib/` (tools and further tasks: `lib/README.md`):
+For code in `lib/` and `app/` (tools and further tasks: their `README.md`):
 
 ```sh
 ./gradlew -p lib check          # lint, ABI check, coverage gate, tests on every target of this host
+./gradlew -p app check          # lint and tests of the shells
 ```
 
-CI (`.github/workflows/lib.yml`) runs it on Ubuntu, and the iOS tests on macOS.
+CI runs them (`lib.yml`, `app.yml`), the iOS tests on macOS, and builds and
+installs the desktop packages (`desktop.yml`), all in `.github/workflows/`.
 
 ## Keeping memory current
 
