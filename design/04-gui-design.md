@@ -21,6 +21,7 @@ Status: **Draft**
 | 0.15 | 2026-12-20 | R. Welling (with Claude) | Live view for the RF engineer (FDS-8.6, REQ-F-180/181): SCR-02 newest point with a ring, provisional points move to their final place, late points with a dashed outline; Last-packet chip `late` with the delivery delay; GUI-OP-9 |
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | SCR-05/06: the GeoJSON export offers *Include track* (FDS-7.2, REQ-F-182) |
 | 0.17 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (FDS-1.7, REQ-F-183): SCR-08 *Devices heard* asks to select only the nodes that travel along and links to the help sheet; SCR-04 card *Devices*; one-time banner on SCR-02 for unselected devices |
+| 0.18 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: SCR-07/08 proxy profiles — type selector, proxy address, stream code in a secret field, test stepper with the outcomes of FDS-1.8; *proxy* on the type badge |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -272,7 +273,7 @@ route as a line (FDS-7.2).
 
 ### SCR-07 / SCR-08 Profiles and profile editor
 
-Profiles list: name, type badge (`TTS`/`CS4`), host, device count, active
+Profiles list: name, type badge (`TTS`/`CS4`, with *proxy* for proxy profiles), host, device count, active
 radio button, TLS lock icon (or an open-lock warning icon for acknowledged
 plaintext). Editor (see wireframe): type selector at the top (disabled when
 editing), then the type-specific fields of FDS-1.2/1.3; the secret field is
@@ -299,6 +300,13 @@ with the caption "Select only the nodes that travel with you" and the
 link *How to set up an application*. It opens the help sheet of FDS-1.7,
 a bottom sheet with its three points; the one-time hint of FDS-1.7 is a
 dismissible banner on the map (SCR-02) with the same link.
+
+Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
+Stack via proxy* and *ChirpStack via proxy*. The form shows the proxy
+address, the stream code in a secret field with the caption "Paste the
+stream code from the proxy's operator, or import its QR code", and the
+devices; the *Test connection* stepper reads resolve → connect → TLS →
+stream code → uplinks, and the outcomes of FDS-1.8 appear under it.
 
 Export (SCR-07 overflow) offers *Save as file* and *Show QR code*, each
 with an *Include key* checkbox, off by default; ticking it shows a brief

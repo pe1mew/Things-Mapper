@@ -160,6 +160,23 @@ software. Design documents carry their own revision table in their header.
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- ADR-0013 accepted (maintainer, 2026-12-22; closes OP-15): the Things
+  Mapper proxy, self-hosted in its own repository, is the one server-side
+  component (02 §4.2). New REQ-F-184 proxy profile and REQ-F-185 catch-up
+  through the proxy (phase 4); FDS-1.8 and FDS-3.6, §3.1 and §3.7;
+  SCR-07/08; TDS `proxy-client` (TDS-3.26) and the proxy sources;
+  TC-PR-18, TC-IN-17…19; WP-4.6, which starts when the proxy repository
+  has released its contract version 1 and writes doc 10. Open question 1
+  is settled by D5 (long polling); questions 2–6 go to the proxy
+  repository.
+- ADR-0013 (2026-12-22, still *Proposed*): as a security measure, every
+  message the proxy receives without an allowed stream code — a post from
+  a network server or a request from an app — is dropped silently: the
+  proxy closes the connection without any answer, because any answer is
+  information; its body is not read and nothing is stored. The sender
+  sees a delivery that failed without an answer, the sign that the proxy
+  or the integration does not work as intended; the proxy counts such
+  messages (D2, D4, D5).
 - Nodes of an application (maintainer, 2026-12-21): new REQ-F-183. The app
   cannot limit which devices an application holds, so it shows which
   devices it hears and maps, with their uplinks, and explains how to set

@@ -30,6 +30,7 @@ Status: **Draft**
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | Live view and position at the reception time (REQ-F-179…182): new TC-PO-10…14, TC-MA-15, TC-IS-06, TC-F-08; TC-PO-01 counts from the reception time; TC-P-02 includes provisional points; TC-F-02 lets the position differ (TGT-03); M2.4 and traceability |
 | 0.25 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.24: TC-PO-09 and TC-PO-10 check that no position is interpolated across a gap; TC-PO-14 and TC-ST-06 cover the track in the GeoJSON export |
 | 0.26 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183): new TC-PR-17; traceability |
+| 0.27 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new TC-PR-18 proxy profile, TC-IN-17 long polling, TC-IN-18 catch-up, TC-IN-19 no answer; exit criteria for WP-4.6; traceability |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -170,6 +171,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-15 | Paste helper and devices heard | U + I | REQ-F-176, F-004 | paste `my-app@ttn` and `my-app@acme` into the application field; connection test against Mosquitto with uplinks from three devices, two of them in the wildcard subscription (TTS ids and ChirpStack EUIs) | application id and tenant filled; *Devices heard* lists the devices that sent uplinks during the test; only the selected ones are saved |
 | TC-PR-16 | Profile transfer with the key by explicit choice | S | REQ-F-006, C-012 | export a TTS profile as file and as QR code, without and with *Include key*; cancel the warning once; import each on a second installation (file; QR by scanning on Android); a ChirpStack profile with password | default exports have no `secret`; *Include key* shows the warning, *Cancel* exports without key, *Include* adds `secret`; the option is off again for the next export; the import sheet shows the fields, *Key included* and the source; a carried key lands in secure storage and works; without key the editor asks for it; no export contains the installation id |
 | TC-PR-17 | Nodes of an application | U + I | REQ-F-183, F-005 | profile with two of three devices selected and the application wildcard; Mosquitto publishes uplinks of all three during two sessions; open *Devices heard* after a connection test, the session statistics and the help sheet | the statistics list three devices with their uplink counts, two *mapped* and one *not mapped*; the banner appears once per session, at the first uplink of the unselected device, and opens the help sheet; of the unselected device only its count and last time are stored; the help sheet names an application of its own, selecting only nodes that travel along, duty cycle and fair use |
+| TC-PR-18 | Proxy profile | U + I | REQ-F-184, F-006 | stub proxy (a test HTTP server serving fixtures); create a *The Things Stack via proxy* and a *ChirpStack via proxy* profile by pasting a stream code and by importing a QR code with and without *Include key*; test connection with an allowed code with uplinks, an allowed code without (`seen: false`), a code the stub answers by closing the connection, and `404` on `/v1/` | the stream code is in the secure store and a secret field, never in a URL or a log; an import without the key asks for it; each outcome shows the message of FDS-1.8; *Devices heard* lists the devices in the items |
 
 ### 6.2 Session control (TC-SE)
 
@@ -205,6 +207,9 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-IN-14 | Duplicate merge | U | REQ-F-026 | same fCnt within 30 s | merged when enabled; separate + flagged when disabled |
 | TC-IN-15 | Burst 10 msg/s for 60 s | I | REQ-F-045 | replay at speed | 600 stored, order preserved, dropped counter 0 |
 | TC-IN-16 | Queue overflow counted | U | REQ-F-045 | block store, push 1 500 | oldest dropped, counter 500, no exception |
+| TC-IN-17 | Proxy long polling | I | REQ-F-184, NF-002 | stub proxy that holds requests; post fixtures of both sources while a request waits; let a wait end empty | each uplink is parsed by the adapter of its source within 1 s of the stub's answer; the next request goes out at once with the new cursor, also after an empty answer; only the profile's devices are stored |
+| TC-IN-18 | Catch-up after a gap | I | REQ-F-185, F-179, F-181 | session with a recorded track; cut the connection for 60 s while the stub receives five uplinks; restore it | the next request carries the last cursor; the five uplinks are stored once, placed at their reception time on the track and marked late; uplinks from before the session are not fetched |
+| TC-IN-19 | Proxy gives no answer | I | REQ-F-184 | the stub closes the connection without an answer: once, then three times in a row | once: retried with backoff, the session keeps running; three times: the session is in *Error* with the message of FDS-3.6 and a link to the profile editor |
 
 ### 6.4 Positioning (TC-PO)
 
@@ -525,6 +530,8 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
 | REQ-F-183 | TC-PR-17 |
+| REQ-F-184 | TC-PR-18, TC-IN-17, TC-IN-19 |
+| REQ-F-185 | TC-IN-18 |
 | REQ-F-010…015 | TC-SE-01…09 |
 | REQ-F-020…028 | TC-IN-01…16 |
 | REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-F-07 |
@@ -592,13 +599,14 @@ and coverage.
 
 | Milestone | Must pass |
 |---|---|
-| M2.1 Foundation | all U/I tests of TC-IN, TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
+| M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-PR-*, TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
+| M2.3 Android MVP | TC-SE-02…05, TC-PR-* (TC-PR-18 with WP-4.6), TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
 | M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |
+| WP-4.6 Proxy (phase 4) | TC-PR-18, TC-IN-17…19 against the stub proxy; TC-F-08 over a proxy |
 
 ## 12. Risks to testing
 

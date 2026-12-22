@@ -33,6 +33,7 @@ Status: **Draft**
 | 0.27 | 2026-12-20 | R. Welling (with Claude) | Position at the reception time and live view (REQ-F-179…182): `GeoTagger` and `TrackStore` (TDS-4.3), `PositionAt` and `DeliveryDelay` rules (TDS-4.5), `fix` table and `position_method`/`delivery_delay_ms` (TDS-5.1), settling writes the outbox rows (TDS-5.2), `PointLayer` live and late looks (TDS-7.3), arrival on the GNSS time scale (TDS-10.5), TDS-R-18 |
 | 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: `Exporters` stream the optional track from the `fix` table into GeoJSON (FDS §3.6); §13 a provisional position settles in a second transaction |
 | 0.29 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183, FDS-1.7): `DevicesHeard` counts every uplink per device before the device filter; table `device_heard`; `Statistics` lists the devices heard; traceability |
+| 0.30 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new building block `proxy-client` (TDS-3.26); `source-tts-proxy` and `source-chirpstack-proxy` described, from WP-4.6; build matrix; traceability |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -223,21 +224,22 @@ both, so every pull request covers every target.
 | `format-ingress-v4` (TDS-3.15) | lib | KMP library (building block) | android, jvm, iOS | `IngressPayloadBuilder`, `IngressCheck` (FDS-10.3, FDS-10.5), golden files |
 | `source-tts-mqtt` (TDS-3.16) | lib | interface: network source | android, jvm (iOS from WP-4.1) | The Things Stack over MQTT: profile type `tts_v3`, topics, `MqttLink` from `net`, `format-tts` |
 | `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics, `MqttLink`, `format-chirpstack` |
-| `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy; built when ADR-0013 is accepted |
-| `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy; built when ADR-0013 is accepted |
+| `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy (ADR-0013): profile type `tts_v3_proxy`, `proxy-client`, `format-tts` (FDS-1.8, FDS-3.6); from WP-4.6 |
+| `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy (ADR-0013): profile type `chirpstack_v4_proxy`, `proxy-client`, `format-chirpstack` (FDS-1.8, FDS-3.6); from WP-4.6 |
 | `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node that travels with the mapper without a link to the app: identity from the profile (device ids, EUIs), expected send interval; no live data |
 | `node-rfm95` (TDS-3.21) | lib | interface: node | jvm (Linux, Raspberry Pi) | `NodeSource` that drives an RFM95 (SX1276) on the Pi's SPI bus as a LoRaWAN class A end device (TDS-6.4, REQ-F-177, later) |
 | `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
 | `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://…`); built when OP-2 is settled |
 | `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the uplink-message format, `UplinkMessagePayloadBuilder` (FDS-10.6) |
 | `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the TTN Mapper v4 format (FDS-10.4), `format-ingress-v4` |
+| `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; three connections closed without an answer end in *Error* (FDS-3.6); contract version 1 of the proxy (doc 10) |
 
 #### Interface modules (ADR-0014)
 
 - **One module per interface.** Network sources, nodes and upload targets
   are the modules TDS-3.16…3.25 in `lib/interfaces/`; code that several of
-  them share sits in the building blocks TDS-3.13…3.15 (and, with
-  ADR-0013, a `proxy-client`). An interface module depends on `core`, `net`,
+  them share sits in the building blocks TDS-3.13…3.15 and TDS-3.26
+  (`proxy-client`, ADR-0013). An interface module depends on `core`, `net`,
   `data` ports and building blocks only.
 - **Registration.** Each interface module exports one object implementing
   `InterfaceModule` (TDS-4.2): its id, kind (network source, node, upload
@@ -271,7 +273,7 @@ are built at all):
 |---|---|---|---|
 | Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | as the upload gate decides |
 | Desktop and Pi, release 1.1 | as Android | as Android; `node-rfm95` on the Pi when WP-4.5 is done | as Android |
-| Any build, when ADR-0013 is accepted | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
+| Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
 | Any build, when OP-2 is settled | — | — | adds `target-ttnmapper-chirpstack` |
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
@@ -1144,6 +1146,7 @@ exact versions.
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
+| REQ-F-184, 185 | TDS-3.18, 3.19, TDS-3.26 `proxy-client`, TDS-4.4 (adapters, `accepts` on each item), TDS-4.3 `GeoTagger` |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |

@@ -29,6 +29,7 @@ Status: **Draft**
 | 0.23 | 2026-12-20 | R. Welling (with Claude) | Position at the reception time and live view (REQ-F-179…182): WP-2.2, WP-2.4, WP-2.5, WP-2.6, WP-2.10 and WP-2.15 take them on, with TC-PO-10…14, TC-MA-15, TC-IS-06 and TC-F-08 |
 | 0.24 | 2026-12-20 | R. Welling (with Claude) | WP-2.13: the GeoJSON exporter includes the optional session track (REQ-F-182) |
 | 0.25 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183): WP-2.12 help sheet and one-time banner, WP-2.13 devices heard in the statistics |
+| 0.26 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new WP-4.6 proxy profile and link (app side), after release 1.0 and the proxy's contract version 1; phase 4 milestone |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -81,7 +82,7 @@ no new High defects.
 | **M3.1 Raspberry Pi kiosk — release 1.1** | Kiosk layouts, on-screen keyboard, provisioning file, systemd, arm64 packaging, Pi field test; the desktop and Pi `.deb` become supported releases (WP-3.5, 3.6) | TC-KI, TC-PK-02, TC-F-03, TGT-04 | `thingsmapper_1.1.0_amd64.deb`, `thingsmapper_1.1.0_arm64.deb`, Pi guide |
 | **M3.2 Android Auto and editions — release 1.2** | Car App service, map template, profiles list, IoT fallback, DHU and head-unit tests, Play car review; editions and sponsor ad slot (WP-2.16), cost awareness and support (WP-2.17), store publishing with payments profile and trader declaration (WP-3.7) | TC-CA, TC-F-04, TC-ED, TC-SU, TGT-05 | 1.2.0: Paid edition with Android Auto; Free edition with sponsor slot and start screen |
 | **M3.3** | *Withdrawn 2026-12-20* ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md)): release 1.0 moved to M2.4; hardening, store publishing and the further channels moved to M3.1 (release 1.1) and M3.2 (release 1.2) | — | — |
-| **Phase 4 (later)** | Apple hardware and Developer Program in place since 2026-12-20 (OP-11, doc 08), iOS shell with Free and Paid editions (Compose Multiplatform or SwiftUI on the core), generic MQTT/JSON adapter (TGT-08), multi-device sessions, AAOS packaging, status page | — | — |
+| **Phase 4 (later)** | Apple hardware and Developer Program in place since 2026-12-20 (OP-11, doc 08), iOS shell with Free and Paid editions (Compose Multiplatform or SwiftUI on the core), generic MQTT/JSON adapter (TGT-08), multi-device sessions, the app side of the Things Mapper proxy (WP-4.6, ADR-0013), AAOS packaging, status page | — | — |
 
 ## 3. Work packages
 
@@ -148,6 +149,7 @@ The ttnmapper.org check is repeated before each release (R-16).
 | WP-4.3 | Multi-device sessions and device colouring | REQ-F-005 extension; several nodes, each with its own network source and upload targets (REQ-F-178, ADR-0014) |
 | WP-4.4 | Android Automotive OS packaging | Same car module, AAOS target and Play AAOS review |
 | WP-4.5 | Radio node on the Pi (RFM95) | Settle OP-16; spike on the receive-window timing (TDS-R-16) with go/no-go; then `node-rfm95` (TDS-6.4) with FDS, GUI and test cases; REQ-F-177 |
+| WP-4.6 | Proxy profile and link (app side) | ADR-0013: `proxy-client` (TDS-3.26), `source-tts-proxy` and `source-chirpstack-proxy` (TDS-3.18/3.19), the proxy profile and its connection test (FDS-1.8), long polling and catch-up (FDS-3.6), doc 10 pinning the proxy's contract version 1; TC-PR-18, TC-IN-17…19, TC-F-08 over a proxy; REQ-F-184, 185. Starts when the proxy repository has released its contract version 1, after release 1.0 |
 
 ## 4. Sequencing
 

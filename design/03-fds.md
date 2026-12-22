@@ -25,6 +25,7 @@ Status: **Draft**
 | 0.19 | 2026-12-20 | R. Welling (with Claude) | Live view kept for the RF engineer (REQ-F-179…182): FDS-4.3 takes the position at the reception time (interpolated; provisional until settled; at arrival only without a usable time) and tells live from late; new FDS-4.5 session track and FDS-8.6 live view; FDS-6.1 a provisional measurement gets its outbox rows when settled; FDS-8.1 late points, FDS-9.1 delivery delay, FDS-12.2 live threshold; §2.3, §3.1 `method`, §3.5 `PositionMethod` and `DeliveryDelayMs` |
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.19: FDS-4.3 interpolates only between fixes at most 2 s apart (no position across a tunnel) and cites The Things Stack source for `uplink_message.received_at`; §2.3 provisional positions get their outbox rows when they settle; §3.1 `deliveryDelayMs`; §3.6, FDS-4.5 and FDS-7.2: the session track as an optional GeoJSON line, with `position_method` and `delivery_delay_ms` on measurement points |
 | 0.21 | 2026-12-21 | R. Welling (with Claude) | New FDS-1.7 nodes of an application (REQ-F-183): help sheet *Setting up an application for mapping*, devices heard counted per session, one-time hint for unselected devices; FDS-1.4 links to it; FDS-9.2 lists the devices heard; traceability |
+| 0.22 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new FDS-1.8 proxy profile (fields, creation, test outcomes) and FDS-3.6 proxy link and catch-up (long polling, cursor, start after the newest uplink, three closed connections without an answer end in *Error*); §3.1 and §3.7 profile types; traceability |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -141,7 +142,7 @@ sequenceDiagram
 ```mermaid
 classDiagram
     class Profile {
-      id, name, type: TTS_V3 or CHIRPSTACK_V4
+      id, name, type: TTS_V3, CHIRPSTACK_V4, TTS_V3_PROXY or CHIRPSTACK_V4_PROXY
       host, port, tls, insecureAcknowledged
       applicationId, tenantId, deviceIds[]
       topicOverride?, contribute: Boolean
@@ -417,10 +418,15 @@ and contains the secret only when the user chose *Include key*, FDS-1.5):
 }
 ```
 
-`type` is `tts_v3` or `chirpstack_v4`; ChirpStack profiles carry
-`application_id` (UUID), `device_ids` (EUIs) and optional `username`. With
-*Include key* the member `"secret"` holds the API key (The Things Stack) or
-the password (ChirpStack).
+`type` is `tts_v3`, `chirpstack_v4`, `tts_v3_proxy` or `chirpstack_v4_proxy`;
+ChirpStack profiles carry `application_id` (UUID), `device_ids` (EUIs) and
+optional `username`. Proxy profiles (FDS-1.8) carry the proxy's address in
+`host` and `port` (default 443, always TLS) and `device_ids` (device ids
+for `tts_v3_proxy`, EUIs for `chirpstack_v4_proxy`), and no
+`application_id`, `tenant_id` or `topic_override`: the stream code names
+the application. With *Include key* the member `"secret"` holds the API
+key (The Things Stack), the password (ChirpStack) or the stream code
+(proxy profiles).
 
 **Provisioning file** (kiosk and desktop). Exactly one file is read: the
 first that exists of
@@ -641,6 +647,26 @@ uplinks of devices you do not map — they use data for nothing." with
 *How to set up an application* (opens the help sheet) and *Dismiss*.
 *Realises* REQ-F-183.
 
+#### FDS-1.8 Proxy profile
+*Fields.* Proxy address (host, port default 443; always TLS), stream code
+(secret field, FDS-1.1), device ids (*The Things Stack via proxy*) or EUIs
+(*ChirpStack via proxy*), at least one, contribute. No application id,
+tenant or topic: the stream code names the application (ADR-0013 D4).
+*Creation.* By pasting the stream code the proxy's operator gives, or by
+importing a profile QR code that carries it (FDS-1.5). *Test connection.*
+One request to the proxy (FDS-3.6) for the uplinks it holds for the stream,
+waiting up to 30 s when it holds none; transport and TLS failures are
+reported as in FDS-1.4, and:
+
+| Outcome | Editor |
+|---|---|
+| The connection is closed without an answer | "The proxy does not answer for this stream code — check the code with the proxy's operator" (ADR-0013 D2) |
+| The proxy holds nothing for the stream code (`seen: false`) | "No uplink has reached the proxy for this stream code yet — check that the network server's integration sends it in the header `Things-Mapper-Stream`" |
+| Uplinks | *Devices heard* (FDS-1.4) from the devices in the items |
+| `404` on the app's contract path (`/v1/…`) | "This proxy no longer speaks the app's contract version — update the app" (doc 10) |
+
+*Realises* REQ-F-184, REQ-F-176, REQ-F-183.
+
 ### FDS-2 Session control
 
 #### FDS-2.1 Start and stop
@@ -714,6 +740,27 @@ Two parsed uplinks with the same device, `fCnt` and `time` within 30 s are
 merged: receptions of the second are appended to the first measurement if
 it has not been uploaded yet, otherwise the second is stored as a separate
 measurement flagged *duplicate*. Off by default. *Realises* REQ-F-026.
+
+#### FDS-3.6 Proxy link and catch-up
+*Behaviour.* For a proxy profile the link is a loop of long-polling
+requests over HTTPS instead of an MQTT connection (ADR-0013 D5):
+`GET /v1/uplinks?after={cursor}&wait=30` with the stream code in the header
+`Things-Mapper-Stream`, never in the URL; the next request goes out as soon
+as an answer has been handled. Each item carries the network server's JSON,
+its source and its id; the adapter of the source parses it (FDS-3.2) and
+the device filter keeps the profile's devices (FDS-1.7). A session starts
+after the newest uplink the proxy holds (doc 10): uplinks from before the
+session have no track to be placed on and are not fetched (REQ-NF-007).
+*Catch-up.* The cursor of a binding is kept for the session; after a gap
+the next request asks from it and receives what the app missed, as far as
+the proxy's retention reaches. Those uplinks are placed at their reception
+time on the session's track and drawn as late (FDS-4.3, FDS-8.6); an item
+whose id is not newer than the cursor is ignored. *Failures.* Transport
+failures and timeouts are transient and retried with the backoff of
+FDS-3.1. A connection closed without an answer is transient once; three in
+a row are **terminal**: the session goes to *Error* with "The proxy does
+not answer for this stream code" and a link to the profile editor.
+*Realises* REQ-F-184, REQ-F-185.
 
 ### FDS-4 Positioning
 
@@ -1634,9 +1681,9 @@ expiry.
 
 | Function | Requirements |
 |---|---|
-| FDS-1.1–1.7 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, 183, REQ-NF-021 |
+| FDS-1.1–1.8 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, 183, 184, REQ-NF-021 |
 | FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
-| FDS-3.1–3.5 | REQ-F-020…027, REQ-F-112, REQ-NF-011, REQ-NF-020 |
+| FDS-3.1–3.6 | REQ-F-020…027, REQ-F-112, 184, 185, REQ-NF-011, REQ-NF-020 |
 | FDS-4.1–4.5 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-NF-062 |
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |

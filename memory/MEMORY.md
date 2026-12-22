@@ -118,25 +118,20 @@ topic file.
     M3.2): OP-10 / GUI-OP-5 edition names.
 - Waiting for the maintainer:
   - The upload gate (07 §3): which upload targets WP-2.8 builds.
-  - **ADR-0013, the Things Mapper proxy (*Proposed*, OP-15)** — the answer
-    to ChirpStack having no key-only linking. Current proposal: optional
-    and self-hosted only, in its own repository, which owns the contract
-    (pinned here as doc 10); inbound on TTN Mapper's paths (ChirpStack HTTP
-    integration, The Things Stack webhooks); uplinks only; simple and
-    self-contained (one process, one HTTPS port, one store, 24 h retention
-    for catch-up); delivery to the app by HTTPS long polling with a cursor;
-    MQTT optional and not in the first version; transparent, with the
-    least admin work: one stream code, sent by the network server's
-    webhook in a header and used by the app to name the stream; the
-    filter is on the full code, allow and deny lists as in the
-    maintainer's `lorawan-multiplexer-converter` but closed by default
-    (dropped silently until the operator enters the code); no accounts,
-    no per-mapper keys; the proxy reads nothing from the uplinks and the
-    app keeps its devices itself, as on MQTT; generated codes with a QR
-    code are a *maybe* for the proxy's FDS; not before release 1.0. Open questions in the ADR:
-    long polling or Server-Sent Events, retention cap, protobuf, GPL or
-    AGPL, MQTT later (built-in server or external broker, WebSocket on
-    443), per-mapper read keys. When accepted: the ripple listed in its *Consequences*.
+  - **ADR-0013, the Things Mapper proxy — Accepted 2026-12-22 (OP-15
+    closed).** Optional and self-hosted, in its own repository, which owns
+    the contract (pinned here as doc 10); inbound on TTN Mapper's paths;
+    uplinks only; one process, one HTTPS port, one store; HTTPS long
+    polling with a cursor, MQTT optional and not in the first version; one
+    stream code in the integration's header and in the app, filtered on
+    the full code, closed by default, no answer at all without an allowed
+    code; the app keeps its own devices from the stream. App side:
+    REQ-F-184/185, FDS-1.8 and FDS-3.6, `proxy-client` (TDS-3.26),
+    TC-PR-18 and TC-IN-17…19, WP-4.6 (phase 4). Waiting: the maintainer
+    creates the proxy repository (proposed name `Things-Mapper-proxy`);
+    its contract version 1 starts WP-4.6. Open questions 2–6 (retention
+    cap, protobuf, GPL or AGPL, MQTT later, per-mapper read keys) are
+    settled there.
   - The RFM95 stack study (OP-16): the maintainer has studied several
     LoRaWAN stacks for driving an RFM95 and will add the findings. Ask for
     them before researching stacks or the receive-window timing; they are
