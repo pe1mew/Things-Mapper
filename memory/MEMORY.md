@@ -13,12 +13,14 @@ topic file.
 
 ## Current state (2026-12-22)
 
-- Phase 1 (design). No application code; `lib/` and `app/` hold READMEs
-  only. All design documents are *Draft*; the design review of 01–07 is done
-  and worked in (below); `scripts/check-docs.py` passes. It checks only the
-  Markdown files git would commit, so folders git ignores (`scratch/`,
-  `secrets/`, a clone excluded in `.git/info/exclude`) are skipped; without
-  git it walks the tree.
+- Phase 1 (design) has reached its goal: the entry criteria for phase 2 are
+  all met and WP-2.1 can start (below). No application code yet in this
+  repository; `lib/` and `app/` hold READMEs only. The design documents are
+  still marked *Draft*; the design review of 01–07 is done and worked in
+  (below). `scripts/check-docs.py` passes. It checks only the Markdown files
+  git would commit, so folders git ignores (`scratch/`, `secrets/`, a clone
+  excluded in `.git/info/exclude`) are skipped; without git it walks the
+  tree.
 - Settled 2026-12-19…22:
   - The original author's permission and its one condition, a unique
     installation id per installed copy (REQ-C-012, FDS §3.8, TDS-5.5).
@@ -185,6 +187,28 @@ topic file.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
+- **The Raspberry Pi kiosk is developed in a repository of its own**
+  (maintainer, 2026-12-22): `pe1mew/Things-Mapper-rpi3b-draginoshield`,
+  public. State at its commit `e5e23a2`, the same day:
+  - Hardware: Raspberry Pi 3 Model B Rev 1.2, 800×480 DSI touch display,
+    Dragino LoRa/GPS HAT (RFM95, Quectel L80), Raspberry Pi OS on Debian 13,
+    64-bit. The GPS is on `/dev/ttyAMA0`; the LoRa pins are in its README.
+  - There: scripts that strip the system and start one app full screen in
+    labwc (`pi/`), and test code, "not the app": a GPS screen in C with GTK3
+    and a movable keypad, and a LoRaWAN node with RadioLib (`preliminary/`).
+  - Proven according to its READMEs: GPS fix, LoRaWAN join, position uplink
+    decoded by the network, a downlink in the first receive window, a restart
+    without a new join. Not proven: the second receive window, where ADR-0015
+    expects losses with RadioLib on this radio unless DIO0 and DIO1 are wired
+    together; range; touch with a real finger.
+  - **The design does not follow this yet, and the maintainer has not decided
+    how it should:** REQ-P-004 supports the Pi 4 (2 GB or more) and the Pi 5,
+    not the Pi 3B; the kiosk is planned as part of the shared Kotlin app in
+    `app/desktop` (ADR-0002, ADR-0009, WP-3.1), not as an app of its own. Ask
+    before changing the design or choosing a language for the kiosk.
+  - That repository has no licence file and no `AGENTS.md`; the rules here
+    (installation id, resource economy, no upstream code) are therefore not
+    visible there.
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
   priority). Do not continue it unless the maintainer asks.
   - It lives in `pe1mew/Things-Mapper-proxy`: AGPL-3.0-only, identifiers
@@ -197,21 +221,21 @@ topic file.
     (04) and the contract (05). Contract version 1 starts WP-4.6 and doc
     10; 02 §6 of the proxy lists what then changes in this repository.
 - Waiting for the maintainer:
-  - The trial of ADR-0015 (*Accepted* 2026-12-22), a node controlled from
-    the app (WP-4.7, OP-17): it needs no app code, only the node program of
-    the maintainer's stack study with a small extension. The rest of WP-4.7
+  - The trial of ADR-0015 (*Accepted* 2026-12-22), a node controlled from the
+    app (WP-4.7, OP-17): it needs no app code, only a node program that logs
+    what it sends, to compare with what the network heard. The rest of WP-4.7
     depends on its result. Firmware stack: RadioLib first, arduino-lmic
-    second. Write no node code, for the Pi either, before the maintainer
-    asks for it (2026-12-22).
+    second. The RadioLib node in the kiosk repository joins and sends, but the
+    trial itself has not started; start it only when the maintainer asks.
   - OP-16, the RFM95 on the Pi: the maintainer's study of LoRaWAN stacks is
-    the input; read it before researching stacks or the receive-window
-    timing. ADR-0015 uses it for its trial; WP-4.5 waits for the result.
-    LoRaMac-node, the study's first choice, is archived since 2026-11-02;
-    alternatives are compared in ADR-0015.
+    the input, and since 2026-12-22 the results in the kiosk repository; read
+    both before researching stacks or the receive-window timing. WP-4.5 waits
+    for the result of the trial. LoRaMac-node, the study's first choice, is
+    archived since 2026-11-02; alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
-  - **Entry criteria** (07 §8): all met since 2026-12-22, so WP-2.1 can start.
-    The app icon is chosen (04 §2.5): make every icon from
+  - **Entry criteria** (07 §8): all met since 2026-12-22. The app icon is
+    chosen (04 §2.5) and stands in the README: make every icon from
     `design/gui/app-icon-master.svg`, never draw it again. The ruleset on
     `main` refuses force pushes and deletion for everybody, so a pushed commit
     is never amended.
@@ -220,11 +244,15 @@ topic file.
     S23 is for acceptance only, do not plan daily work on it (maintainer).
     Newer Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
     Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino LoRa/GPS
-    HATs as GNSS receiver, no USB receiver.
-  - **Where:** Android and iOS are developed on the maintainer's MacBook
-    Air (maintainer, 2026-12-22), not on the Windows PC used for the
-    design. Install no build tools and start no app code on the PC. Tools
-    for the Mac: `app/ios/README.md`.
+    HATs as GNSS receiver, no USB receiver. The Pi 3B of the kiosk repository,
+    with one HAT and an 800×480 display, is not in the test plan. The map must
+    reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
+    WP-2.4.
+  - **Where:** Android and iOS are developed on the maintainer's MacBook Air
+    (maintainer, 2026-12-22), with WP-2.1; tools: `app/ios/README.md`. The
+    kiosk is developed in its own repository (above), on the Windows PC and
+    the Pi. In this repository the Windows PC is used for the design only:
+    install no build tools for the apps and start no app code there.
   - Proposed order, one commit each: (1) `lib/` with one tested function
     and `lib.yml`; (2) the bare desktop window and its `.deb` packages, in
     CI; (3) the iOS skeleton; (4) the interface-module check (ADR-0014)
