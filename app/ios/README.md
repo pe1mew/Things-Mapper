@@ -37,8 +37,10 @@ phase of each app target runs Gradle when Xcode builds.
   use the version CI pins in `.github/workflows/app.yml`.
 - Optional: IntelliJ IDEA or Android Studio with the Kotlin Multiplatform
   plugin, for editing the Kotlin code.
-- Not needed: the Android SDK (the Android target is skipped without it)
-  and CocoaPods.
+- Only for Android development on the same Mac: Android Studio with its
+  Android SDK (`brew install --cask android-studio`). For iOS alone it is
+  not needed: the Android target is skipped without an SDK.
+- Not needed: CocoaPods.
 
 ## First run in the simulator
 

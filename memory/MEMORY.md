@@ -155,6 +155,14 @@ topic file.
     for OP-16, TDS-6.4 and the WP-4.5 spike.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
+  - **Where:** Android and iOS are developed on the maintainer's MacBook
+    Air (maintainer, 2026-12-22), not on the Windows PC used for the
+    design. Install no build tools and start no app code on the PC. Tools
+    for the Mac: `app/ios/README.md`.
+  - Proposed order, one commit each: (1) `lib/` with one tested function
+    and `lib.yml`; (2) the bare desktop window and its `.deb` packages, in
+    CI; (3) the iOS skeleton; (4) the interface-module check (ADR-0014)
+    and the remaining checks. Step 1 pins the versions (TDS-OP-2).
 
 ## Key paths
 

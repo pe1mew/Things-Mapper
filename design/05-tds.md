@@ -34,6 +34,7 @@ Status: **Draft**
 | 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: `Exporters` stream the optional track from the `fix` table into GeoJSON (FDS §3.6); §13 a provisional position settles in a second transaction |
 | 0.29 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183, FDS-1.7): `DevicesHeard` counts every uplink per device before the device filter; table `device_heard`; `Statistics` lists the devices heard; traceability |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new building block `proxy-client` (TDS-3.26); `source-tts-proxy` and `source-chirpstack-proxy` described, from WP-4.6; build matrix; traceability |
+| 0.31 | 2026-12-22 | R. Welling (with Claude) | TDS-9.7: Android is developed on the same Mac as iOS, which needs the Android SDK there |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -995,7 +996,7 @@ REQ-P-010).
 | Editions | Two app targets from the same sources: `ThingsMapper` (Free, `nl.pe1mew.thingsmapper`) and `ThingsMapperPaid` (Paid, `nl.pe1mew.thingsmapper.paid`). `THINGSMAPPER_EDITION` (`free` / `paid`) becomes Kotlin's build-time `Edition` constant (TDS-9.5). The App Group for the Free → Paid import (FDS-17.5) is added in WP-4.1 |
 | Signing | Not in the repository. `Configuration/Base.xcconfig` ends with `#include? "Local.xcconfig"`; each developer copies `Local.xcconfig.example` to the git-ignored `Local.xcconfig` and sets `DEVELOPMENT_TEAM`; signing is automatic. CI builds for the simulator with `CODE_SIGNING_ALLOWED=NO`; release signing in phase 4 comes from CI secrets |
 | Skeleton (WP-2.1) | One SwiftUI screen with the version and a value computed by `core`, which proves the Swift → Kotlin link; an XCTest target calling into `ThingsMapperKit` that also checks the edition constant per target |
-| Toolchain on the Mac | macOS on Apple silicon; Xcode (the current release that the pinned Kotlin version supports); JDK 21; Homebrew; XcodeGen (version pinned in `app/ios/README.md` and CI); IntelliJ IDEA or Android Studio with the Kotlin Multiplatform plugin for the Kotlin code. No Android SDK needed (ADR-0009 D4) |
+| Toolchain on the Mac | macOS on Apple silicon; Xcode (the current release that the pinned Kotlin version supports); JDK 21; Homebrew; XcodeGen (version pinned in `app/ios/README.md` and CI); IntelliJ IDEA or Android Studio with the Kotlin Multiplatform plugin for the Kotlin code. For iOS alone no Android SDK is needed (ADR-0009 D4); the maintainer develops Android on the same Mac, which needs Android Studio with its SDK |
 | Deployment target | Set in `project.yml`: the lowest iOS version that the pinned Kotlin and Compose Multiplatform versions support; chosen in WP-2.1, reviewed in WP-4.1 |
 | CI | macOS job of `app.yml`: install the pinned XcodeGen, select the Xcode version, `xcodegen generate`, `xcodebuild build` of both targets and `xcodebuild test` on an iOS simulator (TC-IO-01/02) |
 | Phase 4 (WP-4.1) | Choice between a Compose Multiplatform and a SwiftUI UI; Darwin HTTP engine, MQTT client, Core Location source, `CoreGraphicsDrawTarget`, Keychain secret store; App Group; App Store signing and listings |

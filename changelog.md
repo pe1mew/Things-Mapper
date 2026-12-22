@@ -416,6 +416,9 @@ software. Design documents carry their own revision table in their header.
 - Licence set to GNU GPL v3.0 (`GPL-3.0-only`), inherited from the original
   TTN Mapper Android app of which this project is a derived work (was MIT in
   the copied scaffold).
+- Android is developed on the same Mac as iOS (maintainer, 2026-12-22):
+  the toolchain in TDS-9.7 and `app/ios/README.md` names the Android SDK
+  for that case.
 
 **Fixed**
 - Three table rows that broke on GitHub, where an unescaped `|` inside a
