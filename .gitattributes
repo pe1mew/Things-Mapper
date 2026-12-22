@@ -5,6 +5,9 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
+# ABI dumps are generated and end with a blank line
+*.api whitespace=-blank-at-eof
+
 # Binary files
 *.png binary
 *.jpg binary

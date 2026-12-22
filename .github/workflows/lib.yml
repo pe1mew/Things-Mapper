@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+# Builds and tests the libraries in lib/ on their own (ADR-0009 D6):
+# lint, ABI check, coverage gate, JVM and Android host tests on Ubuntu, and
+# the same common tests on the iOS simulator on macOS (TC-LB-01, 02, 04).
+name: lib
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lib-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  jvm-android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: gradle/actions/wrapper-validation@v6
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # Without an SDK the build skips the Android target; CI must not.
+      - name: Android SDK is present
+        run: test -d "$ANDROID_HOME/platforms"
+      - name: The libraries build without the shells
+        run: rm -rf app
+      - name: Lint, ABI, coverage, JVM and Android host tests
+        run: ./gradlew -p lib check --console=plain
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-jvm-android
+          path: lib/*/build/reports
+
+  ios-simulator:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Common tests on the iOS simulator
+        run: ./gradlew -p lib iosSimulatorArm64Test --console=plain
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: reports-ios-simulator
+          path: lib/*/build/reports

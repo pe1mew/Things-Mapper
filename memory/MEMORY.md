@@ -17,10 +17,9 @@ disagree about current state, this index wins — then fix the topic file.
 
 ## Current state (2026-12-22)
 
-- Phase 1 (design) has reached its goal: the entry criteria for phase 2 are
-  all met. **The next step is WP-2.1 on the MacBook** (below), and no
-  decision has to be taken before it. No application code yet in this
-  repository; `lib/` and `app/` hold READMEs only. The design documents are
+- Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
+  the MacBook**, step 1 of 4 is done (below). `lib/core` builds and is tested
+  on the JVM, Android and the iOS simulator; `app/` holds READMEs only. The design documents are
   still marked *Draft*; the design review of 01–07 is done and worked in.
   `scripts/check-docs.py` passes. It checks only the Markdown files git
   would commit, so folders git ignores (`scratch/`, `secrets/`, a clone
@@ -47,7 +46,7 @@ disagree about current state, this index wins — then fix the topic file.
     permission also covers the additional permission in `license.md`.
     REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
     then; nothing else waits for it.
-  - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
+  - Early in phase 2: TDS-OP-2 Compose version (WP-2.1),
     OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4), OP-5 The Things Stack
     endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
@@ -80,7 +79,7 @@ disagree about current state, this index wins — then fix the topic file.
     researching stacks or the receive-window timing. WP-4.5 waits for the
     result of the trial. LoRaMac-node, the study's first choice, is archived
     since 2026-11-02; alternatives are compared in ADR-0015.
-- Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
+- Phase 2, now in WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. The app icon is
     chosen (04 §2.5) and stands in the README: make every icon from
@@ -92,11 +91,12 @@ disagree about current state, this index wins — then fix the topic file.
     kiosk is developed in its own repository (above), on the Windows PC and
     the Pi. In this repository the Windows PC is used for the design only:
     install no build tools for the apps and start no app code there.
-  - Proposed order, one commit each: (1) `lib/` with one tested function and
-    `.github/workflows/lib.yml` <!-- placeholder -->; (2) the bare desktop
+  - Order, one commit each: (1) *done:* `lib/` with one tested function and
+    `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) the bare desktop
     window and its `.deb` packages, in CI; (3) the iOS skeleton; (4) the
-    interface-module check (ADR-0014) and the remaining checks. Step 1 pins
-    the versions (TDS-OP-2).
+    interface-module check (ADR-0014) and the remaining checks. Step 2
+    first settles the Compose version: 1.13.0 requires `compileSdk` 37.1, the
+    design says 36 (TDS-OP-2).
 
 ## Key paths
 

@@ -5,6 +5,25 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Hundreds of "could not open" warnings when the iOS tests link (2026-12-22, R. Welling (with Claude))
+**Problem**: `linkDebugTestIosSimulatorArm64` prints some 300 lines
+`warning: could not open '…/.konan/…/libkotlin….a.o'` on the MacBook, and a
+real error is easily lost among them.
+**Root cause**: Not established. They name files of Kotlin/Native's own
+library cache, seen with Kotlin 2.5.0 and Xcode 27.3; the build succeeds and
+the tests run.
+**Fix**: None needed. Filter the output with `grep -v 'could not open'`, and
+judge by the exit code and the reports in `build/test-results/`.
+
+### The ABI check failed on a host without an Android SDK (2026-12-22, R. Welling (with Claude))
+**Problem**: `./gradlew -p lib check` failed there, although the Android
+target was skipped on purpose: *"core/api/core.api does not exist"*.
+**Root cause**: With two JVM targets the dump lies in `api/jvm/` and
+`api/android/`; with only one it is expected in `api/` itself.
+**Fix**: The convention plugin switches the ABI tasks off without an SDK, and
+CI fails when its SDK is missing. Test a build rule in the reduced
+environment too (`env -u ANDROID_HOME -u ANDROID_SDK_ROOT`).
+
 ### The design kept gaining things the app does not need (2026-12-22, R. Welling (with Claude))
 **Problem**: Within one day the maintainer took five things out of the
 design again: the coverage overlay of ttnmapper.org (REQ-F-062), demo and

@@ -47,6 +47,7 @@ Status: **Draft**
 | 0.41 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: the LoRaWAN stack and the radio stay outside the mapper — TDS-3.21 `node-rfm95` withdrawn, new TDS-3.27 `node-link` and TDS-3.28 `node-socket`, §6.4 rewritten as the node interface, TDS-R-16 moves to the node program |
 | 0.42 | 2026-12-22 | R. Welling (with Claude) | Position sources are interface modules (ADR-0014 D6): new TDS-3.29 `position-android`, TDS-3.30 `position-fused`, TDS-3.31 `position-serial` for a receiver on a shield or on USB; gpsd dropped (TDS-6.4, 9.3, 9.4). Raspberry Pi 3B: memory budget, TDS-R-20. The replay tool stands outside `app/` (TDS-2.1, TDS-3.8) |
 | 0.43 | 2026-12-22 | R. Welling (with Claude) | The node interface is a contract of its own, document 11: TDS-3.27, §6.4 |
+| 0.44 | 2026-12-22 | R. Welling (with Claude) | WP-2.1, step 1: versions of Kotlin, AGP and Gradle pinned (§11, TDS-OP-2); the ABI check needs an Android SDK (§3) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -339,7 +340,8 @@ IDE. `app/` includes `lib/` with `includeBuild("../lib")` and depends on the
 coordinates `nl.pe1mew.thingsmapper:<library>`, which Gradle substitutes with
 the library projects. `kotlin { compilerOptions { allWarningsAsErrors } }`
 for `core`; explicit API mode for `core`, `data`, `net`, `map`; a checked-in
-ABI dump per library, compared in CI.
+ABI dump per library, compared in CI. The dump covers all targets, so on a
+host without an Android SDK the ABI check is skipped with the Android target.
 
 ## 4. Core (TDS-4)
 
@@ -1281,7 +1283,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 
 | Item | Design |
 |---|---|
-| Toolchain | JDK 21 (Temurin), Kotlin and Compose Multiplatform latest stable at WP-2.1, AGP matching; Gradle wrapper with configuration cache |
+| Toolchain | JDK 21 (Temurin), Kotlin and Compose Multiplatform latest stable at WP-2.1, AGP and Gradle the newest that Kotlin version supports (Kotlin 2.5.0, AGP 9.4.1, Gradle 9.8.1), pinned in `gradle/libs.versions.toml` and the wrapper; Gradle wrapper with checksum and configuration cache |
 | Static analysis | `ktlint` (Gradle plugin), `detekt` with the project rule set, Android Lint (`warningsAsErrors` for `HardcodedText`, `MissingPermission`, `UnusedResources`), a custom detekt rule forbidding `println`/`Log` outside the logging sink |
 | Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests with a Mosquitto container (Testcontainers) driven by the replay tool, screenshot tests for the wireframe screens |
 | CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a `macos-latest` job that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 26, 30, 34; API 26 has the oldest SQLite, TDS-5.1), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`) and the packages for test code and recordings (none, REQ-C-015, TC-DS-08); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02) |
@@ -1343,7 +1345,7 @@ exact versions.
 | TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to a server commit (doc 09 §11), re-checked before each release; on-device upload check mirrors the pinned validation rules (FDS-10.5), so a server rejection signals drift; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
-| TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1 | Developer |
+| TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1. *Settled 2026-12-22:* Kotlin 2.5.0, AGP 9.4.1, Gradle 9.8.1. Open until the desktop window of WP-2.1: Compose Multiplatform; the latest stable, 1.13.0, requires `compileSdk` 37.1, while TDS-9.1 says 36 | Developer |
 | TDS-OP-3 | Whether to ship `armeabi-v7a` (older phones) | Maintainer, WP-2.12 |
 | TDS-R-7 | Sponsor income stays low | The Paid edition carries the cost coverage; no ad-network fallback by design (ADR-0007 D4) |
 | TDS-R-8 | Two near-identical apps drift apart | One code base, edition only as build constant, CI builds and tests both editions on every PR (TC-ED-01) |

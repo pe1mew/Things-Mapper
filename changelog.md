@@ -169,6 +169,12 @@ software. Design documents carry their own revision table in their header.
   socket, USB or Bluetooth LE; seven messages; reports with their age
   instead of a time; no keys and no content of downlinks; interface version
   0.1. New TC-LB-09.
+- Phase 2 started (WP-2.1, step 1): the Gradle build of the libraries.
+  `lib/core` holds the first function, the signal level (`Level.of`,
+  REQ-F-040), with the same tests on the JVM, Android and the iOS simulator.
+  The convention plugin in `build-logic/` gives every library ktlint, detekt,
+  the ABI check and the coverage gate (80 % for `core`). New workflow
+  `lib.yml`; Kotlin 2.5.0, AGP 9.4.1 and Gradle 9.8.1 are pinned (TDS-OP-2).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

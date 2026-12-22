@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+
+# One catalogue for every Gradle build of the repository (ADR-0009 D1).
+# Kotlin sets the limits for Gradle and AGP: Kotlin 2.5.0 supports Gradle
+# 8.14 to 9.8.1 and AGP 8.8.2 to 9.4.1. Raise them together.
+
+[versions]
+agp = "9.4.1"
+android-compileSdk = "36"
+android-minSdk = "26"
+detekt = "1.23.8"
+jdk = "21"
+kotlin = "2.5.0"
+kover = "0.9.11"
+ktlint = "1.8.0"
+ktlint-gradle = "15.0.1"
+
+[libraries]
+# Gradle plugins, for the convention plugins in build-logic/
+plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+plugin-detekt = { module = "io.gitlab.arturbosch.detekt:detekt-gradle-plugin", version.ref = "detekt" }
+plugin-kotlin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+plugin-kover = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
+plugin-ktlint = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlint-gradle" }

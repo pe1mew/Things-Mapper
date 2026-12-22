@@ -1,9 +1,9 @@
 # Contributing Guidelines
 
-Thank you for considering contributing to Things Mapper. The project is in
-**phase 1 (design)**: the deliverables are documents, and the most valuable
-contributions right now are reviews, corrections and additions to those
-documents. Code contributions follow in phase 2.
+Thank you for considering contributing to Things Mapper. The design
+(phase 1) is written and **phase 2 (implementation)** has started with the
+build and the shared libraries. Reviews, corrections and additions to the
+design documents stay welcome.
 
 ## Getting started
 
@@ -64,8 +64,9 @@ AI coding agents are welcome; you remain responsible for what you submit.
 
 ## Working on code (phase 2 onwards)
 
-- Kotlin Multiplatform with Gradle; the build and test commands are
-  documented in the TDS and will be mirrored here once the modules exist.
+- Kotlin Multiplatform with Gradle. Before a pull request, run
+  `./gradlew -p lib check`; the tools it needs and the other commands are in
+  [lib/README.md](lib/README.md).
 - Every source file carries `SPDX-License-Identifier: GPL-3.0-only` and the
   line `Additional permission: see license.md (GPLv3 section 7)`.
 - New behaviour comes with tests in the core module; protocol changes come

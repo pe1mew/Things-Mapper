@@ -32,7 +32,8 @@ phase of each app target runs Gradle when Xcode builds.
 - A Mac with Apple silicon and a current macOS.
 - Xcode — the version CI uses is selected in `.github/workflows/app.yml`.
 - JDK 21, for Gradle: `brew install --cask temurin@21`. Xcode's build
-  phase finds it with `/usr/libexec/java_home -v 21`.
+  phase finds it with `/usr/libexec/java_home -v 21`. Without Homebrew,
+  unpack Temurin 21 in `~/Library/Java/JavaVirtualMachines/`.
 - [Homebrew](https://brew.sh) and XcodeGen: `brew install xcodegen` —
   use the version CI pins in `.github/workflows/app.yml`.
 - Optional: IntelliJ IDEA or Android Studio with the Kotlin Multiplatform

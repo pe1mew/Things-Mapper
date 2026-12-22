@@ -1,0 +1,33 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:core>
+final value class nl.pe1mew.thingsmapper.core/Db { // nl.pe1mew.thingsmapper.core/Db|null[0]
+    constructor <init>(kotlin/Double) // nl.pe1mew.thingsmapper.core/Db.<init>|<init>(kotlin.Double){}[0]
+
+    final val value // nl.pe1mew.thingsmapper.core/Db.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // nl.pe1mew.thingsmapper.core/Db.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Db.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Db.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Db.toString|toString(){}[0]
+}
+
+final value class nl.pe1mew.thingsmapper.core/Dbm { // nl.pe1mew.thingsmapper.core/Dbm|null[0]
+    constructor <init>(kotlin/Double) // nl.pe1mew.thingsmapper.core/Dbm.<init>|<init>(kotlin.Double){}[0]
+
+    final val value // nl.pe1mew.thingsmapper.core/Dbm.value|{}value[0]
+        final fun <get-value>(): kotlin/Double // nl.pe1mew.thingsmapper.core/Dbm.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Dbm.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Dbm.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Dbm.toString|toString(){}[0]
+}
+
+final object nl.pe1mew.thingsmapper.core/Level { // nl.pe1mew.thingsmapper.core/Level|null[0]
+    final fun of(nl.pe1mew.thingsmapper.core/Dbm?, nl.pe1mew.thingsmapper.core/Db?): nl.pe1mew.thingsmapper.core/Dbm? // nl.pe1mew.thingsmapper.core/Level.of|of(nl.pe1mew.thingsmapper.core.Dbm?;nl.pe1mew.thingsmapper.core.Db?){}[0]
+}
