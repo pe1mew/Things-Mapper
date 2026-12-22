@@ -1,7 +1,7 @@
 # ADR-0016 — One node interface; the LoRaWAN stack stays outside the mapper
 
-Status: **Accepted** for D1 and D2 (maintainer decision, 2026-12-22);
-D3–D8 are **Proposed** · Date: 2026-12-22. Amends
+Status: **Accepted** (maintainer decision, 2026-12-22) · Date: 2026-12-22.
+The contract is [document 11](../11-node-interface.md). Amends
 [ADR-0014](ADR-0014-interfaces-as-modules.md) D4 and
 [ADR-0015](ADR-0015-controlled-node.md) D2 and D10. Nothing of it is part of
 release 1.0.
@@ -76,7 +76,8 @@ build lists the node modules it contains, and everything else stays the same
 | Kiosk with a radio of its own (WP-4.5) | `node-unconnected`, `node-socket` |
 | Phone or kiosk with a node on a cable or over Bluetooth LE (WP-4.7) | `node-unconnected`, `node-usb`, `node-ble` |
 
-Proposed, for the maintainer's review:
+D3–D8 give the interface its form. [Document 11](../11-node-interface.md)
+works them out and is the text to build from:
 
 - **D3 — Form.** One JSON object per line, in both directions. The
   connection only carries the bytes: a local socket on the Raspberry Pi and
@@ -103,6 +104,9 @@ Proposed, for the maintainer's review:
 
   A node program may also send by itself; it then reports *sent* without a
   request number, and the mapper only listens.
+
+  Document 11 adds one thing: the mapper says *hello* too, because a node on
+  a cable cannot notice by itself that a mapper has been connected.
 - **D6 — Times as an age.** A small node has no correct clock. It reports how
   many milliseconds ago something happened, and the mapper turns that into
   its own time, from which the position follows (FDS-4.3).
@@ -141,16 +145,17 @@ Proposed, for the maintainer's review:
 
 ## Open questions
 
-1. Agreement on D3–D8.
-2. What an uplink of a controlled node carries when nothing else is asked:
-   one byte, or the position?
-3. How the node program gets its keys on the Raspberry Pi (OP-16).
+How the node program gets its keys on the Raspberry Pi (OP-16). Settled
+since: D3–D8 are accepted, and an uplink carries one byte unless the user
+wants the position in it (document 11 §5.3). Smaller points that wait for
+the first board are in document 11 §13.
 
 ## Links
 
 [02 Requirements REQ-F-177, REQ-F-186, REQ-NF-046, REQ-NF-048, OP-16](../02-requirements.md),
 [05 TDS §3, §4.2, §6.4](../05-tds.md),
-[06 Test plan TC-LB-08](../06-test-plan.md),
+[06 Test plan TC-LB-08, TC-LB-09](../06-test-plan.md),
 [07 WP-4.5, WP-4.7](../07-implementation-plan.md),
+[11 Node interface](../11-node-interface.md),
 [ADR-0014](ADR-0014-interfaces-as-modules.md),
 [ADR-0015](ADR-0015-controlled-node.md).

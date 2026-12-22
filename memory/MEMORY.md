@@ -146,15 +146,16 @@ topic file.
     maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
     a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
     is outside the applications, in `tools/replay/`.
-  - **ADR-0016 (D1, D2 accepted 2026-12-22): the mapper is independent of the
-    node.** The maintainer's foundation principle. The base case is a node
-    that travels along without a connection, on the phone first and on the
-    kiosk too; no function may come to need a connection. A connected node is
-    an addition, reached through one node interface whatever its stack, radio
-    and connection (REQ-NF-048); never put a stack, a radio driver or LoRaWAN
-    keys into `lib/` or `app/`. The form (one JSON object per line over a
-    local socket, USB or Bluetooth LE; contract as document 11) is D3–D8,
-    *proposed*: get the maintainer's agreement before writing document 11.
+  - **ADR-0016 (accepted 2026-12-22): the mapper is independent of the node.**
+    The maintainer's foundation principle. The base case is a node that
+    travels along without a connection, on the phone first and on the kiosk
+    too; no function may come to need a connection. A connected node is an
+    addition, reached through one node interface whatever its stack, radio and
+    connection (REQ-NF-048); never put a stack, a radio driver or LoRaWAN keys
+    into `lib/` or `app/`. The contract is `design/11-node-interface.md`,
+    interface version 0.1, built on neither side yet; the RadioLib test node
+    of the kiosk repository does not speak it. Its example lines are test
+    data.
   - **ADR-0013 (Accepted 2026-12-22, OP-15 closed): the Things Mapper
     proxy.** Optional and self-hosted by network operators, in its own
     repository, which owns the contract (pinned here as doc 10, not yet
@@ -281,6 +282,7 @@ topic file.
 | `design/05-tds.md` | Technical design: how it is built |
 | `design/06-test-plan.md` | Test cases traced to requirements |
 | `design/09-ttnmapper-v4-contract.md` | Upload contract, pinned to a server commit (`ttnmapper-services`) |
+| `design/11-node-interface.md` | Contract with a connected node: messages, times, duties of both sides |
 | `design/adr/README.md` | Decision records index |
 | `license.md` | GPL-3.0-only, additional permission, the author's permission |
 | `scripts/check-docs.py` | Document consistency checks (also run in CI) |

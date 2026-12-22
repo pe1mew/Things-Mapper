@@ -45,6 +45,7 @@ Status: **Draft**
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | App icon chosen: entry criterion 2 done, so all criteria of §8 are met; icons in WP-2.1 and WP-2.12 (TC-SO-11) |
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: WP-4.5 without a radio driver in the app, WP-4.7 writes the contract of the node interface first (TC-LB-08); WP-2.1 keeps LoRaWAN stacks and radio drivers out of the build (REQ-NF-048) |
 | 0.41 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B supported: measured in WP-2.1 and WP-2.4, field test in WP-3.2, new R-18, no newer model as the way out of R-1; WP-2.11 and WP-2.12 build the position sources as modules, no gpsd; WP-2.9 in a build of its own; purchase of a USB receiver at M3.1 |
+| 0.42 | 2026-12-22 | R. Welling (with Claude) | The contract of the node interface is written (document 11): WP-4.5, WP-4.7 with TC-LB-09 |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -167,9 +168,9 @@ Mapper is not tested yet; that needs its operator's agreement (OP-14).
 | WP-4.2 | Generic MQTT/JSON adapter | Proves TGT-08 |
 | WP-4.3 | Multi-device sessions and device colouring | REQ-F-005 extension; several nodes, each with its own network source and upload targets (REQ-F-178, ADR-0014) |
 | WP-4.4 | Android Automotive OS packaging | Same car module, AAOS target and Play AAOS review |
-| WP-4.5 | Radio node on the Pi | After the trial of WP-4.7 (ADR-0015 D10). Settle the rest of OP-16; `node-socket` (TDS-3.28) and a node program on the Pi behind the node interface ([ADR-0016](adr/ADR-0016-node-interface.md), TDS-6.4). The program lives outside this repository and chooses its stack; a second program on another stack proves the independence. FDS, GUI and test cases; REQ-F-177 |
+| WP-4.5 | Radio node on the Pi | After the trial of WP-4.7 (ADR-0015 D10). Settle the rest of OP-16; `node-socket` (TDS-3.28) and a node program on the Pi behind the node interface ([document 11](11-node-interface.md), TDS-6.4). The program lives outside this repository and chooses its stack; a second program on another stack proves the independence. FDS, GUI and test cases; REQ-F-177 |
 | WP-4.6 | Proxy profile and link (app side) | ADR-0013: `proxy-client` (TDS-3.26), `source-tts-proxy` and `source-chirpstack-proxy` (TDS-3.18/3.19), the proxy profile and its connection test (FDS-1.8), long polling and catch-up (FDS-3.6), doc 10 pinning the proxy's contract version 1; TC-PR-18, TC-IN-17…19, TC-F-08 over a proxy; REQ-F-184, 185. Starts when the proxy repository has released its contract version 1, after release 1.0. *On hold (maintainer, 2026-12-22):* the proxy has lower priority; not continued until the maintainer asks |
-| WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (OP-17), REQ-F-186…189. (1) Trial without app code: a node program on the Pi logs what it sends, compared with what the network heard; go/no-go. (2) The contract of the node interface ([ADR-0016](adr/ADR-0016-node-interface.md), document 11) and `node-link` with a scripted test node (TC-LB-08, REQ-NF-048); then WP-4.5, or firmware in a repository of its own with `node-usb`. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
+| WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (OP-17), REQ-F-186…189. (1) Trial without app code: a node program on the Pi logs what it sends, compared with what the network heard; go/no-go. (2) `node-link` with a scripted test node against the contract of the node interface ([document 11](11-node-interface.md), version 0.1; TC-LB-08, TC-LB-09, REQ-NF-048), which becomes version 1.0 when two node programs on different stacks have passed; then WP-4.5, or firmware in a repository of its own with `node-usb`. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
 
 ## 4. Sequencing
 

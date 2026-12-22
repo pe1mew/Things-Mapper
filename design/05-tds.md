@@ -46,6 +46,7 @@ Status: **Draft**
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | §13, TDS-R-1: 15 fps on both displays of the Raspberry Pi 4 (REQ-NF-003) |
 | 0.41 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: the LoRaWAN stack and the radio stay outside the mapper — TDS-3.21 `node-rfm95` withdrawn, new TDS-3.27 `node-link` and TDS-3.28 `node-socket`, §6.4 rewritten as the node interface, TDS-R-16 moves to the node program |
 | 0.42 | 2026-12-22 | R. Welling (with Claude) | Position sources are interface modules (ADR-0014 D6): new TDS-3.29 `position-android`, TDS-3.30 `position-fused`, TDS-3.31 `position-serial` for a receiver on a shield or on USB; gpsd dropped (TDS-6.4, 9.3, 9.4). Raspberry Pi 3B: memory budget, TDS-R-20. The replay tool stands outside `app/` (TDS-2.1, TDS-3.8) |
+| 0.43 | 2026-12-22 | R. Welling (with Claude) | The node interface is a contract of its own, document 11: TDS-3.27, §6.4 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -263,7 +264,7 @@ both, so every pull request covers every target.
 | `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | The uplink-message format of the custom endpoint, `UplinkMessagePayloadBuilder` (FDS-10.6); `format-ingress-v4` for the upload check |
 | `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | The TTN Mapper v4 format of the custom endpoint (FDS-10.4), `format-ingress-v4` |
 | `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
-| `node-link` (TDS-3.27) | lib | KMP library (building block) | android, jvm, iOS | The node interface (ADR-0016, TDS-6.4): messages, version and abilities, turning ages into times; `NodeSource` for every controlled node, on top of a byte stream that a connection module supplies; with WP-4.7 |
+| `node-link` (TDS-3.27) | lib | KMP library (building block) | android, jvm, iOS | The mapper's side of the node interface ([document 11](11-node-interface.md), TDS-6.4): messages, version and abilities, turning ages into times; `NodeSource` for every controlled node, on top of a byte stream that a connection module supplies; with WP-4.7 |
 | `node-socket` (TDS-3.28) | lib | interface: node | jvm (Linux) | Connection to a node program on the same computer over a Unix domain socket, `node-link`; with WP-4.5. `node-usb` and `node-ble` follow with WP-4.7 |
 | `position-android` (TDS-3.29) | lib | interface: position source | android | The phone's own GNSS receiver through Android (`gps`, and `network` for display only) (FDS-4.1, TDS-9.1) |
 | `position-fused` (TDS-3.30) | lib | interface: position source | android | Google's fused position (`fused`); only in the build variants `play` |
@@ -820,10 +821,10 @@ workers for an immediate attempt.
 The mapper contains no LoRaWAN stack and drives no radio (REQ-NF-048,
 [ADR-0016](adr/ADR-0016-node-interface.md)). A node that travels along needs
 no connection at all (`node-unconnected`), and that stays the base case. A
-connected node is reached through the node interface; its messages are
-listed in ADR-0016 D5 and become a contract of their own, document 11,
-before anything is built. Of the points below only the separation is
-decided; the form awaits the maintainer (ADR-0016 D3–D8).
+connected node is reached through the node interface; its contract is
+[document 11](11-node-interface.md), which holds the messages, the times and
+the duties of both sides. This section says how the mapper is built around
+it.
 
 ```mermaid
 flowchart LR
@@ -848,6 +849,10 @@ flowchart LR
   region's limits and, on The Things Network, the fair use policy. It lives
   outside this repository. The first one exists as a test: RadioLib on an
   RFM95 (ADR-0016, *Context*).
+- **Requests.** `node-link` has one *send* open at a time and gives it up
+  after 30 s (*unknown*). It sends *hello* after connecting and every 30 s
+  when it has nothing else to say. It turns the `age_ms` of a report into a
+  time on the scale of the positions (TDS-10.5).
 - **Observations.** Per uplink what was sent (frame counter, frequency, data
   rate, power, airtime, age), per downlink what was received (receive
   window, RSSI, SNR), and the margin and number of gateways of a link check.
@@ -1389,7 +1394,7 @@ exact versions.
 | REQ-NF-030…034 | TDS-8 |
 | REQ-NF-040…045 | TDS-2.1, TDS-3, TDS-11, ADR-0009 |
 | REQ-NF-046, 047 | TDS-2.1, TDS-3 (*Interface modules*), TDS-4.2 (`InterfaceModule`), ADR-0014 |
-| REQ-NF-048 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-6.4, ADR-0016 |
+| REQ-NF-048 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-6.4, ADR-0016, document 11 |
 | REQ-F-177 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-4.2 (`NodeSource`), TDS-6.4 |
 | REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
 | REQ-F-186…189 | — (design with WP-4.7, after its trial, ADR-0015; port TDS-4.2 `NodeSource`) |

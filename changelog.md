@@ -163,6 +163,12 @@ software. Design documents carry their own revision table in their header.
   top (04 §2.5, GUI-OP-1 settled; drawings `design/gui/app-icon.svg` and
   `app-icon-master.svg`; new TC-SO-11); it stands at the top of the README.
   With it all entry criteria for phase 2 are met (07 §8).
+- `design/11-node-interface.md` — interface contract between the mapper and
+  a connected node, whatever its LoRaWAN stack, radio and connection
+  (ADR-0016, now accepted in full): one JSON object per line over a local
+  socket, USB or Bluetooth LE; seven messages; reports with their age
+  instead of a time; no keys and no content of downlinks; interface version
+  0.1. New TC-LB-09.
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
@@ -553,7 +559,7 @@ software. Design documents carry their own revision table in their header.
   node is reached through one node interface, also a radio on the Raspberry
   Pi, which a program of its own drives. The module `node-rfm95` (TDS-3.21)
   is withdrawn; `node-link` and `node-socket` (TDS-3.27, 3.28) and TC-LB-08
-  are new. The form of the interface is proposed, not decided.
+  are new. The form of the interface is in document 11.
 - The Raspberry Pi 3B (1 GB) is a supported kiosk (maintainer, 2026-12-22;
   REQ-P-004). The application may use 400 MB there (REQ-NF-004); its start
   time and frame rate are set after measuring in WP-2.1 and WP-2.4 (OP-6,

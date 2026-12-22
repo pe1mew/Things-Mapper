@@ -55,6 +55,7 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
 | Changing any design document | `design/README.md` (documents, ID scheme, traceability) and `contributing.md` § Working on the design documents |
 | Changing or adding a requirement | The ripple checklist below; the traceability tables at the end of 02, 03, 05 and 06 |
 | Touching upload, payload or ttnmapper.org behaviour | `design/09-ttnmapper-v4-contract.md`, FDS §3.4 and FDS-10, `memory/ttnmapper-upstream.md` |
+| Touching a connected node, its messages or a node program | `design/11-node-interface.md` (the contract), ADR-0016, TDS §6.4 |
 | Touching licence, reuse of the original code or store distribution | `license.md`, ADR-0001, ADR-0007, `memory/ttnmapper-upstream.md` |
 | Proposing a different design or architecture | `design/adr/README.md` — check the decision records first; most "why not X?" questions are answered there |
 | Working on the build, libraries or iOS (phase 2) | ADR-0009, ADR-0010, `lib/README.md`, `app/README.md`, `app/ios/README.md`, TDS §3 and §11 |
@@ -65,11 +66,12 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
 
 ## Ripple checklist — changing a requirement
 
-Requirement (02) → function (03 FDS) → screens (04, if visible) →
-components (05 TDS) → test cases (06) → work package (07) → contract (09, if
-upload) → ADR (if it changes a decision) → `changelog.md`. In each changed
-document: add a row to its revision table and update its traceability table.
-New identifiers take the next free number **on the current `main`**.
+Requirement (02) → function (03 FDS) → screens (04, if visible) → components
+(05 TDS) → test cases (06) → work package (07) → contract (09, if upload;
+11, if the node interface) → ADR (if it changes a decision) →
+`changelog.md`. In each changed document: add a row to its revision table
+and update its traceability table. New identifiers take the next free number
+**on the current `main`**.
 
 ## Conventions that are easy to get wrong
 
