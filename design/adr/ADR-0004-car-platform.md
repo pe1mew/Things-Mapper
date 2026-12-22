@@ -48,7 +48,9 @@ Automotive OS is a later packaging variant of the same car module.
   with the car app quality rules on advertising (AD-1, NA-1). Google's
   Android Auto review applies to the Paid app only.
 - Manifest: `CarAppService` with category `androidx.car.app.category.POI`,
-  `minCarApiLevel 7`, `MAP_TEMPLATES` permission; `automotive_app_desc.xml`.
+  `minCarApiLevel 7`, the permissions `MAP_TEMPLATES` and `ACCESS_SURFACE`
+  (the second is needed to draw on the car's surface; added 2026-12-22);
+  `automotive_app_desc.xml`.
 - The map renderer must draw to an Android `Surface` (ADR-0003).
 - The car UI never asks for text input; profiles come from the phone.
 - Testing on the Desktop Head Unit in CI-adjacent manual runs and on a real

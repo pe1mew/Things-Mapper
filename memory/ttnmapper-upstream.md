@@ -17,8 +17,9 @@ and FDS §3.8.
   device-to-device transfer, profiles, QR codes, provisioning files or the
   Free → Paid import. A cloned Raspberry Pi image is the known hole
   (TDS-R-14).
-- **The permission is not yet confirmed in writing (OP-1).** Until it is,
-  treat it as recorded but unconfirmed.
+- **The oral permission is enough (maintainer, 2026-12-22).** Uploading is
+  approved orally too, also for ChirpStack data. Nothing waits for a written
+  confirmation; do not raise it again (OP-1).
 - **REQ-C-009 (clean implementation) still holds.** The GPLv3 §7 additional
   permission covers only code the project holds the copyright to. Whether
   JP's permission extends that additional permission — store and platform

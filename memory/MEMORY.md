@@ -8,16 +8,17 @@ topic file.
 
 | File | When to load | Key insight |
 |---|---|---|
-| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Permission with one condition; clean-implementation rule still holds; the server contract is reconstructed and pinned; the endpoint answered `404` on 2026-12-20 |
+| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Oral permission with one condition, which is enough; clean-implementation rule still holds; the server contract is reconstructed and pinned; the endpoint answered `404` on 2026-12-20 |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
 
 ## Current state (2026-12-22)
 
-- Phase 1 (design). No application code; `lib/` and `app/` hold READMEs only.
-  All design documents are *Draft*; `scripts/check-docs.py` passes. It
-  checks only the Markdown files git would commit, so folders git ignores
-  (`scratch/`, `secrets/`, a clone excluded in `.git/info/exclude`) are
-  skipped; without git it walks the tree.
+- Phase 1 (design). No application code; `lib/` and `app/` hold READMEs
+  only. All design documents are *Draft*; the design review of 01–07 is done
+  and worked in (below); `scripts/check-docs.py` passes. It checks only the
+  Markdown files git would commit, so folders git ignores (`scratch/`,
+  `secrets/`, a clone excluded in `.git/info/exclude`) are skipped; without
+  git it walks the tree.
 - Settled 2026-12-19…22:
   - The original author's permission and its one condition, a unique
     installation id per installed copy (REQ-C-012, FDS §3.8, TDS-5.5).
@@ -107,15 +108,33 @@ topic file.
     FDS-4.6): a node without GPS takes the app's position; a node with GPS
     sends its own in the decoded payload (FDS §3.2.3) and the app's position
     is never used for it, not even when a message has none. The first uplink
-    sets the mode, the user can change it. With such nodes only: no location
-    permission, no position source, no track; the Android service type
-    `connectedDevice` is to be accepted by Google Play (TDS-R-19).
+    with a decoded payload sets the mode; the app corrects a mode it chose
+    itself when a position arrives, never one the user chose. With such nodes
+    only: no location permission, no position source, no track; the Android
+    service type `connectedDevice` is to be accepted by Google Play
+    (TDS-R-19).
   - Nodes of an application (maintainer 2026-12-21, REQ-F-183, FDS-1.7): the
     app cannot limit the devices of an application, so it shows the devices
     it hears and maps (statistics *Nodes*, table `device_heard`) and a help
     sheet on setting up an application for mapping: nodes that travel with
     the phone or send their own position, an application of their own, duty
     cycle and fair use; several such nodes add points and resolution.
+  - **Design review of 01–07** (2026-12-22,
+    `design/reviews/2026-12-22-design-review.md`): 55 findings, each with the
+    maintainer's decision and where it went. Look there before asking about
+    any of these again. Decisions that are not what one would expect:
+    - *Stop* clears the upload queue; nothing is uploaded after it unless the
+      user presses *Upload again*. Only a crash or power cut keeps the queue.
+    - *Wi-Fi only* means Wi-Fi or cable, never "unmetered": the maintainer's Pi
+      and phone use a mobile Wi-Fi router (MiFi).
+    - No demo or replay data in the app, in no build (REQ-C-015). Tests bring
+      their own in test source sets; the replay tool is separate.
+    - An uplink without a gateway in its metadata is a good reception: stored
+      and uploaded.
+    - The kiosk always uses the app's own touch keyboard and has a *Shut down*
+      button.
+    - The network name of a ChirpStack profile has no default from the broker's
+      address.
   - **ADR-0014 (Accepted): every interface a module of its own** —
     network sources, nodes and upload targets (TDS-3.16…3.25; building
     blocks TDS-3.13…3.15 and `proxy-client` TDS-3.26), chosen by
@@ -141,9 +160,10 @@ topic file.
 - Open points that block or shape work — full lists in
   `design/02-requirements.md` §10 (OP), `design/04-gui-design.md` §11
   (GUI-OP) and `design/05-tds.md` §14 (TDS-OP):
-  - **OP-1** — the permission is not yet confirmed in writing; User-Agent
-    and expected volumes not yet announced; the TTN Mapper maintainer has
-    not yet reviewed doc 09 (its §13 lists the questions).
+  - **OP-1** — the oral permission and approval are enough (maintainer,
+    2026-12-22). Still to announce: User-Agent and expected volumes; the TTN
+    Mapper maintainer has not yet reviewed doc 09 (its §13 lists the
+    questions).
   - **OP-1, new 2026-12-20** — `integrations.ttnmapper.org` answered `404`
     to every request on the day of the GUI walkthrough, the original app's
     uploads included (EVAL-33). The ingress API moved to
@@ -152,16 +172,14 @@ topic file.
     (maintainer's forum thread, heatmap down): risks R-16 and TDS-R-15.
     Neither community alternative accepts phone uploads (verified
     2026-12-20). Since ADR-0012 OP-1 is off the critical path.
-  - **OP-2** — ChirpStack v4 network id: proposal `NS_CHIRP://{network name}`.
-    Until it is confirmed, `network_id` is omitted.
   - **OP-14** — no community service has agreed to a preset, and whether
     `ttnmapper.live` or `ttn-mapper.org` accepts the uplink-message format
     from the app is untested. Nothing waits for it. Do not draft or send
     messages to their operators (maintainer, 2026-12-22).
-  - **OP-12** — whether the permission also covers the additional
-    permission in `license.md` for reused code: (a) store and platform
-    vendor libraries, (b) app-store distribution. REQ-C-009 stays in force
-    until then.
+  - **OP-12** — only for reusing code of the original app: whether the
+    permission also covers the additional permission in `license.md`.
+    REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
+    then; nothing else waits for it.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
@@ -192,12 +210,12 @@ topic file.
     alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
-  - **Entry criteria still open** (07 §8, checked 2026-12-22): (1) the
-    design review of documents 01–07, all still *Draft*; (2) the direction
-    of the app icon (GUI-OP-1); (3) the written confirmation of the
-    permission, with OP-12 asked; (5) on GitHub, `main` is not protected and
-    Dependabot is off. For (4) and (7), test accounts and hardware, the
-    repository does not record what is available.
+  - **Entry criteria** (07 §8, 2026-12-22): (1) the design review and (3) the
+    permission are done. Still open: (2) the direction of the app icon
+    (GUI-OP-1); (5) on GitHub, `main` is not protected and Dependabot is off;
+    (4) and (7) test accounts and hardware: the Raspberry Pi 4 and a tracker
+    with GPS are available, for the rest the repository does not record it.
+    Google Play and Apple accounts exist and are paid.
   - **Where:** Android and iOS are developed on the maintainer's MacBook
     Air (maintainer, 2026-12-22), not on the Windows PC used for the
     design. Install no build tools and start no app code on the PC. Tools

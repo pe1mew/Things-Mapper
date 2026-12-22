@@ -5,7 +5,8 @@ Status: **Accepted** (maintainer decisions, 2026-12-20) · Date: 2026-12-20.
 ADR-0008 D6, which excludes only commercial services; it rests on the scope
 of 02 §4.2 and on doc 08, which plans no hosting.
 *Amended 2026-12-22 (maintainer):* D5, upload is the only connection to
-ttnmapper.org.
+ttnmapper.org. Also 2026-12-22: the desktop reaches parity (TGT-01) with
+release 1.1, and the app holds no demo or replay data (REQ-C-015).
 Amends the timing of [ADR-0007](ADR-0007-editions-and-monetisation.md) and
 [ADR-0008](ADR-0008-cost-awareness-and-support.md); their decisions stay.
 

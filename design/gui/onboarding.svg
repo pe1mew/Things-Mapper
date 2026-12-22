@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2180" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2890" font-family="Helvetica, Arial, sans-serif">
 <title>Things Mapper — SCR-01 Onboarding: welcome, your data, connect, permissions, and the map ready to start</title>
 <defs>
 <clipPath id="c">
 <rect width="360" height="640" rx="18"/>
 </clipPath>
 </defs>
-<rect x="0" y="0" width="1200" height="2180" fill="#ffffff"/>
+<rect x="0" y="0" width="1200" height="2890" fill="#ffffff"/>
   <!-- 1  Welcome -->
   <text x="20" y="28" font-size="15" fill="#1b1f23" font-weight="bold">1  Welcome</text>
 <text x="20" y="45" font-size="12" fill="#4b5563">What it does and what to have at hand</text>
@@ -187,10 +187,49 @@
 </g>
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
-  <!-- 3c  Connect — hear the node -->
-  <text x="420" y="738" font-size="15" fill="#1b1f23" font-weight="bold">3c  Connect — hear the node</text>
-<text x="420" y="755" font-size="12" fill="#4b5563">Checks and connects by itself after the paste</text>
+  <!-- 3b  Connect — ChirpStack -->
+  <text x="420" y="738" font-size="15" fill="#1b1f23" font-weight="bold">3b  Connect — ChirpStack</text>
+<text x="420" y="755" font-size="12" fill="#4b5563">The network name only after “Yes, send my points”</text>
   <g transform="translate(420 764)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="99" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="182" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="265" y="14" width="79" height="4" rx="2" fill="#c7ccd1"/>
+<path transform="translate(26 42) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="344" y="47" font-size="13" fill="#4b5563" text-anchor="end">Step 3 of 4</text>
+<text x="16" y="89.6" font-size="22" fill="#1b1f23" font-weight="bold">Your ChirpStack server</text>
+<text x="18" y="124" font-size="12" fill="#4b5563">Host</text>
+<rect x="16" y="130" width="328" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="28" y="157" font-size="15" fill="#1b1f23">chirpstack.lab.example</text>
+<text x="18" y="194" font-size="12" fill="#4b5563">Application id</text>
+<rect x="16" y="200" width="328" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="28" y="227" font-size="15" fill="#1b1f23">2f6c1d0e-93a4-4b7e-8c55-…</text>
+<text x="18" y="264" font-size="12" fill="#4b5563">Username and password, if the server asks for them</text>
+<rect x="16" y="270" width="328" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="28" y="297" font-size="15" fill="#4b5563">not set</text>
+<path transform="translate(324 292) scale(0.85)" d="M-5 -2L0 3L5 -2" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="16" y="340" font-size="15" fill="#1b1f23">Encrypted (TLS)</text>
+<rect x="300" y="324" width="44" height="24" rx="12" fill="#0e7c86"/>
+<circle cx="332" cy="336" r="9" fill="#ffffff"/>
+<text x="18" y="376" font-size="12" fill="#4b5563">Network name on ttnmapper.org</text>
+<rect x="16" y="382" width="328" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="28" y="409" font-size="15" fill="#4b5563">for example my-club-lorawan</text>
+<text x="16" y="446.4" font-size="13" fill="#4b5563">Fill in the same name as in the header</text>
+<text x="16" y="464.4" font-size="13" fill="#4b5563">TTNMAPPERORG-NETWORK when ChirpStack</text>
+<text x="16" y="482.4" font-size="13" fill="#4b5563">already sends to TTN Mapper; otherwise choose a</text>
+<text x="16" y="500.4" font-size="13" fill="#4b5563">name that only your network uses. Without a name</text>
+<text x="16" y="518.4" font-size="13" fill="#4b5563">nothing is sent to ttnmapper.org.</text>
+<rect x="16" y="572" width="328" height="52" rx="26" fill="#0e7c86"/>
+<text x="180" y="604" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Connect</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+  <!-- 3c  Connect — hear the node -->
+  <text x="820" y="738" font-size="15" fill="#1b1f23" font-weight="bold">3c  Connect — hear the node</text>
+<text x="820" y="755" font-size="12" fill="#4b5563">Checks and connects by itself after the paste</text>
+  <g transform="translate(820 764)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
 <rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
@@ -231,10 +270,53 @@
 </g>
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
+  <!-- 3c  Connect — only other nodes heard -->
+  <text x="20" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">3c  Connect — only other nodes heard</text>
+<text x="20" y="1465" font-size="12" fill="#4b5563">The ways out stay as long as no node is selected</text>
+  <g transform="translate(20 1474)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="99" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="182" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="265" y="14" width="79" height="4" rx="2" fill="#c7ccd1"/>
+<path transform="translate(26 42) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="344" y="47" font-size="13" fill="#4b5563" text-anchor="end">Step 3 of 4</text>
+<text x="16" y="89.6" font-size="22" fill="#1b1f23" font-weight="bold">Now let your node send</text>
+<rect x="12" y="114" width="336" height="86" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<circle cx="34" cy="140" r="10" fill="#1e8e3e"/>
+<path transform="translate(34 140) scale(0.65)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54" y="145" font-size="14" fill="#1b1f23" font-weight="bold">Key of application my-app</text>
+<circle cx="34" cy="172" r="10" fill="#1e8e3e"/>
+<path transform="translate(34 172) scale(0.65)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54" y="177" font-size="14" fill="#1b1f23" font-weight="bold">Connected to eu1, encrypted</text>
+<circle cx="30" cy="225" r="3" fill="#0e7c86"/>
+<circle cx="30" cy="225" r="7" fill="none" stroke="#0e7c86" stroke-width="1.8"/>
+<circle cx="30" cy="225" r="11" fill="none" stroke="#0e7c86" stroke-width="1.8"/>
+<text x="52" y="230" font-size="15" fill="#0e7c86" font-weight="bold">Listening · 0:48</text>
+<text x="16" y="264.8" font-size="16" fill="#1b1f23" font-weight="bold">Nodes heard</text>
+<text x="16" y="289.2" font-size="14" fill="#1b1f23">Select nodes that travel with you, or that send their</text>
+<text x="16" y="308.2" font-size="14" fill="#1b1f23">own position.</text>
+<rect x="12" y="326" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="27" y="343" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="62" y="349" font-size="15" fill="#1b1f23" font-weight="bold">parking-7</text>
+<text x="62" y="368" font-size="13" fill="#4b5563">1 uplink · 1 gateway</text>
+<rect x="12" y="388" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="27" y="405" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="62" y="411" font-size="15" fill="#1b1f23" font-weight="bold">meter-12</text>
+<text x="62" y="430" font-size="13" fill="#4b5563">1 uplink · 2 gateways</text>
+<text x="16" y="461.2" font-size="14" fill="#1b1f23">Is yours not here? It appears as soon as it sends.</text>
+<rect x="16" y="508" width="328" height="52" rx="26" fill="#ffffff" stroke="#0e7c86" stroke-width="1.5"/>
+<text x="180" y="540" font-size="16" fill="#0e7c86" font-weight="bold" text-anchor="middle">Enter the node id by hand</text>
+<rect x="16" y="572" width="328" height="52" rx="26" fill="#0e7c86"/>
+<text x="180" y="604" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Continue, choose the node later</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
   <!-- 3c  Connect — nothing after a minute -->
-  <text x="820" y="738" font-size="15" fill="#1b1f23" font-weight="bold">3c  Connect — nothing after a minute</text>
-<text x="820" y="755" font-size="12" fill="#4b5563">Not an error: it keeps listening</text>
-  <g transform="translate(820 764)">
+  <text x="420" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">3c  Connect — nothing after a minute</text>
+<text x="420" y="1465" font-size="12" fill="#4b5563">Not an error: it keeps listening</text>
+  <g transform="translate(420 1474)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
 <rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
@@ -274,9 +356,9 @@
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
   <!-- 4  Permissions -->
-  <text x="20" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">4  Permissions</text>
-<text x="20" y="1465" font-size="12" fill="#4b5563">Explained first, then both Android windows in a row</text>
-  <g transform="translate(20 1474)">
+  <text x="820" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">4  Permissions</text>
+<text x="820" y="1465" font-size="12" fill="#4b5563">Explained first, then both Android windows in a row</text>
+  <g transform="translate(820 1474)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
 <rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
@@ -310,9 +392,9 @@
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
   <!-- 4  Permissions — when the answer was no -->
-  <text x="420" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">4  Permissions — when the answer was no</text>
-<text x="420" y="1465" font-size="12" fill="#4b5563">After two refusals the button opens the phone’s settings</text>
-  <g transform="translate(420 1474)">
+  <text x="20" y="2158" font-size="15" fill="#1b1f23" font-weight="bold">4  Permissions — when the answer was no</text>
+<text x="20" y="2175" font-size="12" fill="#4b5563">After two refusals the button opens the phone’s settings</text>
+  <g transform="translate(20 2184)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
 <rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
@@ -330,7 +412,7 @@
 <text x="54" y="218.2" font-size="14" fill="#1b1f23">It can be anywhere in an area of about 3</text>
 <text x="54" y="237.2" font-size="14" fill="#1b1f23">square kilometres. Your points would be in</text>
 <text x="54" y="256.2" font-size="14" fill="#1b1f23">the wrong place.</text>
-<text x="54" y="282.4" font-size="13" fill="#b26a00" font-weight="bold">Not precise yet</text>
+<text x="54" y="282.4" font-size="13" fill="#8f5500" font-weight="bold">Not precise yet</text>
 <rect x="12" y="314" width="336" height="117" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <path transform="translate(33 336) scale(0.95)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="54" y="340.8" font-size="16" fill="#1b1f23" font-weight="bold">Notifications</text>
@@ -346,10 +428,55 @@
 </g>
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
+  <!-- 4  Position source — on the desktop -->
+  <text x="420" y="2158" font-size="15" fill="#1b1f23" font-weight="bold">4  Position source — on the desktop</text>
+<text x="420" y="2175" font-size="12" fill="#4b5563">The card below the fields shows at once whether it works</text>
+  <g transform="translate(420 2184)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="16" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="99" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="182" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<rect x="265" y="14" width="79" height="4" rx="2" fill="#0e7c86"/>
+<path transform="translate(26 42) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="344" y="47" font-size="13" fill="#4b5563" text-anchor="end">Step 4 of 4</text>
+<text x="16" y="89.6" font-size="22" fill="#1b1f23" font-weight="bold">Where does the position come</text>
+<text x="16" y="119.6" font-size="22" fill="#1b1f23" font-weight="bold">from?</text>
+<text x="16" y="151.2" font-size="14" fill="#4b5563">On a computer this step takes the place of the</text>
+<text x="16" y="170.2" font-size="14" fill="#4b5563">permissions.</text>
+<rect x="12" y="190" width="336" height="54" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="2"/>
+<circle cx="36" cy="217" r="9" fill="none" stroke="#0e7c86" stroke-width="2"/>
+<circle cx="36" cy="217" r="4.6" fill="#0e7c86"/>
+<text x="58" y="213" font-size="15" fill="#1b1f23" font-weight="bold">gpsd</text>
+<text x="58" y="232" font-size="13" fill="#4b5563">a program that shares a GPS receiver</text>
+<rect x="12" y="252" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<circle cx="36" cy="279" r="9" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="58" y="275" font-size="15" fill="#1b1f23" font-weight="bold">GPS receiver on a serial port</text>
+<text x="58" y="294" font-size="13" fill="#4b5563">USB stick or module</text>
+<rect x="12" y="314" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<circle cx="36" cy="341" r="9" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="58" y="337" font-size="15" fill="#1b1f23" font-weight="bold">Fixed position</text>
+<text x="58" y="356" font-size="13" fill="#4b5563">for a node that stays in one place</text>
+<text x="18" y="388" font-size="12" fill="#4b5563">Host</text>
+<rect x="16" y="394" width="216" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="28" y="421" font-size="15" fill="#1b1f23">localhost</text>
+<text x="246" y="388" font-size="12" fill="#4b5563">Port</text>
+<rect x="244" y="394" width="100" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="256" y="421" font-size="15" fill="#1b1f23">2947</text>
+<rect x="12" y="454" width="336" height="70" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<circle cx="34" cy="480" r="10" fill="#1e8e3e"/>
+<path transform="translate(34 480) scale(0.65)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54" y="485" font-size="14" fill="#1b1f23" font-weight="bold">4 m · 11 satellites · 1 s old</text>
+<text x="54" y="506" font-size="13" fill="#4b5563">52.0000 N  5.0000 E</text>
+<rect x="16" y="564" width="328" height="52" rx="26" fill="#0e7c86"/>
+<text x="180" y="596" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Continue</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
   <!-- SCR-02  The map, ready for the first Start -->
-  <text x="820" y="1448" font-size="15" fill="#1b1f23" font-weight="bold">SCR-02  The map, ready for the first Start</text>
-<text x="820" y="1465" font-size="12" fill="#4b5563">One tap starts: nothing is left to ask</text>
-  <g transform="translate(820 1474)">
+  <text x="820" y="2158" font-size="15" fill="#1b1f23" font-weight="bold">SCR-02  The map, ready for the first Start</text>
+<text x="820" y="2175" font-size="12" fill="#4b5563">One tap starts: nothing is left to ask</text>
+  <g transform="translate(820 2184)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
 <rect x="0" y="0" width="360" height="566" fill="#eef1f4"/>
@@ -364,28 +491,28 @@
 <path d="M0 452.8L360 373.56" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="180" cy="300" r="17" fill="#0e7c86" fill-opacity="0.15"/>
 <path transform="translate(180 300) rotate(0) scale(1)" d="M0 -11L8 9L0 4.5L-8 9Z" fill="#0e7c86" stroke="#ffffff" stroke-width="1.5"/>
-<rect x="8" y="8" width="204" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(25 24) scale(0.62)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="38" y="28.3" font-size="12" fill="#1b1f23">my-app · ready</text>
-<circle cx="199" cy="24" r="5" fill="#6b7280"/>
-<rect x="220" y="8" width="132" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(237 24) scale(0.62)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="250" y="28.3" font-size="12" fill="#1b1f23">upload off</text>
-<circle cx="339" cy="24" r="5" fill="#6b7280"/>
-<rect x="8" y="46" width="134" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(25 62) scale(0.62)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="38" y="66.3" font-size="12" fill="#1b1f23">4 m · 11 sat</text>
-<circle cx="129" cy="62" r="5" fill="#1e8e3e"/>
-<rect x="150" y="46" width="202" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(167 62) scale(0.62)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="180" y="66.3" font-size="12" fill="#1b1f23">— no packet</text>
-<circle cx="339" cy="62" r="5" fill="#6b7280"/>
-<rect x="12" y="88" width="336" height="109" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<text x="26" y="113.6" font-size="17" fill="#1b1f23" font-weight="bold">Ready to map</text>
-<text x="26" y="139.2" font-size="14" fill="#1b1f23">Take mapper-01 with you and press Start.</text>
-<text x="26" y="158.2" font-size="14" fill="#1b1f23">You can switch the screen off; mapping goes</text>
-<text x="26" y="177.2" font-size="14" fill="#1b1f23">on.</text>
-<path transform="translate(332 106) scale(0.85)" d="M-5 -5L5 5M5 -5L-5 5" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="8" width="204" height="40" rx="20" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(26 28) scale(0.66)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="32.3" font-size="12" fill="#1b1f23">my-app · ready</text>
+<circle cx="198" cy="28" r="5" fill="#6b7280"/>
+<rect x="220" y="8" width="132" height="40" rx="20" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(238 28) scale(0.66)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="252" y="32.3" font-size="12" fill="#1b1f23">upload off</text>
+<circle cx="338" cy="28" r="5" fill="#6b7280"/>
+<rect x="8" y="56" width="134" height="40" rx="20" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(26 76) scale(0.66)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="80.3" font-size="12" fill="#1b1f23">4 m · 11 sat</text>
+<circle cx="128" cy="76" r="5" fill="#1e8e3e"/>
+<rect x="150" y="56" width="202" height="40" rx="20" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(168 76) scale(0.66)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#4b5563" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="182" y="80.3" font-size="12" fill="#1b1f23">— no packet</text>
+<circle cx="338" cy="76" r="5" fill="#6b7280"/>
+<rect x="12" y="104" width="336" height="109" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="26" y="129.6" font-size="17" fill="#1b1f23" font-weight="bold">Ready to map</text>
+<text x="26" y="155.2" font-size="14" fill="#1b1f23">Take mapper-01 with you and press Start.</text>
+<text x="26" y="174.2" font-size="14" fill="#1b1f23">You can switch the screen off; mapping goes</text>
+<text x="26" y="193.2" font-size="14" fill="#1b1f23">on.</text>
+<path transform="translate(332 122) scale(0.85)" d="M-5 -5L5 5M5 -5L-5 5" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="328" cy="464" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <path transform="translate(328 464) scale(1)" d="M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2" fill="none" stroke="#1b1f23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="0" y="566" width="360" height="18" fill="#ffffff" opacity="0.88"/>
@@ -406,5 +533,5 @@
 </g>
 <rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
-<text x="20" y="2162" font-size="12" fill="#4b5563">Wireframes at 360 dp width; copy is indicative. Colours: 04 §2.1. The base map is a sketch. Texts of the console: The Things Stack, commit 8647e9f.</text>
+<text x="20" y="2872" font-size="12" fill="#4b5563">Wireframes at 360 dp width; copy is indicative. Colours: 04 §2.1. The base map is a sketch. Texts of the console: The Things Stack, commit 8647e9f.</text>
 </svg>

@@ -482,6 +482,51 @@ software. Design documents carry their own revision table in their header.
   substitute. With only such nodes the app needs no location permission
   (REQ-F-191). New drawing `gui/node-position.svg`, FIX-POS, TC-PO-15…17,
   TC-PR-20, TC-SE-10, TC-MA-17, TC-F-09 and TDS-R-19.
+- Design review of documents 01–07 (2026-12-22,
+  [`design/reviews/2026-12-22-design-review.md`](design/reviews/2026-12-22-design-review.md)):
+  55 findings, all decided by the maintainer and worked into 01–09, the
+  drawings and the decision records. It meets entry criterion 1 for phase 2
+  (07 §8). The main changes:
+  - *Stop* is a stop: it ends uploading and clears the queue; the measurements
+    stay on the device, and *Upload again* sends those of a stopped session
+    when the user asks for it. After a crash the waiting uploads are still
+    sent, also the one that was under way (REQ-F-010, REQ-F-082, new FDS-2.5,
+    ADR-0005).
+  - Switching an upload off, or withdrawing consent, reaches every item that
+    still waits, after a question that names their number (FDS-10.1).
+  - Two upload targets, ttnmapper.org and the custom endpoint, each with its
+    own switch per profile, queue and status; *Wi-Fi only* looks at the kind
+    of connection, not at whether it is metered (REQ-F-086, REQ-F-088).
+  - The app holds no demo or replay data (new REQ-C-015; REQ-F-141 and
+    TC-RT-03 withdrawn). The replay tool stays a separate tool for developers.
+  - ChirpStack data can be uploaded: the profile has a *network name*, used as
+    `NS_CHIRP://{network name}` (OP-2 settled, 09 §10). The oral approval of
+    uploading is enough; nothing waits for a written confirmation (OP-1).
+  - A node's position mode is set only by an uplink with a decoded payload,
+    and the app corrects a mode it chose itself (FDS-4.6). An uplink whose
+    metadata names no gateway is valid (REQ-F-044).
+  - Every session state has a way out, an interrupted session is closed at the
+    next start, and a kiosk starts a new one; a kiosk tries again 10 minutes
+    after an error (FDS-2.4, FDS-2.5, §5.1).
+  - The kiosk has *Sessions*, *Exit* and *Shut down* in its settings sheet,
+    its own touch keyboard, and links as QR codes (REQ-F-130, REQ-F-134).
+  - A form for the position source with a live status and a fixed position
+    (FDS-4.1); a thin bar with the session's state on every screen; one banner
+    at a time in a fixed order; *Delete all data* (new FDS-6.4).
+  - No request to any server just to find out whether there is a network
+    (TDS-6.3); whole API keys and all secrets of the custom endpoint are
+    masked, also in stored error texts (TDS-10.2).
+  - SQL within SQLite 3.18 for Android 8, one writer for the whole app, the
+    missing state in the schema (TDS-2.3, TDS-5.1); a port for upload targets
+    (TDS-4.2).
+  - Desktop parity with TTN Mapper moves to release 1.1 (TGT-01). Every test
+    case and every *Must* requirement has a work package; new TC-PR-21…23,
+    TC-SE-11…13, TC-PO-18, TC-RU-09, TC-ST-12, TC-IS-07, TC-UP-25…29,
+    TC-SO-10, TC-DS-08, TC-CA-07 and TC-KI-10. The field test stops the upload
+    server instead of using airplane mode (06 §7).
+  - The rule "no upstream code" names `lib/` beside `app/` in `license.md`,
+    `contributing.md`, REQ-C-009 and ADR-0007. The licence itself is
+    unchanged.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

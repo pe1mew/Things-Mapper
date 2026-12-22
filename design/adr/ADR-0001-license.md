@@ -100,11 +100,12 @@ Consequences for this decision:
 - Licence route L-B of ADR-0007 D5 is now open in principle. Whether the
   permission also lets the additional permission in license.md apply to
   reused upstream code (store vendor libraries, app-store distribution) is
-  open point OP-12. Until a written answer is filed, the
-  clean-implementation rule REQ-C-009 stays in force, so that the store
-  builds remain covered whatever the answer is.
-- A written confirmation of the permission and its condition is to be
-  filed with the repository (OP-1).
+  open point OP-12. Until that is answered, the clean-implementation rule
+  REQ-C-009 stays in force, so that the store builds remain covered whatever
+  the answer is.
+- *Changed 2026-12-22 (maintainer):* the oral permission and the oral
+  approval of the upload are enough; no written confirmation is waited for
+  (OP-1). Was: a written confirmation is to be filed with the repository.
 
 ## Links
 

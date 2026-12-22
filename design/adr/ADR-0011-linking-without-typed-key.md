@@ -130,7 +130,7 @@ in `lorawan-stack` unless stated otherwise.
   D3; FDS-1.2, FDS-1.4, FDS-1.5 and §3.7; SCR-07 and SCR-08; TDS
   `TtsKeyLookup`, `ProfileFieldSpec` paste rule and `ProfileService`;
   TC-PR-14…16 (TC-PR-08 withdrawn); WP-2.11 and WP-2.12. The `auth_info`
-  call is the only request D1 adds: once per key value, and it serves its
+  call is the only request D1 adds: once per key and host, and it serves its
   purpose (REQ-NF-007).
 - D2 changes no document now. REQ-F-009 is clarified (OAuth in the system
   browser allowed) only when D2 is taken up; then D2 gets its own

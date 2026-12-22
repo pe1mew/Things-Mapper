@@ -40,7 +40,16 @@ mark can cause.
 
 ## Consequences
 
-- One writer (the pipeline actor) per session; WAL mode; batched writes.
+- One writer for the whole app: every write transaction — pipeline, track,
+  upload workers, profiles — runs on one single-threaded dispatcher
+  (*changed 2026-12-22*, was: the pipeline actor per session; TDS-2.3). WAL
+  mode; batched writes; SQL within SQLite 3.18, the version of Android 8.
+- *Added 2026-12-22 (maintainer, [design
+  review](../reviews/2026-12-22-design-review.md)):* the queue belongs to a
+  session. *Stop* discards what still waits, and so does switching an upload
+  off; the measurements stay stored, and *Upload again* puts them back.
+  After a crash the queue is kept, and rows that were being sent are sent
+  again (REQ-F-082, FDS-10.2, TDS-5.2).
 - Migrations are numbered and tested against archived databases of every
   release (TC-ST-02).
 - Upload state is derivable and visible per session (REQ-F-051, F-082).

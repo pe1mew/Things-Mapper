@@ -18,6 +18,7 @@ designs of its multi-platform remake.
 | 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft |
 | 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft |
 | 10 | Interface contract: Things Mapper proxy (not yet written) | Pins a released version of the contract that the proxy repository ([`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy)) owns — endpoint, header, answers, cursor and retention (ADR-0013 D9); written in WP-4.6 | Planned |
+| — | [Design reviews](reviews/) | One file per review: findings, the maintainer's decisions and where each was worked in; the first is [2026-12-22](reviews/2026-12-22-design-review.md) | — |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
 
 Each document's current revision is in the revision table in its header.
@@ -75,12 +76,12 @@ Mermaid for flows, sequences and state machines (renders on GitHub); SVG in
 
 | Term | Meaning |
 |---|---|
-| Mapping device / node | The LoRaWAN end device carried by the surveyor whose uplinks are used for mapping |
+| Mapping device / node | A LoRaWAN end device whose uplinks are used for mapping: it travels with the surveyor, or it has GPS and sends its own position from anywhere. The screens say *node* |
 | Network server (NS) | The LoRaWAN network server the mapping device is registered on: The Things Stack v3 (TTS) or ChirpStack v4 |
 | Reception | The metadata of one uplink as received by one gateway (RSSI, SNR, gateway id/location, timing) |
-| Measurement | One uplink paired with the surveyor's position and all its receptions — the unit that is stored and uploaded |
+| Measurement | One uplink with all its receptions — possibly none — and, when there is one, its position: the app's or, for a node with GPS, the node's. The unit that is stored and uploaded; without a position it is stored only |
 | Session | All measurements between one start and stop of mapping |
-| Profile | The stored connection settings for one mapping device on one network server (broker, credentials, topic, filters) |
+| Profile | The stored connection settings for one application on one network server, with one or more nodes (broker, credentials, topic, filters) |
 | Packet Broker (PB) | The peering hub between LoRaWAN networks; receptions forwarded through it carry the forwarding network's id |
 | Ingress API | ttnmapper.org's HTTP endpoint that accepts measurements (`/android/v4`) |
 | LoRdrive mode | TTN Mapper's name for drawing gateway markers and reception lines on the map while driving |

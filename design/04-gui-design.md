@@ -28,6 +28,7 @@ Status: **Draft**
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | *Node* on every screen (GUI-OP-10 settled, rule in §9): SCR-04, SCR-07, SCR-08, §6 and the drawings `phone-screens.svg` and `onboarding.svg` |
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | New drawing `phone-screens-3.svg`: *Map layers* sheet (SCR-02) and About (SCR-11), both now specified; notice while points are hidden; looks of earlier sessions' points; help sheet of FDS-1.7 has four points; GUI-OP-11 and GUI-OP-12 settled, §7 follows; no coverage of ttnmapper.org on the map (REQ-C-014), also removed from `desktop-main.svg`; `paused` also when a target has not answered for a day |
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190): SCR-08 shows with each node whose position its points take, with a sheet to change it (new drawing `node-position.svg`); GNSS chip, last-packet detail, SCR-04 and §6 follow; `phone-screens.svg` and `onboarding.svg` updated; the custom endpoint's format is called *with position* |
+| 0.25 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): one text per chip state, with the profile's name (§2.4); session bar on every screen without the primary control (§3); new section SCR-13 with the order and texts of banners and dialogs; way out of the error state; upload state per target and *Upload again* (SCR-04/05/06); network name, all nodes, own certificate, duplicate, delete, QR scanner (SCR-07/08); form for the position source (SCR-09, §6); kiosk with *Sessions*, *Exit*, *Shut down*, its own touch keyboard and QR codes for links (settles GUI-OP-2); sound switch and GNSS tile in the car; ways out while no node is selected (§6); black in the legend; text colours, 24 sp in the drive view, chips 48 dp apart; owners for the open points; drawings follow |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -67,20 +68,25 @@ Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 | `surface` | `#FAFAFA` | `#121417` | backgrounds |
 | `surface-2` | `#FFFFFF` | `#1C1F24` | cards, chips |
 | `on-surface` | `#1B1F23` | `#E6E8EB` | text |
+| `on-surface-variant` | `#4B5563` | `#9AA1AA` | secondary text, icons in chips and lists |
 | `outline` | `#C7CCD1` | `#3A4048` | borders |
-| `state-ok` | `#1E8E3E` | `#5BD37A` | connected, fix ok |
-| `state-warn` | `#B26A00` | `#FFC24D` | reconnecting, poor accuracy, stale |
+| `state-ok` | `#1E8E3E` | `#5BD37A` | connected, fix ok: dots and icons |
+| `state-ok-text` | `#187733` | `#5BD37A` | the same, as text |
+| `state-warn` | `#B26A00` | `#FFC24D` | reconnecting, poor accuracy, stale: dots, icons and outlines |
+| `state-warn-text` | `#8F5500` | `#FFC24D` | the same, as text |
 | `state-error` | `#B3261E` | `#FF7A70` | error, rejected |
 | `state-off` | `#6B7280` | `#9AA1AA` | off, unknown |
 
 Signal-level colours are fixed by the ttnmapper.org legend and are
 **identical in both themes** (REQ-F-040): red `#FF0000` (> −100 dBm), orange
 `#FF7F00`, yellow `#FFFF00`, green `#00FF00`, cyan `#00FFFF`, blue `#0000FF`
-(> −140 dBm), black `#000000` (unknown). On the map points and gateways are
-drawn opaque with a 1 px `on-surface` outline, so that yellow and cyan stay
-visible on light tiles and blue on dark tiles, and so that every point has
-the colour of the legend; a transparent red turns brown at night. PB-only
-measurements are rings (3 px stroke, no fill) in the same colour.
+(> −140 dBm), black `#000000` (−140 dBm and below, or unknown). Every level
+colour is drawn opaque with a 1 dp `on-surface` outline — points and
+gateways on the map, and also level bars, histogram bars and swatches — so
+that yellow and cyan stay visible on a light and blue and black on a dark
+background, and so that every point has the colour of the legend; a
+transparent red turns brown at night. PB-only measurements are rings (3 dp
+stroke, no fill) in the same colour.
 
 Android uses these as a fixed Material 3 colour scheme (no dynamic colour,
 so that the level colours never clash with a user's wallpaper palette).
@@ -93,31 +99,44 @@ figures for all numerals.
 | Style | Size | Use |
 |---|---|---|
 | Display | 56–96 sp | drive-view numerals (RSSI, SNR, age) |
-| Headline | 28 sp | kiosk tiles, section titles |
+| Drive bar | 24 sp | link, GNSS, session and queue in the drive view (REQ-NF-030) |
+| Kiosk tile | 46–50 px (SCR-30), 84 px (SCR-31) | the four figures of the kiosk |
+| Kiosk row | 20 px (SCR-30), 28 px (SCR-31) | link, GNSS and session of the kiosk |
+| Headline | 28 sp | section titles |
 | Title | 20 sp | screen titles, card titles |
 | Body | 16 sp (min 14) | text |
 | Label | 12–14 sp | chips, units, attribution (never below 12) |
 
 ### 2.3 Spacing, shape, icons
 
-8 dp grid; touch targets ≥ 48 dp (kiosk: ≥ 64 dp; car: template-defined);
-corner radius 12 dp for cards, full for chips and the primary control. Icons:
-Material Symbols (Apache-2.0). No third-party logos (REQ-C-006); network
-types are indicated by text badges `TTS` and `CS4`.
+8 dp grid; touch targets ≥ 48 dp (kiosk: ≥ 64 dp; car: template-defined),
+and targets do not overlap: a control drawn smaller, such as a chip of 40
+dp, has the space around it that makes up the difference; corner radius 12
+dp for cards, full for chips and the primary control. Icons: Material
+Symbols (Apache-2.0). No third-party logos (REQ-C-006); network types are
+indicated by text badges `TTS` and `CS4`.
 
 ### 2.4 Indicator chips
 
 A chip has an icon, a short label and a state colour dot; tapping it opens
-the detail (diagnostics or the relevant setting).
+the detail (diagnostics or the relevant setting). Every state of FDS-9.1 has
+one text:
 
-| Chip | Text examples | Colour |
+| Chip | State: text | Colour |
 |---|---|---|
-| Link | `TTS eu1 · connected`, `reconnecting 3`, `error` | ok / warn / error / off |
-| GNSS | `4 m · 11 sat`, `23 m · 11 sat`, `stale 14 s`, `searching`; in a session that does not use the app's position (FDS-4.6): `node · 9 sat`, `no position` (with a pin icon; the drive view writes *GNSS* in full) | ok / warn / warn / off; ok / warn |
-| Last packet | `12 s · −97 dBm · 3 GW`, `PB only · −118 dBm`, `late 45 s · −102 dBm`, `— no packet` | neutral; warn when older than the alert threshold or late |
-| Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `paused`, `upload off` | ok / neutral / warn / error / warn / off |
+| Link | `my-app · ready` (no session), `my-app · connecting`, `my-app · connected`, `my-app · reconnecting 3`, `my-app · error`; `no profile`, `my-app · no node` (incomplete profile) | off; neutral; ok; warn; error; off |
+| GNSS | `searching`, `4 m · 11 sat`, `23 m · 11 sat` (poor), `stale 14 s`, `fixed position`, `no source`, `location off` (permission or location switched off); in a session that does not use the app's position (FDS-4.6): `node · 9 sat`, `no position` (with a pin icon; the drive view writes *GNSS* in full) | off; ok; warn; warn; ok; off; warn; ok; warn |
+| Last packet | `— no packet`, `12 s · −97 dBm · 3 GW`, `12 s · no gateway`, `PB only · −118 dBm`, `late 45 s · −102 dBm` | neutral; warn when older than the alert threshold or late |
+| Upload | `upload off`, `queue 0`, `sending 4`, `retry in 30 s`, `waiting for Wi-Fi 4`, `paused`, `rejected 2` | off; ok; neutral; warn; neutral; warn; error |
 
-Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
+The Link chip starts with the name of the profile, so that the user sees
+which one *Start* uses; a long name is shortened with an ellipsis, never the
+state. Server, cluster and encryption are in its detail.
+
+The Upload chip covers both targets, ttnmapper.org and the custom endpoint,
+and shows the more serious state of the two (FDS-9.1). Its detail lists each
+target that is switched on with its own numbers, *Retry now* and *Discard*.
+Withheld measurements (FDS-10.5) are not counted in the chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
 
@@ -129,14 +148,15 @@ position came from: *this phone* or *the node*, or why there is none
 
 `paused` means that a target's endpoint was not found, does not answer as an
 upload endpoint, refuses access or has not answered for a day, and its
-uploads wait (FDS-10.2). The chip's detail names
-the target, the HTTP status (with the content type, or a redirect's target)
-and the time of the last attempt and the next probe, says that the measurements are kept,
-and offers *Retry now*. The notice that starts a pause appears once, as a
-dismissible banner on the map screen. When access was refused (HTTP 401 or 403), the banner
-and the detail ask to check the URL, the authorisation and the headers and,
-for the custom endpoint, offer *Edit endpoint*, which opens its group in
-SCR-09; saving a change there ends the pause.
+uploads wait (FDS-10.2). The chip's detail names the target, the HTTP status
+(with the content type, or a redirect's target) and the time of the last
+attempt and the next probe, says that the measurements are kept, and offers
+*Retry now*. The notice that starts a pause appears once, as a banner
+(SCR-13) that can be dismissed while the pause lasts. When access was
+refused (HTTP 401 or 403), the banner and the detail ask to check the URL,
+the authorisation and the headers and, for the custom endpoint, offer *Edit
+endpoint*, which opens its group in SCR-09; saving a change there ends the
+pause.
 
 ## 3. Information architecture and navigation
 
@@ -166,23 +186,33 @@ flowchart TB
   (`SCR-20`).
 - **Raspberry Pi kiosk:** no navigation bar; the map plus an indicator
   column with the primary control (`SCR-30` landscape, `SCR-31` portrait);
-  a settings gear opens the settings as a full-screen sheet.
+  a settings gear opens the settings as a full-screen sheet, which also holds
+  *Sessions*, *Exit* and *Shut down*.
 - **Android Auto:** templates only (`SCR-40`, `SCR-41`); navigation is the
   host's.
+
+**Session bar** (REQ-F-010). While a session runs, every screen without the
+primary control — Statistics, Sessions, More and all that opens from them —
+shows a bar directly above the navigation, or at the lower edge where there
+is no navigation (kiosk: at the top of the sheet; desktop: the primary
+control stays in the side panel, or the bar takes its place): a dot in the
+link's state colour, *Mapping* or the state when it is another one, the
+duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
+48 dp high (kiosk 64) and not shown during a dialog or in the onboarding.
 
 ## 4. Screen inventory
 
 | ID | Screen | Purpose | Functions | Phone | Desktop/tablet | Kiosk | Car |
 |---|---|---|---|---|---|---|---|
-| SCR-01 | Onboarding | First run: purpose, data, consent, permissions, first profile | FDS-12.1 | ✔ | ✔ | ✔ (skipped by config file) | — |
+| SCR-01 | Onboarding | First run: purpose, data, consent, permissions or position source, first profile | FDS-12.1 | ✔ | ✔ | ✔ (skipped by config file) | — |
 | SCR-02 | Map | Home: map, chips, primary control, layer and re-centre controls | FDS-8, 9.1, 2.1 | ✔ | part of SCR-20 | part of SCR-30/31 | SCR-40 |
 | SCR-03 | Drive view | Large indicators, primary control | FDS-9.3 | ✔ | ✔ | tiles in SCR-30/31 | pane in SCR-40 |
 | SCR-04 | Statistics | Session statistics, per-gateway table | FDS-9.2 | ✔ | side panel tab | sheet | — |
-| SCR-05 | Sessions | List, export, delete, select for map | FDS-6.2, 7 | ✔ | ✔ | sheet | — |
+| SCR-05 | Sessions | List, export, delete, upload again, select for map | FDS-6.2, 7 | ✔ | ✔ | sheet, from the settings | — |
 | SCR-06 | Session detail | Stats + map of one session + export | FDS-6.2, 7, 9.2 | ✔ | ✔ | sheet | — |
-| SCR-07 | Profiles | List, active marker, import/export | FDS-1.1, 1.5, 1.6 | ✔ | ✔ | sheet | list template |
-| SCR-08 | Profile editor | Type-specific form, TLS switch, test connection | FDS-1.2–1.4 | ✔ | ✔ | sheet + on-screen keyboard | — |
-| SCR-09 | Settings | Catalogue of FDS-12.2 | FDS-12.2 | ✔ | ✔ | sheet | sound on/off only |
+| SCR-07 | Profiles | List, active marker, duplicate, delete, import/export, QR code | FDS-1.1, 1.5, 1.6 | ✔ | ✔ | sheet | list template |
+| SCR-08 | Profile editor | Type-specific form, TLS switch, test connection | FDS-1.2–1.4 | ✔ | ✔ | sheet + the app's touch keyboard | — |
+| SCR-09 | Settings | Catalogue of FDS-12.2 | FDS-12.2 | ✔ | ✔ | sheet | sound on/off only, in *Profiles* |
 | SCR-10 | Diagnostics | Events, counters, bug report | FDS-13 | ✔ | ✔ | sheet | — |
 | SCR-11 | About | Version, licence, notices, privacy | FDS-12.2 | ✔ | ✔ | sheet | — |
 | SCR-12 | Gateway sheet | Details of a tapped gateway | FDS-8.5 | ✔ | ✔ | ✔ | — |
@@ -218,21 +248,23 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 
 | Element | Behaviour |
 |---|---|
-| Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden by scrolling; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
+| Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden; the chips never scroll. They are 40 dp high in rows 48 dp apart; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
 | Map | Layers of FDS-8.1; pinch/drag; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12 |
 | Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4) |
 | Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Opens the *Map layers* sheet (below) |
-| Legend (bottom-left, optional) | Six colour swatches with dBm labels; collapsible |
-| Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page |
+| Legend (bottom-left, optional) | Seven colour swatches with dBm labels, the last one black: *≤ −140, unknown*; collapsible |
+| Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page; the tap target reaches 48 dp up |
 | Session pill (right of the primary control, while running) | Duration and distance, e.g. `42 min · 6.3 km`; tap opens SCR-04 |
-| Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); long-press on Stop shows session summary before stopping |
+| Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); both states work from the first moment, also while connecting; during *Stopping* it is disabled with a spinner. After the stop a short summary appears with, when points were not sent, *Upload again* (FDS-2.1, FDS-10.2) |
 | Bottom navigation | Map · Drive · Sessions · More |
-| Banner (below chips) | Alerts of FDS-11 and errors of FDS §6; dismissible when the condition has cleared |
+| Banner (below chips) | One at a time, per SCR-13 |
 
 States: *no profile* (map with an empty-state card "Add a profile to start
 mapping" and a button), *incomplete profile* (the card "Choose your node"),
-*idle*, *running*, *error* (banner in `stop`
-colour).
+*idle*, *starting*, *running*, *stopping*, *error*. An error has ended the
+session (FDS §5.1): a banner in the `stop` colour gives the reason with
+*Edit profile* — or the button that helps, SCR-13 — and *Close*. The primary
+control reads *Start*; pressing it closes the error and tries again.
 
 Controls, chips, legend and attribution never overlap one another; zoom
 buttons, where shown, sit with the other map controls on the right.
@@ -295,22 +327,26 @@ figures in the text colour, with the level colour as a bar beside the RSSI
 (a blue figure is unreadable at night, and the colour stands for the level,
 which also counts the SNR), gateway count, packet age (counting up every
 second), packets in session, session duration, upload queue. Link and GNSS
-as full-width bars with state colour. Primary control at the bottom, 96 dp
-on phones. No map. Rotates with the device; in landscape the numerals form
-two rows.
+stand at the top as full-width bars with state colour, session and queue in
+a bar above the primary control, all in the style *Drive bar* (24 sp). A
+banner covers the lower numerals, never the bars or the control. Primary
+control at the bottom, 96 dp on phones. No map. Rotates with the device; in
+landscape the numerals form two rows.
 
 ### SCR-04 Statistics
 
 Cards: *Session* (packets with/without position, duration, distance, unique
-gateways), *Signal* (best/worst level, histogram of six classes as
-horizontal bars in legend colours with counts), *Gateways* (table: id or
-description, receptions, best level, max distance; tap → SCR-12), *Upload*
-(done/pending/rejected/expired with retry/discard actions, and *withheld*
-with a count per reason — e.g. *accuracy over 15 m: 7* — without actions),
-*Nodes* (each node heard: id or EUI, uplinks, *mapped* or *not mapped*, and
-for a mapped node whose position its points take; with packets without
-position the reason; with a node not mapped, the link *How to set up an
-application*, FDS-1.7).
+gateways), *Signal* (best/worst level, histogram of the seven classes of the
+legend as horizontal bars in legend colours with counts), *Gateways* (table:
+id or description, receptions, best level, max distance; sorted by distance
+or level; tap → SCR-12), *Upload* (for each target that was used, under its
+name — *ttnmapper.org*, *my server* — the counts sent, waiting, rejected,
+expired and discarded, with *Retry now* and *Discard* while the session runs
+and *Upload again* after it, and *withheld* with a count per reason — e.g.
+*accuracy over 15 m: 7* — without actions), *Nodes* (each node heard: id or
+EUI, uplinks, *mapped* or *not mapped*, and for a mapped node whose position
+its points take; with packets without position the reason; with a node not
+mapped, the link *How to set up an application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
 
@@ -320,18 +356,23 @@ The session list shows the newest session first, a running one on top,
 marked *mapping now*. A row has the start date and time (local), duration
 and distance, the profile's name, the points and the packets without
 position, and the upload state twice: as a compact bar (sent, waiting,
-rejected, withheld as a neutral grey segment) and in words, so that colour
-is never the only cue. A session that is not contributed shows *kept on this
-phone* and no bar. Row overflow: export, delete. Holding a row starts the
-selection of several for export, deletion and *show on map*.
+rejected, and a neutral grey segment for what is not sent: expired,
+discarded, withheld) and in words, so that colour is never the only cue.
+When both targets were used each has its own line, with its name. *Kept on
+this phone* without a bar means that nothing was queued for any target. An
+interrupted session says *interrupted*. Overflow of a row: *Upload again
+(n)* where it applies (FDS-10.2), *Export*, *Delete*; the running session
+has no *Delete*. Holding a row starts the selection of several for export,
+deletion and *show on map*.
 
 Detail: a static map preview of the session's points with *Show on the map*,
-a summary, the upload state with the reasons for withholding, and a link to
-all statistics (SCR-04). The *Export* card has the choice CSV or GeoJSON.
-GeoJSON shows the switch *Include the driven route* (off by default), which
-adds the route as a line (FDS-7.2), with the caption "shows exactly where
-you went". *Delete* and *Export* stand at the bottom; *Delete* asks for
-confirmation.
+a summary, the upload state per target with the reasons for withholding and
+the button *Upload again (n)* when points were not sent (FDS-10.2), and a
+link to all statistics (SCR-04). The *Export* card has the choice CSV or
+GeoJSON. GeoJSON shows the switch *Include the driven route* (off by
+default), which adds the route as a line (FDS-7.2), with the caption "shows
+exactly where you went". *Delete* and *Export* stand at the bottom; *Delete*
+asks for confirmation and names the uploads that are lost with it.
 
 ### SCR-07 / SCR-08 Profiles and profile editor
 
@@ -340,7 +381,9 @@ for proxy profiles), host, node count, active radio button, TLS lock icon
 with *encrypted* (or an open-lock warning icon with *not encrypted* for
 acknowledged plaintext). An incomplete profile (FDS-1.1) reads *no node yet*
 and offers *Choose a node*, which opens the listening step of the onboarding
-(§6). *Import* and *Add profile* stand at the bottom. Editor (see
+(§6). The overflow of each profile holds *Edit*, *Duplicate*, *Export*,
+*Show QR code* and *Delete*; the active profile cannot be deleted while a
+session runs. *Import* and *Add profile* stand at the bottom. Editor (see
 wireframe): type selector at the top (disabled when editing), then the
 type-specific fields of FDS-1.2/1.3; the secret field is hidden by default,
 and a small eye icon at its end shows the content and hides it again
@@ -351,8 +394,24 @@ REQ-F-171); outside the editor the secret shows only as *set* or *not set*;
 the derived topic is shown read-only with an *edit topic* expert switch;
 *Test connection* runs FDS-1.4 and shows a stepper (resolve → connect → TLS
 → authenticate → subscribe → message) with the failing step highlighted;
-*Save* is enabled once required fields validate. Export and QR code are in
-the overflow of each profile.
+*Save* is enabled once required fields validate. The group *More options*,
+closed at first, holds the certificate authority (*Choose a file*, then its
+subject and *Remove*), the username and the topic prefix. Below the nodes
+stand *Contribute to ttnmapper.org* and, when a custom endpoint is set up,
+*Send to my server*. While a session runs, nodes and these two switches can
+be changed at once; saving another field asks to stop first (FDS-1.1).
+
+**ChirpStack** (FDS-1.3) has one field more: *Network name*, directly above
+*Contribute to ttnmapper.org*, with the caption "The name of this network on
+ttnmapper.org. Fill in the same name as in the header TTNMAPPERORG-NETWORK
+when ChirpStack already sends to TTN Mapper; otherwise choose a name that
+only your network uses." While it is empty the switch is off, disabled, and
+reads "First fill in the network name".
+
+**All nodes.** The field *Nodes* ends with the switch *All nodes of the
+application that send their own position* (FDS-1.2). Its caption says that
+nodes without GPS are added by hand, since their points take the phone's
+position. While it is on, the list below it shows the nodes added by hand.
 
 Linking a The Things Stack profile (FDS-1.2, ADR-0011): the form shows the
 host presets first and the API key field second, with the caption "Paste an
@@ -394,12 +453,19 @@ stream code from the proxy's operator, or import its QR code", and the
 nodes; the *Test connection* stepper reads resolve → connect → TLS →
 stream code → uplinks, and the outcomes of FDS-1.8 appear under it.
 
-Export (SCR-07 overflow) offers *Save as file* and *Show QR code*, each
-with an *Include key* checkbox, off by default; ticking it shows a brief
-warning ("Anyone with this file or a photo of this code can read your
-application's uplinks") with *Include* and *Cancel*. Import shows a
-confirmation sheet with the profile's fields, *Key included: yes/no*, and
-the source, before *Save*.
+*Export* and *Show QR code* (SCR-07 overflow) each have an *Include key*
+checkbox, off by default; ticking it shows a brief warning ("Anyone with
+this file or a photo of this code can read your application's uplinks") with
+*Include* and *Cancel*. *Import* offers *Scan a QR code* (phone) and *Open a
+file*. The scanner is a full screen with the camera's picture, a frame and
+*Open a file instead*. Android's question about the camera comes when it
+opens for the first time, with one line above it that says why; after a
+refusal the screen says that scanning needs the camera and offers *Open a
+file* and *Open the phone's settings*. A code or file that holds no profile
+gives "This is not a Things Mapper profile" and scanning goes on. A valid
+one shows a confirmation sheet with the profile's fields, *Key included:
+yes/no*, and the source, before *Save*; a profile without encryption asks
+for the acknowledgement of FDS-1.2 there.
 
 ### SCR-09 Settings
 
@@ -409,13 +475,14 @@ state in a second line, so that most questions are answered without opening
 it. Destructive items (clear tile cache, delete all data) sit in a separate
 *Danger zone* group with confirmation dialogs stating the consequence. The
 installation id is shown read-only in the *Upload* group (and in *About*) as
-a monospace line with a *Copy* action and the caption "Marks the
-uploads of this installation"; there is no reset (FDS §3.8). *Delete all
-data* states that the installation id is kept. Under the custom endpoint,
-the switch *Send measurements that fail the upload check* is off by default.
-Switching it on opens a short dialog with the warning text of FDS-10.5 and
-the actions *Send anyway* and *Cancel*; while it is on, the switch row
-carries a warning icon and the caption "Sends measurements that
+a monospace line with a *Copy* action and the caption "Marks the uploads of
+this installation"; there is no reset (FDS §3.8). *Delete all data* names
+what goes, profiles and keys included, and states that the installation id
+is kept (FDS-6.4); it is disabled while a session runs. Under the custom
+endpoint, the switch *Send measurements that fail the upload check* is off
+by default. Switching it on opens a short dialog with the warning text of
+FDS-10.5 and the actions *Send anyway* and *Cancel*; while it is on, the
+switch row carries a warning icon and the caption "Sends measurements that
 ttnmapper.org would reject" (REQ-NF-007).
 
 The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
@@ -435,12 +502,41 @@ Switching it off needs no dialog. When the provisioning file sets the switch
 (desktop and Pi, FDS §3.7), the row is read-only, keeps the warning icon and
 adds the caption "Set by the provisioning file".
 
+**Position source** (FDS-4.1, REQ-F-030), one form for the settings and for
+step 4 of the onboarding on the desktop:
+
+- *Where does the position come from?* Phone: *This phone's GPS* or *Fixed
+  position*. Desktop and Raspberry Pi: *gpsd*, *GPS receiver on a serial
+  port* or *Fixed position*.
+- The fields of the choice: host and port (`localhost`, 2947); a list of the
+  serial ports found, and the speed; or latitude, longitude and altitude
+  with *Use the centre of the map*.
+- A status card that follows the form at once: *4 m · 11 satellites · 1 s
+  old* with the coordinates, or what is wrong — *gpsd does not answer on
+  localhost:2947*, *no data on this port at 9600 baud*, *connected, no
+  position yet*.
+
+**Uploads.** *Wi-Fi only* carries the caption "Waits until there is Wi-Fi or
+a cable. A mobile router counts as Wi-Fi." Switching the consent, a
+profile's switch or the custom endpoint off while measurements wait opens
+the dialog of FDS-10.1: "42 measurements are waiting and will not be sent.
+Switch off?" with *Switch off* and *Cancel*.
+
+**Experiment.** The switch names the session it is for: "The next session is
+an experiment". It is off again after that session.
+
 ### SCR-10 Diagnostics
 
-Counters as a compact grid; event list newest first with filter chips (link,
-GNSS, upload, parse), each event in words with its cause and local time;
-*Export bug report* with a checkbox "include last raw messages (redacted)";
-the redaction is explained on the same screen.
+Counters as a compact grid: received, parse errors, dropped, queue,
+reconnects, and per target sent, failed and withheld (with the reason in the
+detail). Card *Position source*: the source, its state, the coordinates,
+accuracy, HDOP, satellites and age. Card *Delay*: median and 95th percentile
+of the delivery delay in this session, and the number of late packets. Event
+list newest first with filter chips (link, GNSS, upload, parse), each event
+in words with its cause and local time. *Log level* is in the overflow.
+*Export bug report* has a checkbox "include last raw messages (redacted)";
+the redaction is explained on the same screen. The screen shows local time;
+the files of the report use UTC, and say so.
 
 ### SCR-11 About
 
@@ -473,6 +569,40 @@ relative to heading), the latest packet's level and SNR, receptions this
 session, best level with colour swatch, first/last seen, location source;
 *Show on map* centres the map on the gateway.
 
+### SCR-13 Alerts and dialogs
+
+**Banners** share one place: below the chips on the map (phone, desktop,
+kiosk) and over the lower numerals in the drive view. One banner shows at a
+time. When several apply, the first of this order shows, with the number of
+the others (*1 of 3*); a tap on the number opens them as a list. Buttons
+stand below the text, the cross at the upper right.
+
+| Order | Banner | Text | Buttons | Goes away |
+|---|---|---|---|---|
+| 1 Errors | The session ended | "Mapping stopped: the server refused the key.", "… the proxy does not answer.", "… location access was withdrawn.", "… the storage is full." | *Edit profile*, *Allow location* or *Sessions*, whichever helps; *Close* | with *Close* or *Start* |
+| 2 Link | Link down > 30 s | "No connection to eu1 for 2 minutes. The app keeps trying." | *Details* | by itself; the cross hides it until the next time |
+| | Certificate not accepted | "The certificate of chirpstack.lab.example is not accepted." with subject and issuer | *Edit profile* | by itself; the cross hides it for this session |
+| | No packet for N min | "Nothing heard for 5 minutes." | *Details* | by itself; the cross hides it until the next time |
+| 3 GNSS | GNSS lost > 30 s | "No position for 40 seconds. New points have no place on the map." | *Position source* (desktop, kiosk) | by itself; the cross hides it until the next time |
+| 4 Upload | A target pauses (FDS-10.2) | "Uploads to ttnmapper.org are paused" with the reason | *Retry now*, *Details*, *Edit endpoint* | when the pause ends, or with the cross |
+| 5 Hints | Interrupted session (FDS-2.5) | "Mapping was interrupted at 14:32. 42 points are still being sent." | *Open session* | with the cross |
+| | Database size (FDS-6.3) | "Sessions take 512 MB." | *Sessions* | with the cross, until the next start |
+| | Node hints (FDS-1.7, FDS-4.6) | as there | as there | with the cross, once per node and session |
+| | Points hidden | "Your points are hidden" | *Show* | when points show |
+
+The cards *Ready to map*, *Choose your node* and "Add a profile" (§6, §10)
+are not banners: they show only on a map without a session, below a banner
+if there is one.
+
+**Dialogs** ask before something that cannot be undone or that leaves the
+phone: switching an upload off or *Discard* with measurements waiting
+(FDS-10.1); deleting sessions, a profile or all data; exporting with a key;
+the override of the upload check; a connection without encryption; *Exit*
+and *Shut down* on the kiosk. The title is the question, the button names
+the action (*Delete*, *Switch off*), never *Yes* or *OK*, and *Cancel*
+changes nothing. *Stop* asks nothing, except with the `Space` key on the
+desktop.
+
 ### SCR-20 Desktop / tablet main
 
 ![desktop wireframe](gui/desktop-main.svg)
@@ -495,16 +625,37 @@ confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
 
 Landscape 800×480: map on the left (≈ 500 px), a 300 px column on the right
 with four tiles (RSSI with the level as a colour bar, SNR, gateways, packet
-age) in headline size, a Link row and a GNSS row with state colour, a
-session row, and the primary control (full width, 84 px). A 24 px status
-strip at the top shows profile, upload queue and clock; it has no controls,
-because it is too low for a finger. The gear is a round control of 64 px at
-the lower left of the map (opens settings as a full-screen sheet with an
-in-app on-screen keyboard), the layers control one at the lower right.
-Portrait 720×1280: tiles in two rows at the top, map in the middle,
-Link/GNSS rows and the primary control at the bottom. All targets ≥ 64 px;
-tiles and rows are displays, not controls. Night theme automatically between
-sunset and sunrise (computed from the fix) or by setting.
+age) in the style *Kiosk tile*, a Link row and a GNSS row with state colour
+and a session row in the style *Kiosk row*, and the primary control (full
+width, 84 px). A 24 px status strip at the top shows profile, upload queue
+and clock; it has no controls, because it is too low for a finger. The gear
+is a round control of 64 px at the lower left of the map (opens the settings
+sheet), the layers control one at the lower right. Portrait 720×1280: tiles
+in two rows at the top, map in the middle, Link/GNSS rows and the primary
+control at the bottom. All targets ≥ 64 px; tiles and rows are displays, not
+controls. Night theme automatically between sunset and sunrise (computed
+from the fix) or by setting.
+
+*Settings sheet* (FDS-15.1), full screen with a large *Back to the map* at
+the top left: the groups of FDS-12.2 as rows of 64 px, *Sessions* first —
+list, detail, *Upload again* and export to the USB stick, whose name is
+shown, or "No USB stick found" — and at the bottom *Exit* and *Shut down*
+side by side. Each asks for a confirmation: "Shut down this Raspberry Pi?
+Mapping stops first." with *Shut down* and *Cancel*.
+
+*Touch keyboard* (REQ-F-130): part of the app, shown as soon as a field is
+chosen, over the lower half of the screen, with the field above it. Keys are
+at least 64 px high and, in landscape, about 72 px wide: three rows of
+letters, a row with *Shift*, *123*, space, delete and *Done*; the second
+page has digits and the symbols that occur in keys, hosts and topics (`. - _
+/ : @ + #`); a number field shows digits only. A secret shows the last
+character for one second, or all while the eye is on.
+
+*Links* — user guide, source code, the attribution — open a card with a QR
+code and the address as text, because there is no browser. *Start error*
+(FDS-15.2): a full-screen page with the file, the line number and the reason
+in words, *Try again* and *Shut down*. *Error during a session*: the banner
+of SCR-13 with "Next attempt in 9 minutes" and *Try now* (FDS-2.4).
 
 ### SCR-40 / SCR-41 Android Auto (Paid edition only)
 
@@ -516,12 +667,13 @@ them) with points, lines and gateway markers; the content pane (host-drawn
 list) shows rows *Link*, *GNSS*, *Last packet*, *Session*, *Upload* with
 their state colour as row icon (*Last packet*: a square in the level
 colour); the action strip offers *Start/Stop* and *Profiles* (opens a
-`ListTemplate` of saved profiles, selection only). Night mode and colours
-follow the host (`isDarkMode`). SCR-41 fallback (IoT category):
-`GridTemplate` with six tiles (RSSI, SNR, gateways, age, packets, link) and
-*Start/Stop* action; a second screen, a `ListTemplate`, lists the last 10
-packets ("−97 dBm · 3 GW · 12 s ago"). Both use the same view model as the
-phone's drive view.
+`ListTemplate` of saved profiles, selection only, with the switch *Sound for
+each packet* as its last row). Night mode and colours follow the host
+(`isDarkMode`). SCR-41 fallback (IoT category): `GridTemplate` with six
+tiles (RSSI, SNR, gateways, age, GNSS, link) and the same two actions; the
+GNSS tile is there because a lost position makes a whole drive worthless; a
+second screen, a `ListTemplate`, lists the last 10 packets ("−97 dBm · 3 GW
+· 12 s ago"). Both use the same view model as the phone's drive view.
 
 ## 5a. Editions: ad slots, upgrade entry and import (FDS-17)
 
@@ -663,7 +815,9 @@ entered in a field that changed it (EVAL-36).
    - *Now let your node send* — what works so far has a check mark; the
      nodes that are heard appear in a list, none of them selected, each with
      *sends its own position* where that is so (SCR-08). The button counts:
-     *Use 1 node*.
+     *Use 1 node*. As long as none is selected, the button is replaced by
+     the two ways out of the next screen: the nodes heard may all be someone
+     else's.
    - *Connected, but nothing heard yet* (after 60 s) — no error colour: it
      says that this can be normal, gives three things to check, keeps
      listening, and offers *Enter the node id by hand* and *Continue, choose
@@ -674,7 +828,8 @@ entered in a field that changed it (EVAL-36).
    button offers the way out: *Switch to precise*, *Allow location* or *Open
    the phone's settings*; *Go on without* always works. The notification
    card says that mapping works without it. The location card is left out
-   when every chosen node sends its own position (FDS-12.1).
+   when every chosen node sends its own position (FDS-12.1). On the desktop
+   this step is *Position source* instead, with the form of SCR-09.
 
 The map then shows the card *Ready to map* with the name of the node (for a
 node with GPS without the advice to take it along), until it is dismissed or
@@ -696,7 +851,8 @@ and *Own map* stay as chosen. Level colours never change (§2.1).
   (desktop); the primary control announces "Start mapping" / "Stop mapping,
   running for 42 minutes".
 - Minimum contrast 4.5:1 for text and 3:1 for chips and icons in both
-  themes; the state colours were chosen to pass against both surfaces.
+  themes; the state colours pass 3:1 on both surfaces, and their `-text`
+  variants pass 4.5:1 for words in a state colour.
 - Colour is never the only cue: chips carry text; PB-only points differ in
   shape; the legend shows dBm values; alerts have icons.
 - Text scales with the system font size up to 200 % on phone; the drive
@@ -707,10 +863,10 @@ and *Own map* stay as chosen. Level colours never change (§2.1).
 
 All strings externalised (REQ-F-102); English source, Dutch first
 translation; ICU plurals for counts; units and number formats from the
-locale; layouts tolerate +30 % text length (chips scroll horizontally, tiles
-shrink the label before the number). Dates and times appear in local time in
-the locale's format; UTC appears only in exported files, file names and
-diagnostics.
+locale; layouts tolerate +30 % text length (a chip shortens the profile's
+name first and then takes a row of its own, tiles shrink the label before
+the number). Dates and times appear in local time in the locale's format;
+UTC appears only in files: exports, their names and the bug report.
 
 **One word per thing.** The screens call the LoRaWAN device that is mapped a
 *node*, never a *device*, and the machine the app runs on *this phone*,
@@ -732,17 +888,17 @@ products write them.
 
 ## 11. Open points
 
-| ID | Item |
-|---|---|
-| GUI-OP-1 | Final app icon and name lock-up (must not resemble the TTN Mapper icon). |
-| GUI-OP-2 | Whether the kiosk on-screen keyboard is in-app (default) or delegated to an OS keyboard (`squeekboard`/`onboard`) when present. |
-| GUI-OP-3 | Heading-up rotation on the phone map: on by default in follow mode or opt-in (motion sickness reports from other apps suggest opt-in). |
-| GUI-OP-4 | Exact car pane rows allowed by the host's row limit (6 on most hosts) — currently 5. |
-| GUI-OP-5 | Edition names and icon badge (e.g. *Things Mapper* and *Things Mapper Pro* or *… Ad-free*), linked to OP-10. |
-| GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. |
-| GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
-| GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). |
-| GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. |
-| GUI-OP-10 | One word for the LoRaWAN device in the app. *Settled 2026-12-22 (maintainer)*: *node* on every screen (§9). |
-| GUI-OP-11 | Looks of the points of earlier sessions on the map. *Settled 2026-12-22 (maintainer)*, drawn in [gui/phone-screens-3.svg](gui/phone-screens-3.svg): 8 dp with a grey outline, below the running session's points, without lines or gateways. |
-| GUI-OP-12 | Whether the base map *Standard* turns into *Night* by itself when the app shows its night theme. *Settled 2026-12-22 (maintainer)*: yes, so that the map does not dazzle at dusk; *Grey* and *Own map* stay as chosen. |
+| ID | Item | Owner, by |
+|---|---|---|
+| GUI-OP-1 | Final app icon and name lock-up (must not resemble the TTN Mapper icon). | Maintainer, before the first store upload (WP-2.18) |
+| GUI-OP-2 | Whether the kiosk on-screen keyboard is in-app or delegated to an OS keyboard. *Settled 2026-12-22 (maintainer)*: always the app's own touch keyboard (SCR-30, REQ-F-130). | — |
+| GUI-OP-3 | Heading-up rotation on the phone map: on by default in follow mode or opt-in (motion sickness reports from other apps suggest opt-in). | Maintainer, before WP-2.4 |
+| GUI-OP-4 | Exact car pane rows allowed by the host's row limit (6 on most hosts) — currently 5. | WP-3.3 |
+| GUI-OP-5 | Edition names and icon badge (e.g. *Things Mapper* and *Things Mapper Pro* or *… Ad-free*), linked to OP-10. | Maintainer, release 1.2 (OP-10) |
+| GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. | Maintainer, release 1.2 |
+| GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). | Maintainer, release 1.2 |
+| GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). | — |
+| GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. | — |
+| GUI-OP-10 | One word for the LoRaWAN device in the app. *Settled 2026-12-22 (maintainer)*: *node* on every screen (§9). | — |
+| GUI-OP-11 | Looks of the points of earlier sessions on the map. *Settled 2026-12-22 (maintainer)*, drawn in [gui/phone-screens-3.svg](gui/phone-screens-3.svg): 8 dp with a grey outline, below the running session's points, without lines or gateways. | — |
+| GUI-OP-12 | Whether the base map *Standard* turns into *Night* by itself when the app shows its night theme. *Settled 2026-12-22 (maintainer)*: yes, so that the map does not dazzle at dusk; *Grey* and *Own map* stay as chosen. | — |

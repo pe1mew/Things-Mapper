@@ -16,7 +16,8 @@ not do TLS at all (EVAL-10).
 
 - Maintained library, Apache-2.0 or compatible.
 - Works on Android (no Android `Service` coupling) and plain JVM.
-- MQTT 3.1.1 and 5, TLS with `SSLContext`, back-pressure friendly API.
+- MQTT 3.1.1 and 5, TLS with a trust store of our own, back-pressure
+  friendly API.
 - Reconnect policy owned by the core (testable), not hidden in the library.
 - A path to iOS/native later.
 
@@ -24,7 +25,7 @@ not do TLS at all (EVAL-10).
 
 | Option | Assessment |
 |---|---|
-| **HiveMQ MQTT Client** | Actively maintained, Apache-2.0, MQTT 3.1.1 and 5, TLS via `SSLContext`, reactive/async/blocking APIs, works on Android API 24+ and JVM; Netty-based (adds ≈ 2 MB, needs R8 keep rules). |
+| **HiveMQ MQTT Client** | Actively maintained, Apache-2.0, MQTT 3.1.1 and 5, TLS via `TrustManagerFactory` and `KeyManagerFactory` (*corrected 2026-12-22*, was: `SSLContext`), reactive/async/blocking APIs, works on Android API 24+ and JVM; Netty-based (adds ≈ 2 MB, needs R8 keep rules). |
 | Eclipse Paho Java client | EPL-2.0/EDL, widely used, MQTT 3.1.1 (v5 in a separate client); maintenance-mode releases; synchronous callbacks; fine as a fallback behind the same port. |
 | Paho Android service / hannesa2 fork | Couples to an Android `Service`, beta from JitPack; rejected. |
 | Pure-Kotlin multiplatform clients (e.g. kmqtt) | Attractive for iOS/native from one code base; smaller communities, less battle-tested TLS; candidate for the iOS shell later. |

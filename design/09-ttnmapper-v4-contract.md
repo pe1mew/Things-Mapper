@@ -15,6 +15,7 @@ TTN Mapper maintainer (OP-1)
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | §9 obligation 5: `401` and `403` → *access refused*, counted towards the pause (FDS-10.2, REQ-F-172) |
 | 0.9 | 2026-12-22 | R. Welling (with Claude) | §9 obligation 6: only the oldest item is tried while the server does not answer, pause after 24 h (FDS-10.2, REQ-F-172) |
 | 0.10 | 2026-12-22 | R. Welling (with Claude) | §4: the position may be the node's own, with `accuracy_source` `node` (REQ-F-190) |
+| 0.11 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): network id for ChirpStack settled, name from the profile, no default (§10, OP-2); `time` is the top-level `received_at`; `gateways` may be empty; `accuracy_source` `manual`; obligations 1, 5, 6 and 7: switching off and *Stop* discard, 429 counts as no answer, no demo or replayed data |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -135,7 +136,7 @@ values are accepted (§3 step 2). Column *TM* states what Things Mapper sends:
 | `app_id` | string | `string` | application id on the network server | R | |
 | `dev_id` | string | `string` | device id on the network server | R | |
 | `dev_eui` | string | `string` | EUI-64, 16 upper-case hex characters | K | |
-| `time` | integer | `int64` | ns since 1970-01-01 UTC; the network's receive time of the uplink (FDS §3.2) | R | Must be a JSON integer |
+| `time` | integer | `int64` | ns since 1970-01-01 UTC; for The Things Stack the top-level `received_at`, as TTN Mapper v3 takes it (`ObjectCopy.kt` line 185 at `be325ba`), for ChirpStack the event's `time` (FDS §3.2) | R | Must be a JSON integer. Not the time that decides the position (FDS-4.3) |
 | `port` | integer | `uint8` | LoRaWAN FPort, 0–255 | K | Omitted for uplinks without FPort |
 | `counter` | integer | `int64` | LoRaWAN FCnt | K | |
 | `frequency` | integer | `uint64` | Hz | R | Must be an integer (a value in MHz such as `868.1` fails the request); normalised by the server (§7.2) |
@@ -144,14 +145,14 @@ values are accepted (§3 step 2). Column *TM* states what Things Mapper sends:
 | `spreading_factor` | integer | `uint8` | 5–12 | K | LoRa |
 | `bit_rate` | integer | `uint64` | bit/s | K | FSK |
 | `coding_rate` | string | `string` | `4/5` form (FDS-5.5) | K | |
-| `gateways` | array | `[]TtnMapperGateway` | one object per reception (§5) | R | Things Mapper sends at least one reception |
+| `gateways` | array | `[]TtnMapperGateway` | one object per reception (§5) | R | Empty when the network names no gateway; the server accepts that (§3), and such an uplink is valid (REQ-F-044) |
 | `latitude` | number | `float64` | WGS84 degrees | R | Things Mapper uploads geo-tagged measurements only (FDS-10.1), at the app's position or, for a node with GPS, the node's (FDS-4.6) |
 | `longitude` | number | `float64` | WGS84 degrees | R | |
 | `altitude` | number | `float64` | metres | K | |
 | `accuracy_meters` | number | `float64` | metres, horizontal | K | Validated (§6 rule 2) |
 | `satellites` | integer | `int32` | satellites used in the fix | K | Validated (§6 rule 1) |
 | `hdop` | number | `float64` | horizontal dilution of precision | K | Validated (§6 rule 3) |
-| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `gpsd`, `nmea`, `node` (the node's own GPS, FDS-4.6), … | K | The original sent Android provider names (`gps`, `network`) |
+| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `gpsd`, `nmea`, `node` (the node's own GPS, FDS-4.6), `manual` (a fixed position, FDS-4.1), … | K | The original sent Android provider names (`gps`, `network`) |
 | `experiment` | string | `string` | experiment name | K | Non-empty → no validation, no clean-up (§3 step 3); kept out of the main coverage map |
 | `userid` | string | `string` | installation id: UUID v4, lower case, 36 characters (FDS §3.8) | R | The session's installation id — the condition of the TTN Mapper author's permission (REQ-C-012) |
 | `useragent` | string | `string` | `ThingsMapper/<version> (<platform>; <os>)` | R | Format subject to OP-1. The original sent `Android<release> App<versionCode>:<versionName>` |
@@ -269,13 +270,13 @@ the client treats that as an *unexpected answer* (§9 obligation 5).
 
 | # | Obligation | Where |
 |---|---|---|
-| 1 | Send one measurement per request, only geo-tagged measurements with upload consent and an enabled *contribute* switch | FDS-10.1 |
+| 1 | Send one measurement per request, only geo-tagged measurements with upload consent, an enabled *contribute* switch and, for ChirpStack, a network name (§10). Switching one of them off discards what still waits | FDS-10.1 |
 | 2 | Always send `userid` (the session's installation id, never empty) and `useragent` | REQ-C-012, FDS §3.8 |
 | 3 | Send integers for every member with an integer Go type, within its range: `time`, `port`, `counter`, `frequency`, `bandwidth`, `spreading_factor`, `bit_rate`, `satellites`, and in receptions `antenna_index`, `time`, `timestamp`, `fine_timestamp`, `channel`, `altitude`, `location_accuracy` | §4, §5 |
 | 4 | Omit unknown values instead of sending `null` or `0`; never send NaN or infinite numbers | FDS §3.4 |
-| 5 | Map responses: HTTP 2xx with a JSON body and `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; any other 2xx body and every `3xx` → *unexpected answer* (redirects are not followed): retry, counted like *endpoint not found* (FDS-10.2, REQ-F-174); timeout, connection error, `5xx` or `429` → retry with backoff; `404`, `405` or `410` → *endpoint not found*, `401` or `403` → *access refused* (the handler sends neither; a proxy in front may): retry, and after three in a row, in any mix with unexpected answers, the target pauses and is probed (FDS-10.2, REQ-F-172); other `4xx` → *rejected* | FDS-10.2 |
-| 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h; while the server gives no answer at all, only the oldest item is tried, and after 24 h the target pauses (REQ-F-172) | FDS-10.2 |
-| 7 | Send development and test data with an `experiment` name, so it stays out of the main coverage map | REQ-F-046 |
+| 5 | Map responses: HTTP 2xx with a JSON body and `success:true` → *done*; `success:false` → *rejected*, message kept and shown, not retried; any other 2xx body and every `3xx` → *unexpected answer* (redirects are not followed): retry, counted like *endpoint not found* (FDS-10.2, REQ-F-174); timeout, connection error, `5xx` or `429` → *no answer*: retry with backoff, obeying `Retry-After`; `404`, `405` or `410` → *endpoint not found*, `401` or `403` → *access refused* (the handler sends neither; a proxy in front may): retry, and after three in a row, in any mix with unexpected answers, the target pauses and is probed (FDS-10.2, REQ-F-172); other `4xx` → *rejected* | FDS-10.2 |
+| 6 | At most 2 requests in flight per installation; retry schedule 5 s, 30 s, 2 min, 10 min, 30 min, 1 h, then hourly, up to 24 h; while the server gives no answer at all, only the oldest item is tried, and after 24 h the target pauses (REQ-F-172). Only time in which sending is possible counts for both. When the user stops the session, what still waits is discarded, not sent later (REQ-F-082); a paused target is probed with the first item of a session and at most once every 24 h | FDS-10.2 |
+| 7 | Send no demo, replayed or simulated data: the app contains none, automated tests upload to a stub server only, and a trial on the real server carries an `experiment` name, so it stays out of the main coverage map | REQ-C-015, REQ-F-046 |
 | 8 | Before each release, compare the pinned server commit with the current one; update this document, the upload check and the tests when the handler, the types or the validator changed | §11 |
 | 9 | Check every non-experiment measurement against the rules of §6 before sending, in the server's order, and do not send one that fails: it is *withheld* on the device with the rule and value. A `success:false` is then an anomaly that points to a changed server (obligation 8) | FDS-10.5, REQ-F-089 |
 
@@ -284,18 +285,30 @@ the client treats that as an *unexpected answer* (§9 obligation 5).
 | Network | `network_id` of the measurement | `network_id` of a reception |
 |---|---|---|
 | The Things Stack v3 | `NS_TTS_V3://{tenant}@{net_id}` (FDS §3.3) | As the measurement, or the forwarding network for Packet Broker receptions (FDS §3.3) |
-| ChirpStack v4 | **Proposal (OP-2):** `NS_CHIRP://{network name}` | As the measurement |
+| ChirpStack v4 | `NS_CHIRP://{network name}`, the name from the profile (REQ-F-024) | As the measurement |
 
-ChirpStack v4: the ingress API's own ChirpStack v4 integration
-(`/chirp/v4`) stores `NS_CHIRP://` + a network name that the network operator
-chooses and sends in the HTTP header `TTNMAPPERORG-NETWORK` (the code notes
-that a UUID and NetID based id may follow). Data that Things Mapper uploads
-for a ChirpStack network should use the **same** name, so that both routes
-end up in the same network on ttnmapper.org. Proposal: a ChirpStack profile
-gets a *ttnmapper.org network name*, defaulting to the profile's MQTT host,
-and Things Mapper sends `NS_CHIRP://{network name}`. Until the TTN Mapper
-maintainer confirms this, Things Mapper omits `network_id` for ChirpStack
-(the fallback of OP-2).
+**ChirpStack v4** (settled 2026-12-22, OP-2). ttnmapper.org's own ChirpStack
+integrations, `/chirp/v3` and `/chirp/v4`, store `NS_CHIRP://` + a network
+name that the network operator chooses and sends in the HTTP header
+`TTNMAPPERORG-NETWORK`
+(`internal/ingressapi/chirpstack_v3/chirp_handlers.go` and
+`chirpstack_v4/chirp_handler_v4.go` at `27fd73d`; the version 4 code notes
+that a UUID and NetID based id may follow). The server requires only that
+the name is not empty (`ValidateChirpNetworkAddress` in
+`internal/ingressapi/utils/data_validator.go`); it has no list of names.
+Gateways and devices are stored per network id, so an upload from Things
+Mapper and an upload from the network's own integration end up in the same
+network only when both use the **same** name.
+
+Things Mapper therefore sends `NS_CHIRP://{network name}` with the *network
+name* of the profile. The user fills it in; the hint says to use the name
+the network already has at ttnmapper.org, if it has one. There is no default
+from the MQTT host: `192.168.1.10` would put unrelated networks together,
+and an internal address would be published. Without a name `network_id` is
+absent and the profile cannot contribute to ttnmapper.org. TTN Mapper v3 is
+no example here: it reads only ChirpStack version 3 messages and sets no
+network id for them (`ObjectCopy.kt`, `ChirpStackUplinkToTtnMapperUplink`,
+at `be325ba`).
 
 ## 11. Versioning and change control
 
@@ -382,7 +395,8 @@ Sent with the message of OP-1:
 1. Is there a specification of `/android/v4`, or is the ingress API code
    (now in `ttnmapper-services`) the reference? Is this document a correct
    description?
-2. Network id for ChirpStack v4 (§10, OP-2).
+2. *Settled 2026-12-22 (OP-2, §10): `NS_CHIRP://{network name}`, no answer
+   needed.* Was: network id for ChirpStack v4.
 3. User-Agent format (§4, OP-1).
 4. Rate limits or size limits in front of the server (§2, §8).
 5. Is `success:true` followed by further filtering that clients should know

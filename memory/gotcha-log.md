@@ -5,6 +5,25 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A test plan's field test could not give its result (2026-12-22, R. Welling (with Claude))
+**Problem**: The queue test switched the phone to airplane mode and then
+expected 99 % of all uplinks. Uplinks arrive over the same network, so they
+are lost, and a reader of the plan could only ask what was meant.
+**Root cause**: The step was written from the upload side alone, without
+following what else the action does to the app under test.
+**Fix**: Make fail exactly the part under test (here: stop the upload
+server), and measure against what the app could have received.
+
+### The design review found gaps that every identifier check passed (2026-12-22, R. Welling (with Claude))
+**Problem**: 28 test cases and several *Must* requirements were in no work
+package, tests came milestones before their function, and rows marked *in
+flight* were never sent again, while `check-docs.py` passed.
+**Root cause**: The traceability tables show that an identifier is
+mentioned, not that a state has a way out or that a plan covers it.
+**Fix**: For each change, also ask: which work package builds and tests it,
+at which milestone; what happens to this state when the process dies, the
+user stops, or the setting is switched off.
+
 ### A recommended library turned out to be archived (2026-12-22, R. Welling (with Claude))
 **Problem**: LoRaMac-node was recommended for the firmware of a controlled
 node, because a stack comparison from January 2026 ranked it first. Its

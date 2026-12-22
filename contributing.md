@@ -92,8 +92,8 @@ terms (for example, copies of proprietary SDK documentation or code from
 projects with an incompatible licence). See [license.md](license.md).
 
 **Clean implementation.** Do not copy source code from the
-`ttnmapper-android-v3` submodule into `app/`; implement from the design
-documents (REQ-C-009). The clean implementation is what makes the
+`ttnmapper-android-v3` submodule into `lib/` or `app/`; implement from the
+design documents (REQ-C-009). The clean implementation is what makes the
 project's additional permission for app-store distribution and
 store/platform vendor libraries possible
 ([ADR-0007](design/adr/ADR-0007-editions-and-monetisation.md)); code copied

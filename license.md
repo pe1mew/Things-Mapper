@@ -3,8 +3,8 @@
 ## This repository: GNU GPL v3.0
 
 Everything in this repository — the design documents under `design/`, the
-application source that will live under `app/`, the user documentation under
-`documentation/` and the build and packaging files — is licensed under the
+application source that will live under `lib/` and `app/`, the user
+documentation under `documentation/` and the build and packaging files — is licensed under the
 **GNU General Public License, version 3** (SPDX: `GPL-3.0-only`), with the
 [additional permission](#additional-permission-gplv3-section-7) below.
 See [LICENSE](LICENSE) for the full text of the GPL.
@@ -23,7 +23,7 @@ original in detail, and the tests reuse its recorded protocol messages, so
 the project adopted the original's licence: GPL-3.0, **version 3 only**,
 because the upstream grant does not include "or any later version".
 
-Since 2026-10-24 the application code under `app/` is a **clean
+Since 2026-10-24 the application code under `lib/` and `app/` is a **clean
 implementation**: it is written from the design documents (FDS, TDS), and no
 source code is copied from the original. Protocol formats, the ttnmapper.org
 upload contract and the mapping rules are used as functional
@@ -45,15 +45,17 @@ TTN Mapper application. The permission carries **one mandatory condition**:
 > each installation on ttnmapper.org.
 
 Things Mapper meets the condition with the installation id that is sent as
-`userid` with every upload (REQ-C-012, FDS §3.8, TDS-5.5). The permission was
-given in person; a written confirmation is to be filed with this
-repository (OP-1 in the requirements).
+`userid` with every upload (REQ-C-012, FDS §3.8, TDS-5.5). The permission
+was given in person. Uploading to ttnmapper.org is approved orally too, and
+the maintainer takes that as sufficient (2026-12-22, OP-1 in the
+requirements).
 
 Whether the permission also covers the additional permission below for
 reused upstream code — combining it with store libraries and distributing it
 through app stores — is still to be confirmed (OP-12, licence route L-B of
 [ADR-0007](design/adr/ADR-0007-editions-and-monetisation.md)). Until it is
-confirmed, the clean-implementation rule for `app/` stays in force.
+confirmed, the clean-implementation rule for `lib/` and `app/` stays in
+force.
 
 Practical consequences for contributors and users:
 
@@ -61,7 +63,7 @@ Practical consequences for contributors and users:
   followed by the line `Additional permission: see license.md (GPLv3 section 7)`.
 - Contributions are accepted under the same licence and additional
   permission (inbound = outbound); contributors do not copy code from
-  ttnmapper-android-v3 into `app/`.
+  ttnmapper-android-v3 into `lib/` or `app/`.
 - Runtime dependencies must be GPL-3.0-compatible (Apache-2.0, MIT, BSD,
   LGPL, MPL-2.0 are; proprietary SDKs are not), with the single exception
   of store and platform vendor libraries under permission (a) — never
@@ -117,7 +119,7 @@ legal advice; it should be reviewed before the first App Store submission.
 
 | Component | Author / copyright | Licence | Role in Things Mapper |
 |---|---|---|---|
-| [ttnmapper-android-v3](https://github.com/ttnmapper/ttnmapper-android-v3) | JP Meijers and contributors | GPL-3.0 | Git submodule; study reference and **origin of this repository's licence**; its behaviour and rules are specified in the design documents; its recorded test messages are test-only fixtures (plain GPL-3.0); reuse permitted by its author (see [Permission from the original author](#permission-from-the-original-author)), but no source code is copied into `app/` until OP-12 is settled |
+| [ttnmapper-android-v3](https://github.com/ttnmapper/ttnmapper-android-v3) | JP Meijers and contributors | GPL-3.0 | Git submodule; study reference and **origin of this repository's licence**; its behaviour and rules are specified in the design documents; its recorded test messages are test-only fixtures (plain GPL-3.0); reuse permitted by its author (see [Permission from the original author](#permission-from-the-original-author)), but no source code is copied into `lib/` or `app/` until OP-12 is settled |
 | [TTN Mapper ingress-api](https://github.com/ttnmapper/ingress-api) | JP Meijers | MIT | Protocol reference for the measurement upload (`/android/v4`); no code included |
 | [TTN Mapper ttnmapper-services](https://github.com/ttnmapper/ttnmapper-services) | JP Meijers | None stated for the repository; the imported ingress API code keeps its MIT notice (`LICENSES/ingress-api.txt`) | Current home of the ingress API (since 2026-11) and the reference doc 09 is pinned to; read only, not built, no code included |
 | [TTN Mapper documentation](https://docs.ttnmapper.org) | JP Meijers and contributors | MIT | Source of the mapping rules (accuracy, HDOP, experiments, gateway location) |

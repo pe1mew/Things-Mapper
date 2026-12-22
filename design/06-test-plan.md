@@ -37,6 +37,7 @@ Status: **Draft**
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | TC-PR-17: the help sheet names the fair use policy for The Things Network only; traceability REQ-F-186…189 (ADR-0015, *Proposed*) |
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-09 About, TC-MA-16 base map follows the theme; TC-MA-06 and TC-MA-09 made precise (04 *Map layers*); TC-MA-09/10 at M2.4, when their parts exist. Upload is the only connection to ttnmapper.org: TC-MA-05 withdrawn, new TC-UP-22…24 (REQ-C-014, REQ-F-172), TC-UP-05 follows; TC-UP-18/19 without condition, the custom endpoint is built |
 | 0.33 | 2026-12-22 | R. Welling (with Claude) | Position per node (REQ-F-190, REQ-F-191): new FIX-POS, TC-PO-15…17, TC-PR-20, TC-SE-10, TC-MA-17, TC-F-09; TC-PR-17, TC-SE-03 and TC-UP-18 follow |
+| 0.34 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): new TC-PR-21…23, TC-SE-11…13, TC-PO-18, TC-RU-09, TC-ST-12, TC-IS-07, TC-UP-25…29, TC-SO-10, TC-DS-08, TC-CA-07, TC-KI-10; TC-RT-03 withdrawn; many expected results follow the corrected 02 to 05; field protocol: the server of the custom endpoint is stopped instead of airplane mode, and stored measurements are counted against what the app received (§7); tests at the milestone where their function exists (§11); emulator with API 26, Pi 4 and GPS tracker available (§4) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -86,7 +87,7 @@ are reviewed, not tested; review checklists are in §9.
 | Level | What | Where | Gate |
 |---|---|---|---|
 | Unit (U) | Rules, adapters, payload builder, exporters, state machines, renderer geometry, view-model reducers | Library tests on JVM, Android host and iOS simulator in CI on every PR (shell code: JVM) | 100 % pass, coverage of `core` ≥ 80 % lines (REQ-NF-041) |
-| Integration (I) | Pipeline + SQLDelight + fake link + replay positions; MQTT link against a Mosquitto container; upload worker against a stub ingress server; migrations | CI on every PR (containers) | 100 % pass |
+| Integration (I) | Pipeline + SQLDelight + fake link + recorded positions; MQTT link against a Mosquitto container; upload worker against a stub ingress server; migrations | CI on every PR (containers) | 100 % pass |
 | System (S) | Built apps on emulator/desktop: onboarding, profiles, session, map, export, diagnostics; Compose UI tests; screenshot tests | CI nightly + before each milestone | No open High defects |
 | Field (F) | Real node, real network server(s), real movement, side-by-side with TTN Mapper v3, Pi in a car, Android Auto head unit | Before beta and before each release (1.0, 1.1, 1.2; ADR-0012) | Protocol §7 passed |
 | Acceptance (A) | Success targets TGT-01…08 | Milestone reviews | Targets met or consciously deferred |
@@ -119,21 +120,21 @@ contract behaviour.
 | Environment | Content | Used for |
 |---|---|---|
 | CI-JVM | GitHub-hosted Ubuntu, JDK 21, Testcontainers (Mosquitto 2.x, stub ingress) | U, I |
-| CI-Android | Emulators API 30, 34, 36 (x86_64), `freeFoss` and `paidFoss` variants | I (service, secret store), S (UI tests) |
+| CI-Android | Emulators API 26 (the oldest supported, with SQLite 3.18), 30, 34, 36 (x86_64), `freeFoss` and `paidFoss` variants | I (service, secret store), S (UI tests) |
 | CI-Desktop | Compose UI tests headless (x86_64), `packageDeb` in a `debian:12` container on x86_64 and arm64 runners, install tests in clean distribution containers (TC-PK) | S |
 | CI-iOS | GitHub-hosted macOS runner with Xcode and the iOS simulator (free for public repositories): `iosSimulatorArm64Test` of every library; XcodeGen + `xcodebuild` build and test of the iOS app, both editions (TC-IO) | U, I, S |
 | LAB-Phone-A | Current mid-range phone, Android 15/16, `freePlay`, `paidPlay` and `freeFoss` variants | S, F |
 | LAB-Phone-B | Older phone, Android 8.1 or 10 (minSdk coverage) | S |
 | LAB-Tablet | 10" tablet (expanded layout) | S |
-| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, official 7" display 800×480, u-blox USB GNSS via gpsd, LTE hotspot | S, F, performance |
+| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, official 7" display 800×480, u-blox USB GNSS via gpsd, mobile Wi-Fi router (MiFi); available (maintainer, 2026-12-22) | S, F, performance |
 | LAB-Pi5 | Raspberry Pi 5, Touch Display 2 (720×1280) | S |
 | LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
 | LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired) on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
 | LAB-Billing | Play Console license testers and test products for both listings (StoreKit sandbox in phase 4) | S |
-| NS-TTS | The Things Stack Sandbox application `thingsmapper-test` with two devices (`mapper-01`, `mapper-02`) and an MQTT API key; one real node transmitting every 10 s at SF7 (GPS-less payload), and from WP-2.15 a tracker with GPS and a payload formatter | I (recording), F |
+| NS-TTS | The Things Stack Sandbox application `thingsmapper-test` with two devices (`mapper-01`, `mapper-02`) and an MQTT API key; one real node transmitting every 10 s at SF7 (GPS-less payload), and from WP-2.15 a tracker with GPS (available, maintainer, 2026-12-22) and a payload formatter | I (recording), F |
 | NS-CS4 | ChirpStack v4 in docker (with MQTT broker), one simulated device (ChirpStack simulator) and — where available — the same real node through a private gateway | I (recording), F |
-| TOOLS | replay tool, `adb`, Perfetto, `dumpsys batterystats`, Battery Historian, `mitmproxy` (negative TLS tests), `tcpdump` | performance, security |
+| TOOLS | replay tool (never part of an app package, REQ-C-015), stub ingress server, also as the server of a custom endpoint for the field test, `adb`, Perfetto, `dumpsys batterystats`, Battery Historian, `mitmproxy` (negative TLS tests), `tcpdump` | performance, security |
 
 ## 5. Test data
 
@@ -174,28 +175,34 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-11 | Secret field hidden by default, eye icon | S | REQ-F-170 | open the editor of a saved TTS profile; tap the eye icon twice; leave and reopen the editor; look at the profile list and settings | key hidden on opening; the first tap shows it, the second hides it; hidden again after reopening; lists and settings show only *set* |
 | TC-PR-12 | Keyboard does not change a secret | S (Android) | REQ-F-171 | enter a test key by typing and by pasting, with Gboard and with SwiftKey | stored key equals the input character for character; no suggestions shown; no spaces added after dots, no case changed |
 | TC-PR-13 | Form check of a TTS API key | U | REQ-F-171 | `ProfileFieldSpec` with a valid key, a space after a dot, a missing dot, lower case, 97 and 99 characters | the valid key passes; each other case is reported with what differs; saving stays possible |
-| TC-PR-14 | Link with the pasted key | U + I | REQ-F-175 | stub Identity Server answering `auth_info` with: an application key with `RIGHT_APPLICATION_TRAFFIC_READ`, one with `RIGHT_APPLICATION_ALL` (implied), one without traffic read, a user key, `401 api_key_not_found`, `401 api_key_expired`, a timeout; host `eu1` preset and a Cloud tenant host; paste the same key twice | application id filled and username derived (`ttn` tenant on TTN hosts, the tenant from the Cloud host name); each other case shows its message of FDS-1.2 and fills nothing or only the application id; exactly one request per key value, only to the chosen host, over HTTPS, with the key only in the `Authorization` header; nothing saved before *Save*; the fields stay editable |
+| TC-PR-14 | Link with the pasted key | U + I | REQ-F-175 | stub Identity Server answering `auth_info` with: an application key with `RIGHT_APPLICATION_TRAFFIC_READ`, one with `RIGHT_APPLICATION_ALL` (implied), one without traffic read, a user key, `401 api_key_not_found`, `401 api_key_expired`, a timeout; host `eu1` preset and a Cloud tenant host; paste the same key twice; choose the other host; after the timeout press *Try again* | application id filled and username derived (`ttn` tenant on TTN hosts, the tenant from the Cloud host name); each other case shows its message of FDS-1.2 and fills nothing or only the application id; exactly one request per key and host, a second one only after *Try again*, only to the host the user chose, over HTTPS, with the key only in the `Authorization` header; nothing saved before *Save*; the fields stay editable |
 | TC-PR-15 | Paste helper and devices heard | U + I | REQ-F-176, F-004 | paste `my-app@ttn` and `my-app@acme` into the application field; connection test against Mosquitto with uplinks from three devices, two of them in the wildcard subscription (TTS ids and ChirpStack EUIs) | application id and tenant filled; *Nodes heard* lists the devices that sent uplinks during the test; only the selected ones are saved |
 | TC-PR-16 | Profile transfer with the key by explicit choice | S | REQ-F-006, C-012 | export a TTS profile as file and as QR code, without and with *Include key*; cancel the warning once; import each on a second installation (file; QR by scanning on Android); a ChirpStack profile with password | default exports have no `secret`; *Include key* shows the warning, *Cancel* exports without key, *Include* adds `secret`; the option is off again for the next export; the import sheet shows the fields, *Key included* and the source; a carried key lands in secure storage and works; without key the editor asks for it; no export contains the installation id |
 | TC-PR-17 | Nodes of an application | U + I | REQ-F-183, F-005 | profile with two of three devices selected and the application wildcard; Mosquitto publishes uplinks of all three during two sessions; open *Nodes heard* after a connection test, the session statistics and the help sheet | the statistics list three devices with their uplink counts, two *mapped* and one *not mapped*; the banner appears once per session, at the first uplink of the unselected device, and opens the help sheet; of the unselected device only its count and last time are stored; the help sheet names an application of its own, selecting nodes that travel along or send their own position, how a node with GPS is set up, the region's radio rules, and the fair use policy for The Things Network only |
 | TC-PR-18 | Proxy profile | U + I | REQ-F-184, F-006 | stub proxy (a test HTTP server serving fixtures); create a *The Things Stack via proxy* and a *ChirpStack via proxy* profile by pasting a stream code and by importing a QR code with and without *Include key*; test connection with an allowed code with uplinks, an allowed code without (`seen: false`), a code the stub answers by closing the connection, and `404` on `/v1/` | the stream code is in the secure store and a secret field, never in a URL or a log; an import without the key asks for it; each outcome shows the message of FDS-1.8; *Devices heard* lists the devices in the items |
 | TC-PR-19 | Nothing heard, incomplete profile | I + S | REQ-F-004, F-001, F-005 | connection test against Mosquitto without uplinks for 90 s, then one uplink; repeat and choose *Continue, choose the node later*; press Start; choose the node | after 60 s *connected, nothing heard yet* without an error; the uplink at 90 s is still offered; the incomplete profile is saved with its key, marked *no node yet* and not started; after the choice it starts |
-| TC-PR-20 | Position mode per node | U + S | REQ-F-190, F-006 | connection test with a node without GPS, one with a position and one with position fields but no fix; a node entered by hand whose first uplink arrives in a session; a node in mode `APP` that starts to send a position: answer *Keep mine*, in another run *Use it*; three uplinks without position of a node in mode `NODE`; export and import the profile, also through a provisioning file | modes `APP`, `NODE`, `NODE`; the node entered by hand gets its mode from its first uplink; the hint comes once, and not again after either answer or for an imported mode; a mode that is set never changes by itself; the banner names the reason and opens the help sheet; modes survive export, import and restart |
+| TC-PR-20 | Position mode per node | U + S | REQ-F-190, F-006 | connection test with a node without GPS, one with a position and one with position fields but no fix; a node entered by hand whose first uplink arrives in a session; a node whose first uplink has no decoded payload and whose second has a position; a node whose mode the app set to `APP` and that then sends a valid position, once with *Undo*; the same with a mode the user set; a node in mode `NODE` that loses its fix; three uplinks without position of a node in mode `NODE`; export and import the profile, also through a provisioning file | modes `APP`, `NODE`, `NODE`; the node entered by hand gets its mode from its first uplink with a decoded payload, an uplink without one decides nothing; the app-set `APP` becomes `NODE` with one announcement, *Undo* restores it for good; a mode set by the user or a file never changes by itself; `NODE` never becomes `APP` by itself; the banner names the reason and opens the help sheet; modes survive export, import and restart |
+| TC-PR-21 | Network name for ChirpStack | U + S | REQ-F-003, F-024, F-086 | ChirpStack profile: leave *Network name* empty and try to switch *Contribute* on; enter ` my-net ` with spaces; map; upload to the stub ingress; clear the name again; export and import the profile | without a name the switch stays off and points to the field, mapping and the custom endpoint work, no `network_id` is stored; with it `NS_CHIRP://my-net` in the measurement, its receptions and the payload; clearing it asks as in TC-UP-26 when uploads wait; the app proposes no name; the name is in the exported file |
+| TC-PR-22 | All nodes of the application | I + S | REQ-F-005, F-190 | profile with *all nodes* on; uplinks of two nodes with a position and one without; then add the third by hand | the two are mapped in mode `NODE` without being selected; the third is listed as heard, not mapped, until it is added, and then takes the app's position; no hint about unselected nodes for the first two |
+| TC-PR-23 | Profile functions | S | REQ-F-001, F-006, NF-021 | duplicate a profile; delete it, and try to delete the active one during a session; add a certificate authority from a file; on Android refuse the camera in the scanner; scan a code that is no profile; make the stored secret unreadable (test double, and by restoring the app's files on another phone) | the copy has the fields but asks for the key; deleting the active profile is refused during a session; subject of the authority shown, *Remove* works; after the refusal *Open a file* and the phone's settings are offered; "This is not a Things Mapper profile"; the unreadable secret shows as *not set*, Start opens the field, no crash |
 
 ### 6.2 Session control (TC-SE)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-SE-01 | Session state machine | U | REQ-F-010, F-012 | drive `SessionController` with fake link/position | transitions per FDS §5.1; session rows created/closed |
+| TC-SE-01 | Session state machine | U | REQ-F-010, F-012 | drive `SessionController` with fake link/position: also *Stop* while starting, and each cause of *Error* of FDS §5.1 | transitions per FDS §5.1; session rows created and closed, with `ended_by` |
 | TC-SE-02 | Start without profile / permission | S | REQ-F-010, F-100 | fresh install, press Start | empty-state / permission flow, no crash |
 | TC-SE-03 | Foreground service start and notification | I (Android) | REQ-F-011, F-092, NF-060 | start; check service type, notification, `startForeground` timing | service `location` type (another type in TC-SE-10), notification within 1 s, Stop action works |
 | TC-SE-04 | Screen off, background 30 min | S | REQ-F-011 | replay session, screen off | all replayed messages stored |
 | TC-SE-05 | Activity destroyed and recreated | S | REQ-F-011 | rotate, kill activity (`am kill` of the UI only) | session continues; UI reattaches with correct state |
-| TC-SE-06 | Kiosk auto-start and resume after kill | S (Pi) | REQ-F-013, NF-012 | `auto_start_mapping`; `kill -9`; reboot | new session starts within 20 s; previous closed |
+| TC-SE-06 | Kiosk auto-start and resume after kill | S (Pi) | REQ-F-013, NF-012 | `auto_start_mapping`; `kill -9`; reboot; let the session end in *Error* (wrong password), correct it after 15 min; in another run press *Close* | new session starts within 20 s, the previous one is closed as *interrupted*; after the error a new attempt every 10 min until one runs; none after *Close* |
 | TC-SE-07 | Keep screen on setting | S | REQ-F-015 | toggle | flag applied/removed |
 | TC-SE-08 | Start continues after the permission flow | S (Android) | REQ-F-010, F-100 | fresh install with a profile; press Start once; grant the permissions | the session starts without a second press, also when only the notification permission is refused; after a denial the screen explains what is missing |
 | TC-SE-09 | Notification posted only on change | I (Android) | REQ-F-014 | map 10 min with one uplink per minute; count the posts of the notification | posts ≤ content changes (states, packet count); the last-packet age keeps counting without posts |
 | TC-SE-10 | Session without the app's position | S (Android) | REQ-F-191, F-011, NF-060 | fresh install; choose only a node with GPS; refuse nothing, as the location is not asked; map for 30 min with the screen off; then add a node without GPS during the session | onboarding asks for notifications only; the session starts with one press; no location request (`dumpsys location`), service type `connectedDevice` (`dumpsys activity services`), no row in `fix`; all uplinks stored; with the added node the location permission is asked and the service type becomes `location` |
+| TC-SE-11 | Stop is a stop | U + I | REQ-F-010, F-082 | session with a provisional measurement, five messages in the queue, two requests under way at a slow stub (one answers after 3 s, one never) and 20 waiting items, some of an earlier interrupted session; press *Stop* | within 10 s: link closed, the five messages stored, the provisional point settled with the fixes at hand, the first request recorded, the second broken off; all other waiting items *discarded*, expired and withheld ones unchanged; no request, no location request and no open socket afterwards; all measurements stored; the summary names the number not sent |
+| TC-SE-12 | Interrupted session | I + S | REQ-F-012, F-082, NF-010 | `kill -9` during a session with waiting uploads and a provisional point; start the app again on phone and desktop; close the app before the queue is empty and open it again | session closed with the time of its last record, marked *interrupted*; one notice; no new session on phone and desktop; the point settled; the waiting items are sent without a session, while the app is open; Android: no foreground service and no scheduled job for it (`dumpsys jobscheduler`) |
+| TC-SE-13 | Changes during a session | S | REQ-F-007, F-046, F-191 | during a session add and remove a node, change a position mode, switch *Contribute* off; then change the host; switch *Experiment* on; withdraw the location permission in a session with GPS nodes only, and in one that uses the app's position | the first group takes effect at once; the host asks to stop first; the experiment applies to the next session only and is off after it; the first session goes on, the second is closed with the reason at the next start |
 
 ### 6.3 Ingest and protocols (TC-IN)
 
@@ -204,7 +211,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-IN-01 | TTS v3 field extraction | U | REQ-F-021 | parse every FIX-TTS | fields per FDS §3.2.1 (golden) |
 | TC-IN-02 | ChirpStack v4 field extraction | U | REQ-F-021 | parse every FIX-CS4 | fields per FDS §3.2.2 |
 | TC-IN-03 | Packet Broker rules | U | REQ-F-023 | PB fixtures | pseudo-gateway skipped; forwarder ids/network id; pb_only flag |
-| TC-IN-04 | Network id formats | U | REQ-F-024 | TTS `net_id` variants | `NS_TTS_V3://ttn@000013` etc. |
+| TC-IN-04 | Network id formats | U | REQ-F-024 | TTS `net_id` variants; ChirpStack with and without a network name | `NS_TTS_V3://ttn@000013` etc.; `NS_CHIRP://my-net`; absent without a name |
 | TC-IN-05 | Lenient parsing | U | REQ-F-022 | FIX-TTS with extra members, string numbers, missing optionals | parsed; nulls where absent |
 | TC-IN-06 | Malformed messages | U/I | REQ-F-022, F-112 | FIX-BAD via pipeline | counted; redacted sample; session continues |
 | TC-IN-07 | ChirpStack v3 detection | U | REQ-F-003 | FIX-CS3 | "v3 format not supported" diagnostic |
@@ -213,7 +220,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-IN-10 | Reconnect with backoff | I | REQ-F-025, NF-011 | stop/start broker repeatedly | backoff 1,2,4…60 s ±20 %; resubscribe; state visible; no give-up in 30 min |
 | TC-IN-11 | Terminal auth failure | I | REQ-F-025 | wrong password | session → Error with explanation; no retry loop |
 | TC-IN-12 | Plaintext refused without acknowledgement | I | REQ-NF-020 | profile TLS off, no ack | connect refused by core |
-| TC-IN-13 | Custom CA | I | REQ-NF-020 | broker with private CA; profile with CA PEM | connects; without PEM fails with certificate error |
+| TC-IN-13 | Custom CA | I | REQ-NF-020 | broker with private CA; profile with CA PEM; without it; on Linux the CA only in the system's list; a certificate not yet valid because the clock is a year behind, then the clock is set | connects; without PEM the link keeps trying and a warning shows subject and issuer; connects with the system's list; connects by itself once the clock is right |
 | TC-IN-14 | Duplicate merge | U | REQ-F-026 | same fCnt within 30 s | merged when enabled; separate + flagged when disabled |
 | TC-IN-15 | Burst 10 msg/s for 60 s | I | REQ-F-045 | replay at speed | 600 stored, order preserved, dropped counter 0 |
 | TC-IN-16 | Queue overflow counted | U | REQ-F-045 | block store, push 1 500 | oldest dropped, counter 500, no exception |
@@ -226,7 +233,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-PO-01 | Freshness window | U | REQ-F-031 | fixes at t−5, t−15 with window 10 (t = reception time) | first attached, second → no position |
-| TC-PO-02 | Coarse fix never replaces fresh precise fix | U | REQ-F-033 | gps 4 m then network 800 m 2 s later | current fix stays gps until expiry |
+| TC-PO-02 | Coarse fix never replaces fresh precise fix | U | REQ-F-033 | gps 4 m then network 800 m 2 s later; gps 4 m, 5 m, 11 m, 13 m one second apart | the network fix is taken only after the gps fix has expired; 5 m and 11 m are taken at once, 13 m (more than a factor 3) only when the 4 m fix has expired |
 | TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy gpsd vs manual | gpsd wins |
 | TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | gpsd TPV/SKY fixtures; Android `Location` with extras | all present in measurement |
 | TC-PO-05 | gpsd source | I | REQ-F-030 | replay tool `track` mode | fixes flow; reconnect after gpsd restart |
@@ -234,14 +241,15 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s | `poor`, `stale` states, warning banner after 30 s |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
-| TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, accuracy the larger of the two fixes' — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
-| TC-PO-11 | Reception time per source | U | REQ-F-179 | FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node and replay messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack, nodes and replay as FDS-4.3 |
+| TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, with the larger accuracy, the larger HDOP and the fewer satellites of the two fixes, so that the upload check withholds it when either fix would fail — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
+| TC-PO-11 | Reception time per source | U | REQ-F-179 | FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack and nodes as FDS-4.3; `time` of the upload stays the top-level `received_at` for The Things Stack |
 | TC-PO-12 | Provisional position settles | U | REQ-F-180, F-179 | an uplink arrives before any fix later than its reception time; then (a) the next fix 0.8 s later, (b) no fix for 3 s | at once a `PROJECTED` point and no outbox rows; (a) settles `INTERPOLATED`, (b) after 2 s `NEAREST`; upload check and outbox rows only after settling |
 | TC-PO-13 | Unusable or early reception time | U | REQ-F-179, F-031 | reception time 5 s later than the arrival; reception time absent; reception time 20 s before the session's first fix | first two: position at arrival, method `ARRIVAL`, flag `TIME_AT_ARRIVAL`; third: no position |
-| TC-PO-14 | Session track and late uplinks | I | REQ-F-182, F-179, F-181 | session with 10 min of fixes; kill the app with a provisional measurement; restart; deliver an uplink 5 min late; delete the session | the provisional measurement settles from the stored track first; the late uplink lies on the track at its reception time, flagged late; deleting the session removes its track; only a GeoJSON export with *Include track* contains it |
+| TC-PO-14 | Session track and late uplinks | I | REQ-F-182, F-179, F-181 | session with 10 min of fixes; kill the app with a provisional measurement; restart; deliver an uplink 5 min late; delete the session | the provisional measurement settles from the stored track first, with HDOP and satellites; the late uplink lies on the track at its reception time, flagged late; deleting the session removes its track; only a GeoJSON export with *Include track* contains it |
 | TC-PO-15 | Position in the decoded payload | U | REQ-F-190 | FIX-POS through both adapters | latitude, longitude and the optional fields as in the table of FDS §3.2.3; the first place that has both is taken; without a valid position `NOT_DECODED`, `NO_FIELDS` or `NO_FIX` as FDS-4.6 says |
 | TC-PO-16 | A node with GPS never takes the app's position | I | REQ-F-190, F-044 | session with fresh fixes of the app; a node in mode `NODE` sends a valid position 5 km away, then a message without a fix, then one that is not decoded | first: point at the node's position, method `NODE`, final at once, outbox rows written; others: stored without position with the reason, not drawn, not queued; the app's position appears in none of them |
 | TC-PO-17 | Nodes of both modes in one session | I | REQ-F-190 | one node in each mode, uplinks alternating while the app moves and the node with GPS drives another route | each measurement at the position of its mode; method `NODE` and source `node` for the second node only; the track holds the app's fixes only; the measurements of the first node are the same as in a session without the second |
+| TC-PO-18 | Choosing the position source | S | REQ-F-030, F-034 | desktop: the form in the onboarding and in the settings with *gpsd* (running, stopped, wrong port), a serial port (right and wrong speed) and a fixed position from the centre of the map; phone: *Fixed position*; map and upload with it to the stub | the status card shows at once what works or what is wrong; the choice survives a restart; the GNSS chip reads `fixed position`; measurements have the position, no accuracy, HDOP or satellites, source `manual`, and are uploaded; no source offers a recording (REQ-C-015) |
 
 ### 6.5 Rules (TC-RU)
 
@@ -255,6 +263,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-RU-06 | Experiment applied | U | REQ-F-046 | session with experiment | field on measurement and payload |
 | TC-RU-07 | Normalisation | U | REQ-F-047 | `CR_4_5`, Hz strings, EUI case | `4/5`, longs, upper-case EUI |
 | TC-RU-08 | Default experiment name on first start | U | REQ-F-046, C-012 | fresh store; start-up sequence with the default experiment name read in the first run | default is `experiment_<id>` with the stored, non-empty id; never the bare `experiment_` (EVAL-32) |
+| TC-RU-09 | Uplink without a gateway | U + I | REQ-F-044, F-041 | The Things Stack and ChirpStack messages whose metadata names no gateway, with a fix | stored, drawn in black, counted in the last legend class; uploaded with an empty `gateways` array and without inventing a reception; altitude omitted when unknown |
 
 ### 6.6 Storage and export (TC-ST)
 
@@ -262,8 +271,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 |---|---|---|---|---|---|
 | TC-ST-01 | Transactional store | I | REQ-NF-010 | inject failure after measurement insert | nothing committed; retry succeeds |
 | TC-ST-02 | Migration from every released version | I | REQ-NF-013 | open DB-VERSIONS | schema current, data intact |
-| TC-ST-03 | Sessions list and delete | S | REQ-F-051 | create 3 sessions; delete one; delete all | counts, confirmations, cascade |
-| TC-ST-04 | CSV export correctness | U/S | REQ-F-052 | export REC-SESSION, and a session with nodes in both position modes (FDS-4.6); parse with a CSV library; compare with DB | all rows/columns, RFC 4180 quoting, legacy column order, no trailing comma; `PositionMethod` `NODE` and `AccuracySource` `node` for the node with GPS |
+| TC-ST-03 | Sessions list and delete | S | REQ-F-051 | create 3 sessions, one with waiting uploads, and a running one; delete one; delete all | the confirmation names sessions, measurements and waiting uploads; the running session cannot be deleted and stays; cascade; the file gets smaller |
+| TC-ST-04 | CSV export correctness | U/S | REQ-F-052 | export REC-SESSION, and a session with nodes in both position modes (FDS-4.6); parse with a CSV library; compare with DB | all rows/columns, RFC 4180 quoting, legacy column order, no trailing comma; `UploadState` and `UploadStateCustom` for sessions with both targets; `PositionMethod` `NODE` and `AccuracySource` `node` for the node with GPS |
 | TC-ST-05 | CSV export 100 000 rows streamed | I | REQ-F-053 | large synthetic session | completes; heap flat; cancel works |
 | TC-ST-06 | GeoJSON validity | U | REQ-F-052, F-182 | export with and without *Include track*; validate against GeoJSON schema | valid; feature kinds/properties; with the switch one `track` line per session, fixes in time order; without it none |
 | TC-ST-07 | Android SAF export and share | S | REQ-F-053 | export to Downloads; share | file created with MIME `text/csv` |
@@ -271,6 +280,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-ST-09 | Legacy CSV import | S | REQ-F-054 | import LEGACY-CSV | imported session on map, flagged, never uploaded |
 | TC-ST-10 | Size warning | S | REQ-F-055 | lower threshold; fill | warning with shortcut |
 | TC-ST-11 | Export file names valid everywhere | U | REQ-F-052, F-053 | session started 2026-12-20T11:04:41Z; export one and all | `thingsmapper-20261220T110441Z.csv`; no `:` in any proposed name |
+| TC-ST-12 | Database on every platform and under load | I | REQ-NF-010, NF-013 | the database tests on the Android 8 emulator and on the JVM; 10 msg/s with the track, two upload workers and an export reading at the same time for 5 min; a foreign transaction holding the file for 2 s; read the pragmas on several connections | every query works with SQLite 3.18; no *busy* error, no lost write; foreign keys on for every connection, `auto_vacuum` incremental |
 
 ### 6.7 Map (TC-MA)
 
@@ -285,8 +295,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-07 | Follow mode and re-centre | S | REQ-F-060 | pan → follow off, control visible; tap → follow on | per FDS-8.4 |
 | TC-MA-08 | Gateway tap → sheet | S | REQ-F-073 | tap marker | sheet with distance/bearing |
 | TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | during a session select two earlier sessions in the layers sheet | both drawn, smaller and with a grey outline (04 SCR-02); no point of the running session is covered |
-| TC-MA-10 | Legend | S | REQ-F-066 | toggle | six classes with dBm |
-| TC-MA-11 | Renderer golden images | U | REQ-F-063 | render fixed scene to bitmap | pixel match within tolerance in light and night mode |
+| TC-MA-10 | Legend | S | REQ-F-066 | toggle | seven classes with dBm, the last one black for −140 dBm and below or unknown; the histogram has the same |
+| TC-MA-11 | Renderer golden images | U | REQ-F-063 | render a fixed scene to a bitmap: every legend colour, points live, late, Packet Broker only (rings), of an earlier session, a point that settles with its lines | pixel match within tolerance in light and night mode; the lines start at the settled place |
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17 | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
 | TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
@@ -298,54 +308,60 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-IS-01 | Chip states | U | REQ-F-070 | reducer with link/position/upload states | texts and colours per GUI §2.4 |
+| TC-IS-01 | Chip states | U | REQ-F-070 | reducer with every state of 04 §2.4; two upload targets in different states; a profile name of 40 characters | texts and colours per GUI §2.4; the Upload chip shows the more serious state of the two, its detail both; the name is shortened, never the state |
 | TC-IS-02 | Last-packet age counts up | S | REQ-F-070 | wait | updates each second |
 | TC-IS-03 | Session statistics | U | REQ-F-071 | REC-SESSION; a session with two nodes in mode `APP` and one in mode `NODE` on another route (FDS-4.6) | packets, gateways, distance (± 1 %), histogram, per-gateway table; in the second session the distance is that of the longer route, not the way between the nodes; packets without position with the reason |
 | TC-IS-04 | Distance ignores jumps | U | FDS-9.2 | inject 5 km jump in 1 s | excluded |
-| TC-IS-05 | Drive view readability | X | REQ-F-072, NF-030 | view at 1 m in daylight and at night | numerals ≥ 56 sp, contrast ok |
+| TC-IS-05 | Drive view readability | X | REQ-F-072, NF-030 | view at 1 m in daylight and at night | numerals ≥ 56 sp, link, GNSS, session and queue 24 sp, contrast ok; kiosk rows ≥ 20 px |
 | TC-IS-06 | Delivery delay in the last-packet chip | U | REQ-F-181 | reducer with delays of 1 s and 45 s, live threshold 10 s | the detail shows the delay; the second gives `late 45 s` in the warn colour |
+| TC-IS-07 | Session bar and banners | S | REQ-F-010, F-091, F-101 | session running: open every screen of 04 §4; then cause at the same time: link down, GNSS lost, a paused target, hidden points; let the session end in *Error* | every screen without the primary control shows the bar, a tap opens the map; one banner at a time in the order of SCR-13 with *1 of 4*, the list on a tap; the error banner leads to *Edit profile* and *Close*, and *Start* works again |
 
 ### 6.9 Upload (TC-UP)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-UP-01 | Payload golden files | U | REQ-F-080, F-047 | build payload for GOLD-INGRESS inputs | byte-equal JSON (ignoring member order), nulls omitted |
-| TC-UP-02 | Payload equals TTN Mapper v3 for upstream fixtures | U | TGT-03 | compare with recorded v3 uploads; the fixtures give Things Mapper the `userid` of the recording | only `useragent` differs |
-| TC-UP-03 | Consent gating | U | REQ-F-081, F-086 | consent off / profile contribute off / no position | no outbox row |
-| TC-UP-04 | Outbox with pipeline transaction | I | REQ-F-082, NF-010 | store 100 with stub ingress down | 100 pending; restart app; all sent when up |
-| TC-UP-05 | Retry schedule and expiry | U | REQ-F-082 | fake clock; one item gets `500` each time while others succeed | 5 s, 30 s, 2 m, 10 m, 30 m, 1 h, hourly; expired at 24 h |
-| TC-UP-06 | Response handling | I | REQ-F-083 | stub returns 200 `success:false "rate limited"`, 429, 500, 400 | rejected/retry per FDS §5.3; message visible in diagnostics |
+| TC-UP-02 | Payload equals TTN Mapper v3 for upstream fixtures | U | TGT-03 | compare with recorded v3 uploads; the fixtures give Things Mapper the `userid` of the recording | only `useragent` differs, `port` is omitted where v3 sends 0, and `time` keeps the part below a millisecond that v3 cuts off |
+| TC-UP-03 | Consent gating | U | REQ-F-081, F-086 | consent off / profile contribute off / no position; custom endpoint on and off, *Send to my server* off for one of two profiles | no outbox row for ttnmapper.org; rows for the custom endpoint exactly while it and the profile's switch are on, whatever the consent for ttnmapper.org says |
+| TC-UP-04 | Outbox with pipeline transaction | I | REQ-F-082, NF-010 | store 100 with stub ingress down | 100 pending; kill and restart the app; all sent when up |
+| TC-UP-05 | Retry schedule and expiry | U | REQ-F-082 | fake clock; one item gets `500` each time while others succeed; 10 h without a network and a restart in between | 5 s, 30 s, 2 m, 10 m, 30 m, 1 h, hourly; expired after 24 h in which sending was possible, so not before 34 h |
+| TC-UP-06 | Response handling | I | REQ-F-083 | stub returns 200 `success:false "rate limited"`, 429, 500, 400 | `success:false` and 400 rejected, 429 and 500 retried and counted as *no answer* (FDS-10.2), `Retry-After` respected; message visible in diagnostics |
 | TC-UP-07 | Concurrency ≤ 2 | I | REQ-F-088 | 50 pending, slow stub | never > 2 in flight |
-| TC-UP-08 | Custom endpoint with auth header | I | REQ-F-085 | stub requiring bearer | header sent; separate queue state |
+| TC-UP-08 | Custom endpoint with auth header | I | REQ-F-085 | stub requiring bearer; two items waiting while the user changes the payload format | header sent; separate queue state; the waiting items go out in the new format; ChirpStack items that the uplink-message format cannot carry are discarded after the question |
 | TC-UP-09 | Installation id shown, stable, no reset | S | REQ-F-087, C-012 | fresh install: read the id in Settings and About, copy it; restart the app and the device; upload a session; use *Delete all data*; search the UI for a reset | lower-case UUIDv4; same value everywhere and after restarts; equals `userid` of every payload; kept after *Delete all data*; no reset action exists. *Changed 2026-12-19* (was: reset gives a new UUID) |
 | TC-UP-10 | Network change triggers immediate retry | S | REQ-NF-011 | airplane mode on/off | send within 5 s of connectivity |
 | TC-UP-11 | Real ingress acceptance | F | REQ-F-080, TGT-02 | field session | `success:true` for ≥ 99 % of the geo-tagged measurements that pass the upload check, no `success:false`; visible on ttnmapper.org within 24 h |
 | TC-UP-12 | One id per installation | S | REQ-C-012 | install Free and Paid on one phone; install on a second phone; install the desktop build; reinstall Free; record a session in each | all ids differ; a reinstall gets a new id; each upload's `userid` is the id of the installation that recorded it |
-| TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude `no_backup/installation-id` from cloud backup and device-to-device transfer; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | id absent from backup and transfer; target device creates a new id; profile JSON/QR without id; provisioning key ignored with a diagnostic |
+| TC-UP-13 | Id never copied | U (CI) + S | REQ-C-012 | CI: merged manifest and `data_extraction_rules.xml` / `full_backup_content.xml` of all variants exclude every domain of the app from cloud backup and device-to-device transfer, and the installation id and the secrets file lie in `no_backup`; S: `adb shell bmgr backupnow` + restore on a second device; export a profile and its QR; provisioning file with an `installation_id` key | nothing of the app in backup and transfer; the target device creates a new id and starts with the onboarding; profile JSON/QR without id; provisioning key ignored with a diagnostic |
 | TC-UP-14 | Copied data directory gets a new id (desktop/Pi) | I | REQ-C-012 | create an id; change the machine id seen by the store (test double for `/etc/machine-id`); start; then an empty machine id | mismatch → new id, `INSTALLATION_ID_RENEWED` event with old and new id; empty machine id → id kept, check reported once |
 | TC-UP-15 | Conformance with the ingress API | I | REQ-F-080, C-002, C-012 | build the ingress API in a container as doc 09 §11 prescribes — today the archived, MIT-licensed ingress-api at `4e93ff6`, which handles these payloads like the pinned `ttnmapper-services` commit — with a RabbitMQ container (Testcontainers); POST every golden payload (TC-UP-01), one case per validation rule of doc 09 §6, an experiment payload that breaks a rule, and payloads with a fractional gateway `altitude` and invalid base64; read the queue | golden payloads: `success:true`, queued message equals the payload (frequency normalised); rule cases: `success:false` with the message of doc 09 §6, and `IngressCheck` (FDS-10.5) withholds exactly these payloads with the same rule while passing every accepted one; experiment accepted; type errors: `Can not parse json body`; the payload builder never produces a type error |
 | TC-UP-16 | Upload check | U + I | REQ-F-089, NF-007, NF-010 | `IngressCheck` table: per rule of doc 09 §6 the boundary values (satellites 3/4, accuracy 15/15.01 m, HDOP 5/5.01, each position rule) and absent / `0` values; the same failing measurement with an experiment name; with a stub ingress: store a session with passing and failing measurements, custom endpoint enabled; then the override on, and off again while the custom stub is down | first failing rule and value recorded; absent and `0` pass rules 1–3; experiment passes; failing measurements get `WITHHELD` items for ttnmapper.org and the custom endpoint, and neither stub receives a request for them, also after restarts and *retry now*; passing measurements reach both; statistics, session list, last-packet detail and CSV (`withheld:<reason>`) show them; Upload chip unchanged; then switch on the custom endpoint's override: the warning is shown and *Cancel* leaves it off; after *Send anyway* new failing measurements reach the custom stub and keep their check result after the send, but still get `WITHHELD` for ttnmapper.org, and items withheld before the change stay withheld; switching it off needs no dialog and turns the custom items of failing measurements still pending or retrying into `WITHHELD`, which the stub never receives once it is up |
-| TC-UP-17 | Endpoint not found pauses the target | U + I | REQ-F-172, NF-007 | stub ingress and stub custom endpoint with a test clock; measurements queued for both; the ingress stub answers `404` (repeat with `405` and `410`), later `200` with `success:true`; also a single `404` between successes | after the third consecutive not-found response no further request to that target until a probe; the custom endpoint keeps sending; affected items *pending* or *retry*, none *rejected* or *expired*; one notice per pause; indicator `paused`; still paused after a restart; probes only at session start and at most once per 24 h of test clock; a transport failure during a probe keeps the pause; a `200` ends it and all items are sent in order; *retry now* ends it; a single `404` does not pause |
+| TC-UP-17 | Endpoint not found pauses the target | U + I | REQ-F-172, NF-007 | stub ingress and stub custom endpoint with a test clock; measurements queued for both; the ingress stub answers `404` (repeat with `405` and `410`), later `200` with `success:true`; also a single `404` between successes | after the third consecutive not-found response no further request to that target until a probe; the custom endpoint keeps sending; affected items *pending* or *retry*, none *rejected* or *expired*; one notice per pause; indicator `paused`; still paused after a restart; probes only with the first item of a session and at most once per 24 h of test clock; a transport failure during a probe keeps the pause; a `200` ends it and all items are sent in order; *retry now* ends it; a single `404` does not pause |
 | TC-UP-18 | Uplink-message format | U + I | REQ-F-173, NF-007 | stored FIX-TTS measurements with fixes (with and without altitude, HDOP, satellites, accuracy) → `UplinkMessagePayloadBuilder`; custom endpoint stub with the format *The Things Stack uplink with position* and two headers, one with `{experiment}`; sessions with and without experiment name; a ChirpStack profile session; a measurement without position; one of a node that sends its own position under other names (FDS-4.6) | golden JSON per FDS-10.6 (GOLD-UPLINK): only the listed members, 64-bit integers as strings, unknown members omitted, position in `decoded_payload`, for the node with GPS its own under the names of FDS-10.6; no raw payload, device decoded fields, version or correlation ids or installation id; headers sent as configured, `{experiment}` replaced (empty without experiment); ChirpStack and position-less measurements not queued; upload-check verdict equals the `/android/v4` verdict of the same measurement |
 | TC-UP-19 | No presets for third-party services | U (CI) | REQ-C-013 | scan default settings, provisioning-file examples, string resources and user documentation for upload URLs | only ttnmapper.org and reserved example domains (`example.org`, `example.com`) appear; the custom endpoint has no default URL |
 | TC-UP-20 | Success rule | U + I | REQ-F-174, F-172 | stub ingress and stub custom endpoint (both formats) answering, one case each: `200` with `{"success":true}`, `{"success":false,"message":"x"}`, an empty body, other JSON, plain text, an HTML page (`text/html`), `204`; `301` and `302` with a `Location` on another host; then three HTML answers in a row, and a mix of `404` and HTML answers | per the table of FDS-10.2: ttnmapper.org *done* only on `success:true`, empty, other JSON, text, `204` and HTML → *unexpected answer* (item *retry*); custom endpoint *done* on `success:true`, empty, other JSON, text and `204`, HTML → *unexpected answer*; `success:false` → *rejected* with its message on both; redirects never followed (the `Location` host receives nothing) and counted as unexpected; three unexpected answers, or a mix with `404`, pause the target with the content type or redirect target in the diagnostics; a probe answered with HTML keeps the pause |
 | TC-UP-21 | Access refused pauses the target | U + I | REQ-F-172, NF-007 | stub custom endpoint and stub ingress with a test clock; the custom stub answers `401` (repeat with `403`), then a mix of `403`, `404` and an HTML page; a single `403` between successes; then the user changes the custom endpoint's header value; the ingress stub answers `403` | after the third consecutive answer no further request until a probe; items *retry*, none *rejected*; the notice for 401/403 asks to check URL, authorisation and headers and offers *Edit endpoint* (custom endpoint only); the mix pauses as well, its notice after the last answer; a single `403` does not pause; saving the changed header ends the pause and the queue is sent in order; ttnmapper.org pauses on its own with the same notice without *Edit endpoint* |
 | TC-UP-22 | ttnmapper.org is gone | S | REQ-C-014 | full session with the replay tool, every `ttnmapper.org` name unresolvable, all requests and name look-ups recorded; once with *contribute* on, once off | *contribute* on: the only requests meant for ttnmapper.org are `POST /android/v4`; off: none, and no look-up; in both runs map, indicators, statistics, sessions, export and the custom endpoint work as with the service available |
 | TC-UP-23 | Release without the ttnmapper.org target | I + S | REQ-C-014 | database of a build with the target, rows in every outbox state for both targets; start a build without it, twice | waiting rows of the target *discarded*, final ones unchanged, custom-endpoint rows untouched; one notice with the right number, not repeated; measurements present and exportable; no contribute question, switch or setting for ttnmapper.org |
-| TC-UP-24 | Target does not answer at all | U + I | REQ-F-172, C-014, NF-007 | test clock, 100 items queued; the target refuses connections (repeat with a timeout, an unknown name and `503`); 6 h of it without a network; then `200` with `success:true` | after the third failure only the oldest item is tried, on the backoff schedule; paused after 24 h with a network, none *expired*; one notice; one probe per 24 h after it; the `200` ends it and all items are sent in order |
+| TC-UP-24 | Target does not answer at all | U + I | REQ-F-172, C-014, NF-007 | test clock, 100 items queued; the target refuses connections (repeat with a timeout, an unknown name, `503` and `429`); 6 h of it without a network; then `200` with `success:true` | after the third failure only the oldest item is tried, on the backoff schedule; paused after 24 h with a network, none *expired*; one notice; one probe per 24 h after it; the `200` ends it and all items are sent in order |
+| TC-UP-25 | Process killed while sending | I | REQ-F-082, NF-010 | stub that accepts the request and holds the answer; kill the process between send and mark; start again; repeat with 100 random moments | no row stays `IN_FLIGHT`; every measurement reaches the stub at least once and at most twice; none is lost |
+| TC-UP-26 | Switching an upload off | U + S | REQ-F-081, F-085, F-086 | items pending, retrying, expired and rejected for both targets and two profiles, one request under way; switch off in turn: *Contribute* of one profile, *Send to my server* of the other, the custom endpoint, the consent; each time first *Cancel*, then *Switch off*; switch on again | the question names the right number; *Cancel* changes nothing and leaves the switch on; *Switch off* discards exactly the items of that switch, the request under way completes; nothing is sent afterwards, also not after switching on again; without waiting items no question |
+| TC-UP-27 | Upload again | S | REQ-F-082 | stopped session with discarded, expired, rejected, withheld and sent items; press *Upload again*; the same with the target switched off, and with an imported session | offered with the right number; the first three kinds are sent, withheld and sent ones not; not offered while the target is off or for the imported session; nothing is sent before the press |
+| TC-UP-28 | Wi-Fi only | S | REQ-F-088 | setting on; upload over mobile data, over Wi-Fi, over a mobile router that Android marks as metered, over a cable, over a VPN on each; mapping over mobile data for 25 h of test clock | requests only over Wi-Fi and cable, the metered Wi-Fi included; on mobile data the chip reads *waiting for Wi-Fi*, no target pauses and nothing expires; mapping and map tiles work on every network |
+| TC-UP-29 | No contact without need | S | REQ-C-014, NF-007 | desktop and Android, idle and in a session with every upload off, 30 min, all name look-ups and connections recorded; pull the network cable and plug it in | contact only with the network server and the map tiles in view; no probe of any host; the loss and return of the network are noticed within 10 s |
 
 ### 6.10 Alerts and sounds (TC-AL)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-AL-01 | Packet sound | S | REQ-F-090 | enable; receive | sound each packet; silent mode respected |
+| TC-AL-01 | Packet sound and vibration | S | REQ-F-090 | enable; receive | sound, and on the phone vibration, for each packet; silent mode respected |
 | TC-AL-02 | Alert conditions | U | REQ-F-091 | fake clock: GNSS lost 31 s, link down 31 s, no packet 5 min | alerts raised and cleared |
 
 ### 6.11 Settings and onboarding (TC-SO)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-SO-01 | Onboarding flow | S | REQ-F-100 | fresh install | four steps per FDS-12.1; the answer to *Contribute* is *No* until changed, and the question is absent in a build without the ttnmapper.org target; no node preselected; after the last step one press of Start starts the session; *Skip for now* leads to the card "Add a profile" |
+| TC-SO-01 | Onboarding flow | S | REQ-F-100 | fresh install | four steps per FDS-12.1; the answer to *Contribute* is *No* until changed, and the question is absent in a build without the ttnmapper.org target; no node preselected, and *Enter the node id by hand* and *Continue, choose the node later* shown as long as none is selected, also when other nodes are heard; after the last step one press of Start starts the session; *Skip for now* leads to the card "Add a profile" |
 | TC-SO-02 | Settings catalogue present and persisted | S | REQ-F-101 | change each setting; restart | persisted |
 | TC-SO-03 | Localisation nl | S | REQ-F-102 | device locale nl | translated; layouts intact at +30 %; no screen text calls the LoRaWAN node a device (04 §9), in either language |
 | TC-SO-04 | No hard-coded strings | U (lint) | REQ-F-102 | Android Lint `HardcodedText` | zero |
@@ -354,18 +370,20 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SO-07 | Answers to the permission dialogs | S (Android) | REQ-F-100, F-010 | per run a fresh install: (a) precise and notifications granted; (b) approximate only; (c) location refused once, (d) twice; (e) location switched off in the phone; (f) notifications refused; (g) *Go on without*, then Start | each reaction of the table in FDS-12.1; (d) opens the phone's settings, and the permission is recognised on return; (f) the session starts and records; (g) Start returns to the step and then continues by itself |
 | TC-SO-08 | Onboarding interrupted | S (Android) | REQ-F-100, NF-021 | in step 3 rotate; change to the browser and back; end the process while in the browser (`adb shell am kill`) and reopen: (a) with a key pasted but not accepted; (b) while listening | same step with server and entered values; (a) the key field is empty and no key is in the app's files; (b) the incomplete profile is there with its key in secure storage, and it listens again; the clipboard is not read before *Paste* is pressed |
 | TC-SO-09 | About | S | REQ-F-101, F-087, C-001, NF-023 | open About with and without a connection; every entry; font size 200 % | version, edition and the installation id of Settings; copyright, no warranty and licence on the page itself; the privacy page, the licence text with the additional permission and the third-party notices open without a connection; *Source code* and *User guide* open the browser |
+| TC-SO-10 | Delete all data | S | REQ-F-051, C-012, NF-062 | sessions, profiles with keys, logs, tiles, waiting uploads; try during a session; then *Delete all data*; look at the app's files; on a kiosk with a provisioning file restart | disabled during a session; afterwards the onboarding, no session, profile, secret, log or tile left, consent off; the installation id is the same and the dialog said so; the values of the file apply again |
 
 ### 6.12 Diagnostics and security (TC-DS)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-DS-01 | Redaction in logs | U | REQ-F-112, NF-021 | log strings with API key, password and stream code members and the header `Things-Mapper-Stream` | masked |
-| TC-DS-02 | Bug-report bundle has no secrets | S | REQ-F-111 | configure profile with key `NNSXS.TEST…`; export bundle; grep | not found anywhere |
-| TC-DS-03 | Diagnostics counters | S | REQ-F-110, NF-050 | provoke parse errors, reconnects | counters and events shown |
+| TC-DS-01 | Redaction in logs | U | REQ-F-112, NF-021 | log strings with a full-length API key (both parts), one cut off, one in lower case, password and stream code members, the header `Things-Mapper-Stream`, the custom endpoint's header `X-Auth` and its URL with a token in the path, the last also inside the text of a time-out exception | nothing of any secret left, neither part of the key; of the URL only scheme and host; the same in `outbox.last_error` |
+| TC-DS-02 | Bug-report bundle has no secrets | S | REQ-F-111 | configure a profile with a full-length test key and a custom endpoint with a token in the path and a secret header, let uploads fail; export bundle; search for every part of them | not found anywhere |
+| TC-DS-03 | Diagnostics counters | S | REQ-F-110, NF-050 | provoke parse errors, reconnects | every counter of REQ-NF-050 per target, the position source, the delays; local time on the screen, UTC in the file |
 | TC-DS-04 | No cleartext without acknowledgement (network capture) | S | REQ-NF-020 | `tcpdump` during TLS session | no plaintext credentials |
 | TC-DS-05 | Permissions manifest | U (lint) | REQ-NF-060 | inspect merged manifests of all variants | only listed permissions; no `AD_ID` in any variant |
 | TC-DS-06 | Dependency licences | U (CI) | REQ-C-001 | licence report | all GPL-3.0-compatible except Google Play services in `play` variants (additional permission (a)); no advertising, analytics or tracking library |
 | TC-DS-07 | Payload size cap | U | TDS-10.4 | 1 MB message | rejected, counted |
+| TC-DS-08 | No demo, replay or test code in the app | U (CI) | REQ-C-015 | scan the APKs, the `.deb` packages and the iOS app for classes of `testing` and `tools/replay`, recordings, GPX and NMEA files; list the position sources and command-line options | none found; no option, source or profile that plays a recording |
 
 ### 6.13 Car (TC-CA)
 
@@ -376,24 +394,26 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-CA-01 | Map template renders and updates | S (DHU) | REQ-F-120 | replay session; DHU | map drawn, rows update, night mode switch |
 | TC-CA-02 | Start/Stop coupling | S (DHU) | REQ-F-120 | start in car; stop on phone and vice versa | both reflect state |
-| TC-CA-03 | Profiles list selection only | S | REQ-F-122 | open profiles | list; no text input anywhere |
-| TC-CA-04 | Fallback grid/list | S | REQ-F-121 | build with `carCategory=iot` | tiles and recent list work |
+| TC-CA-03 | Profiles list selection only | S | REQ-F-122 | open profiles; switch the sound | list with *Sound for each packet*, which takes effect; no text input anywhere |
+| TC-CA-04 | Fallback grid/list | S | REQ-F-121 | build with `carCategory=iot` | tiles, GNSS among them, and recent list work; both actions present |
 | TC-CA-05 | Car app quality checklist | X | REQ-NF-032, TGT-05 | walk the checklist on DHU and real head unit | all items pass |
 | TC-CA-06 | Car location source | S | REQ-F-123 | grant car location | used when better |
+| TC-CA-07 | Start from the car with a locked phone | S (DHU) + F | REQ-F-120 | first step of WP-3.3: phone locked, app not in front; press *Start* in the car; Android 14, 15 and 16 | the session starts with a location; if Android refuses, the car screen says *Start on the phone*, nothing crashes, and FDS-14.2 records the result |
 
 ### 6.14 Kiosk (TC-KI)
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4/Pi5 | layouts SCR-30/31; targets ≥ 64 px |
-| TC-KI-02 | On-screen keyboard | S (Pi) | REQ-F-130 | edit profile | keyboard appears, input works |
+| TC-KI-02 | Touch keyboard | S (Pi) | REQ-F-130 | edit a profile, a number field and a secret, with and without a system keyboard installed and a USB keyboard connected | the app's own keyboard appears for every field; all symbols of keys, hosts and topics can be entered; the USB keyboard works too |
 | TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with a `secret_file` of mode 0644; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; custom endpoint stays off with the same diagnostic, ttnmapper.org uploads continue; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
-| TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill process | restarted in ≤ 10 s; session resumes |
+| TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill the process; in another run let its window hang (`SIGSTOP`) | restarted in ≤ 10 s, the hanging one after the watchdog's 2 min; a new session starts (TC-SE-06) |
 | TC-KI-05 | Intermittent connectivity | S (Pi) | REQ-F-133 | toggle hotspot during replay | session continues; queue drains; cached tiles shown |
 | TC-KI-06 | Unsynced clock flag | I | REQ-F-132 | offset system clock 1 h vs GNSS | `TIME_UNSYNCED` flag |
 | TC-KI-07 | Status page | S | REQ-F-135 | enable; curl | JSON with state; read-only |
 | TC-KI-08 | Boot to kiosk | S (Pi) | REQ-F-130, P-004, NF-012 | fresh Raspberry Pi OS (labwc), autologin, package installed, autostart lines of the Pi guide added; power on; then log out of the session | app full screen without any input; `systemctl --user show thingsmapper-kiosk` lists `WAYLAND_DISPLAY`/`DISPLAY`; unit not started before the session; unit inactive after logout, no restart loop |
 | TC-KI-09 | Provisioning-file precedence | U | REQ-F-131 | combinations of `--config` (existing / missing), user file and system file | exactly one file read: `--config`, else user, else system; missing `--config` path → start-screen error without fall-through; values never merged; diagnostics names the file used |
+| TC-KI-10 | Settings sheet of the kiosk | S (Pi) | REQ-F-134, F-053 | during a session with waiting uploads: open *Sessions* and export to a USB stick, once without a stick; open every link; *Exit*, then *Shut down*, each first with *Cancel* | file on the stick, or "No USB stick found"; links as QR codes, no browser; the confirmation names the running session and the waiting points; *Exit* ends the app without a restart; *Shut down* stops the session, clears the queue and switches the Pi off; the database is intact at the next start |
 
 ### 6.15 Replay tool (TC-RT)
 
@@ -401,7 +421,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-RT-01 | Record → publish round trip | I | REQ-F-140 | record from Mosquitto; publish back; compare | identical payloads and relative timing (± 50 ms) |
 | TC-RT-02 | Track server gpsd-compatible | I | REQ-F-140 | `gpspipe`-style client | valid TPV/SKY JSON |
-| TC-RT-03 | In-app demo mode | S | REQ-F-141 | start demo on desktop | session with replayed data |
+| TC-RT-03 | *Withdrawn 2026-12-22* with REQ-F-141 (REQ-C-015). Was: in-app demo mode | — | — | — | — |
 
 ### 6.16 Network/tiles (TC-N)
 
@@ -424,12 +444,12 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
+| TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % of what the app received stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
 | TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent`, `userid` and the position, which lies earlier on the track by about speed × delivery delay (REQ-F-179, TGT-03) |
-| TC-F-03 | Pi in car, gpsd, LTE hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
+| TC-F-03 | Pi in car, gpsd, mobile Wi-Fi router (MiFi) | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
-| TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works |
+| TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works; with a network name uploaded with `NS_CHIRP://…` |
 | TC-F-07 | Walk test | F | REQ-F-030 | 30 min | plausible positions; accuracy recorded |
 | TC-F-08 | Live view at speed | F | REQ-F-179, F-180, NF-002 | drive at 80–100 km/h past marked landmarks, the node sending every 10 s, over direct MQTT (and the proxy once built); log arrival, reception time and fixes | points appear ≤ 1 s after arrival; each lies on the driven track at its reception time within the GNSS accuracy, not about speed × delay further on; median and p95 delivery delay per path recorded |
 | TC-F-09 | Node with GPS in the field | F | REQ-F-190, F-191 | a tracker with GPS on The Things Stack with a payload formatter drives a route in another car, the phone stays at home; repeat on ChirpStack with a payload codec | points on the tracker's route, compared with a GPX track recorded beside it; none at the phone's place; messages before the first fix are stored without position with `NO_FIX` |
@@ -439,7 +459,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-CX-01 | TalkBack pass | X | REQ-NF-033 | navigate all screens | labels, order |
-| TC-CX-02 | Contrast check | X | REQ-NF-030 | tokens against surfaces | ≥ 4.5:1 text, ≥ 3:1 chips |
+| TC-CX-02 | Contrast check | X | REQ-NF-030 | tokens against surfaces, the `-text` variants as text | ≥ 4.5:1 text, ≥ 3:1 chips; every level bar and swatch has its outline |
 | TC-CX-03 | Play pre-launch and Data Safety consistency | X | REQ-NF-060, NF-023 | compare declarations of both editions with TC-DS-02/04 and TC-ED-02/06 findings | consistent |
 | TC-CX-04 | OSM policy checklist | X | REQ-NF-061 | UA, attribution, caching, concurrency | all satisfied |
 | TC-CX-05 | Font scale 200 % | S | REQ-NF-030 | phone | no clipped controls |
@@ -510,10 +530,12 @@ verifies that the Free edition has no car service.
 
 **Preparation.** Charge devices to 100 %; node transmitting every 10 s at
 SF7 (EU868), registered in NS-TTS (and NS-CS4 for TC-F-06); phone A with
-Things Mapper (`freePlay`, `paidPlay` or `freeFoss` as under test), phone B with TTN Mapper v3
-linked to the same device; both subscribed (MQTT allows several
-subscribers); Pi 4 box powered from the car with gpsd running and a hotspot
-from phone C; note app versions, git SHA, weather, time.
+Things Mapper (`freePlay`, `paidPlay` or `freeFoss` as under test), phone B
+with TTN Mapper v3 linked to the same device; both subscribed (MQTT allows
+several subscribers); on phone A uploads to ttnmapper.org on and a custom
+endpoint set to a server of the tester that answers like the ingress API and
+can be stopped; Pi 4 box powered from the car with gpsd running and a mobile
+Wi-Fi router; note app versions, git SHA, weather, time.
 
 **Route.** Fixed 1 h urban loop with at least one tunnel or underground car
 park (fix loss), one stretch ≥ 80 km/h, and known gateways of two networks
@@ -521,23 +543,29 @@ park (fix loss), one stretch ≥ 80 km/h, and known gateways of two networks
 GPX independently (dedicated GNSS logger).
 
 **Procedure.** Start all devices within 30 s of each other; drive the loop;
-at the mid-point switch phone A to airplane mode for 5 min (queue test);
-stop all within 30 s of each other; export CSV from all devices and the
-diagnostics bundle from Things Mapper; read `batterystats` for phone A.
+at the mid-point stop the custom endpoint's server for 5 min and start it
+again (queue test; airplane mode would stop the reception of uplinks too,
+REQ-F-020); wait until the Upload chip shows `queue 0`; stop all within 30 s
+of each other; export CSV from all devices and the diagnostics bundle from
+Things Mapper; read `batterystats` for phone A.
 
 **Evaluation.**
-1. Node uplinks sent (node counter or TTS console events) vs. measurements
-   stored by A and B → ≥ 99 % stored (TGT-02).
-2. Join A and B exports on `dev_id` + `f_cnt`: same set (± duplicates),
-   same receptions, positions within accuracy of each other; compare A's
-   payloads (from the diagnostics upload log) with B's recorded uploads of
-   the same measurements → only `useragent` and `userid` differ (TGT-03);
-   B's uploads of measurements that A withheld are left out of this
-   comparison (see 3).
+1. Uplinks that the app received (the counter *received* in the diagnostics)
+   vs. measurements stored → ≥ 99 % stored (TGT-02). Beside it, for
+   information, the node's own counter: what the network or a phone without
+   coverage missed is no fault of the app.
+2. Join A and B exports on `dev_id` + `f_cnt` for the uplinks that both
+   phones received: same receptions, positions within accuracy of each
+   other, taking into account that A places a point where the uplink was
+   sent; compare A's payloads (from the diagnostics upload log) with B's
+   recorded uploads of the same measurements → only the differences that
+   TGT-03 lists; B's uploads of measurements that A withheld are left out of
+   this comparison (see 3).
 3. Outbox: all geo-tagged measurements that passed the upload check `done`
-   within 5 min after the airplane-mode phase; none expired or rejected;
-   every withheld measurement fails a rule of doc 09 §6 with the recorded
-   reason (B uploaded those too; the server would have rejected them).
+   for both targets, for the custom endpoint within 5 min after its server
+   is back; none expired, rejected or discarded; every withheld measurement
+   fails a rule of doc 09 §6 with the recorded reason (B uploaded those too;
+   the server would have rejected them).
 4. After 24 h check the session's points on ttnmapper.org (advanced maps →
    device) for A's `userid`.
 5. Battery delta ≤ 8 % (TC-F-05); Pi: no restart in `journalctl`, fps log
@@ -548,32 +576,32 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | Requirement | Test cases |
 |---|---|
 | REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
-| REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006), TC-PR-19 |
+| REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006), TC-PR-19, TC-PR-21…23, TC-SE-13 (REQ-F-007), TC-F-06 (REQ-F-003) |
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
 | REQ-F-183 | TC-PR-17 |
 | REQ-F-184 | TC-PR-18, TC-IN-17, TC-IN-19 |
 | REQ-F-185 | TC-IN-18 |
-| REQ-F-010…015 | TC-SE-01…10 |
-| REQ-F-020…028 | TC-IN-01…16, TC-IN-19 |
-| REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-F-07 |
+| REQ-F-010…015 | TC-SE-01…13, TC-IS-07 (REQ-F-010) |
+| REQ-F-020…028 | TC-IN-01…16, TC-IN-19, TC-PR-21 (REQ-F-024) |
+| REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-PO-18, TC-F-07 |
 | REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
 | REQ-F-182 | TC-PO-14, TC-ST-06 |
-| REQ-F-190 | TC-PO-15…17, TC-PR-20, TC-IS-03, TC-ST-04, TC-UP-18, TC-F-09 |
-| REQ-F-191 | TC-SE-10, TC-MA-17, TC-F-09 |
-| REQ-F-040…047 | TC-RU-01…08, TC-UP-01 |
-| REQ-F-050…056 | TC-ST-01…11 |
+| REQ-F-190 | TC-PO-15…17, TC-PR-20, TC-PR-22, TC-IS-03, TC-ST-04, TC-UP-18, TC-F-09 |
+| REQ-F-191 | TC-SE-10, TC-SE-13, TC-MA-17, TC-F-09 |
+| REQ-F-040…047 | TC-RU-01…09, TC-UP-01, TC-SE-13 (REQ-F-046) |
+| REQ-F-050…056 | TC-ST-01…12, TC-SO-10 (REQ-F-051) |
 | REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-N-06 |
 | REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
 | REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
-| REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
-| REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
-| REQ-F-100…103 | TC-SO-01…09 |
+| REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-UP-25…28, TC-SE-11, 12, TC-KI-03 |
+| REQ-F-090…092 | TC-AL-01, 02, TC-IS-07, TC-SE-03 |
+| REQ-F-100…103 | TC-SO-01…10 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
-| REQ-F-120…124 | TC-CA-01…06, TC-F-04 (Paid edition) |
-| REQ-F-130…135 | TC-KI-01…09, TC-F-03 |
-| REQ-F-140, 141 | TC-RT-01…03 |
+| REQ-F-120…124 | TC-CA-01…07, TC-F-04 (Paid edition) |
+| REQ-F-130…135 | TC-KI-01…10, TC-F-03 |
+| REQ-F-140 | TC-RT-01, 02 |
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |
 | REQ-F-168, 169 | TC-MA-12, 13 |
@@ -581,11 +609,11 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-172 | TC-UP-17, TC-UP-20, TC-UP-21, TC-UP-24 |
 | REQ-F-173 | TC-UP-18 |
 | REQ-F-174 | TC-UP-20 |
-| REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-F-05, TC-F-08 |
-| REQ-NF-007 | TC-UP-16, TC-KI-03, TC-N-06 |
-| REQ-NF-010…013 | TC-ST-01, 02, TC-UP-04, TC-IN-10, TC-IN-19, TC-KI-04, TC-KI-08 |
-| REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-DS-01, 02, 04, 06 |
-| REQ-NF-030…034 | TC-IS-05, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |
+| REQ-NF-001…006 | TC-P-01…05, TC-N-06, TC-N-07, TC-F-05, TC-F-08 |
+| REQ-NF-007 | TC-UP-16, TC-UP-29, TC-KI-03, TC-N-06 |
+| REQ-NF-010…013 | TC-ST-01, 02, 12, TC-UP-04, TC-UP-10, TC-UP-25, TC-SE-12, TC-IN-10, TC-IN-19, TC-KI-04, TC-KI-08 |
+| REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-PR-23, TC-DS-01, 02, 04, 06 |
+| REQ-NF-030…034 | TC-IS-05, TC-SO-05, TC-MA-16, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |
 | REQ-NF-040…045 | CI gates (coverage, lint), review checklist §9, TC-LB-01…04 |
 | REQ-NF-046 | TC-LB-05, TC-LB-06 |
 | REQ-NF-047 | TC-LB-07 |
@@ -593,11 +621,12 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-178 | TC-LB-07 (readiness); function tests with WP-4.3 |
 | REQ-F-186…189 | — (test cases with WP-4.7, after OP-17) |
 | REQ-NF-050 | TC-DS-03 |
-| REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-ED-02, TC-ED-12 |
-| REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `app/` for upstream code (REQ-C-009) |
-| REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-RU-08 |
+| REQ-NF-060…064 | TC-DS-05, TC-CX-03, 04, TC-SO-01, TC-SO-10, TC-ED-02, TC-ED-12 |
+| REQ-C-001…011 | TC-SU-07, TC-SU-10, TC-DS-06, TC-UP-02, TC-DS-05, TC-CX-04, CI arm64 job, TC-PK-01, 02 (REQ-C-008), TC-ED-12, review of `lib/` and `app/` for upstream code (REQ-C-009) |
+| REQ-C-012 | TC-UP-09, TC-UP-12…14, TC-ED-09, TC-SO-10, TC-RU-08 |
 | REQ-C-013 | TC-UP-19 |
-| REQ-C-014 | TC-UP-22, TC-UP-23, TC-UP-24 |
+| REQ-C-014 | TC-UP-22, TC-UP-23, TC-UP-24, TC-UP-29 |
+| REQ-C-015 | TC-DS-08, TC-PO-18 |
 | TGT-01…09 | parity checklist (M2.4 review), TC-F-01…05, TC-P-*, CI gates, adapter-guide review, store revenue reports (TGT-09) |
 
 ## 9. Review checklists (design and code)
@@ -625,12 +654,12 @@ and coverage.
 
 | Milestone | Must pass |
 |---|---|
-| M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
-| M2.2 Desktop MVP | TC-MA-* (TC-MA-09/10 at M2.4, WP-2.14), TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-SE-10, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-SO-01/02, TC-SO-07/08, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
-| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-F-09, TC-ST-09, TC-SO-03, TC-SO-09, TC-MA-09/10, TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
-| M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
-| M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |
+| M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window); TC-IO-01, 02 (iOS skeleton); coverage gate |
+| M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04…06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
+| M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
+| M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TGT-01 (Android) and TGT-03 review, TGT-06 |
+| M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, TGT-01 for the desktop, regression of the desktop and Pi builds |
+| M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, TC-UP-12 (needs the Paid edition), full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |
 | WP-4.6 Proxy (phase 4) | TC-PR-18, TC-IN-17…19 against the stub proxy; TC-F-08 over a proxy |
 

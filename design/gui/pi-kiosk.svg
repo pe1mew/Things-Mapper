@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 740" font-family="Helvetica, Arial, sans-serif">
-<title>Things Mapper — Raspberry Pi kiosk: SCR-30 landscape and SCR-31 portrait, night</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 1330" font-family="Helvetica, Arial, sans-serif">
+<title>Things Mapper — Raspberry Pi kiosk: SCR-30 landscape, SCR-31 portrait, settings sheet, touch keyboard and shut down, night</title>
 <defs>
 <clipPath id="k">
 <rect x="0" y="0" width="800" height="480"/>
@@ -8,7 +8,200 @@
 <rect x="0" y="0" width="720" height="1280"/>
 </clipPath>
 </defs>
-<rect x="0" y="0" width="1260" height="740" fill="#ffffff"/>
+<rect x="0" y="0" width="1260" height="1330" fill="#ffffff"/>
+<text x="20" y="760" font-size="15" fill="#1b1f23" font-weight="bold">SCR-30 Settings sheet, opened with the gear</text>
+<g transform="translate(20 774)">
+<g clip-path="url(#k)">
+<rect x="0" y="0" width="800" height="480" fill="#121417"/>
+<rect x="12" y="8" width="240" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="132" y="47.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Back to the map</text>
+<text x="272" y="48" font-size="26" fill="#e6e8eb" font-weight="bold">Settings</text>
+<rect x="520" y="8" width="268" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<circle cx="544" cy="40" r="7" fill="#5bd37a"/>
+<text x="562" y="47" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping · 42 min</text>
+<rect x="12" y="84" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="112" font-size="20" fill="#e6e8eb" font-weight="bold">Sessions</text>
+<text x="32" y="134" font-size="16" fill="#9aa1aa">4 · export to USB stick “MAPS”</text>
+<path d="M370 108L378 116L370 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="84" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="112" font-size="20" fill="#e6e8eb" font-weight="bold">Profiles</text>
+<text x="424" y="134" font-size="16" fill="#9aa1aa">my-app</text>
+<path d="M762 108L770 116L762 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping</text>
+<text x="32" y="206" font-size="16" fill="#9aa1aa">gpsd · warning over 10 m</text>
+<path d="M370 180L378 188L370 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Upload</text>
+<text x="424" y="206" font-size="16" fill="#9aa1aa">ttnmapper.org · queue 0</text>
+<path d="M762 180L770 188L762 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="228" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="256" font-size="20" fill="#e6e8eb" font-weight="bold">Map</text>
+<text x="32" y="278" font-size="16" fill="#9aa1aa">OpenStreetMap</text>
+<path d="M370 252L378 260L370 268" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="228" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="256" font-size="20" fill="#e6e8eb" font-weight="bold">Storage</text>
+<text x="424" y="278" font-size="16" fill="#9aa1aa">214 of 1000 MB</text>
+<path d="M762 252L770 260L762 268" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="300" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="328" font-size="20" fill="#e6e8eb" font-weight="bold">Alerts and sounds</text>
+<text x="32" y="350" font-size="16" fill="#9aa1aa">sound off</text>
+<path d="M370 324L378 332L370 340" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="300" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="328" font-size="20" fill="#e6e8eb" font-weight="bold">Display</text>
+<text x="424" y="350" font-size="16" fill="#9aa1aa">night after sunset</text>
+<path d="M762 324L770 332L762 340" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400" y="392" font-size="16" fill="#9aa1aa" text-anchor="middle">Diagnostics and About: scroll down</text>
+<rect x="12" y="408" width="384" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="204" y="447.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Exit</text>
+<rect x="404" y="408" width="384" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="596" y="447.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Shut down</text>
+</g>
+<rect x="0" y="0" width="800" height="480" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+<text x="840" y="760" font-size="15" fill="#1b1f23" font-weight="bold">The app’s touch keyboard (at 50 %)</text>
+<g transform="translate(840 774) scale(.5)">
+<g clip-path="url(#k)">
+<rect x="0" y="0" width="800" height="480" fill="#121417"/>
+<rect x="12" y="8" width="150" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="87" y="47.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Cancel</text>
+<text x="182" y="48" font-size="26" fill="#e6e8eb" font-weight="bold">Custom endpoint</text>
+<text x="24" y="104" font-size="18" fill="#9aa1aa">URL</text>
+<rect x="12" y="114" width="776" height="64" rx="10" fill="#1c1f24" stroke="#5fd3d9" stroke-width="2"/>
+<text x="28" y="154" font-size="24" fill="#e6e8eb">https://maps.example.org/up</text>
+<line x1="333.875" y1="130" x2="333.875" y2="162" stroke="#5fd3d9" stroke-width="2"/>
+<rect x="0" y="188" width="800" height="292" fill="#0b0d0f"/>
+<rect x="7.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="44.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">q</text>
+<rect x="86.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="123.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">w</text>
+<rect x="165.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="202.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">e</text>
+<rect x="244.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="281.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">r</text>
+<rect x="323.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="360.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">t</text>
+<rect x="402.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="439.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">y</text>
+<rect x="481.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="518.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">u</text>
+<rect x="560.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="597.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">i</text>
+<rect x="639.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="676.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">o</text>
+<rect x="718.5" y="194" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="755.5" y="235" font-size="26" fill="#e6e8eb" text-anchor="middle">p</text>
+<rect x="47" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="84" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">a</text>
+<rect x="126" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="163" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">s</text>
+<rect x="205" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="242" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">d</text>
+<rect x="284" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="321" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">f</text>
+<rect x="363" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="400" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">g</text>
+<rect x="442" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="479" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">h</text>
+<rect x="521" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="558" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">j</text>
+<rect x="600" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="637" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">k</text>
+<rect x="679" y="266" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="716" y="307" font-size="26" fill="#e6e8eb" text-anchor="middle">l</text>
+<rect x="6" y="338" width="112" height="64" rx="8" fill="#3a4048" stroke="#3a4048" stroke-width="1"/>
+<text x="62" y="379" font-size="20" fill="#e6e8eb" text-anchor="middle">Shift</text>
+<rect x="682" y="338" width="112" height="64" rx="8" fill="#3a4048" stroke="#3a4048" stroke-width="1"/>
+<text x="738" y="379" font-size="20" fill="#e6e8eb" text-anchor="middle">Delete</text>
+<rect x="126" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="163" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">z</text>
+<rect x="205" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="242" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">x</text>
+<rect x="284" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="321" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">c</text>
+<rect x="363" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="400" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">v</text>
+<rect x="442" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="479" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">b</text>
+<rect x="521" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="558" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">n</text>
+<rect x="600" y="338" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="637" y="379" font-size="26" fill="#e6e8eb" text-anchor="middle">m</text>
+<rect x="6" y="410" width="112" height="64" rx="8" fill="#3a4048" stroke="#3a4048" stroke-width="1"/>
+<text x="62" y="451" font-size="22" fill="#e6e8eb" text-anchor="middle">123</text>
+<rect x="123" y="410" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="160" y="451" font-size="26" fill="#e6e8eb" text-anchor="middle">.</text>
+<rect x="202" y="410" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="239" y="451" font-size="26" fill="#e6e8eb" text-anchor="middle">/</text>
+<rect x="281" y="410" width="74" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="318" y="451" font-size="26" fill="#e6e8eb" text-anchor="middle">:</text>
+<rect x="360" y="410" width="240" height="64" rx="8" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="480" y="451" font-size="20" fill="#e6e8eb" text-anchor="middle">space</text>
+<rect x="605" y="410" width="189" height="64" rx="8" fill="#5fd3d9" stroke="#3a4048" stroke-width="1"/>
+<text x="699.5" y="451" font-size="22" fill="#00363b" text-anchor="middle">Done</text>
+</g>
+<rect x="0" y="0" width="800" height="480" fill="none" stroke="#333" stroke-width="4"/>
+</g>
+<text x="840" y="1046" font-size="15" fill="#1b1f23" font-weight="bold">Shut down asks first (at 50 %)</text>
+<g transform="translate(840 1060) scale(.5)">
+<g clip-path="url(#k)">
+<rect x="0" y="0" width="800" height="480" fill="#121417"/>
+<rect x="12" y="8" width="240" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="132" y="47.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Back to the map</text>
+<text x="272" y="48" font-size="26" fill="#e6e8eb" font-weight="bold">Settings</text>
+<rect x="520" y="8" width="268" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<circle cx="544" cy="40" r="7" fill="#5bd37a"/>
+<text x="562" y="47" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping · 42 min</text>
+<rect x="12" y="84" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="112" font-size="20" fill="#e6e8eb" font-weight="bold">Sessions</text>
+<text x="32" y="134" font-size="16" fill="#9aa1aa">4 · export to USB stick “MAPS”</text>
+<path d="M370 108L378 116L370 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="84" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="112" font-size="20" fill="#e6e8eb" font-weight="bold">Profiles</text>
+<text x="424" y="134" font-size="16" fill="#9aa1aa">my-app</text>
+<path d="M762 108L770 116L762 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping</text>
+<text x="32" y="206" font-size="16" fill="#9aa1aa">gpsd · warning over 10 m</text>
+<path d="M370 180L378 188L370 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Upload</text>
+<text x="424" y="206" font-size="16" fill="#9aa1aa">ttnmapper.org · queue 0</text>
+<path d="M762 180L770 188L762 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="228" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="256" font-size="20" fill="#e6e8eb" font-weight="bold">Map</text>
+<text x="32" y="278" font-size="16" fill="#9aa1aa">OpenStreetMap</text>
+<path d="M370 252L378 260L370 268" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="228" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="256" font-size="20" fill="#e6e8eb" font-weight="bold">Storage</text>
+<text x="424" y="278" font-size="16" fill="#9aa1aa">214 of 1000 MB</text>
+<path d="M762 252L770 260L762 268" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="300" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="32" y="328" font-size="20" fill="#e6e8eb" font-weight="bold">Alerts and sounds</text>
+<text x="32" y="350" font-size="16" fill="#9aa1aa">sound off</text>
+<path d="M370 324L378 332L370 340" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="300" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="424" y="328" font-size="20" fill="#e6e8eb" font-weight="bold">Display</text>
+<text x="424" y="350" font-size="16" fill="#9aa1aa">night after sunset</text>
+<path d="M762 324L770 332L762 340" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="400" y="392" font-size="16" fill="#9aa1aa" text-anchor="middle">Diagnostics and About: scroll down</text>
+<rect x="12" y="408" width="384" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="204" y="447.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Exit</text>
+<rect x="404" y="408" width="384" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="596" y="447.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Shut down</text>
+<rect x="0" y="0" width="800" height="480" fill="#000000" opacity="0.6"/>
+<rect x="120" y="120" width="560" height="240" rx="16" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="150" y="170" font-size="26" fill="#e6e8eb" font-weight="bold">Shut down this Raspberry Pi?</text>
+<text x="150" y="208" font-size="18" fill="#e6e8eb">Mapping stops first. 2 points are waiting and will not</text>
+<text x="150" y="232" font-size="18" fill="#e6e8eb">be sent; they are kept. Switch the power off when the</text>
+<text x="150" y="256" font-size="18" fill="#e6e8eb">screen is black.</text>
+<rect x="150" y="280" width="240" height="64" rx="32" fill="#1c1f24" stroke="#5fd3d9" stroke-width="1.5"/>
+<text x="270" y="319.2" font-size="20" fill="#5fd3d9" font-weight="bold" text-anchor="middle">Cancel</text>
+<rect x="410" y="280" width="240" height="64" rx="32" fill="#ff9f6e"/>
+<text x="530" y="319.2" font-size="20" fill="#3b1200" font-weight="bold" text-anchor="middle">Shut down</text>
+</g>
+<rect x="0" y="0" width="800" height="480" fill="none" stroke="#333" stroke-width="4"/>
+</g>
 <text x="20" y="30" font-size="15" fill="#1b1f23" font-weight="bold">SCR-30 Kiosk landscape (800×480) — night</text>
 <g transform="translate(20 44)">
 <g clip-path="url(#k)">
@@ -50,13 +243,13 @@
 <rect x="0" y="460" width="500" height="20" fill="#1c1f24" opacity="0.88"/>
 <text x="492" y="475" font-size="13" fill="#e6e8eb" text-anchor="end">© OpenStreetMap contributors</text>
 <rect x="0" y="0" width="800" height="24" fill="#1c1f24"/>
-<text x="12" y="17" font-size="14" fill="#e6e8eb">My mapper on TTN</text>
+<text x="12" y="17" font-size="14" fill="#e6e8eb">my-app</text>
 <text x="400" y="17" font-size="14" fill="#e6e8eb" text-anchor="middle">upload queue 0</text>
 <text x="788" y="17" font-size="14" fill="#e6e8eb" text-anchor="end">14:44</text>
 <rect x="500" y="24" width="300" height="456" fill="#121417"/>
 <rect x="508" y="32" width="154" height="96" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="520" y="56" font-size="14" fill="#9aa1aa">BEST RSSI</text>
-<rect x="520" y="77.4" width="9.2" height="36.8" rx="3" fill="#ff0000"/>
+<rect x="520" y="77.4" width="9.2" height="36.8" rx="3" fill="#ff0000" stroke="#e6e8eb" stroke-width="1"/>
 <text x="534.72" y="111.44" font-size="46" fill="#e6e8eb" font-weight="bold">−97</text>
 <text x="618.845" y="111.44" font-size="14" fill="#9aa1aa">dBm</text>
 <rect x="668" y="32" width="124" height="96" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
@@ -75,15 +268,15 @@
 </text>
 <rect x="508" y="238" width="284" height="42" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <path transform="translate(529 259) scale(0.84)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#9aa1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="550" y="264.76" font-size="16" fill="#e6e8eb">TTS eu1 · connected</text>
+<text x="550" y="266.2" font-size="20" fill="#e6e8eb">my-app · connected</text>
 <circle cx="772" cy="259" r="7" fill="#5bd37a"/>
 <rect x="508" y="286" width="284" height="42" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <path transform="translate(529 307) scale(0.84)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#9aa1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="550" y="312.76" font-size="16" fill="#e6e8eb">GNSS 4 m · 11 sat</text>
+<text x="550" y="314.2" font-size="20" fill="#e6e8eb">GNSS 4 m · 11 sat</text>
 <circle cx="772" cy="307" r="7" fill="#5bd37a"/>
 <rect x="508" y="334" width="284" height="42" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <path transform="translate(529 355) scale(0.84)" d="M-9 -6H-8M-4 -6H9M-9 0H-8M-4 0H9M-9 6H-8M-4 6H9" fill="none" stroke="#9aa1aa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="550" y="360.76" font-size="16" fill="#e6e8eb">128 packets · 42 min</text>
+<text x="550" y="362.2" font-size="20" fill="#e6e8eb">128 packets · 42 min</text>
 <rect x="508" y="388" width="284" height="84" rx="42" fill="#ff9f6e"/>
 <rect x="590.379" y="417.25" width="25.5" height="25.5" rx="2" fill="#3b1200"/>
 <text x="627.879" y="440.8" font-size="30" fill="#3b1200" font-weight="bold">STOP</text>
@@ -124,13 +317,13 @@
 <rect x="0" y="922" width="720" height="30" fill="#1c1f24" opacity="0.88"/>
 <text x="708" y="945" font-size="22" fill="#e6e8eb" text-anchor="end">© OpenStreetMap contributors</text>
 <rect x="0" y="0" width="720" height="48" fill="#1c1f24"/>
-<text x="20" y="33" font-size="24" fill="#e6e8eb">My mapper on TTN</text>
+<text x="20" y="33" font-size="24" fill="#e6e8eb">my-app</text>
 <text x="400" y="33" font-size="24" fill="#e6e8eb" text-anchor="middle">queue 0</text>
 <text x="700" y="33" font-size="24" fill="#e6e8eb" text-anchor="end">14:44</text>
 <rect x="0" y="48" width="720" height="344" fill="#121417"/>
 <rect x="16" y="64" width="372" height="152" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="28" y="98" font-size="24" fill="#9aa1aa">BEST RSSI</text>
-<rect x="28" y="123.6" width="16.8" height="67.2" rx="3" fill="#ffff00"/>
+<rect x="28" y="123.6" width="16.8" height="67.2" rx="3" fill="#ffff00" stroke="#e6e8eb" stroke-width="1"/>
 <text x="54.88" y="185.76" font-size="84" fill="#e6e8eb" font-weight="bold">−109</text>
 <text x="250.13" y="185.76" font-size="24" fill="#9aa1aa">dBm</text>
 <rect x="404" y="64" width="300" height="152" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
@@ -150,7 +343,7 @@
 <rect x="0" y="952" width="720" height="328" fill="#121417"/>
 <rect x="16" y="968" width="688" height="72" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <path transform="translate(52 1004) scale(1.44)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#9aa1aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="88" y="1014.08" font-size="28" fill="#e6e8eb">TTS eu1 · connected · 128 packets</text>
+<text x="88" y="1014.08" font-size="28" fill="#e6e8eb">my-app · connected · 128 packets</text>
 <circle cx="684" cy="1004" r="12" fill="#5bd37a"/>
 <rect x="16" y="1052" width="688" height="72" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <path transform="translate(52 1088) scale(1.44)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#9aa1aa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

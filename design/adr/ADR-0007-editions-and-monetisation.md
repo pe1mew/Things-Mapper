@@ -159,7 +159,7 @@ parts. Two routes:
 
 | Route | What | Effect |
 |---|---|---|
-| **L-A — clean implementation + additional permission** *(chosen 2026-10-24)* | Application code under `app/` is written from the design documents (FDS, TDS); no source code from ttnmapper-android-v3 is copied into it; upstream test fixtures stay in a marked test-only directory that is never part of a distributed binary and is replaced by own recordings where possible. Protocol formats, the upload contract and the mapping rules are used as functional specifications. All code is then copyright of the maintainer and contributors, who add a GPLv3 section 7 additional permission (draft below); contributors agree to it in the contributing guide. | Enables B and the App Store; project stays GPL-3.0 for everyone else |
+| **L-A — clean implementation + additional permission** *(chosen 2026-10-24)* | Application code under `lib/` and `app/` is written from the design documents (FDS, TDS); no source code from ttnmapper-android-v3 is copied into it; upstream test fixtures stay in a marked test-only directory that is never part of a distributed binary and is replaced by own recordings where possible. Protocol formats, the upload contract and the mapping rules are used as functional specifications. All code is then copyright of the maintainer and contributors, who add a GPLv3 section 7 additional permission (draft below); contributors agree to it in the contributing guide. | Enables B and the App Store; project stays GPL-3.0 for everyone else |
 | **L-B — upstream permission** | Ask JP Meijers (together with OP-1) for written permission to distribute derived parts with the additional permission below | Keeps the freedom to reuse upstream code; depends on upstream agreement. *Update 2026-12-19:* JP Meijers gave permission to reuse everything from the original at The Things Conference 2026 (22–23 September), on condition of a unique id per installation (REQ-C-012); whether it extends to the additional permission is OP-12 |
 
 **Decided (OP-8, 2026-10-24): route L-A.** The additional permission is
@@ -244,8 +244,8 @@ supporting the project, convenience and store updates. This is accepted.
   test cases TC-ED-01…12; work packages WP-2.16 and WP-3.7.
 - ADR-0001 is amended (GPL-3.0-only stays; the additional permission is in
   force since OP-8 was decided for route L-A) and the development rule "no
-  upstream code in `app/`" applies from WP-2.1 onwards, because route L-A
-  depends on it.
+  upstream code in `lib/` or `app/`" (`lib/` named since 2026-12-22,
+  ADR-0009) applies from WP-2.1 onwards, because route L-A depends on it.
 - OP-7 and OP-8 were decided on 2026-10-24 (sponsor catalogue, route
   L-A); REQ-F-155 (ad consent) and TC-ED-07 are withdrawn; the additional
   permission is in force in `license.md`; the clean-implementation rule

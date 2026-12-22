@@ -7,6 +7,7 @@ Status: **Draft**
 | 0.1 | 2026-10-24 | R. Welling (with Claude) | First version: investments, recurring costs, income per sale, break-even, funding data |
 | 0.2 | 2026-12-20 | R. Welling (with Claude) | Timing note in §5 (ADR-0012): no income before release 1.2 |
 | 0.3 | 2026-12-20 | R. Welling (with Claude) | I-11…I-13: MacBook Air (€500) and iPhone XR (€200) bought second-hand, Apple Developer Program enrolled (OP-11 settled): subtotals, break-even, R-1 from 2026-12-20, update to the Apple recommendation |
+| 0.4 | 2026-12-22 | R. Welling (with Claude) | I-1 Google Play registration paid; I-9 Raspberry Pi 4 needed from M2.2 and available; new I-14 tracker with GPS, available ([design review](reviews/2026-12-22-design-review.md), findings 40 and 41) |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -37,7 +38,7 @@ October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
 
 | ID | Item | Purpose | Estimate | Needed at |
 |---|---|---|---|---|
-| I-1 | Google Play developer registration | publish both Android editions | ≈ €23 (25 USD) | M2.3 |
+| I-1 | Google Play developer registration | publish both Android editions | **≈ €23 (25 USD), paid** | available (recorded 2026-12-22) |
 | I-2 | Android test phone, current mid-range (Android 16) | main development and field-test device | €300–450 | M2.3 |
 | I-3 | Older Android phone (Android 8–10), second-hand | minimum-version coverage (REQ-P-001) | €50–100 | M2.3 |
 | I-4 | LoRaWAN mapping node | test transmitter for all field tests | €40–100 | M2.1 |
@@ -45,11 +46,12 @@ October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
 | I-6 | 12 V bench power supply (≥ 10 A), wiring harness, USB cables | run the head unit on the desk | €50–100 | M3.2 |
 | I-7 | Raspberry Pi 5 (4 GB) with power supply, case and microSD | kiosk reference platform (REQ-P-004) | €100–130 | M3.1 |
 | I-8 | Raspberry Pi Touch Display 2 (7") | kiosk display | €60–75 | M3.1 |
-| I-9 | Raspberry Pi 4 (2 GB) | minimum-spec performance tests | €45–60 | M3.1 |
+| I-9 | Raspberry Pi 4 (2 GB) | minimum-spec performance tests, from the map renderer spike on (WP-2.4) | €45–60 | M2.2; available (recorded 2026-12-22) |
 | I-10 | USB GNSS receiver (u-blox class) | gpsd/NMEA position source | €30–60 | M3.1 |
 | I-11 | Apple computer with Apple silicon — bought: MacBook Air, second-hand (planned: Mac mini, 16 GB RAM) | Xcode, iOS builds, signing and debugging; there is no supported way to develop and publish iOS apps without a Mac | **€500 spent** (estimate was €500–1,000) | available (recorded 2026-12-20) |
 | I-12 | iPhone — bought: iPhone XR, second-hand (planned: one that runs the current iOS) | iOS test device; the XR runs iOS 18 at most (iOS 26 needs an iPhone 11 or later), so newer iOS versions are tested in the simulator | **€200 spent** (estimate was €300–700) | available (recorded 2026-12-20) |
 | I-13 | Apple Developer Program, first year | signing and App Store publication | **≈ €99 spent** (afterwards R-1) | enrolled 2026-12-20 |
+| I-14 | LoRaWAN tracker with GPS | field test of a node that sends its own position (TC-F-09, REQ-F-190) | €0 (already owned) | M2.4; available (recorded 2026-12-22) |
 
 | Subtotal | Range |
 |---|---|

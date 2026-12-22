@@ -35,8 +35,8 @@ out of a build, and the design assumes one active profile (REQ-F-007).
 ## Decision drivers
 
 - A build contains exactly the interfaces it needs: a target that is not
-  ready (OP-2) or not wanted (the upload gate, 07 §3) is left out, not
-  switched off; the RFM95 node exists only in the Pi build.
+  ready or not wanted (the upload gate, 07 §3) is left out, not switched
+  off; the RFM95 node exists only in the Pi build.
 - One interface can change, be tested and be released on its own.
 - Nothing has to be restructured when several nodes run at once.
 - Kotlin Multiplatform: no `ServiceLoader` on iOS, so registration cannot
@@ -58,7 +58,8 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   (TDS-3.16…3.25). Code that several interfaces share is a building-block
   library, not an interface: the wire formats of The Things Stack and
   ChirpStack (used by the MQTT and the proxy sources), the TTN Mapper v4
-  payload (used by three targets) and, with ADR-0013, the proxy client (TDS-3.13…3.15).
+  payload with the upload check (used by all upload targets) and, with
+  ADR-0013, the proxy client (TDS-3.13…3.15).
 - **D2 — Selected by the build alone.** Each shell's build lists its
   interface modules; a convention plugin adds them as dependencies and
   generates the registration that the dependency wiring reads. No other
@@ -68,13 +69,14 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   and forms from what is installed (`ProfileFieldSpec`, TDS-4.4), so leaving
   a module out needs no code change; a profile or provisioning file that
   names a missing interface is refused with a message naming it.
-- **D3 — Instances, not singletons.** An interface module is a factory.
-  The app creates instances per configured *binding*: one node, its network
+- **D3 — Instances, not singletons.** An interface module is a factory. The
+  app creates instances per configured *binding*: one node, its network
   source and its upload targets. Release 1.0 runs one binding (REQ-F-007),
   but nothing in `core`, `data` or the modules assumes one: measurements
-  carry their binding, the outbox keeps its state per target instance, and
-  no link or target is a global. Several nodes, each with its own network
-  source and its own upload targets (REQ-F-178), then need no
+  carry their binding, the outbox keeps its state per target instance (the
+  custom endpoint is one target with one queue, whatever its payload format,
+  TDS-3), and no link or target is a global. Several nodes, each with its
+  own network source and its own upload targets (REQ-F-178), then need no
   restructuring.
 - **D4 — Nodes are sources.** A node module implements the port
   `NodeSource`. The unconnected node supplies its identity (device id, EUI)

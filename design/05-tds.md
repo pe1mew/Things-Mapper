@@ -41,6 +41,7 @@ Status: **Draft**
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: TDS-6.4 and traceability |
 | 0.36 | 2026-12-22 | R. Welling (with Claude) | Upload is the only connection to ttnmapper.org (REQ-C-014): `OverlayTileLayer` removed (TDS-7), TDS-5.2 rows of a target the build does not have, `UploadWorker` with a target that does not answer, TDS-R-15; custom-endpoint targets decided for release 1.0 |
 | 0.37 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190/191): `PayloadPosition` (TDS-4.4), `GeoTagger`, `SessionController`, `ProfileService`, `Statistics` and `AlertEngine` (TDS-4.3), `profile.position_modes` and `measurement.no_position_reason` (TDS-5.1), service type `connectedDevice` for sessions without the app's position (TDS-9.1), TDS-R-19 |
+| 0.38 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): recovery step at start-up, rows under way are sent again, `discard` and *Upload again* (TDS-4.3, TDS-5.2); upload workers in the application scope; one writer, SQL for SQLite 3.18, pragmas per connection, `auto_vacuum` (TDS-2.3, TDS-5.1); schema completed (`target_state`, `binding_id`, `reception_time`, quality in `fix`, profile and session fields); port for upload targets, two targets with two modules each (TDS-3, TDS-4.2); connectivity without a probe host and with the kind of network (TDS-6.3); redaction of whole keys and known secrets (TDS-10.2); nothing moves to a new phone, unreadable secret = not set (TDS-5.4, TDS-5.5); certificates on Linux and the TLS interface of the MQTT library (TDS-6.1); looks in the renderer (TDS-7.3); touch keyboard, QR code, session bar (TDS-8); `ACCESS_SURFACE`, sound switch and GNSS tile (TDS-9.2); kiosk exit, shut down, export folder, watchdog, repacking (TDS-9.3); replay only in `testing` and the developer tool (REQ-C-015); API 26 in CI |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -66,12 +67,12 @@ blueprint for phase 2 and 3 of the implementation plan.
 | Driver | Source | Architectural answer |
 |---|---|---|
 | One core for phone, car, desktop, kiosk — and iOS later | REQ-NF-040, REQ-P-005 | Kotlin Multiplatform; all logic in common code behind ports ([ADR-0002](adr/ADR-0002-technology-stack.md)) |
-| Nothing lost, ever | REQ-NF-010, REQ-F-082 | Store-first pipeline, transactional outbox ([ADR-0005](adr/ADR-0005-storage-and-outbox.md)) |
+| No measurement lost; an upload not sent is shown as such | REQ-NF-010, REQ-F-082 | Store-first pipeline, transactional outbox, recovery step at start-up ([ADR-0005](adr/ADR-0005-storage-and-outbox.md), TDS-5.2) |
 | Ordered, bounded processing | REQ-F-045 | Single pipeline actor with a bounded channel |
 | Same map on Compose and on a car `Surface` | REQ-F-120, REQ-F-064 | Own raster-tile renderer drawing through a `DrawTarget` abstraction ([ADR-0003](adr/ADR-0003-map-rendering.md)) |
 | TLS by default, secrets never leak | REQ-NF-020, REQ-NF-021 | Secure-storage port, redaction at the logging sink, TLS-first clients |
 | Runs on a Raspberry Pi 4 without a GPU driver stack | REQ-P-004, REQ-C-008 | Compose for Desktop with Skia software rendering fallback; no OpenGL-only libraries |
-| Testable without hardware | REQ-F-140, REQ-NF-041 | Ports have in-memory/replay implementations; replay tool |
+| Testable without hardware | REQ-F-140, REQ-NF-041, REQ-C-015 | Ports have test implementations in the module `testing`, which no app package contains; separate replay tool |
 | No proprietary SDK in the core | REQ-C-003 | GMS only in the `play` variants, under additional permission (a); no ad, analytics or tracking SDK in any variant |
 | Free edition with ads, Paid edition without ads and with Android Auto, otherwise identical | REQ-F-150…162 | Edition as build-time constant; ads behind the `AdProvider` port in module `ads`; car service in the `paid` source set only (TDS-9.5, [ADR-0007](adr/ADR-0007-editions-and-monetisation.md)) |
 | Cost awareness and voluntary support without tracking | REQ-F-163…167, REQ-C-011 | Signed funding file with the sponsor-catalogue verifier; module `support` with store billing only in the `play` variants (TDS-9.6, [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md)) |
@@ -163,18 +164,21 @@ every library builds and is tested without any shell.
 ### 2.2 Runtime views
 
 **Android phone.** One process. `MainActivity` hosts the Compose UI.
-`MappingService` (foreground, type `location`) owns the `SessionController`
-while a session runs; the UI observes the same singleton state through the
-DI graph, so the activity can be destroyed and recreated freely. The Car App
-`Session`/`Screen`s run in the same process and observe the same state.
+`MappingService` (foreground, type `location`) keeps the process alive while
+a session runs; the `SessionController` and the upload workers live in the
+application scope (TDS-10.1); the UI observes the same singleton state
+through the DI graph, so the activity can be destroyed and recreated freely.
+The Car App `Session`/`Screen`s run in the same process and observe the same
+state.
 
 **Linux desktop / Raspberry Pi.** One JVM process started by the user or —
 on the kiosk — by a systemd user unit that the graphical session starts
 (TDS-9.3); the Compose window is the only UI; the session lives as
 long as the process. Optional embedded status HTTP server.
 
-**Replay tool.** Separate JVM CLI process that uses `core` and `net` without
-`ui`.
+**Replay tool.** Separate JVM CLI process for developers that uses `core`,
+`net` and `testing` without `ui`; it is not part of any app package
+(REQ-C-015).
 
 ### 2.3 Threading and concurrency model (TDS-2.3)
 
@@ -182,18 +186,29 @@ long as the process. Optional embedded status HTTP server.
   `Dispatchers.IO`; UI state is exposed as `StateFlow` and collected on the
   main dispatcher.
 - **Pipeline actor:** `MeasurementPipeline` owns a
-  `Channel<RawMessage>(capacity = 1000, onBufferOverflow = DROP_OLDEST)` with
-  an `onUndeliveredElement` hook that increments the *dropped* counter; a
-  single coroutine consumes it, so processing is strictly ordered and there is
-  exactly one writer to the database per session.
+  `Channel<RawMessage>(capacity = 1000, onBufferOverflow = DROP_OLDEST)`
+  with an `onUndeliveredElement` hook that increments the *dropped* counter;
+  a single coroutine consumes it, so processing is strictly ordered.
 - **Fix selection** runs in the position source's coroutine and publishes an
   immutable `PositionState` via `StateFlow`; the pipeline reads a snapshot.
   It also appends the current fix to the `TrackStore` (FDS-4.5), which the
-  pipeline reads. Provisional measurements settle inside the pipeline
-  actor, woken by a new fix or a 2 s timer, so storage keeps one writer.
-- **Upload workers:** one per target, each a coroutine with a semaphore of 2
-  in-flight requests, woken by a `Channel<Unit>` (conflated) on new outbox
-  rows, backoff timers and connectivity events.
+  pipeline reads. Provisional measurements settle inside the pipeline actor,
+  woken by a new fix or a 2 s timer.
+- **One writer:** every write transaction of the process — pipeline, track,
+  upload results, devices heard, profiles, recovery — runs on one dispatcher
+  with a parallelism of 1 (`DbWriter`). With a single writer a transaction
+  never meets a database that changed since it began, so SQLite has no
+  reason to answer *busy*; reads use their own connections (WAL) and never
+  turn into writes. A *busy* that comes from outside (a copy tool on the Pi)
+  is waited for up to 5 s and tried once more; after that the session ends
+  in *Error* (FDS §6).
+- **Upload workers:** one per target, in the application scope, because they
+  also send what an interrupted session left and what *Upload again*
+  releases (FDS-10.2). Each is a coroutine with a semaphore of 2 in-flight
+  requests, woken by a `Channel<Unit>` (conflated) on new outbox rows,
+  backoff timers and network events. A worker has work only while such rows
+  exist; on *Stop* the `SessionController` asks it to finish the requests
+  under way and sets the rest to `DISCARDED` (TDS-5.2).
 - **Map rendering:** the renderer is pure and synchronous; Compose calls it
   from the draw phase; the car surface renderer calls it from a dedicated
   render thread at ≤ 30 fps.
@@ -214,15 +229,15 @@ both, so every pull request covers every target.
 
 | Module (TDS id) | Build | Type | Targets | Contents |
 |---|---|---|---|---|
-| `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports (including `InterfaceModule` and `NodeSource`), use cases, adapter registry and `GenericJsonAdapter`, rules, statistics, exporters (CSV/GeoJSON), replay format |
+| `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports (including `InterfaceModule`, `NodeSource` and `UploadTargetPort`), use cases, adapter registry and `GenericJsonAdapter`, rules, statistics, exporters (CSV/GeoJSON) |
 | `data` (TDS-3.2) | lib | KMP library | android, jvm, iOS | SQLDelight schema and repositories, settings, secret store expect/actual |
 | `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
-| `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), on-screen keyboard |
-| `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position sources, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
-| `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, gpsd/NMEA sources, systemd unit, packaging, status server |
-| `tools/replay` (TDS-3.8) | app | JVM application | jvm | Record, publish, track modes |
-| `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, fake ports, golden files, contract test suites per port (ADR-0009 D5) |
+| `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
+| `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position sources, packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
+| `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, gpsd/NMEA sources, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
+| `tools/replay` (TDS-3.8) | app | JVM application | jvm | Record, publish and track modes; a developer tool, distributed apart from the app (REQ-C-015) |
+| `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
 | `ios-kit` (TDS-3.12) | app | KMP module (Apple framework) | iOS | Kotlin side of the iOS shell: builds the one static framework `ThingsMapperKit` that the Xcode project links; exports the library API for Swift and/or provides the Compose entry `MainViewController()`; iOS wiring and iOS-only port implementations (phase 4) (TDS-9.7, ADR-0010) |
@@ -236,9 +251,9 @@ both, so every pull request covers every target.
 | `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node without a link to the app: one that travels with the mapper, or one with GPS: identity from the profile (device ids, EUIs) with the position mode of each (FDS-4.6), expected send interval; no live data |
 | `node-rfm95` (TDS-3.21) | lib | interface: node | jvm (Linux, Raspberry Pi) | `NodeSource` that drives an RFM95 (SX1276) on the Pi's SPI bus as a LoRaWAN class A end device (TDS-6.4, REQ-F-177, later) |
 | `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
-| `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://…`); built when OP-2 is settled |
-| `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the uplink-message format, `UplinkMessagePayloadBuilder` (FDS-10.6) |
-| `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the TTN Mapper v4 format (FDS-10.4), `format-ingress-v4` |
+| `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://{network name}` with the name from the profile, doc 09 §10), `format-ingress-v4` |
+| `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | The uplink-message format of the custom endpoint, `UplinkMessagePayloadBuilder` (FDS-10.6); `format-ingress-v4` for the upload check |
+| `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | The TTN Mapper v4 format of the custom endpoint (FDS-10.4), `format-ingress-v4` |
 | `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
 
 #### Interface modules (ADR-0014)
@@ -264,12 +279,18 @@ both, so every pull request covers every target.
   `InstalledInterfaces` and the field specs, so leaving a module out needs
   no code change. A profile file, QR code or provisioning file that names an
   interface the build lacks is refused with a message naming it.
+- **Targets and formats.** There are two upload targets with a queue each:
+  `TTNMAPPER` and `CUSTOM`. The modules TDS-3.22 and TDS-3.23 both serve
+  `TTNMAPPER`, one per network type; TDS-3.24 and TDS-3.25 both serve
+  `CUSTOM`, one per payload format. An outbox row carries the target, never
+  the format: the format is chosen when the row is sent, from the setting at
+  that moment (FDS-10.4).
 - **Instances per binding** (REQ-NF-047). A *binding* is one node, its
   network source and its upload targets, each an instance with its own id.
   Release 1.0 creates one binding (REQ-F-007); measurements carry their
-  binding id, the outbox keeps state per target instance, and no link or
-  target is a global, so several bindings can run side by side (REQ-F-178,
-  TC-LB-07).
+  binding id (`measurement.binding_id`), the outbox keeps state per target
+  instance, and no link or target is a global, so several bindings can run
+  side by side (REQ-F-178, TC-LB-07).
 - **Tests.** Each module carries its own tests and fixtures; the contract
   suites of `testing` run against every module that implements a port.
 
@@ -278,10 +299,9 @@ open at the upload gate of 07 §3):
 
 | Build | Network sources | Nodes | Upload targets |
 |---|---|---|---|
-| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` as the upload gate decides |
+| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as the upload gate decides |
 | Desktop and Pi, release 1.1 | as Android | as Android; `node-rfm95` on the Pi when WP-4.5 is done | as Android |
 | Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
-| Any build, when OP-2 is settled | — | — | adds `target-ttnmapper-chirpstack` |
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
 2026-10-24, TDS-OP-1 closed). Android `applicationId` = package root for the Free
@@ -313,13 +333,14 @@ identifiers and units to prevent unit mix-ups:
 @JvmInline value class Db(val value: Double)
 
 data class Measurement(
-    val id: MeasurementId, val sessionId: SessionId, val receivedAt: EpochNanos,
-    val networkId: String?, val device: DeviceIds, val time: EpochNanos,
+    val id: MeasurementId, val sessionId: SessionId, val bindingId: BindingId, val receivedAt: EpochNanos,
+    val networkId: String?, val device: DeviceIds, val time: EpochNanos, val receptionTime: EpochNanos?,
     val fPort: Int?, val fCnt: Long?, val radio: RadioParams,
-    val position: Position?, val positionAgeMs: Long?, // position.method: INTERPOLATED, NEAREST, PROJECTED, ARRIVAL
+    val position: Position?, val positionAgeMs: Long?, // position.method: INTERPOLATED, NEAREST, PROJECTED, ARRIVAL, NODE
+    val noPositionReason: NoPositionReason?,
     val deliveryDelayMs: Long?,
-    val receptions: List<Reception>, val bestLevel: Dbm?, val pbOnly: Boolean,
-    val experiment: String?, val flags: Set<MeasurementFlag>, // DUPLICATE, IMPORTED, TIME_ESTIMATED, TIME_AT_ARRIVAL, LATE
+    val receptions: List<Reception>, /* may be empty (REQ-F-044) */ val bestLevel: Dbm?, val pbOnly: Boolean,
+    val experiment: String?, val flags: Set<MeasurementFlag>, // DUPLICATE, LATE, TIME_ESTIMATED, TIME_AT_ARRIVAL, TIME_UNSYNCED
 )
 ```
 
@@ -336,7 +357,7 @@ interface LinkPort {                       // implemented by net (MQTT) and prox
     suspend fun connect(config: LinkConfig, secret: Secret)
     suspend fun disconnect()
 }
-interface PositionSource {                 // gps, gpsd, nmea, manual, replay, car
+interface PositionSource {                 // gps, gpsd, nmea, manual, car
     val fixes: Flow<Fix>; val status: StateFlow<SourceStatus>
     suspend fun start(); suspend fun stop()
 }
@@ -346,12 +367,26 @@ interface MeasurementStore {               // data (SQLDelight)
     fun measurements(id: SessionId): Flow<Measurement>   // streaming, for export/map
     // sessions, gateways, statistics queries …
 }
-interface OutboxStore { suspend fun nextBatch(target: UploadTarget, n: Int): List<OutboxItem>; suspend fun mark(item, result) … }
+interface OutboxStore {
+    suspend fun nextBatch(target: TargetId, n: Int): List<OutboxItem>; suspend fun mark(item, result)
+    suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number for the message
+    suspend fun release(session: SessionId): Int     // Upload again
+    suspend fun state(target: TargetId): TargetState; suspend fun save(state: TargetState)
+}
+interface UploadTargetPort {               // one per upload target module (TDS-3.22…3.25)
+    val target: TargetId                             // TTNMAPPER or CUSTOM: names the queue
+    val format: PayloadFormat                        // INGRESS_V4 or TTS_UPLINK
+    fun accepts(type: NetworkServerType): Boolean    // can this module carry the measurement?
+    fun check(m: Measurement): CheckResult           // FDS-10.5: Pass or Withheld(rule, reason, value)
+    fun build(m: Measurement, config: TargetConfig): HttpRequest
+    fun classify(answer: HttpAnswer): UploadResult   // success rule of FDS-10.2
+}
+interface HttpPort { suspend fun send(request: HttpRequest): HttpAnswer }   // implemented by net; no redirects for uploads
 interface SecretStore { suspend fun put(ref: SecretRef, value: Secret); suspend fun get(ref): Secret?; suspend fun delete(ref) }
 interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; suspend fun <T> set(key, value) }
 interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
-interface Connectivity { val online: StateFlow<Boolean> }
+interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
 interface InterfaceModule {                // one per interface module (TDS-3.16…3.25)
     val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET
     val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
@@ -365,27 +400,30 @@ interface NodeSource {                     // node-unconnected, node-rfm95
 ```
 
 Test doubles for every port live in `testing` (in-memory store, scripted
-link, replay position source).
+link, `ReplayLink`, `ReplayPositionSource`); the app has no such
+implementation (REQ-C-015).
 
 ### 4.3 Use cases (TDS-4.3)
 
 | Component | Responsibility | FDS |
 |---|---|---|
-| `SessionController` | State machine FDS §5.1; owns the session scope; starts/stops link, position source, pipeline and upload workers; publishes `SessionState`; starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
+| `SessionController` | State machine FDS §5.1; owns the session scope; starts and stops link, position source and pipeline; publishes `SessionState`; *Stopping* runs the steps of FDS-2.1 within 10 s: disconnect, drain the channel, `settle` with the fixes at hand, let the upload workers finish what is under way, discard the rest, close the session; an error closes the session without discarding; on the kiosk tries again after 10 minutes (FDS-2.4); starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
+| `SessionRecovery` | The start-up step of FDS-2.5, before anything else uses the database: upload rows (TDS-5.2), `settle` for provisional measurements, open sessions closed with the time of their last record and `ended_by = INTERRUPTED`; returns what the notice says. The kiosk then starts a new session | FDS-2.5 |
+| `StorageMonitor` | Compares the pages in use (`page_count − freelist_count`, times the page size) with the limit at start-up and once an hour in a session; raises the hint | FDS-6.3 |
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
 | `FixSelector` | Implements FDS-4.2 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) and feeds the `TrackStore` | FDS-4.2, FDS-4.4 |
 | `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-4.6, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
-| `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that (`Connectivity.online` time only); end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
-| `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
+| `UploadWorker` | Per target: batch, choose the `UploadTargetPort` for the row (by network type or by the format set now), build the request, send it through `HttpPort`, let the port classify the answer by the success rule of FDS-10.2 and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that; 429 counts as no answer; count these 24 h and the 24 h until *expired* only while sending is possible — a usable network (with *Wi-Fi only*: `WIFI` or `WIRED`) and no pause — and store them as elapsed time, so that a restart or a clock jump does not change them; end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
+| `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig`, in `core` because both formats use it, holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store; the distance per group of FDS-9.2: the devices in mode `APP` together, each device in mode `NODE` by itself | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet, and the uplinks in a row without a position per device in mode `NODE` (FDS-4.6) | FDS-11, FDS-4.6 |
-| `Diagnostics` | Ring buffer of events, counters, redacted samples, bundle builder | FDS-13 |
-| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode from its first uplink and records whether the app or the user set it (FDS-4.6) | FDS-1, FDS-4.6 |
-| `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` at most once per key value (FDS-1.2) | FDS-1.2 |
+| `Diagnostics` | Ring buffer of events, counters of REQ-NF-050 with the delay figures, redacted samples, bundle builder | FDS-13 |
+| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode from its first uplink with a decoded payload, changes an app-set `APP` to `NODE` at the first valid position, and records whether the app or the user set it (FDS-4.6); decides which changes are allowed during a session (FDS-1.1); reports a secret that cannot be read as *not set* | FDS-1, FDS-4.6 |
+| `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` once per key and host, and again only after `Unreachable` when the user asks (FDS-1.2) | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
 
@@ -442,44 +480,57 @@ Pure functions with exhaustive tests: `Level`, `LevelClass`,
 `CodingRate.normalise`, `Freshness.isFresh(fix, at, window)`,
 `PositionAt.interpolate(before, after, t)`, `PositionAt.project(fix, t)`,
 `DeliveryDelay.isLate(delay, liveThreshold)`,
-`FixSelector.choose(candidates)`, `IngressCheck.evaluate(payload)` —
-the upload check of FDS-10.5, returning `Pass` or `Withheld(rule, reason,
-value)`. It works on the output of `IngressPayloadBuilder`, so it judges
-exactly the values that would be sent; its thresholds and points are
-constants annotated with the server commit pinned in doc 09 §11.
+`FixSelector.choose(candidates)`. `IngressCheck.evaluate(payload)`, in the
+building block `format-ingress-v4` (TDS-3.15), is the upload check of
+FDS-10.5, returning `Pass` or `Withheld(rule, reason, value)`. It works on
+the output of `IngressPayloadBuilder`, so it judges exactly the values that
+would be sent; its thresholds and points are constants annotated with the
+server commit pinned in doc 09 §11.
 
 ### 4.6 Replay and recording format (TDS-4.6)
 
 JSON Lines: `{"t": <epoch ms>, "topic": "...", "payload": "<base64>"}` for
 messages; GPX 1.1 or raw NMEA for tracks. `ReplayLink : LinkPort` and
-`ReplayPositionSource : PositionSource` read them with a speed factor and
-are used by tests, the replay tool and the in-app demo mode.
+`ReplayPositionSource : PositionSource` live in `testing`, read them with a
+speed factor and are used by tests and the replay tool only.
 
 ## 5. Data (TDS-5)
 
 ### 5.1 Database (TDS-5.1)
 
 SQLDelight 2.x with the Android driver, the JVM SQLite driver (bundled
-`sqlite-jdbc`, works on aarch64) and the native driver for iOS later.
-`PRAGMA journal_mode=WAL`, `synchronous=NORMAL`, foreign keys on.
+`sqlite-jdbc`, works on aarch64) and the native driver for iOS later. The
+Android driver uses the phone's own SQLite, which on Android 8 is version
+3.18; the SQLDelight dialect is therefore 3.18, the schema and every query
+stay within it (no `ON CONFLICT DO UPDATE`: an upsert is insert-or-ignore
+followed by an update in the same transaction), and CI runs the database
+tests on an Android 8 emulator (TDS-11). `journal_mode=WAL`,
+`synchronous=NORMAL`, `foreign_keys=ON` and `busy_timeout=5000` are set for
+every connection, as connection properties on the JVM, because they do not
+carry over from one connection to the next. `auto_vacuum=INCREMENTAL` is set
+before the first table is created, since it cannot be switched on later
+without rebuilding the file; after a deletion `incremental_vacuum` returns
+the space.
 
 ```sql
 CREATE TABLE session (
-  id TEXT PRIMARY KEY, profile_id TEXT NOT NULL, installation_id TEXT NOT NULL,
-  platform TEXT NOT NULL, app_version TEXT NOT NULL,
-  started_at INTEGER NOT NULL, ended_at INTEGER, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
+  id TEXT PRIMARY KEY, profile_id TEXT, profile_name TEXT NOT NULL, installation_id TEXT NOT NULL,
+  platform TEXT NOT NULL, app_version TEXT NOT NULL, user_agent TEXT NOT NULL,
+  started_at INTEGER NOT NULL, ended_at INTEGER, ended_by TEXT, imported INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE measurement (
   id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE,
-  received_at INTEGER NOT NULL, network_id TEXT, app_id TEXT, dev_id TEXT, dev_eui TEXT,
-  time INTEGER NOT NULL, f_port INTEGER, f_cnt INTEGER,
+  binding_id TEXT NOT NULL, received_at INTEGER NOT NULL, network_id TEXT, app_id TEXT, dev_id TEXT, dev_eui TEXT,
+  time INTEGER NOT NULL, reception_time INTEGER, f_port INTEGER, f_cnt INTEGER,
   frequency INTEGER, modulation TEXT, bandwidth INTEGER, spreading_factor INTEGER, bit_rate INTEGER, coding_rate TEXT,
   lat REAL, lon REAL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER, speed REAL, bearing REAL,
   fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, no_position_reason TEXT, delivery_delay_ms INTEGER,
   best_level REAL, pb_only INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX measurement_session_time ON measurement(session_id, time);
+CREATE INDEX measurement_provisional ON measurement(session_id) WHERE position_method = 'PROJECTED';
 CREATE TABLE fix (
   session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, fix_time INTEGER NOT NULL,
-  lat REAL NOT NULL, lon REAL NOT NULL, alt REAL, accuracy_m REAL, speed REAL, bearing REAL, source TEXT NOT NULL,
+  lat REAL NOT NULL, lon REAL NOT NULL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER,
+  speed REAL, bearing REAL, source TEXT NOT NULL,
   PRIMARY KEY (session_id, fix_time));
 CREATE TABLE device_heard (
   session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, device TEXT NOT NULL,
@@ -500,13 +551,17 @@ CREATE TABLE gateway (
   PRIMARY KEY (network_id, gateway_id));
 CREATE TABLE outbox (
   measurement_id TEXT NOT NULL REFERENCES measurement(id) ON DELETE CASCADE, target TEXT NOT NULL,
-  state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at INTEGER NOT NULL,
+  state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, next_attempt_at INTEGER NOT NULL, sendable_ms INTEGER NOT NULL DEFAULT 0,
   check_result TEXT, last_error TEXT, last_response TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (measurement_id, target));
 CREATE INDEX outbox_due ON outbox(target, state, next_attempt_at);
+CREATE TABLE target_state (
+  target TEXT PRIMARY KEY, failures_in_a_row INTEGER NOT NULL DEFAULT 0, silent_ms INTEGER NOT NULL DEFAULT 0,
+  paused_since INTEGER, pause_reason TEXT, last_status TEXT, last_attempt_at INTEGER, next_probe_at INTEGER);
 CREATE TABLE profile (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
-  tls INTEGER NOT NULL, insecure_ack INTEGER NOT NULL DEFAULT 0, application_id TEXT, tenant_id TEXT,
-  device_ids TEXT NOT NULL, position_modes TEXT NOT NULL DEFAULT '{}', topic_override TEXT, username TEXT, contribute INTEGER NOT NULL DEFAULT 1,
+  tls INTEGER NOT NULL, insecure_ack INTEGER NOT NULL DEFAULT 0, ca_pem TEXT, application_id TEXT, tenant_id TEXT, network_name TEXT,
+  device_ids TEXT NOT NULL, all_nodes INTEGER NOT NULL DEFAULT 0, position_modes TEXT NOT NULL DEFAULT '{}',
+  topic_prefix TEXT, topic_override TEXT, username TEXT, contribute INTEGER NOT NULL DEFAULT 1, send_to_custom INTEGER NOT NULL DEFAULT 1,
   secret_ref TEXT, source TEXT NOT NULL DEFAULT 'user', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
 ```
@@ -517,24 +572,32 @@ included. `measurement.position_method` is `INTERPOLATED`, `NEAREST`,
 `PROJECTED` (provisional, not yet settled), `ARRIVAL` or `NODE` (FDS-4.6;
 `position_source` is then `node`, `position_age_ms` null); `fix_time` is the
 time the position applies to, for `NODE` the reception time.
-`no_position_reason` is set only for a device in mode `NODE`.
-`profile.position_modes` is a JSON object from device to mode and who set
-it, for example `{"tracker-7": {"mode": "NODE", "by": "app"}}`; a device
-that is absent has no mode yet. Exports and provisioning files carry the
-mode alone, and what they set counts as set by the user (FDS §3.7).
-`outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
-`EXPIRED`, `DISCARDED`, `WITHHELD`. `outbox.check_result` holds the reason
-code and value of a failed upload check (FDS-10.5) and is null when the
-measurement passes; it is written once, with the row, for `WITHHELD` rows and
-for custom-endpoint rows queued under the override, and is never
-overwritten. `last_error` holds only transport and server errors.
-`session.installation_id` is the installation id (TDS-5.5) of the
-installation that recorded the session; the payload builder and the
-exporters take `userid` / `UserId` from it, never from the current
-installation (FDS §3.8).
-Migrations are numbered `.sqm` files, verified by SQLDelight's schema
-verification task and by tests that open a database of every released
-version.
+`measurement.time` is the network's time that uploads carry,
+`reception_time` the time that decides the position (FDS §3.2.1); it is
+stored so that a provisional measurement can settle after a restart, and
+`fix` holds HDOP and satellites so that a point placed from the track passes
+or fails the upload check like a live one. `no_position_reason` is set only
+for a device in mode `NODE`. `profile.position_modes` is a JSON object from
+device to mode and who set it, for example `{"tracker-7": {"mode": "NODE",
+"by": "app"}}`; a device that is absent has no mode yet. Exports and
+provisioning files carry the mode alone, and what they set counts as set by
+the user (FDS §3.7). `outbox.state` is one of `PENDING`, `IN_FLIGHT`,
+`DONE`, `RETRY`, `REJECTED`, `EXPIRED`, `DISCARDED`, `WITHHELD`.
+`outbox.check_result` holds the reason code and value of a failed upload
+check (FDS-10.5) and is null when the measurement passes; it is written
+once, with the row, for `WITHHELD` rows and for custom-endpoint rows queued
+under the override, and is never overwritten. `last_error` holds only
+transport and server errors, redacted (TDS-10.2). `outbox.target` is
+`TTNMAPPER` or `CUSTOM`. `sendable_ms` and `silent_ms` are elapsed times in
+which sending was possible (FDS-10.2). `session.profile_name` and
+`user_agent` are copies, so that a session stays complete when its profile
+is deleted; `profile_id` is null for an imported session. The active profile
+is the setting `profile.active`. `session.installation_id` is the
+installation id (TDS-5.5) of the installation that recorded the session; the
+payload builder and the exporters take `userid` / `UserId` from it, never
+from the current installation (FDS §3.8). Migrations are numbered `.sqm`
+files, verified by SQLDelight's schema verification task and by tests that
+open a database of every released version.
 
 ### 5.2 Transactional outbox (TDS-5.2)
 
@@ -550,16 +613,36 @@ transaction, every custom-endpoint row with a `check_result` in state
 `PENDING`, `RETRY` or `EXPIRED` into `WITHHELD`; an `IN_FLIGHT` row
 completes. The provisioning key `send_failing_check` of `[upload.custom]`
 (FDS §3.7) sets this setting as a read-only value (TDS-5.3). Workers select
-only due `PENDING` and `RETRY` rows, so a withheld row is never sent. Workers read
-`outbox_due`-indexed batches, mark `InFlight` in a transaction, send, and
-mark the result. A crash between send and mark leads to at most one
-duplicate upload, which ttnmapper.org tolerates (at-least-once,
-REQ-NF-010). See [ADR-0005](adr/ADR-0005-storage-and-outbox.md).
+only due `PENDING` and `RETRY` rows, so a withheld row is never sent.
+Workers read `outbox_due`-indexed batches, mark `IN_FLIGHT` in a
+transaction, send, and mark the result. A crash between send and mark leaves
+the row `IN_FLIGHT`; the start-up step sets it back to `PENDING`, so the
+measurement is sent once more: at most one duplicate per crash, which
+ttnmapper.org tolerates, and never a lost one (REQ-NF-010). See
+[ADR-0005](adr/ADR-0005-storage-and-outbox.md).
 
-At start-up, rows of a target that this build has no module for and that are
-not final (`PENDING`, `IN_FLIGHT`, `RETRY`, `EXPIRED`) become `DISCARDED` in
-one transaction, which also yields the number for the notice of FDS-10.1
-(REQ-C-014).
+**Start-up** (`SessionRecovery`), before the workers start, in one transaction:
+
+- rows `IN_FLIGHT` become `PENDING`;
+- a `next_attempt_at` further ahead than the longest backoff (1 h) becomes
+  now plus 1 h, because the clock of a Raspberry Pi may have been wrong when
+  it was written;
+- rows of a target that this build has no module for and that are not final
+  (`PENDING`, `RETRY`, `EXPIRED`) become `DISCARDED`; their number goes into
+  the notice of FDS-10.1 (REQ-C-014).
+
+**Stop and switching off.** `discard(scope)` sets `PENDING` and `RETRY` rows
+to `DISCARDED` in one transaction and returns their number. The scope is
+everything at *Stop*, then also an `IN_FLIGHT` row whose request got no
+answer within the 10 s (FDS §5.3); for a switch it is the target and, for
+the switch of a profile, its sessions, and then `EXPIRED` and `REJECTED`
+rows too (FDS-10.1). *Upload again* is `release(session)`: `DISCARDED`,
+`EXPIRED` and `REJECTED` rows of targets that are on become `PENDING` with
+`attempts` and `sendable_ms` at 0. `WITHHELD` rows are touched by neither.
+
+**After an interruption on Android** the rows are sent while the app's
+process lives; there is no foreground service, no scheduled job and no
+WorkManager for them (ADR-0005). Opening the app goes on with them.
 
 A measurement whose position is still provisional (`position_method =
 PROJECTED`, FDS-4.3) is stored without outbox rows. `settle` writes its
@@ -592,8 +675,9 @@ never writes.
 
 - **Android:** AES-256-GCM with a key generated in the Android Keystore
   (`setUserAuthenticationRequired(false)`, StrongBox when available),
-  ciphertexts in a private file; the deprecated `security-crypto` library is
-  not used.
+  ciphertexts in a file in `noBackupFilesDir`, because the key never leaves
+  the phone and a ciphertext on another phone is worthless; the deprecated
+  `security-crypto` library is not used.
 - **JVM (Linux):** if the Secret Service D-Bus API is reachable
   (`org.freedesktop.secrets`, via `dbus-java`), secrets go there; otherwise a
   file `secrets.json` under the config directory with mode `0600`
@@ -605,6 +689,10 @@ never writes.
   of `[upload.custom]`, is refused with a diagnostic and the secret is not
   read. A refused custom endpoint stays off; ttnmapper.org uploads are not
   affected.
+- `get` returns null when there is no value and also when the value cannot
+  be decrypted or read (a restored phone, a changed Keystore, a removed
+  keyring). The profile then shows the secret as *not set* and asks for it;
+  it is never an exception that stops the app.
 - The `Secret` type never implements `toString()` with its content; logging
   a `Secret` prints `«secret»`.
 
@@ -620,14 +708,17 @@ paths cannot produce two ids. The id is kept apart from the settings store
 so that no settings mechanism — backup, export, provisioning overlay,
 Free → Paid transfer — can carry it.
 
-- **Android:** file `no_backup/installation-id` in the app's private storage,
-  written with a temporary file and an atomic rename. `noBackupFilesDir` is
-  never included in Auto Backup; on Android 12+ device-to-device transfer
-  ignores `android:allowBackup="false"`, so `res/xml/data_extraction_rules.xml`
-  (referenced by `android:dataExtractionRules`) also excludes the file from
+- **Android:** file `no_backup/installation-id` in the app's private
+  storage, written with a temporary file and an atomic rename.
+  `noBackupFilesDir` is never included in Auto Backup; on Android 12+
+  device-to-device transfer ignores `android:allowBackup="false"`, so
+  `res/xml/data_extraction_rules.xml` (referenced by
+  `android:dataExtractionRules`) excludes every domain of the app from
   `<cloud-backup>` and `<device-transfer>`, and `full_backup_content.xml`
-  does the same for Android 8–11. The Free and Paid editions have separate
-  application ids and therefore separate files.
+  does the same for Android 8–11: neither the id, nor sessions, profiles or
+  settings move to a new phone by themselves; the user exports what they
+  want to take along (REQ-NF-021, REQ-C-012). The Free and Paid editions
+  have separate application ids and therefore separate files.
 - **JVM (Linux desktop, Raspberry Pi):** file
   `$XDG_DATA_HOME/thingsmapper/installation.json`
   (`{"id": "<uuid>", "machine": "<fingerprint>", "created_at": "<ISO-8601>"}`),
@@ -650,16 +741,22 @@ Free → Paid transfer — can carry it.
 ### 6.1 MQTT (TDS-6.1)
 
 `MqttLink : LinkPort`, JVM/Android implementation on **HiveMQ MQTT Client**
-(Apache-2.0, MQTT 3.1.1 and 5, TLS via `SSLContext`, Netty based, works on
-Android API 24+ and on JVM; [ADR-0006](adr/ADR-0006-mqtt-client.md)). Settings
-per FDS-3.1: MQTT 3.1.1 for TTS (only version it supports), clean session,
-keep-alive 30 s, QoS 0, client id `thingsmapper-` + 8 random base32 chars,
-automatic reconnect disabled in the library and implemented by the core's
-link state machine (so that backoff, jitter and terminal errors are under
-test), `connectTimeout` 10 s. TLS: platform trust store; optional per-profile
-CA (PEM) added to a dedicated `TrustManager`; plaintext only with
-`insecure_ack`. Message payloads are handed to the pipeline as byte arrays
-without copying into strings until parsing.
+(Apache-2.0, MQTT 3.1.1 and 5, TLS with a `TrustManagerFactory` of our own,
+Netty based, works on Android API 24+ and on JVM;
+[ADR-0006](adr/ADR-0006-mqtt-client.md)). Settings per FDS-3.1: MQTT 3.1.1
+for TTS (only version it supports), clean session, keep-alive 30 s, QoS 0,
+client id `thingsmapper-` + 8 random base32 chars, automatic reconnect
+disabled in the library and implemented by the core's link state machine (so
+that backoff, jitter and terminal errors are under test), `connectTimeout`
+10 s. TLS: on Android the system's certificate authorities; on Linux those
+of the bundled Java runtime and, when the file exists, those of the system
+(`/etc/ssl/certs/ca-certificates.crt`), because the bundled runtime does not
+read the system's list and an authority that the administrator installed
+would otherwise be refused; plus the profile's own CA (PEM), all in one
+trust manager. A refused certificate is reported as
+`LinkError.Certificate(subject, issuer)`, which is transient (FDS-3.1);
+plaintext only with `insecure_ack`. Message payloads are handed to the
+pipeline as byte arrays without copying into strings until parsing.
 
 ### 6.2 HTTP (TDS-6.2)
 
@@ -676,10 +773,26 @@ in a timeout each time.
 
 ### 6.3 Connectivity (TDS-6.3)
 
-`expect` `ConnectivityMonitor`: Android `ConnectivityManager` network
-callback with validated-internet capability; JVM: polling probe every 30 s
-(`HEAD` on the ingress host) combined with link state. Emits `online` for
-the upload workers' immediate retry (FDS-10.2).
+`expect` `ConnectivityMonitor`, the `Connectivity` port. It never contacts a
+host to find out whether there is a network: a probe of ttnmapper.org would
+reach that service without consent (REQ-C-014), and any other host would
+learn when somebody maps.
+
+- **Android:** `ConnectivityManager` callback for the default network;
+  *online* with the capability `INTERNET`; the kind from its transport:
+  `TRANSPORT_WIFI`, `TRANSPORT_ETHERNET`, `TRANSPORT_CELLULAR`; a VPN counts
+  as the network below it.
+- **JVM (Linux):** the interfaces and the default route, read from the
+  system every 10 s (`NetworkInterface`, `/proc/net/route`,
+  `/sys/class/net`): *online* when an interface that is up has a default
+  route; the kind from the interface (`wireless` → `WIFI`, Ethernet →
+  `WIRED`, `wwan` → `CELLULAR`). A connected MQTT link and a successful
+  upload confirm it at once.
+
+*Wi-Fi only* (FDS-10.2) lets the upload workers wait unless the kind is
+`WIFI` or `WIRED`. Whether the network is *metered* is not looked at: a
+mobile router (MiFi) is Wi-Fi. A change to a usable network wakes the
+workers for an immediate attempt.
 
 ### 6.4 Radio node on the Raspberry Pi (TDS-6.4)
 
@@ -756,16 +869,17 @@ FDS-8.1:
 | Layer | Data structure | Technique |
 |---|---|---|
 | `TileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night |
-| `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096) | one `drawLines` call per class per chunk; optional "last N minutes" limit |
+| `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096); an index from measurement id to its segments, so that the lines of a point that settles move with it | one `drawLines` call per class per chunk; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
-| `PointLayer` | points per `LevelClass` and look (live, late); a per-zoom grid bin (cell = 1 px at current zoom) built incrementally; an index by measurement id, so that a settled point replaces its provisional place in O(1) | one `drawCircles` per class and look (late: dashed outline); the ring of the newest live point drawn last (FDS-8.6); at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
+| `PointLayer` | points per `LevelClass` and look (live, late, Packet Broker only, earlier session); a per-zoom grid bin (cell = 1 px at current zoom) built incrementally; an index by measurement id, so that a settled point replaces its provisional place in O(1) | one `drawCircles` per class and look (late: dashed outline; Packet Broker only: a ring without fill, FDS-8.1; earlier session: 8 dp with a grey outline, below the others, GUI-OP-11); the ring of the newest live point drawn last (FDS-8.6); at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
 | `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | circle + arrow |
 | attribution, legend | Compose overlays (not drawn by the renderer) | |
 
 Incremental updates: `MeasurementEvent`s append to the layer buffers (O(1));
 no per-frame allocation beyond the transform. Gestures (`MapView`
 composable): drag, pinch, wheel, double-tap, fling with decay; follow mode
-per FDS-8.4. Performance is validated by the spike in WP-2.4; if the
+per FDS-8.4. Performance is validated by the spike in WP-2.4, whose scene
+has all these looks, an earlier session and points that settle; if the
 targets are missed on the Pi, `MapComposeMP` replaces `ComposeDrawTarget`
 rendering for the Compose shells while the car keeps the own renderer
 ([ADR-0003](adr/ADR-0003-map-rendering.md)).
@@ -799,9 +913,17 @@ rendering for the Compose shells while the car keeps the own renderer
   stored as it is. The check of a The Things Stack API key (FDS-1.2) and
   the paste rule `{application}@{tenant}` → application id and tenant are
   pure functions in `ProfileFieldSpec`.
-- **On-screen keyboard:** an in-app `SoftKeyboard` composable (QWERTY,
-  numeric, symbols) attached to text fields when `AppMode.KIOSK` and no
-  system IME is present.
+- **Touch keyboard:** `SoftKeyboard`, a composable of the app (letters,
+  digits and symbols, digits only), shown for every text field when
+  `AppMode.KIOSK`, also when the system has an on-screen keyboard; key
+  events of a connected keyboard keep working (REQ-F-130).
+- **Links and QR codes:** `LinkCard` shows an address as a QR code in the
+  kiosk and opens the browser elsewhere; `QrEncoder` (`expect`/`actual`:
+  ZXing core on Android and JVM, Core Image on iOS) also draws the code of
+  *Show QR code* (FDS-1.5).
+- **Session bar and banners:** `SessionBar` in the scaffold, shown on every
+  destination without the primary control (04 §3); `BannerHost` with one
+  queue ordered by the kinds of 04 SCR-13.
 - **Map screen:** `MapView` (module `map`) with overlays for chips, controls,
   legend and attribution.
 
@@ -813,10 +935,11 @@ rendering for the Compose shells while the car keeps the own renderer
 |---|---|
 | `ThingsMapperApp : Application` | Starts Koin with modules `core`, `data`, `net`, `map`, `androidPlatform`; creates notification channels |
 | `MainActivity` | Single activity, `setContent { App() }`, edge-to-edge, handles permission results and the QR scanner (`ML Kit`-free: uses `zxing-android-embedded`, Apache-2.0) |
-| `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
+| `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; `onStartCommand` returns `START_NOT_STICKY`, so Android does not start it again by itself after the process died — a `location` service may not be started from the background — and the next start of the app runs `SessionRecovery` instead; posts the notification again only when its content changes; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
 | Position sources | `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), `FusedSource` in flavour `play` only |
-| Permissions | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`), `POST_NOTIFICATIONS` (33+), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` with `CHANGE_NETWORK_STATE` (a normal permission that Android accepts as the prerequisite of that type), `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `CAMERA` (QR, optional feature). No `AD_ID` (no edition uses an advertising id), no background-location permission (the service is started while the app is visible). `ACCESS_FINE_LOCATION` is required for a start, except when every node of the profile sends its own position (FDS-4.6); a refused `POST_NOTIFICATIONS` is not an obstacle, the foreground service runs without it (FDS-2.1). Coarse and fine location are requested together. The clipboard is read only on the *Paste* action (FDS-12.1). Battery optimisation: the app does **not** call `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; a diagnostics hint links to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` when drop-outs are detected. Doze is rarely entered while moving (significant-motion), so no exemption is needed for the normal use case |
-| Sounds | `SoundPool` for the packet cue, `RingtoneManager` picker for the user's choice, `AudioAttributes` usage `USAGE_ASSISTANCE_SONIFICATION` |
+| Permissions | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`), `POST_NOTIFICATIONS` (33+), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` with `CHANGE_NETWORK_STATE` (a normal permission that Android accepts as the prerequisite of that type), `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE`, `CAMERA` (QR, optional feature, asked when the scanner opens for the first time). Android ends the process when the user withdraws a permission or a one-time permission runs out, so there is no callback to wait for: the next start finds the interrupted session (FDS-2.5). No `AD_ID` (no edition uses an advertising id), no background-location permission (the service is started while the app is visible). `ACCESS_FINE_LOCATION` is required for a start, except when every node of the profile sends its own position (FDS-4.6); a refused `POST_NOTIFICATIONS` is not an obstacle, the foreground service runs without it (FDS-2.1). Coarse and fine location are requested together. The clipboard is read only on the *Paste* action (FDS-12.1). Battery optimisation: the app does **not** call `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; a diagnostics hint links to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` when drop-outs are detected. Doze is rarely entered while moving (significant-motion), so no exemption is needed for the normal use case |
+| Sounds, vibration | `SoundPool` for the packet cue, `RingtoneManager` picker for the user's choice, `AudioAttributes` usage `USAGE_ASSISTANCE_SONIFICATION`; `VibrationEffect` through `Vibrator` (`VibratorManager` from API 31) |
+| Screen | `FLAG_KEEP_SCREEN_ON` on the activity's window while a session runs and the setting is on (FDS-2.3) |
 | Export | `ActivityResultContracts.CreateDocument("text/csv")` and share sheet via `FileProvider` |
 | Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds `play-services-location` for `FusedSource`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
 | `minSdk` 26, `targetSdk` 36, `compileSdk` 36; R8 enabled with keep rules for `kotlinx.serialization` and HiveMQ/Netty | |
@@ -827,11 +950,11 @@ rendering for the Compose shells while the car keeps the own renderer
 |---|---|
 | Edition | Paid edition only: the service, its manifest entries, `automotive_app_desc.xml` and the car screens live in the `paid` source set (REQ-F-160) |
 | `ThingsMapperCarAppService : CarAppService` | `createHostValidator()` = `ALLOW_ALL_HOSTS_VALIDATOR` in debug, Google's host validator in release; `onCreateSession()` returns `MappingCarSession` |
-| Manifest | `<category android:name="androidx.car.app.category.POI"/>`, `androidx.car.app.minCarApiLevel = 7`, `<uses-permission android:name="androidx.car.app.MAP_TEMPLATES"/>`, `automotive_app_desc.xml` with `<uses name="template"/>`; the IoT fallback swaps the category and drops `MAP_TEMPLATES` via a build flag (`carCategory=poi\|iot`) |
+| Manifest | `<category android:name="androidx.car.app.category.POI"/>`, `androidx.car.app.minCarApiLevel = 7`, `<uses-permission android:name="androidx.car.app.MAP_TEMPLATES"/>` and `<uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>` (without the second the host gives no surface to draw on), `automotive_app_desc.xml` with `<uses name="template"/>`; the IoT fallback swaps the category and drops both permissions via a build flag (`carCategory=poi\|iot`) |
 | `MapCarScreen` | `MapWithContentTemplate` with a `Pane`/`ItemList` of the five indicator rows (from `DriveViewModel`), `ActionStrip` with Start/Stop and Profiles; `MapController` with `SurfaceCallback`: on `onSurfaceAvailable` a render thread draws with `MapRenderer` + `AndroidCanvasDrawTarget` at ≤ 30 fps only while visible (`onVisibleAreaChanged` sets the stable area for the camera centre), dark mode from `CarContext.isDarkMode`; `onScroll`/`onScale` disable follow temporarily and it re-engages after 10 s |
-| `ProfilesCarScreen` | `ListTemplate` of saved profiles; selecting one activates it (stops a running session with a confirmation `MessageTemplate`) |
-| Fallback screens | `GridCarScreen` (`GridTemplate`, six tiles) and `RecentPacketsCarScreen` (`ListTemplate`), same view model |
-| Session coupling | Start from the car → `MappingService` starts; the car screen observes the same `SessionState`; the phone UI shows a "controlled from car" hint |
+| `ProfilesCarScreen` | `ListTemplate` of saved profiles; selecting one activates it (stops a running session with a confirmation `MessageTemplate`); last row: *Sound for each packet* with a `Toggle` |
+| Fallback screens | `GridCarScreen` (`GridTemplate`, six tiles: RSSI, SNR, gateways, age, GNSS, link) and `RecentPacketsCarScreen` (`ListTemplate`), same view model |
+| Session coupling | Start from the car → `MappingService` starts; the car screen observes the same `SessionState`; the phone UI shows a "controlled from car" hint. Whether Android allows the start of a `location` service from the car while the phone is locked is not established from the documentation; WP-3.3 tests it first. If it is refused, the car screen says "Start on the phone" |
 | Location | `CarHardwareLocation` via `CarSensors` when `CarAppPermission` granted, wrapped as `CarPositionSource` and fed to `FixSelector` with the same gating |
 | Testing | Desktop Head Unit (DHU) with the `car-app-testing` library; distraction rules checked against the car app quality checklist |
 
@@ -839,23 +962,26 @@ rendering for the Compose shells while the car keeps the own renderer
 
 | Element | Design |
 |---|---|
-| Entry | `main()` parses `--config`, `--kiosk`, `--replay`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlkt`, precedence of FDS §3.7); starts Koin; `application { Window(...) }` with `undecorated`/`fullscreen` in kiosk mode |
+| Entry | `main()` parses `--config`, `--kiosk`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlkt`, precedence of FDS §3.7); starts Koin; `application { Window(...) }` with `undecorated`/`fullscreen` in kiosk mode |
 | Rendering | Skiko default (OpenGL) with automatic fallback to software (`skiko.renderApi=SOFTWARE`) when GL is unavailable; on the Pi the systemd unit sets `SKIKO_RENDER_API=SOFTWARE` by default (Pi 4's VideoCore VI GL works with the KMS driver but software rendering is the predictable baseline; the spike WP-2.4 decides the default) |
-| Position sources | `GpsdSource` (TCP `?WATCH={"enable":true,"json":true}`, TPV/SKY parsing, reconnect), `NmeaSerialSource` (jSerialComm; GGA/RMC/GSA parsing shared with gpsd's NMEA fallback), `ManualSource`, `ReplaySource` |
+| Position sources | `GpsdSource` (TCP `?WATCH={"enable":true,"json":true}`, TPV/SKY parsing, reconnect), `NmeaSerialSource` (jSerialComm; GGA/RMC/GSA parsing shared with gpsd's NMEA fallback; the list of ports for the form of FDS-4.1), `ManualSource` (in `core`, also used on the phone) |
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5) |
-| Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, `Environment=SKIKO_RENDER_API=SOFTWARE`. A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
+| Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, `Environment=SKIKO_RENDER_API=SOFTWARE`. A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
-| Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
-| Shutdown | Long-press dialog offers *Exit* and, when permitted by polkit, *Power off* |
+| Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage puts files only in the application's own directory; a Gradle task after `packageDeb` therefore unpacks the package, adds the systemd unit and `/usr/share/thingsmapper/kiosk/`, and packs it again (`dpkg-deb`). jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
+| Exit and Shut down | In the settings sheet of the kiosk (FDS-15.1), each with a confirmation. Both run *Stop* first. *Exit* ends the process with code 0, which `Restart=on-failure` does not restart. *Shut down* then runs `systemctl poweroff`; logind allows that to the user of the active local session by default, and when it refuses, the kiosk shows the reason |
+| Export folder | The folder of the settings, else the first writable volume mounted under `/media` or `/run/media` (from `/proc/mounts`); written with a temporary file, `fsync` and rename, then the kiosk says that the stick can be removed |
+| Screen | Desktop: `org.freedesktop.ScreenSaver.Inhibit` over D-Bus while a session runs; kiosk: the guide switches the compositor's idle blanking off |
 
 ### 9.4 Replay tool (TDS-9.4)
 
-`thingsmapper-replay record|publish|track` built with `clikt`; `record`
-uses `MqttLink` and writes JSON Lines; `publish` uses a publisher variant of
-the MQTT client; `track` serves gpsd-style JSON on a TCP port from GPX/NMEA
-with `--speed` and `--loop`; a `demo` sub-command runs a local Mosquitto
-container (docker) or an embedded broker (`moquette`, Apache-2.0) and both
-publish and track from a bundled recording.
+`thingsmapper-replay record|publish|track` built with `clikt`; `record` uses
+`MqttLink` and writes JSON Lines; `publish` uses a publisher variant of the
+MQTT client; `track` serves gpsd-style JSON on a TCP port from GPX/NMEA with
+`--speed` and `--loop`; a `local` sub-command starts a Mosquitto container
+(docker) and runs publish and track together from a recording that the
+developer names. The tool has its own distribution (`installDist`) and is in
+no app package (REQ-C-015).
 
 ### 9.5 Editions and advertising (TDS-9.5)
 
@@ -934,8 +1060,10 @@ object AdPolicy {                              // pure, exhaustively unit-tested
 - Free edition: `EditionTransferProvider` (`exported`, protected by the
   custom permission `nl.pe1mew.thingsmapper.permission.EDITION_TRANSFER`
   with `protectionLevel="signature"`) offers a consistent read-only snapshot
-  (SQLite `VACUUM INTO` copy) of the database without the outbox rows of
-  other targets and the settings as JSON — **not** the installation id
+  — an empty database with the same schema is attached and filled with
+  `INSERT … SELECT` in one transaction, since `VACUUM INTO` needs a newer
+  SQLite than Android 8 to 10 have — of the database without the outbox rows
+  of other targets, and the settings as JSON — **not** the installation id
   (sessions carry their own `installation_id`, TDS-5.1), plus a
   `call("markTransferred", ids)` method that flags the pending outbox items
   taken over by the Paid edition.
@@ -1041,14 +1169,28 @@ REQ-P-010).
 
 ### 10.1 Dependency injection
 Koin (KMP). Scopes: *application* (stores, settings, secret store, HTTP,
-tile cache, diagnostics), *session* (link, pipeline, fix selector, upload
-workers, alert engine). Shells register platform implementations of the
+tile cache, diagnostics, `SessionController`, upload workers, `DbWriter`),
+*session* (link, pipeline, fix selector, alert engine). Koin is used by the
+shells and `ui` only; `core` and the other libraries take their dependencies
+as constructor parameters. Shells register platform implementations of the
 ports; tests register fakes from `testing`.
 
 ### 10.2 Logging and redaction
-Kermit with a `RedactingLogWriter` that masks values of keys matching
-`(?i)(api[_-]?key|password|token|secret|authorization|stream[_-]?code|things-mapper-stream)`
-in structured fields and HTTP headers, and strings matching the TTS API key shape (`NNSXS\.[A-Z0-9]{20,}`).
+The `Log` port is implemented in the shells with Kermit. Every line, every
+error text stored with an upload row and every sample passes `Redactor` (in
+`core`) first. It replaces by `***`:
+
+- the values of keys matching
+  `(?i)(api[_-]?key|password|token|secret|authorization|stream[_-]?code|things-mapper-stream)`
+  in structured fields, JSON and HTTP headers;
+- API keys of The Things Stack as a whole: `NNSXS\.[A-Z2-7]+\.[A-Z2-7]+`,
+  and, for a key that is cut off or mistyped, everything from `NNSXS` up to
+  a space, quote, comma or bracket (`(?i)NNSXS[^\s"',;<>)}\]]*`);
+- every known secret value wherever it stands, also in the text of an
+  exception: the secrets of the profiles in use, all header values of the
+  custom endpoint, and the part of its URL that follows the host. HTTP
+  libraries put the URL into their error messages.
+
 `Secret` never reaches a log. Levels: `verbose` off in release; `debug`
 toggle in diagnostics; file sinks on desktop.
 
@@ -1063,8 +1205,8 @@ messages come from the FDS §6 table via resource ids.
 | Threat | Control |
 |---|---|
 | Credential interception on the wire | TLS default, certificate validation, plaintext only with acknowledgement and visible warning (REQ-NF-020) |
-| Credential extraction from device/backups | Keystore-encrypted store (Android), 0600 files or Secret Service (Linux), `allowBackup=false`, no secrets in bug reports, in exports only the secret of a profile exported with *Include key* (REQ-F-006, REQ-NF-021) |
-| Secrets in logs | `RedactingLogWriter`, `Secret` type, review checklist |
+| Credential extraction from device/backups | Keystore-encrypted store (Android), 0600 files or Secret Service (Linux), `allowBackup=false` and extraction rules that exclude everything, secrets file in `noBackupFilesDir` (TDS-5.4, TDS-5.5), no secrets in bug reports, in exports only the secret of a profile exported with *Include key* (REQ-F-006, REQ-NF-021) |
+| Secrets in logs | `Redactor` before every sink and before storing error texts (TDS-10.2), `Secret` type, review checklist |
 | Malicious broker/server input | Lenient but bounded parsing (payload cap 64 kB, string caps), no code paths that interpret payload content, JSON pointers of the generic adapter cannot escape the document |
 | Malicious tile/config URLs | URL scheme allow-list (`https`, `http` with acknowledgement), no redirects to other hosts for tiles |
 | QR provisioning abuse | Profile JSON only; before saving, the import shows the fields, the source and whether a key is included; an included key goes only to the secret store (FDS-1.5, ADR-0011 D3) |
@@ -1076,13 +1218,15 @@ messages come from the FDS §6 table via resource ids.
 ### 10.5 Time
 `Clock` port; wall-clock for measurement receipt time (`receivedAt`) and
 monotonic time for freshness and backoff (so that a clock jump — common on a
-Pi without RTC — does not invalidate fixes or reset backoff). On the kiosk,
-the GNSS time is compared with the system clock and a `TIME_UNSYNCED` flag
-is set on measurements when they differ by > 5 s (REQ-F-132).
-The arrival of a message (FDS-4.3) is put on the GNSS time scale: the
-latest fix's time plus the monotonic time since that fix (without a fix,
-the wall clock), so that a phone or Pi clock that is off does not shift
-positions. Reception times come from the network server's clock, which
+Pi without RTC — does not invalidate fixes or reset backoff). What has to
+survive a restart is stored as elapsed time (`sendable_ms`, `silent_ms`) or
+as wall-clock time that the start-up step limits (`next_attempt_at`,
+TDS-5.2). On the kiosk, the GNSS time is compared with the system clock and
+a `TIME_UNSYNCED` flag is set on measurements when they differ by > 5 s
+(REQ-F-132). The arrival of a message (FDS-4.3) is put on the GNSS time
+scale: the latest fix's time plus the monotonic time since that fix (without
+a fix, the wall clock), so that a phone or Pi clock that is off does not
+shift positions. Reception times come from the network server's clock, which
 is assumed to be NTP-synchronised (TDS-R-18).
 
 ### 10.6 Versioning
@@ -1097,7 +1241,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Toolchain | JDK 21 (Temurin), Kotlin and Compose Multiplatform latest stable at WP-2.1, AGP matching; Gradle wrapper with configuration cache |
 | Static analysis | `ktlint` (Gradle plugin), `detekt` with the project rule set, Android Lint (`warningsAsErrors` for `HardcodedText`, `MissingPermission`, `UnusedResources`), a custom detekt rule forbidding `println`/`Log` outside the logging sink |
 | Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests with a Mosquitto container (Testcontainers) driven by the replay tool, screenshot tests for the wireframe screens |
-| CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a `macos-latest` job that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 30, 34), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02) |
+| CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a `macos-latest` job that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 26, 30, 34; API 26 has the oldest SQLite, TDS-5.1), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`) and the packages for test code and recordings (none, REQ-C-015, TC-DS-08); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02) |
 | Release | Tag → `release.yml` builds signed APK/AAB (the `freePlay` AAB and, from release 1.2 (ADR-0012), the `paidPlay` AAB for the Play listings, `freeFoss` APK for GitHub/F-Droid per OP-9) with signing material from repository secrets, `.deb` x86_64 and arm64, `SHA256SUMS`, licence report (`licensee`), CycloneDX SBOM; changelog section becomes the release notes, which must contain a *Why this update* line (store changelog files in fastlane format per `versionCode`, also read by F-Droid; CI fails without it) |
 | Distribution | GitHub Releases (desktop/Pi `.deb`; Android `freeFoss` per OP-9), Google Play Free and Paid listings (internal → closed → production tracks), F-Droid (reproducible `freeFoss` build, later, OP-9), App Store Free and Paid (phase 4), `.deb` repository (later) |
 
@@ -1112,16 +1256,16 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | multiplatform-settings | data | Apache-2.0 | |
 | HiveMQ MQTT Client | net | Apache-2.0 | Netty transitively |
 | Ktor client (OkHttp engine), Ktor server CIO (status page) | net, desktop | Apache-2.0 | |
-| Koin | all | Apache-2.0 | |
-| Kermit | all | Apache-2.0 | |
+| Koin | ui, shells | Apache-2.0 | `core` and the other libraries do not depend on it (TDS-10.1) |
+| Kermit | shells | Apache-2.0 | behind the `Log` port |
 | tomlkt | desktop | Apache-2.0 | |
 | XcodeGen | build tool (`app/ios`) | MIT | generates the Xcode project from `project.yml`; not shipped in the app |
 | jSerialComm | desktop | LGPL-3.0 / Apache-2.0 (dual) | dynamically linked, GPL-compatible |
 | dbus-java (optional) | desktop | MIT | Secret Service |
 | zxing-android-embedded | android | Apache-2.0 | QR import |
+| ZXing core | ui (Android, JVM) | Apache-2.0 | QR code for display (`QrEncoder`) |
 | AndroidX Car App Library (`app`, `app-projected`, `app-testing`) | android | Apache-2.0 | |
 | clikt | tools | Apache-2.0 | |
-| moquette (optional, demo broker) | tools | Apache-2.0 | |
 | Test: kotlin.test, Turbine, kotest-assertions, Testcontainers, MockK | tests | Apache-2.0 / MIT | |
 | Fallback: MapComposeMP | ui (only if ADR-0003 fallback is triggered) | Apache-2.0 | |
 | cryptography-kotlin (Ed25519 verification) | ads | Apache-2.0 | sponsor catalogue signature |
@@ -1156,7 +1300,7 @@ exact versions.
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
 | TDS-OP-2 | Exact Compose/Kotlin/AGP versions at WP-2.1 | Developer |
-| TDS-OP-3 | Whether to ship `armeabi-v7a` (older phones) | Maintainer, WP-2.3 |
+| TDS-OP-3 | Whether to ship `armeabi-v7a` (older phones) | Maintainer, WP-2.12 |
 | TDS-R-7 | Sponsor income stays low | The Paid edition carries the cost coverage; no ad-network fallback by design (ADR-0007 D4) |
 | TDS-R-8 | Two near-identical apps drift apart | One code base, edition only as build constant, CI builds and tests both editions on every PR (TC-ED-01) |
 | TDS-R-9 | Funding data goes stale or wrong | `updated` date shown, outdated note after 120 days, ledger script with checks, refresh at every release and at least quarterly |
@@ -1166,7 +1310,7 @@ exact versions.
 | TDS-R-12 | Composite-build configuration (two builds, shared `build-logic/` and catalogue) confuses tooling, or a library change breaks a shell | Root settings includes both builds so the IDE sees one project; `app.yml` runs on every pull request, so breakage shows in the same pull request; iOS job moves to nightly if the repository becomes private (macOS minutes) |
 | TDS-R-13 | The iOS skeleton breaks while nobody has a Mac: Xcode on the CI runner and the pinned Kotlin version drift apart, or `project.yml` errors go unseen | macOS job on every pull request with an explicitly selected Xcode version; toolchain upgrades at milestone boundaries; TC-IO-03 on the Mac, available since 2026-12-20 (doc 08 I-11) |
 | TDS-R-14 | A Raspberry Pi SD-card image cloned with its `/etc/machine-id` and data directory gives several boxes the same installation id, which the fingerprint cannot detect (REQ-C-012) | Pi guide: before cloning, remove `installation.json` and empty `/etc/machine-id` (systemd creates a new one at the next boot); kiosk images published by the project never contain either file |
-| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | Upload is the only connection to ttnmapper.org (REQ-C-014), so nothing else is affected. After three consecutive `404`/`405`/`410`, or 24 h without any answer, the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target is a separate `UploadTarget` with its own outbox state, so the pause — or a release built without the ttnmapper.org target modules (TDS-3.22, TDS-3.23) — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
+| TDS-R-15 | ttnmapper.org closes or its endpoint disappears (R-16, OP-1): every request fails | Upload is the only connection to ttnmapper.org (REQ-C-014), so nothing else is affected. After three consecutive `404`/`405`/`410`, or 24 h without any answer, the target pauses (FDS-10.2, REQ-F-172): no further requests, nothing rejected, a probe at session start and at most once a day, and uploads resume by themselves when the endpoint returns. Each upload target has its own queue and `target_state`, so the pause — or a release built without the ttnmapper.org target modules (TDS-3.22, TDS-3.23) — does not touch the custom endpoint (REQ-F-085); measurements stay stored and exportable; the endpoint is checked before each release (doc 09 obligation 8) |
 | TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 | TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
@@ -1178,7 +1322,7 @@ exact versions.
 |---|---|
 | REQ-P-001…010 | TDS-3 (targets), TDS-9.1, 9.2, 9.3, 9.5, 9.7, TDS-8 (adaptive layouts), TDS-11 (arm64 build, macOS jobs), variant `foss` |
 | REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
-| REQ-F-010…015 | TDS-4.3 `SessionController`, TDS-9.1 `MappingService`, TDS-9.3 kiosk |
+| REQ-F-010…015 | TDS-4.3 `SessionController`, `SessionRecovery`, TDS-9.1 `MappingService` and screen, TDS-9.3 kiosk, TDS-8 (`SessionBar`) |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
@@ -1187,20 +1331,20 @@ exact versions.
 | REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
 | REQ-F-184, 185 | TDS-3.18, 3.19, TDS-3.26 `proxy-client`, TDS-4.4 (adapters, `accepts` on each item), TDS-4.3 `GeoTagger` |
 | REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
-| REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer` |
+| REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer`, `StorageMonitor` (055) |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
-| REQ-F-080…089, 172…174 | TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
-| REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds/notification |
+| REQ-F-080…089, 172…174 | TDS-4.2 `UploadTargetPort`, TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
+| REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds, vibration, notification |
 | REQ-F-100…103 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-F-120…124 | TDS-9.2 |
-| REQ-F-130…135 | TDS-9.3 |
-| REQ-F-140, 141 | TDS-4.6, TDS-9.4 |
+| REQ-F-130…135 | TDS-9.3, TDS-8 (touch keyboard, `LinkCard`), TDS-10.5 (132) |
+| REQ-F-140, REQ-C-015 | TDS-4.6, TDS-3.9 (`testing`), TDS-9.4 |
 | REQ-F-150…162 | TDS-9.5, TDS-9.6 (start screen), TDS-3.10 (`ads`), TDS-9.1 build variants, TDS-9.2 (car Paid-only), TDS-10.4 |
 | REQ-F-163…167 | TDS-9.6, TDS-3.11 (`support`), TDS-11 (release notes) |
 | REQ-NF-001…007 | TDS-13 |
-| REQ-NF-010…013 | TDS-5.2, TDS-2.3, TDS-9.3 supervision, TDS-5.1 migrations |
+| REQ-NF-010…013 | TDS-5.2, TDS-2.3, TDS-4.3 `SessionRecovery`, TDS-9.3 supervision, TDS-5.1 migrations |
 | REQ-NF-020…024 | TDS-5.4, TDS-6.1, 6.2, TDS-10.2, 10.4, TDS-11 |
 | REQ-NF-030…034 | TDS-8 |
 | REQ-NF-040…045 | TDS-2.1, TDS-3, TDS-11, ADR-0009 |

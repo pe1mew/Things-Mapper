@@ -45,7 +45,7 @@
 <text x="36" y="50" font-size="20" fill="#e6e8eb" font-weight="bold">Things Mapper</text>
 <circle cx="45" cy="88" r="8" fill="#5bd37a"/>
 <text x="70" y="85" font-size="17" fill="#e6e8eb" font-weight="bold">Link</text>
-<text x="70" y="106" font-size="15" fill="#9aa1aa">TTS eu1 · connected</text>
+<text x="70" y="106" font-size="15" fill="#9aa1aa">my-app · connected</text>
 <circle cx="45" cy="144" r="8" fill="#5bd37a"/>
 <text x="70" y="141" font-size="17" fill="#e6e8eb" font-weight="bold">GNSS</text>
 <text x="70" y="162" font-size="15" fill="#9aa1aa">4 m · 11 satellites</text>
@@ -71,13 +71,15 @@
 <g transform="translate(860 44)">
 <g clip-path="url(#g)">
 <rect x="0" y="0" width="440" height="290" fill="#121417"/>
-<text x="16" y="32" font-size="17" fill="#e6e8eb" font-weight="bold">Things Mapper — mapping</text>
+<text x="16" y="32" font-size="17" fill="#e6e8eb" font-weight="bold">Things Mapper</text>
+<rect x="216" y="8" width="102" height="38" rx="19" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="267" y="32.5" font-size="16" fill="#e6e8eb" font-weight="bold" text-anchor="middle">Profiles</text>
 <rect x="326" y="8" width="100" height="38" rx="19" fill="#ff9f6e"/>
 <rect x="341.452" y="20.2" width="13.6" height="13.6" rx="2" fill="#3b1200"/>
 <text x="367.052" y="32.76" font-size="16" fill="#3b1200" font-weight="bold">Stop</text>
 <rect x="14" y="58" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="26" y="81" font-size="13" fill="#9aa1aa">RSSI</text>
-<rect x="26" y="124.4" width="7.2" height="28.8" rx="3" fill="#ff0000"/>
+<rect x="26" y="124.4" width="7.2" height="28.8" rx="3" fill="#ff0000" stroke="#e6e8eb" stroke-width="1"/>
 <text x="37.52" y="151.04" font-size="36" fill="#e6e8eb" font-weight="bold">−97</text>
 <text x="104.52" y="151.04" font-size="13" fill="#9aa1aa">dBm</text>
 <rect x="153" y="58" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
@@ -95,9 +97,9 @@
 <text x="82" y="265.04" font-size="13" fill="#9aa1aa">
 </text>
 <rect x="153" y="172" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
-<text x="165" y="195" font-size="13" fill="#9aa1aa">PACKETS</text>
-<text x="165" y="265.04" font-size="36" fill="#e6e8eb" font-weight="bold">128</text>
-<text x="231" y="265.04" font-size="13" fill="#9aa1aa">
+<text x="165" y="195" font-size="13" fill="#9aa1aa">GNSS</text>
+<text x="165" y="265.04" font-size="36" fill="#e6e8eb" font-weight="bold">4 m</text>
+<text x="233" y="265.04" font-size="13" fill="#9aa1aa">
 </text>
 <rect x="292" y="172" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="304" y="195" font-size="13" fill="#9aa1aa">LINK</text>
