@@ -14,7 +14,8 @@ topic file.
 ## Current state (2026-12-22)
 
 - Phase 1 (design) has reached its goal: the entry criteria for phase 2 are
-  all met and WP-2.1 can start (below). No application code yet in this
+  all met. **The next step is WP-2.1 on the MacBook** (below), and no
+  decision has to be taken before it. No application code yet in this
   repository; `lib/` and `app/` hold READMEs only. The design documents are
   still marked *Draft*; the design review of 01–07 is done and worked in
   (below). `scripts/check-docs.py` passes. It checks only the Markdown files
@@ -155,7 +156,17 @@ topic file.
     into `lib/` or `app/`. The contract is `design/11-node-interface.md`,
     interface version 0.1, built on neither side yet; the RadioLib test node
     of the kiosk repository does not speak it. Its example lines are test
-    data.
+    data. Accepted with it (maintainer, 2026-12-22), so do not ask again:
+    - An uplink carries one byte; the position only when the user switches
+      that on.
+    - The node sends at once or refuses; there is no queue.
+    - The node keeps the region's radio rules; the mapper plans the fair use
+      policy, because only the mapper knows the network.
+    - After 90 s without a message from the mapper the node may send by
+      itself again.
+    - Bluetooth LE uses the Nordic UART service.
+    - Version 1.0 follows when two node programs on different stacks have
+      passed the tests.
   - **ADR-0013 (Accepted 2026-12-22, OP-15 closed): the Things Mapper
     proxy.** Optional and self-hosted by network operators, in its own
     repository, which owns the contract (pinned here as doc 10, not yet
@@ -195,7 +206,8 @@ topic file.
     REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
     then; nothing else waits for it.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
-    OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4), OP-5 The Things Stack endpoints.
+    OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4), OP-5 The Things Stack
+    endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
@@ -214,7 +226,7 @@ topic file.
     expects losses with RadioLib on this radio unless DIO0 and DIO1 are wired
     together; range; touch with a real finger.
   - **The radio side there is independent of the mapper** (maintainer,
-    2026-12-22, ADR-0016 below), and the mapper on the kiosk is a variant of
+    2026-12-22, ADR-0016 above), and the mapper on the kiosk is a variant of
     the one modular application (ADR-0014), not an app of its own. **The Pi 3B
     is a supported kiosk** (REQ-P-004). With 1 GB it is the tightest target:
     400 MB for the application (REQ-NF-004), measured as early as the first
@@ -241,11 +253,12 @@ topic file.
     depends on its result. Firmware stack: RadioLib first, arduino-lmic
     second. The RadioLib node in the kiosk repository joins and sends, but the
     trial itself has not started; start it only when the maintainer asks.
-  - OP-16, the RFM95 on the Pi: the maintainer's study of LoRaWAN stacks is
-    the input, and since 2026-12-22 the results in the kiosk repository; read
-    both before researching stacks or the receive-window timing. WP-4.5 waits
-    for the result of the trial. LoRaMac-node, the study's first choice, is
-    archived since 2026-11-02; alternatives are compared in ADR-0015.
+  - OP-16, the RFM95 on the Pi: open are only its keys, its registration and
+    the regions. The maintainer's study of LoRaWAN stacks is the input, and
+    since 2026-12-22 the results in the kiosk repository; read both before
+    researching stacks or the receive-window timing. WP-4.5 waits for the
+    result of the trial. LoRaMac-node, the study's first choice, is archived
+    since 2026-11-02; alternatives are compared in ADR-0015.
 - Next phase: phase 2 starts with WP-2.1 (two Gradle builds, CI, packaging
   check, iOS skeleton) — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. The app icon is
@@ -253,14 +266,15 @@ topic file.
     `design/gui/app-icon-master.svg`, never draw it again. The ruleset on
     `main` refuses force pushes and deletion for everybody, so a pushed commit
     is never amended.
-  - **Test hardware** (test plan §4, doc 08 §2): Galaxy
-    S9 and Huawei Mate 20 Lite, both Android 10, for daily tests; the Galaxy
-    S23 is for acceptance only, do not plan daily work on it (maintainer).
-    Newer Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
-    Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino LoRa/GPS
-    HATs as GNSS receiver. The Pi 3B of the kiosk repository is LAB-Pi3. A
-    GNSS receiver on USB is still to be bought (I-16, M3.1). The map must
-    reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
+  - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate
+    20 Lite, both Android 10, for daily tests; the Galaxy S23 is for
+    acceptance only, do not plan daily work on it (maintainer). Newer
+    Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
+    Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino
+    LoRa/GPS HATs as GNSS receiver. The Pi 3B of the kiosk repository is
+    LAB-Pi3. A GNSS receiver on USB is not there and is bought for M3.1
+    (I-16, €30–60); until then the GPS of the shield serves the Pi. The map
+    must reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
     WP-2.4.
   - **Where:** Android and iOS are developed on the maintainer's MacBook Air
     (maintainer, 2026-12-22), with WP-2.1; tools: `app/ios/README.md`. The
