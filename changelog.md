@@ -435,6 +435,13 @@ software. Design documents carry their own revision table in their header.
 - Android is developed on the same Mac as iOS (maintainer, 2026-12-22):
   the toolchain in TDS-9.7 and `app/ios/README.md` names the Android SDK
   for that case.
+- GUI design (04, revision 0.20): the phone, desktop, kiosk and car drawings
+  are redone to match the text, and the new sheet `gui/map-symbols.svg` settles the looks of
+  gateways and live points (GUI-OP-8, GUI-OP-9; maintainer, 2026-12-22). Points are opaque, the
+  count of a gateway group sits in a badge, the phone's chips take two
+  rows, the desktop's Stop control stays visible on every tab, the kiosk's
+  gear is large enough for a finger, and the Stop control has readable
+  colours by day and by night.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

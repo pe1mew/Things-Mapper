@@ -23,6 +23,7 @@ Status: **Draft**
 | 0.17 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (FDS-1.7, REQ-F-183): SCR-08 *Devices heard* asks to select only the nodes that travel along and links to the help sheet; SCR-04 card *Devices*; one-time banner on SCR-02 for unselected devices |
 | 0.18 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: SCR-07/08 proxy profiles — type selector, proxy address, stream code in a secret field, test stepper with the outcomes of FDS-1.8; *proxy* on the type badge |
 | 0.19 | 2026-12-22 | R. Welling (with Claude) | SCR-08: the hint for unselected devices appears once per session (FDS-1.7) |
+| 0.20 | 2026-12-22 | R. Welling (with Claude) | Drawings redone to match the text, with a new sheet `map-symbols.svg` (settles GUI-OP-8 and GUI-OP-9); SCR-02: chips in two rows, map controls above the session pill, attribution strip; group count in a badge; points opaque; token `on-stop` and a darker `stop` by day; SCR-03: level shown as a colour bar beside the figure. Desktop, kiosk and car drawings redone alike; SCR-20: Stop below the tabs, on all three; SCR-30/31: the gear is a 64 px control on the map; SCR-41: the packet list is a second screen |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -57,7 +58,8 @@ Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 |---|---|---|---|
 | `primary` | `#0E7C86` | `#5FD3D9` | brand, Start, active controls |
 | `on-primary` | `#FFFFFF` | `#00363B` | text on primary |
-| `stop` | `#D9480F` | `#FF9F6E` | Stop control, terminal errors |
+| `stop` | `#C2410C` | `#FF9F6E` | Stop control, terminal errors |
+| `on-stop` | `#FFFFFF` | `#3B1200` | text and icon on Stop |
 | `surface` | `#FAFAFA` | `#121417` | backgrounds |
 | `surface-2` | `#FFFFFF` | `#1C1F24` | cards, chips |
 | `on-surface` | `#1B1F23` | `#E6E8EB` | text |
@@ -68,12 +70,13 @@ Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 | `state-off` | `#6B7280` | `#9AA1AA` | off, unknown |
 
 Signal-level colours are fixed by the ttnmapper.org legend and are
-**identical in both themes** (REQ-F-040): red `#FF0000` (> −100 dBm),
-orange `#FF7F00`, yellow `#FFFF00`, green `#00FF00`, cyan `#00FFFF`, blue
-`#0000FF` (> −140 dBm), black `#000000` (unknown). On the map they are drawn
-at 60 % opacity with a 1 px `on-surface` outline so that yellow and cyan stay
-visible on light tiles and blue on dark tiles. PB-only measurements are rings
-(3 px stroke, no fill) in the same colour.
+**identical in both themes** (REQ-F-040): red `#FF0000` (> −100 dBm), orange
+`#FF7F00`, yellow `#FFFF00`, green `#00FF00`, cyan `#00FFFF`, blue `#0000FF`
+(> −140 dBm), black `#000000` (unknown). On the map points and gateways are
+drawn opaque with a 1 px `on-surface` outline, so that yellow and cyan stay
+visible on light tiles and blue on dark tiles, and so that every point has
+the colour of the legend; a transparent red turns brown at night. PB-only
+measurements are rings (3 px stroke, no fill) in the same colour.
 
 Android uses these as a fixed Material 3 colour scheme (no dynamic colour,
 so that the level colours never clash with a user's wallpaper palette).
@@ -106,8 +109,8 @@ the detail (diagnostics or the relevant setting).
 | Chip | Text examples | Colour |
 |---|---|---|
 | Link | `TTS eu1 · connected`, `reconnecting 3`, `error` | ok / warn / error / off |
-| GNSS | `GNSS 4 m · 11 sat`, `GNSS 23 m`, `GNSS stale 14 s`, `searching` | ok / warn / warn / off |
-| Last packet | `12 s · −97 dBm · 3 GW`, `PB only`, `late 45 s`, `— no packet` | neutral; warn when older than the alert threshold or late |
+| GNSS | `4 m · 11 sat`, `23 m · 11 sat`, `stale 14 s`, `searching` (with a pin icon; the drive view writes *GNSS* in full) | ok / warn / warn / off |
+| Last packet | `12 s · −97 dBm · 3 GW`, `PB only · −118 dBm`, `late 45 s · −102 dBm`, `— no packet` | neutral; warn when older than the alert threshold or late |
 | Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `paused`, `upload off` | ok / neutral / warn / error / warn / off |
 
 Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
@@ -188,11 +191,13 @@ flowchart TB
 | SCR-41 | Car fallback (Paid edition only) | GridTemplate indicators + ListTemplate packets | FDS-14 | — | — | — | ✔ |
 
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
-08), [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
+08), [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
+[gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
 [gui/android-auto.svg](gui/android-auto.svg) (SCR-40, 41),
-[gui/free-edition-ads.svg](gui/free-edition-ads.svg) (Free edition ad slots and upgrade entry),
-[gui/support-and-costs.svg](gui/support-and-costs.svg) (SCR-14…17).
+[gui/free-edition-ads.svg](gui/free-edition-ads.svg) (Free edition ad slots
+and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
+(SCR-14…17).
 
 ## 5. Screen specifications
 
@@ -202,12 +207,13 @@ Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
 
 | Element | Behaviour |
 |---|---|
-| Chip row (top, scrollable if narrow) | Link, GNSS, Last packet, Upload (§2.4); tap opens detail |
+| Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden by scrolling; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
 | Map | Layers of FDS-8.1; pinch/drag; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12 |
-| Re-centre control (right, upper) | Visible only when follow is off (FDS-8.4) |
-| Layers control (right, below) | Sheet with base map, coverage overlay + opacity, lines, gateways, legend, earlier sessions |
+| Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4) |
+| Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Sheet with base map, coverage overlay + opacity, lines, gateways, legend, earlier sessions |
 | Legend (bottom-left, optional) | Six colour swatches with dBm labels; collapsible |
-| Attribution (bottom, always) | Source attribution text; tap opens the source's page |
+| Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page |
+| Session pill (right of the primary control, while running) | Duration and distance, e.g. `42 min · 6.3 km`; tap opens SCR-04 |
 | Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); long-press on Stop shows session summary before stopping |
 | Bottom navigation | Map · Drive · Sessions · More |
 | Banner (below chips) | Alerts of FDS-11 and errors of FDS §6; dismissible when the condition has cleared |
@@ -221,33 +227,40 @@ buttons, where shown, sit with the other map controls on the right.
 
 **Gateway markers** (FDS-8.1, REQ-F-168/169) replace TTN Mapper's network
 logo per gateway, which covered points and each other (EVAL-37): a small
-symbol of about 12 dp with a 48 dp tap target, drawn below the measurement
-points and shaped unlike them (proposal: a diamond, as points are round).
-*Received the latest uplink*: filled with the level colour of that
-reception, dark outline. *Only earlier receptions*: outline only, neutral.
-Gateways that would overlap are spread on a small circle around their
-position, each joined to it by a hairline; at low zoom they become one
-symbol with a count, and a tap on it zooms in. The id label sits beside the
-symbol from the zoom at which labels fit. Final shape and sizes: GUI-OP-8.
+symbol of about 14 dp with a 48 dp tap target, drawn below the measurement
+points and shaped unlike them: a diamond, as points are round. *Received the
+latest uplink*: filled with the level colour of that reception, outline in
+the text colour. *Only earlier receptions*: outline only, neutral. Gateways
+that would overlap are spread on a small circle around their position, each
+joined to it by a hairline; at low zoom they become one symbol with the
+count in a badge at its upper right corner, where a point on top of the
+symbol does not hide it, and a tap on it zooms in. It takes the level colour
+of the best latest reception among its gateways. The id label sits beside
+the symbol from the zoom at which labels fit.
+
+![map symbols by day and by night](gui/map-symbols.svg)
 
 **Live view** (FDS-8.6, REQ-F-180/181), kept for the RF engineer, who
 relates each point to the surroundings while still there: a new point
 appears the moment its uplink arrives, at the place where it was sent —
-usually a little behind the own position marker. A point whose position
-is still provisional is drawn at its projected place and moves to its
-final place within 2 s. The newest live point carries a ring (proposal: a
-neutral 2 dp ring at 1.5 times the point size) until the next one
-arrives. Late points have a dashed outline and never take the ring.
-Final looks: GUI-OP-9.
+usually a little behind the own position marker. A point whose position is
+still provisional is drawn paler at its projected place and slides to its
+final place in 200 ms, within 2 s of the uplink; it jumps when the system's
+animations are switched off. The newest live point carries a neutral 2 dp
+ring, 20 dp across, around the 12 dp point, until the next one arrives. Late
+points have a dashed outline and never take the ring.
 
 ### SCR-03 Drive view
 
 Dark surface regardless of theme at night, light in daytime (auto). Grid of
 numerals: best RSSI (dBm) and SNR (dB) of the last packet as the two largest
-figures, gateway count, packet age (counting up every second), packets in
-session, session duration, upload queue. Link and GNSS as full-width bars
-with state colour. Primary control at the bottom, 96 dp on phones. No
-map. Rotates with the device; in landscape the numerals form two rows.
+figures in the text colour, with the level colour as a bar beside the RSSI
+(a blue figure is unreadable at night, and the colour stands for the level,
+which also counts the SNR), gateway count, packet age (counting up every
+second), packets in session, session duration, upload queue. Link and GNSS
+as full-width bars with state colour. Primary control at the bottom, 96 dp
+on phones. No map. Rotates with the device; in landscape the numerals form
+two rows.
 
 ### SCR-04 Statistics
 
@@ -366,27 +379,33 @@ seen, location source; *Show on map* centres the map on the gateway.
 ![desktop wireframe](gui/desktop-main.svg)
 
 Left rail (Map, Sessions, Profiles, Statistics, Diagnostics, Settings), map
-in the centre with the same controls as SCR-02, right side panel (320–400 dp)
-with three tabs: *Live* (chips as rows, last-packet card with all receptions
-and their levels and the packet's upload state — e.g. *not uploaded: accuracy
-23 m* — primary control), *Statistics* (SCR-04 content),
-*Gateways* (sortable table). A status bar at the bottom shows profile, tile
-source attribution, database size and version. Keyboard: `Space` toggles
-start/stop (with confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
+in the centre with the same chips (in one row) and controls as SCR-02 plus
+zoom buttons, right side panel (320–400 dp) with three tabs: *Live*
+(last-packet card with all receptions — each with the symbol of its gateway
+in the level colour, RSSI and SNR — and the packet's upload state — e.g.
+*not uploaded: accuracy 23 m*; session card; position card), *Statistics*
+(SCR-04 content), *Gateways* (sortable table). The primary control stands
+below the tabs, so that it is visible on all three (principle 1). A status
+bar at the bottom shows profile, database size, tile cache and version; the
+attribution stays on the map. Keyboard: `Space` toggles start/stop (with
+confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
 
 ### SCR-30 / SCR-31 Raspberry Pi kiosk
 
 ![kiosk wireframes](gui/pi-kiosk.svg)
 
 Landscape 800×480: map on the left (≈ 500 px), a 300 px column on the right
-with four tiles (RSSI, SNR, gateways, packet age) in headline size, a Link
-row and a GNSS row with state colour, and the primary control (full width,
-80 px). A 24 px status strip at the top shows profile, upload queue, clock
-and a gear icon (opens settings as a full-screen sheet with an in-app
-on-screen keyboard). Portrait 720×1280: tiles in two rows at the top, map in
-the middle, Link/GNSS rows and the primary control at the bottom. All
-targets ≥ 64 px. Night theme automatically between sunset and sunrise
-(computed from the fix) or by setting.
+with four tiles (RSSI with the level as a colour bar, SNR, gateways, packet
+age) in headline size, a Link row and a GNSS row with state colour, a
+session row, and the primary control (full width, 84 px). A 24 px status
+strip at the top shows profile, upload queue and clock; it has no controls,
+because it is too low for a finger. The gear is a round control of 64 px at
+the lower left of the map (opens settings as a full-screen sheet with an
+in-app on-screen keyboard), the layers control one at the lower right.
+Portrait 720×1280: tiles in two rows at the top, map in the middle,
+Link/GNSS rows and the primary control at the bottom. All targets ≥ 64 px;
+tiles and rows are displays, not controls. Night theme automatically between
+sunset and sunrise (computed from the fix) or by setting.
 
 ### SCR-40 / SCR-41 Android Auto (Paid edition only)
 
@@ -396,11 +415,12 @@ SCR-40 `MapWithContentTemplate`: the app draws the map (follow mode always
 on, no manual pan; host-provided zoom/pan gestures where the host allows
 them) with points, lines and gateway markers; the content pane (host-drawn
 list) shows rows *Link*, *GNSS*, *Last packet*, *Session*, *Upload* with
-their state colour as row icon; the action strip offers *Start/Stop* and
-*Profiles* (opens a `ListTemplate` of saved profiles, selection only). Night
-mode and colours follow the host (`isDarkMode`). SCR-41 fallback (IoT
-category): `GridTemplate` with six tiles (RSSI, SNR, gateways, age, packets,
-link) and *Start/Stop* action; a second `ListTemplate` lists the last 10
+their state colour as row icon (*Last packet*: a square in the level
+colour); the action strip offers *Start/Stop* and *Profiles* (opens a
+`ListTemplate` of saved profiles, selection only). Night mode and colours
+follow the host (`isDarkMode`). SCR-41 fallback (IoT category):
+`GridTemplate` with six tiles (RSSI, SNR, gateways, age, packets, link) and
+*Start/Stop* action; a second screen, a `ListTemplate`, lists the last 10
 packets ("−97 dBm · 3 GW · 12 s ago"). Both use the same view model as the
 phone's drive view.
 
@@ -581,5 +601,5 @@ diagnostics.
 | GUI-OP-5 | Edition names and icon badge (e.g. *Things Mapper* and *Things Mapper Pro* or *… Ad-free*), linked to OP-10. |
 | GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. |
 | GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
-| GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape (proposal: a diamond, unlike the round points), size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours — settle with a wireframe and update `gui/phone-screens.svg`. |
-| GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181): the ring of the newest point, the dashed outline of late points, and whether a provisional point moves with a short animation or jumps. |
+| GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). |
+| GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. |

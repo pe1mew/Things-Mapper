@@ -1,64 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 700" font-family="Helvetica, Arial, sans-serif">
-  <title>Things Mapper — Android Auto: SCR-40 MapWithContentTemplate (POI category) and SCR-41 GridTemplate fallback (IoT category)</title>
-  <defs>
-    <style>
-      .frame { fill: #0b0d10; stroke: #333; stroke-width: 2; }
-      .card { fill: #1c1f24; stroke: #3a4048; stroke-width: 1; }
-      .tw { font-size: 14px; fill: #e6e8eb; }
-      .tws { font-size: 12px; fill: #9aa1aa; }
-      .cap { font-size: 15px; font-weight: bold; fill: #1b1f23; }
-      .ok { fill: #5bd37a; } .warn { fill: #ffc24d; }
-      .road { stroke: #3a4048; stroke-width: 8; fill: none; }
-    </style>
-  </defs>
-
-  <!-- ===== SCR-40 map with content ===== -->
-  <text x="20" y="30" class="cap">SCR-40 Android Auto · MapWithContentTemplate (app-drawn map, host-drawn pane and action strip)</text>
-  <rect x="20" y="45" width="800" height="440" class="frame"/>
-  <!-- app-drawn map surface -->
-  <path d="M20 220 L820 300" class="road"/><path d="M300 45 L360 485" class="road"/><path d="M20 420 L820 380" class="road"/><path d="M600 45 L560 485" class="road"/>
-  <g stroke="#e6e8eb" stroke-width="1">
-    <circle cx="380" cy="330" r="8" fill="#00ffff" opacity="0.75"/><circle cx="430" cy="335" r="8" fill="#00ff00" opacity="0.75"/><circle cx="480" cy="338" r="8" fill="#ffff00" opacity="0.75"/>
-    <circle cx="530" cy="338" r="8" fill="#ff7f00" opacity="0.75"/><circle cx="580" cy="334" r="8" fill="#ff0000" opacity="0.75"/><circle cx="630" cy="326" r="8" fill="#ff7f00" opacity="0.75"/>
-  </g>
-  <rect x="700" y="120" width="24" height="24" rx="3" fill="#5fd3d9" stroke="#e6e8eb"/>
-  <g stroke-width="2" opacity="0.8"><line x1="712" y1="132" x2="580" y2="334" stroke="#ff0000"/><line x1="712" y1="132" x2="630" y2="326" stroke="#ff7f00"/></g>
-  <polygon points="670,320 660,345 670,339 680,345" fill="#5fd3d9" stroke="#fff"/>
-  <text x="812" y="478" class="tws" text-anchor="end" font-size="10">© OpenStreetMap contributors</text>
-  <!-- host-drawn content pane (left) -->
-  <rect x="36" y="61" width="300" height="330" rx="12" class="card"/>
-  <g class="tw">
-    <text x="52" y="90" font-weight="bold" font-size="16">Things Mapper</text>
-    <circle cx="60" cy="122" r="7" class="ok"/><text x="76" y="127">Link · TTS eu1 · connected</text>
-    <circle cx="60" cy="160" r="7" class="ok"/><text x="76" y="165">GNSS · 4 m · 1 s</text>
-    <rect x="52" y="188" width="16" height="16" fill="#ff7f00" stroke="#e6e8eb"/><text x="76" y="203">Last packet · 12 s · −97 dBm · 3 GW</text>
-    <circle cx="60" cy="236" r="7" fill="#9aa1aa"/><text x="76" y="241">Session · 128 packets · 00:42</text>
-    <circle cx="60" cy="274" r="7" class="ok"/><text x="76" y="279">Upload · queue 0</text>
-  </g>
-  <line x1="52" y1="300" x2="320" y2="300" stroke="#3a4048"/>
-  <text x="52" y="330" class="tws">Rows are host-drawn; tapping a row shows details in a host list.</text>
-  <text x="52" y="350" class="tws">No text entry anywhere in the car UI.</text>
-  <!-- action strip (bottom right, host) -->
-  <rect x="560" y="410" width="120" height="56" rx="28" fill="#d9480f"/><text x="620" y="445" fill="#fff" font-size="18" font-weight="bold" text-anchor="middle">■ Stop</text>
-  <rect x="690" y="410" width="120" height="56" rx="28" class="card"/><text x="750" y="445" class="tw" font-size="16" text-anchor="middle">Profiles</text>
-  <!-- host chrome -->
-  <rect x="20" y="45" width="800" height="2" fill="#3a4048"/>
-
-  <!-- ===== SCR-41 grid fallback ===== -->
-  <text x="860" y="30" class="cap">SCR-41 fallback · GridTemplate (IoT category)</text>
-  <rect x="860" y="45" width="420" height="440" class="frame"/>
-  <text x="880" y="80" class="tw" font-weight="bold" font-size="16">Things Mapper · mapping</text>
-  <g>
-    <rect x="880" y="96" width="120" height="110" rx="12" class="card"/><text x="892" y="116" class="tws">RSSI</text><text x="892" y="170" fill="#ff7f00" font-size="34" font-weight="bold">−97</text><text x="892" y="196" class="tws">dBm</text>
-    <rect x="1010" y="96" width="120" height="110" rx="12" class="card"/><text x="1022" y="116" class="tws">SNR</text><text x="1022" y="170" fill="#e6e8eb" font-size="34" font-weight="bold">7.5</text><text x="1022" y="196" class="tws">dB</text>
-    <rect x="1140" y="96" width="120" height="110" rx="12" class="card"/><text x="1152" y="116" class="tws">GATEWAYS</text><text x="1152" y="170" fill="#e6e8eb" font-size="34" font-weight="bold">3</text>
-    <rect x="880" y="216" width="120" height="110" rx="12" class="card"/><text x="892" y="236" class="tws">AGE</text><text x="892" y="290" fill="#e6e8eb" font-size="34" font-weight="bold">12 s</text>
-    <rect x="1010" y="216" width="120" height="110" rx="12" class="card"/><text x="1022" y="236" class="tws">PACKETS</text><text x="1022" y="290" fill="#e6e8eb" font-size="34" font-weight="bold">128</text>
-    <rect x="1140" y="216" width="120" height="110" rx="12" class="card"/><text x="1152" y="236" class="tws">LINK · GNSS</text><circle cx="1170" cy="272" r="10" class="ok"/><circle cx="1200" cy="272" r="10" class="ok"/><text x="1152" y="310" class="tws">connected · 4 m</text>
-  </g>
-  <rect x="880" y="346" width="380" height="50" rx="10" class="card"/><text x="892" y="366" class="tws">Recent</text><text x="892" y="386" class="tw">−97 dBm · 3 GW · 12 s ago   ·   −104 dBm · 2 GW · 27 s ago</text>
-  <rect x="1130" y="414" width="130" height="56" rx="28" fill="#d9480f"/><text x="1195" y="449" fill="#fff" font-size="18" font-weight="bold" text-anchor="middle">■ Stop</text>
-
-  <text x="20" y="530" class="cap" font-size="13" fill="#4b5563">Both screens are driven by the same view model as the phone's drive view (SCR-03). Night colours follow the host. Starting or stopping in the car starts or stops the phone's foreground service.</text>
-  <text x="20" y="555" class="cap" font-size="13" fill="#4b5563">SCR-40 requires the POI category and the MAP_TEMPLATES permission (Car App API level 7); SCR-41 ships if the POI submission is refused (REQ-F-121).</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 620" font-family="Helvetica, Arial, sans-serif">
+<title>Things Mapper — Android Auto: SCR-40 map with content, SCR-41 grid and list fallback, night</title>
+<defs>
+<clipPath id="a">
+<rect x="0" y="0" width="800" height="480" rx="12"/>
+</clipPath>
+<clipPath id="g">
+<rect x="0" y="0" width="440" height="290" rx="12"/>
+</clipPath>
+<clipPath id="l">
+<rect x="0" y="0" width="440" height="216" rx="12"/>
+</clipPath>
+</defs>
+<rect x="0" y="0" width="1320" height="620" fill="#ffffff"/>
+<text x="20" y="30" font-size="15" fill="#1b1f23" font-weight="bold">SCR-40 Android Auto, map with content — night</text>
+<g transform="translate(20 44)">
+<g clip-path="url(#a)">
+<rect x="0" y="0" width="800" height="480" fill="#0d1013"/>
+<path d="M0 412.8C240.0 374.40000000000003 400.0 480 800 432.0V480H0Z" fill="#0f1a22"/>
+<rect x="496" y="211.2" width="208" height="81.6" rx="8" fill="#111a14"/>
+<path d="M0 57.599999999999994L800 96.0" fill="none" stroke="#20252b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M624.0 0L760.0 480" fill="none" stroke="#20252b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 264.0L800 264.0" fill="none" stroke="#20252b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64.0 0L160.0 480" fill="none" stroke="#20252b" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 144.0L800 192.0" fill="none" stroke="#343a42" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M192.0 0L480.0 480" fill="none" stroke="#343a42" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 384.0L800 316.8" fill="none" stroke="#343a42" stroke-width="9.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="560" y1="300" x2="700" y2="110" stroke="#ff0000" stroke-width="3" opacity="0.85"/>
+<line x1="560" y1="300" x2="430" y2="120" stroke="#ff7f00" stroke-width="3" opacity="0.85"/>
+<line x1="560" y1="300" x2="730" y2="366" stroke="#00ff00" stroke-width="3" opacity="0.85"/>
+<path d="M700 98.8L711.2 110L700 121.2L688.8 110Z" fill="#ff0000" stroke="#e6e8eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M430 108.8L441.2 120L430 131.2L418.8 120Z" fill="#ff7f00" stroke="#e6e8eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M730 354.8L741.2 366L730 377.2L718.8 366Z" fill="#00ff00" stroke="#e6e8eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="372" cy="396" r="9.6" fill="#00ff00" stroke="#e6e8eb" stroke-width="2.72" stroke-dasharray="3.84 3.68"/>
+<circle cx="402" cy="381" r="9.6" fill="#00ff00" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="433" cy="366" r="9.6" fill="#ffff00" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="465" cy="350" r="9.6" fill="#ff7f00" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="497" cy="334" r="9.6" fill="#ff7f00" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="529" cy="317" r="9.6" fill="#ff0000" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="560" cy="300" r="9.6" fill="#ff0000" stroke="#e6e8eb" stroke-width="1.6"/>
+<circle cx="560" cy="300" r="16" fill="none" stroke="#e6e8eb" stroke-width="3.2"/>
+<circle cx="592" cy="276" r="27.2" fill="#5fd3d9" fill-opacity="0.15"/>
+<path transform="translate(592 276) rotate(50) scale(1.6)" d="M0 -11L8 9L0 4.5L-8 9Z" fill="#5fd3d9" stroke="#1c1f24" stroke-width="1.5"/>
+<rect x="16" y="16" width="320" height="348" rx="14" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="36" y="50" font-size="20" fill="#e6e8eb" font-weight="bold">Things Mapper</text>
+<circle cx="45" cy="88" r="8" fill="#5bd37a"/>
+<text x="70" y="85" font-size="17" fill="#e6e8eb" font-weight="bold">Link</text>
+<text x="70" y="106" font-size="15" fill="#9aa1aa">TTS eu1 · connected</text>
+<circle cx="45" cy="144" r="8" fill="#5bd37a"/>
+<text x="70" y="141" font-size="17" fill="#e6e8eb" font-weight="bold">GNSS</text>
+<text x="70" y="162" font-size="15" fill="#9aa1aa">4 m · 11 satellites</text>
+<rect x="36" y="191" width="18" height="18" rx="3" fill="#ff0000" stroke="#e6e8eb" stroke-width="1"/>
+<text x="70" y="197" font-size="17" fill="#e6e8eb" font-weight="bold">Last packet</text>
+<text x="70" y="218" font-size="15" fill="#9aa1aa">3 s · −97 dBm · 3 gateways</text>
+<circle cx="45" cy="256" r="8" fill="#9aa1aa"/>
+<text x="70" y="253" font-size="17" fill="#e6e8eb" font-weight="bold">Session</text>
+<text x="70" y="274" font-size="15" fill="#9aa1aa">128 packets · 42 min</text>
+<circle cx="45" cy="312" r="8" fill="#5bd37a"/>
+<text x="70" y="309" font-size="17" fill="#e6e8eb" font-weight="bold">Upload</text>
+<text x="70" y="330" font-size="15" fill="#9aa1aa">queue 0</text>
+<rect x="480" y="404" width="150" height="60" rx="30" fill="#ff9f6e"/>
+<rect x="509.715" y="424.65" width="18.7" height="18.7" rx="2" fill="#3b1200"/>
+<text x="540.415" y="441.92" font-size="22" fill="#3b1200" font-weight="bold">Stop</text>
+<rect x="642" y="404" width="142" height="60" rx="30" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="713" y="441" font-size="19" fill="#e6e8eb" font-weight="bold" text-anchor="middle">Profiles</text>
+<text x="792" y="18" font-size="12" fill="#e6e8eb" text-anchor="end">© OpenStreetMap contributors</text>
+</g>
+<rect x="0" y="0" width="800" height="480" rx="12" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+<text x="860" y="30" font-size="15" fill="#1b1f23" font-weight="bold">SCR-41 Fallback: grid</text>
+<g transform="translate(860 44)">
+<g clip-path="url(#g)">
+<rect x="0" y="0" width="440" height="290" fill="#121417"/>
+<text x="16" y="32" font-size="17" fill="#e6e8eb" font-weight="bold">Things Mapper — mapping</text>
+<rect x="326" y="8" width="100" height="38" rx="19" fill="#ff9f6e"/>
+<rect x="341.452" y="20.2" width="13.6" height="13.6" rx="2" fill="#3b1200"/>
+<text x="367.052" y="32.76" font-size="16" fill="#3b1200" font-weight="bold">Stop</text>
+<rect x="14" y="58" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="26" y="81" font-size="13" fill="#9aa1aa">RSSI</text>
+<rect x="26" y="124.4" width="7.2" height="28.8" rx="3" fill="#ff0000"/>
+<text x="37.52" y="151.04" font-size="36" fill="#e6e8eb" font-weight="bold">−97</text>
+<text x="104.52" y="151.04" font-size="13" fill="#9aa1aa">dBm</text>
+<rect x="153" y="58" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="165" y="81" font-size="13" fill="#9aa1aa">SNR</text>
+<text x="165" y="151.04" font-size="36" fill="#e6e8eb" font-weight="bold">7.5</text>
+<text x="221" y="151.04" font-size="13" fill="#9aa1aa">dB</text>
+<rect x="292" y="58" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="304" y="81" font-size="13" fill="#9aa1aa">GATEWAYS</text>
+<text x="304" y="151.04" font-size="36" fill="#e6e8eb" font-weight="bold">3</text>
+<text x="330" y="151.04" font-size="13" fill="#9aa1aa">
+</text>
+<rect x="14" y="172" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="26" y="195" font-size="13" fill="#9aa1aa">AGE</text>
+<text x="26" y="265.04" font-size="36" fill="#e6e8eb" font-weight="bold">3 s</text>
+<text x="82" y="265.04" font-size="13" fill="#9aa1aa">
+</text>
+<rect x="153" y="172" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="165" y="195" font-size="13" fill="#9aa1aa">PACKETS</text>
+<text x="165" y="265.04" font-size="36" fill="#e6e8eb" font-weight="bold">128</text>
+<text x="231" y="265.04" font-size="13" fill="#9aa1aa">
+</text>
+<rect x="292" y="172" width="133" height="106" rx="12" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
+<text x="304" y="195" font-size="13" fill="#9aa1aa">LINK</text>
+<text x="304" y="265.04" font-size="36" fill="#e6e8eb" font-weight="bold">ok</text>
+<text x="352" y="265.04" font-size="13" fill="#9aa1aa">
+</text>
+</g>
+<rect x="0" y="0" width="440" height="290" rx="12" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+<text x="860" y="364" font-size="15" fill="#1b1f23" font-weight="bold">SCR-41 Fallback: list of packets</text>
+<g transform="translate(860 378)">
+<g clip-path="url(#l)">
+<rect x="0" y="0" width="440" height="216" fill="#121417"/>
+<path transform="translate(24 26) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#e6e8eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="32" font-size="17" fill="#e6e8eb" font-weight="bold">Last packets</text>
+<line x1="16" y1="50" x2="424" y2="50" stroke="#3a4048" stroke-width="1"/>
+<rect x="18" y="61" width="18" height="18" rx="3" fill="#ff0000" stroke="#e6e8eb" stroke-width="1"/>
+<text x="50" y="76" font-size="16" fill="#e6e8eb">−97 dBm · 3 gateways</text>
+<text x="424" y="76" font-size="15" fill="#9aa1aa" text-anchor="end">3 s ago</text>
+<line x1="16" y1="90" x2="424" y2="90" stroke="#3a4048" stroke-width="1"/>
+<rect x="18" y="101" width="18" height="18" rx="3" fill="#ff7f00" stroke="#e6e8eb" stroke-width="1"/>
+<text x="50" y="116" font-size="16" fill="#e6e8eb">−104 dBm · 2 gateways</text>
+<text x="424" y="116" font-size="15" fill="#9aa1aa" text-anchor="end">18 s ago</text>
+<line x1="16" y1="130" x2="424" y2="130" stroke="#3a4048" stroke-width="1"/>
+<rect x="18" y="141" width="18" height="18" rx="3" fill="#ff7f00" stroke="#e6e8eb" stroke-width="1"/>
+<text x="50" y="156" font-size="16" fill="#e6e8eb">−103 dBm · 2 gateways</text>
+<text x="424" y="156" font-size="15" fill="#9aa1aa" text-anchor="end">33 s ago</text>
+<line x1="16" y1="170" x2="424" y2="170" stroke="#3a4048" stroke-width="1"/>
+<rect x="18" y="181" width="18" height="18" rx="3" fill="#ffff00" stroke="#e6e8eb" stroke-width="1"/>
+<text x="50" y="196" font-size="16" fill="#e6e8eb">−108 dBm · 1 gateway</text>
+<text x="424" y="196" font-size="15" fill="#9aa1aa" text-anchor="end">48 s ago</text>
+</g>
+<rect x="0" y="0" width="440" height="216" rx="12" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+<text x="20" y="556" font-size="13" fill="#4b5563">The car draws the pane, the buttons, the grid and the list; the app draws only the map. Shapes and sizes differ per car.</text>
+<text x="20" y="576" font-size="13" fill="#4b5563">SCR-41 is used when Google refuses the map category (REQ-F-121). Colours follow the car, by day and by night.</text>
 </svg>

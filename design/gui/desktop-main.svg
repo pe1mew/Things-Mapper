@@ -1,98 +1,177 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 860" font-family="Helvetica, Arial, sans-serif">
-  <title>Things Mapper — SCR-20 desktop / tablet main window (1280×800)</title>
-  <defs>
-    <style>
-      .frame { fill: #ffffff; stroke: #333; stroke-width: 2; }
-      .panel { fill: #f3f4f6; stroke: #9aa1aa; stroke-width: 1; }
-      .chip { fill: #ffffff; stroke: #9aa1aa; stroke-width: 1; }
-      .t { font-size: 13px; fill: #1b1f23; }
-      .ts { font-size: 11px; fill: #4b5563; }
-      .cap { font-size: 15px; font-weight: bold; fill: #1b1f23; }
-      .ok { fill: #1e8e3e; } .warn { fill: #b26a00; } .off { fill: #6b7280; }
-      .road { stroke: #c7ccd1; stroke-width: 8; fill: none; }
-    </style>
-  </defs>
-  <text x="20" y="30" class="cap">SCR-20 Desktop / tablet main (1280×800): rail · map · side panel · status bar</text>
-  <rect x="20" y="45" width="1280" height="800" class="frame"/>
-
-  <!-- rail -->
-  <rect x="20" y="45" width="72" height="800" fill="#f3f4f6"/>
-  <g class="ts" text-anchor="middle">
-    <rect x="30" y="70" width="52" height="52" rx="12" fill="#0e7c86" opacity="0.15"/><text x="56" y="102" fill="#0e7c86">Map</text>
-    <text x="56" y="170">Sessions</text><text x="56" y="230">Profiles</text><text x="56" y="290">Stats</text><text x="56" y="350">Diag</text><text x="56" y="800">Settings</text>
-  </g>
-
-  <!-- map -->
-  <rect x="92" y="45" width="848" height="770" fill="#eef1f4"/>
-  <path d="M92 300 L940 380" class="road"/><path d="M400 45 L520 815" class="road"/><path d="M92 620 L940 560" class="road"/><path d="M700 45 L640 815" class="road"/>
-  <!-- chips -->
-  <g>
-    <rect x="104" y="58" width="132" height="26" rx="13" class="chip"/><circle cx="118" cy="71" r="4" class="ok"/><text x="127" y="75" class="ts">TTS eu1 · connected</text>
-    <rect x="244" y="58" width="132" height="26" rx="13" class="chip"/><circle cx="258" cy="71" r="4" class="ok"/><text x="267" y="75" class="ts">GNSS 3 m · 12 sat · 1 s</text>
-    <rect x="384" y="58" width="150" height="26" rx="13" class="chip"/><circle cx="398" cy="71" r="4" class="off"/><text x="407" y="75" class="ts">8 s · −93 dBm · 4 GW</text>
-    <rect x="542" y="58" width="90" height="26" rx="13" class="chip"/><circle cx="556" cy="71" r="4" class="ok"/><text x="565" y="75" class="ts">queue 0</text>
-  </g>
-  <!-- coverage overlay hint -->
-  <g opacity="0.25" fill="#ff7f00"><circle cx="300" cy="500" r="40"/><circle cx="360" cy="470" r="40"/><circle cx="420" cy="450" r="40"/><circle cx="800" cy="200" r="60"/></g>
-  <!-- gateways -->
-  <g fill="#0e7c86" stroke="#1b1f23">
-    <rect x="760" y="150" width="22" height="22" rx="3"/><rect x="230" y="680" width="22" height="22" rx="3"/><rect x="880" y="700" width="22" height="22" rx="3"/>
-  </g>
-  <g class="ts"><text x="788" y="166">Heatherpark</text><text x="258" y="696">eui-b827…b27f</text></g>
-  <!-- track -->
-  <g stroke="#1b1f23" stroke-width="1">
-    <circle cx="200" cy="330" r="6" fill="#00ffff" opacity="0.7"/><circle cx="240" cy="345" r="6" fill="#00ff00" opacity="0.7"/><circle cx="280" cy="360" r="6" fill="#00ff00" opacity="0.7"/>
-    <circle cx="320" cy="372" r="6" fill="#ffff00" opacity="0.7"/><circle cx="360" cy="380" r="6" fill="#ffff00" opacity="0.7"/><circle cx="400" cy="386" r="6" fill="#ff7f00" opacity="0.7"/>
-    <circle cx="440" cy="390" r="6" fill="#ff7f00" opacity="0.7"/><circle cx="480" cy="392" r="6" fill="#ff0000" opacity="0.7"/><circle cx="520" cy="392" r="6" fill="#ff0000" opacity="0.7"/>
-    <circle cx="560" cy="388" r="6" fill="#ff7f00" opacity="0.7"/><circle cx="600" cy="380" r="6" fill="none" stroke="#0000ff" stroke-width="3"/>
-  </g>
-  <g stroke-width="2" opacity="0.7"><line x1="771" y1="161" x2="520" y2="392" stroke="#ff0000"/><line x1="771" y1="161" x2="560" y2="388" stroke="#ff7f00"/><line x1="241" y1="691" x2="560" y2="388" stroke="#00ffff"/></g>
-  <polygon points="630,372 622,392 630,387 638,392" fill="#0e7c86" stroke="#fff"/>
-  <!-- map controls -->
-  <g class="chip"><rect x="884" y="100" width="44" height="44" rx="22"/><rect x="884" y="152" width="44" height="44" rx="22"/><rect x="884" y="204" width="44" height="44" rx="22"/><rect x="884" y="256" width="44" height="44" rx="22"/></g>
-  <g class="t" text-anchor="middle"><text x="906" y="128">+</text><text x="906" y="180">−</text><text x="906" y="232">⌖</text><text x="906" y="284">≣</text></g>
-  <!-- legend & attribution -->
-  <rect x="104" y="740" width="200" height="30" rx="6" class="chip" opacity="0.9"/>
-  <g><rect x="112" y="750" width="12" height="10" fill="#ff0000"/><rect x="126" y="750" width="12" height="10" fill="#ff7f00"/><rect x="140" y="750" width="12" height="10" fill="#ffff00"/><rect x="154" y="750" width="12" height="10" fill="#00ff00"/><rect x="168" y="750" width="12" height="10" fill="#00ffff"/><rect x="182" y="750" width="12" height="10" fill="#0000ff"/><text x="200" y="759" class="ts">−100 … −140 dBm</text></g>
-  <text x="935" y="806" class="ts" text-anchor="end">© OpenStreetMap contributors · coverage © ttnmapper.org</text>
-
-  <!-- side panel -->
-  <rect x="940" y="45" width="360" height="770" fill="#ffffff" stroke="#c7ccd1"/>
-  <g class="t">
-    <rect x="952" y="58" width="100" height="30" rx="15" fill="#0e7c86"/><text x="1002" y="78" fill="#fff" text-anchor="middle">Live</text>
-    <rect x="1058" y="58" width="100" height="30" rx="15" class="chip"/><text x="1108" y="78" text-anchor="middle">Statistics</text>
-    <rect x="1164" y="58" width="100" height="30" rx="15" class="chip"/><text x="1214" y="78" text-anchor="middle">Gateways</text>
-  </g>
-  <rect x="952" y="100" width="336" height="110" rx="10" class="panel"/>
-  <g class="t">
-    <text x="964" y="122" font-weight="bold">Last packet · 14:44:12 UTC · 8 s ago</text>
-    <text x="964" y="144">mapper-01 · FCnt 2 731 · 867.5 MHz · SF7 BW125</text>
-    <g class="ts">
-      <text x="964" y="166">Heatherpark</text><text x="1140" y="166">−93 dBm · 8.2 dB</text><rect x="1256" y="157" width="22" height="12" fill="#ff7f00"/>
-      <text x="964" y="184">eui-b827…b27f</text><text x="1140" y="184">−104 dBm · 3.1 dB</text><rect x="1256" y="175" width="22" height="12" fill="#ffff00" stroke="#9aa1aa"/>
-      <text x="964" y="202">nl-xyz via Packet Broker</text><text x="1140" y="202">−117 dBm · −4.0 dB</text><rect x="1256" y="193" width="22" height="12" fill="#00ffff" stroke="#9aa1aa"/>
-    </g>
-  </g>
-  <rect x="952" y="222" width="336" height="150" rx="10" class="panel"/>
-  <g class="t">
-    <text x="964" y="244" font-weight="bold">Session · 00:42 · 6.3 km</text>
-    <text x="964" y="268">Packets</text><text x="1150" y="268">128 (3 without position)</text>
-    <text x="964" y="290">Unique gateways</text><text x="1150" y="290">7</text>
-    <text x="964" y="312">Best / worst level</text><text x="1150" y="312">−89 / −131 dBm</text>
-    <text x="964" y="334">Upload</text><text x="1150" y="334">✔ 121 · pending 4 · rejected 0</text>
-    <text x="964" y="356">Experiment</text><text x="1150" y="356">off</text>
-  </g>
-  <rect x="952" y="384" width="336" height="96" rx="10" class="panel"/>
-  <g class="t">
-    <text x="964" y="406" font-weight="bold">Position</text>
-    <text x="964" y="428">gpsd · 52.3727 N 4.8973 E · 3 m · 12 sat</text>
-    <text x="964" y="450">alt 2 m · 48 km/h · 213°</text>
-    <text x="964" y="472">fix age 1 s · freshness window 10 s</text>
-  </g>
-  <rect x="952" y="700" width="336" height="64" rx="32" fill="#d9480f"/><text x="1120" y="740" fill="#fff" font-size="22" font-weight="bold" text-anchor="middle">■  Stop mapping</text>
-  <text x="1120" y="790" class="ts" text-anchor="middle">Space: start/stop · F: follow · L: layers</text>
-
-  <!-- status bar -->
-  <rect x="20" y="815" width="1280" height="30" fill="#f3f4f6" stroke="#c7ccd1"/>
-  <g class="ts"><text x="100" y="834">Profile: My mapper on TTN (TTS v3, TLS)</text><text x="520" y="834">DB 214 MB · tile cache 180/1000 MB</text><text x="1000" y="834">Things Mapper 0.3.0 · GPL-3.0</text></g>
+<title>Things Mapper — SCR-20 desktop and tablet main screen, day</title>
+<defs>
+<clipPath id="d">
+<rect x="0" y="0" width="1280" height="800" rx="10"/>
+</clipPath>
+</defs>
+<rect x="0" y="0" width="1320" height="860" fill="#ffffff"/>
+<text x="20" y="30" font-size="15" fill="#1b1f23" font-weight="bold">SCR-20 Desktop and tablet (1280×800) — live view, day</text>
+<g transform="translate(20 44)">
+<g clip-path="url(#d)">
+<rect x="72" y="0" width="848" height="752" fill="#eef1f4"/>
+<path d="M72 646.72C326.4 586.5600000000001 496.0 752 920 676.8000000000001V752H72Z" fill="#cfe3ee"/>
+<rect x="597.76" y="330.88" width="220.48" height="127.84" rx="8" fill="#dcebdc"/>
+<path d="M72 90.24L920 150.4" fill="none" stroke="#dde1e5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M733.44 0L877.5999999999999 752" fill="none" stroke="#dde1e5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 413.6L920 413.6" fill="none" stroke="#dde1e5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M139.84 0L241.60000000000002 752" fill="none" stroke="#dde1e5" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 225.6L920 300.8" fill="none" stroke="#c7ccd1" stroke-width="7.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M275.52 0L580.8 752" fill="none" stroke="#c7ccd1" stroke-width="7.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M72 601.6L920 496.32000000000005" fill="none" stroke="#c7ccd1" stroke-width="7.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="712" cy="190" r="70" fill="#ff7f00" fill-opacity="0.16"/>
+<circle cx="322" cy="520" r="54" fill="#ff7f00" fill-opacity="0.16"/>
+<circle cx="382" cy="480" r="48" fill="#ff7f00" fill-opacity="0.16"/>
+<circle cx="447" cy="455" r="44" fill="#ff7f00" fill-opacity="0.16"/>
+<line x1="560" y1="392" x2="760" y2="150" stroke="#ff0000" stroke-width="2" opacity="0.85"/>
+<line x1="560" y1="392" x2="330" y2="190" stroke="#ff7f00" stroke-width="2" opacity="0.85"/>
+<line x1="560" y1="392" x2="780" y2="520" stroke="#00ff00" stroke-width="2" opacity="0.85"/>
+<line x1="180" y1="640" x2="167" y2="648" stroke="#1b1f23" stroke-width="0.8"/>
+<path d="M167 641L174 648L167 655L160 648Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="180" y1="640" x2="193" y2="648" stroke="#1b1f23" stroke-width="0.8"/>
+<path d="M193 641L200 648L193 655L186 648Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="180" y1="640" x2="180" y2="626" stroke="#1b1f23" stroke-width="0.8"/>
+<path d="M180 619L187 626L180 633L173 626Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M760 143L767 150L760 157L753 150Z" fill="#ff0000" stroke="#1b1f23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M330 183L337 190L330 197L323 190Z" fill="#ff7f00" stroke="#1b1f23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M780 513L787 520L780 527L773 520Z" fill="#00ff00" stroke="#1b1f23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M840 291L849 300L840 309L831 300Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="844" y="281" width="17" height="16" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="1.2"/>
+<text x="852.5" y="293.3" font-size="12" fill="#1b1f23" font-weight="bold" text-anchor="middle">4</text>
+<text x="772" y="146" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-tower</text>
+<text x="262" y="180" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-harbour</text>
+<text x="792" y="525" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-mill</text>
+<text x="192" y="623" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-roof</text>
+<text x="203" y="652" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-lab</text>
+<text x="112" y="652" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-mast</text>
+<circle cx="220" cy="470" r="6" fill="#00ffff" stroke="#1b1f23" stroke-width="1.7" stroke-dasharray="2.4 2.3"/>
+<circle cx="244" cy="462" r="6" fill="#00ffff" stroke="#1b1f23" stroke-width="1.7" stroke-dasharray="2.4 2.3"/>
+<circle cx="268" cy="455" r="6" fill="#00ff00" stroke="#1b1f23" stroke-width="1.7" stroke-dasharray="2.4 2.3"/>
+<circle cx="292" cy="449" r="6" fill="#00ff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="318" cy="443" r="6" fill="#00ff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="344" cy="438" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="370" cy="433" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="396" cy="428" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="422" cy="423" r="5" fill="none" stroke="#1b1f23" stroke-width="4.4"/>
+<circle cx="422" cy="423" r="5" fill="none" stroke="#0000ff" stroke-width="3"/>
+<circle cx="448" cy="418" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="474" cy="412" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="500" cy="406" r="6" fill="#ff0000" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="530" cy="399" r="6" fill="#ff0000" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="560" cy="392" r="6" fill="#ff0000" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="560" cy="392" r="10" fill="none" stroke="#1b1f23" stroke-width="2"/>
+<circle cx="588" cy="384" r="17" fill="#0e7c86" fill-opacity="0.15"/>
+<path transform="translate(588 384) rotate(76) scale(1)" d="M0 -11L8 9L0 4.5L-8 9Z" fill="#0e7c86" stroke="#ffffff" stroke-width="1.5"/>
+<rect x="84" y="12" width="204" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(101 28) scale(0.62)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="114" y="32.3" font-size="12" fill="#1b1f23">TTS eu1 · connected</text>
+<circle cx="275" cy="28" r="5" fill="#1e8e3e"/>
+<rect x="296" y="12" width="134" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(313 28) scale(0.62)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="326" y="32.3" font-size="12" fill="#1b1f23">4 m · 11 sat</text>
+<circle cx="417" cy="28" r="5" fill="#1e8e3e"/>
+<rect x="438" y="12" width="202" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(455 28) scale(0.62)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="32.3" font-size="12" fill="#1b1f23">3 s · −97 dBm · 3 GW</text>
+<circle cx="627" cy="28" r="5" fill="#6b7280"/>
+<rect x="648" y="12" width="132" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(665 28) scale(0.62)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="678" y="32.3" font-size="12" fill="#1b1f23">queue 0</text>
+<circle cx="767" cy="28" r="5" fill="#1e8e3e"/>
+<circle cx="884" cy="692" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(884 692) scale(1)" d="M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2" fill="none" stroke="#1b1f23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="884" cy="636" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<line x1="877" y1="636" x2="891" y2="636" stroke="#1b1f23" stroke-width="2"/>
+<circle cx="884" cy="580" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<line x1="877" y1="580" x2="891" y2="580" stroke="#1b1f23" stroke-width="2"/>
+<line x1="884" y1="573" x2="884" y2="587" stroke="#1b1f23" stroke-width="2"/>
+<rect x="84" y="692" width="474" height="32" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1" opacity="0.94"/>
+<rect x="96" y="703" width="12" height="10" rx="1" fill="#ff0000" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="113" y="712.4" font-size="12" fill="#1b1f23">&gt; −100 dBm</text>
+<rect x="188" y="703" width="12" height="10" rx="1" fill="#ff7f00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="205" y="712.4" font-size="12" fill="#1b1f23">&gt; −105</text>
+<rect x="264" y="703" width="12" height="10" rx="1" fill="#ffff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="281" y="712.4" font-size="12" fill="#1b1f23">&gt; −110</text>
+<rect x="340" y="703" width="12" height="10" rx="1" fill="#00ff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="357" y="712.4" font-size="12" fill="#1b1f23">&gt; −115</text>
+<rect x="416" y="703" width="12" height="10" rx="1" fill="#00ffff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="433" y="712.4" font-size="12" fill="#1b1f23">&gt; −120</text>
+<rect x="492" y="703" width="12" height="10" rx="1" fill="#0000ff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="509" y="712.4" font-size="12" fill="#1b1f23">&gt; −140</text>
+<rect x="72" y="734" width="848" height="18" fill="#ffffff" opacity="0.88"/>
+<text x="912" y="747" font-size="12" fill="#1b1f23" text-anchor="end">© OpenStreetMap contributors · coverage © ttnmapper.org</text>
+<rect x="0" y="0" width="72" height="752" fill="#ffffff"/>
+<line x1="72" y1="0" x2="72" y2="752" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="6" y="14" width="60" height="56" rx="12" fill="#0e7c86" opacity="0.12"/>
+<path transform="translate(36 34) scale(1)" d="M-9 -6L-3 -9L3 -6L9 -9V6L3 9L-3 6L-9 9ZM-3 -9V6M3 -6V9" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="61" font-size="12" fill="#0e7c86" font-weight="bold" text-anchor="middle">Map</text>
+<path transform="translate(36 106) scale(1)" d="M-9 -6H-8M-4 -6H9M-9 0H-8M-4 0H9M-9 6H-8M-4 6H9" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="133" font-size="12" fill="#4b5563" text-anchor="middle">Sessions</text>
+<path transform="translate(36 178)" d="M-8 -6H8V6H-8ZM-5 2H1M-5 -2H5" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="205" font-size="12" fill="#4b5563" text-anchor="middle">Profiles</text>
+<path transform="translate(36 250)" d="M-8 8V0M-2 8V-8M4 8V-3M9 8V3" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="277" font-size="12" fill="#4b5563" text-anchor="middle">Statistics</text>
+<path transform="translate(36 322)" d="M-10 0H-5L-2 -7L2 7L5 0H10" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="349" font-size="12" fill="#4b5563" text-anchor="middle">Diagnostics</text>
+<path transform="translate(36 700)" d="M-1.6 -6.4L-1.5 -9.3L1.5 -9.3L1.6 -6.4L3.4 -5.7L5.5 -7.6L7.6 -5.5L5.7 -3.4L6.4 -1.6L9.3 -1.5L9.3 1.5L6.4 1.6L5.7 3.4L7.6 5.5L5.5 7.6L3.4 5.7L1.6 6.4L1.5 9.3L-1.5 9.3L-1.6 6.4L-3.4 5.7L-5.5 7.6L-7.6 5.5L-5.7 3.4L-6.4 1.6L-9.3 1.5L-9.3 -1.5L-6.4 -1.6L-5.7 -3.4L-7.6 -5.5L-5.5 -7.6L-3.4 -5.7ZM3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0" fill="none" stroke="#4b5563" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="36" y="727" font-size="12" fill="#4b5563" text-anchor="middle">Settings</text>
+<rect x="920" y="0" width="360" height="752" fill="#fafafa"/>
+<line x1="920" y1="0" x2="920" y2="752" stroke="#c7ccd1" stroke-width="1"/>
+<text x="980" y="30" font-size="14" fill="#0e7c86" font-weight="bold" text-anchor="middle">Live</text>
+<rect x="936" y="43" width="88" height="3" rx="1.5" fill="#0e7c86"/>
+<text x="1100" y="30" font-size="14" fill="#4b5563" text-anchor="middle">Statistics</text>
+<text x="1220" y="30" font-size="14" fill="#4b5563" text-anchor="middle">Gateways</text>
+<line x1="920" y1="46" x2="1280" y2="46" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="932" y="60" width="336" height="184" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="946" y="85" font-size="15" fill="#1b1f23" font-weight="bold">Last packet</text>
+<text x="1254" y="85" font-size="13" fill="#4b5563" text-anchor="end">14:44:12 · 3 s ago</text>
+<text x="946" y="107" font-size="13" fill="#4b5563">mapper-01 · FCnt 2 731 · 867.5 MHz · SF7</text>
+<path d="M954 124L960 130L954 136L948 130Z" fill="#ff0000" stroke="#1b1f23" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="134.5" font-size="14" fill="#1b1f23">gw-tower</text>
+<text x="1170" y="134.5" font-size="14" fill="#1b1f23" text-anchor="end">−97 dBm</text>
+<text x="1254" y="134.5" font-size="14" fill="#1b1f23" text-anchor="end">7.5 dB</text>
+<path d="M954 148L960 154L954 160L948 154Z" fill="#ff7f00" stroke="#1b1f23" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="158.5" font-size="14" fill="#1b1f23">gw-harbour</text>
+<text x="1170" y="158.5" font-size="14" fill="#1b1f23" text-anchor="end">−104 dBm</text>
+<text x="1254" y="158.5" font-size="14" fill="#1b1f23" text-anchor="end">3.1 dB</text>
+<path d="M954 172L960 178L954 184L948 178Z" fill="#00ff00" stroke="#1b1f23" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="182.5" font-size="14" fill="#1b1f23">gw-mill</text>
+<text x="1170" y="182.5" font-size="14" fill="#1b1f23" text-anchor="end">−109 dBm</text>
+<text x="1254" y="182.5" font-size="14" fill="#1b1f23" text-anchor="end">−4.0 dB</text>
+<line x1="946" y1="200" x2="1254" y2="200" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(954 221) scale(0.8)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#1e8e3e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="970" y="226" font-size="14" fill="#1b1f23">Uploaded to ttnmapper.org</text>
+<rect x="932" y="256" width="336" height="140" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="946" y="281" font-size="15" fill="#1b1f23" font-weight="bold">Session</text>
+<text x="1254" y="281" font-size="13" fill="#4b5563" text-anchor="end">42 min · 6.3 km</text>
+<text x="946" y="306" font-size="14" fill="#4b5563">Packets</text>
+<text x="1254" y="306" font-size="14" fill="#1b1f23" text-anchor="end">128 (3 without position)</text>
+<text x="946" y="328" font-size="14" fill="#4b5563">Unique gateways</text>
+<text x="1254" y="328" font-size="14" fill="#1b1f23" text-anchor="end">7</text>
+<text x="946" y="350" font-size="14" fill="#4b5563">Best / worst level</text>
+<text x="1254" y="350" font-size="14" fill="#1b1f23" text-anchor="end">−89 / −131 dBm</text>
+<text x="946" y="372" font-size="14" fill="#4b5563">Upload</text>
+<text x="1254" y="372" font-size="14" fill="#1b1f23" text-anchor="end">121 done · 2 pending · 2 withheld</text>
+<rect x="932" y="408" width="336" height="118" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="946" y="433" font-size="15" fill="#1b1f23" font-weight="bold">Position</text>
+<text x="1254" y="433" font-size="13" fill="#4b5563" text-anchor="end">gpsd</text>
+<text x="946" y="458" font-size="14" fill="#4b5563">Coordinates</text>
+<text x="1254" y="458" font-size="14" fill="#1b1f23" text-anchor="end">52.0000 N  5.0000 E</text>
+<text x="946" y="480" font-size="14" fill="#4b5563">Accuracy</text>
+<text x="1254" y="480" font-size="14" fill="#1b1f23" text-anchor="end">4 m · 11 satellites · 1 s old</text>
+<text x="946" y="502" font-size="14" fill="#4b5563">Movement</text>
+<text x="1254" y="502" font-size="14" fill="#1b1f23" text-anchor="end">48 km/h · heading 76°</text>
+<line x1="920" y1="644" x2="1280" y2="644" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="932" y="656" width="336" height="64" rx="32" fill="#c2410c"/>
+<rect x="1024" y="677" width="22" height="22" rx="2" fill="#ffffff"/>
+<text x="1058" y="695.5" font-size="20" fill="#ffffff" font-weight="bold">Stop mapping</text>
+<text x="1100" y="740" font-size="12" fill="#4b5563" text-anchor="middle">Space: start or stop · F: follow · L: layers</text>
+<rect x="0" y="752" width="1280" height="48" fill="#ffffff"/>
+<line x1="0" y1="752" x2="1280" y2="752" stroke="#c7ccd1" stroke-width="1"/>
+<text x="20" y="781" font-size="13" fill="#4b5563">Profile: My mapper on TTN · The Things Stack · TLS</text>
+<text x="640" y="781" font-size="13" fill="#4b5563" text-anchor="middle">Database 214 MB · map tiles 180 of 1000 MB</text>
+<text x="1260" y="781" font-size="13" fill="#4b5563" text-anchor="end">Things Mapper 1.1.0 · GPL-3.0</text>
+</g>
+<rect x="0" y="0" width="1280" height="800" rx="10" fill="none" stroke="#333" stroke-width="2"/>
+</g>
 </svg>

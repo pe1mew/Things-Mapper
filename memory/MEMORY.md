@@ -37,7 +37,7 @@ topic file.
   - Agent context: `AGENTS.md`, this folder, `scripts/check-docs.py` in CI.
   - The GUI of TTN Mapper 2024.10.25 evaluated hands-on on a phone
     (01 §9, EVAL-33…42). From the maintainer's verdicts: compact gateway
-    markers below the points (REQ-F-168/169, symbol open as GUI-OP-8) and
+    markers below the points (REQ-F-168/169, a diamond, GUI-OP-8) and
     secret fields hidden by default with an eye icon, untouched by the
     keyboard (REQ-F-170/171).
   - **ADR-0012 (Accepted 2026-12-20): a standalone survey tool.** Uploads
@@ -79,7 +79,8 @@ topic file.
     else the nearest fix. Points still appear at once (provisional for at
     most 2 s); late points (after a gap) have a dashed outline and the
     delivery delay is shown (REQ-F-180/181). The track leaves the device
-    only in a GeoJSON export that includes it. Open: the looks (GUI-OP-9);
+    only in a GeoJSON export that includes it. Looks: `design/gui/map-symbols.svg`
+    (GUI-OP-9 settled 2026-12-22);
     risk: a wrong network-server clock (TDS-R-18).
   - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
     FDS-1.7): the app cannot limit the devices of an application, so it
