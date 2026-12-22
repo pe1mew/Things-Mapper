@@ -214,17 +214,18 @@
 <circle cx="30" cy="281" r="11" fill="none" stroke="#0e7c86" stroke-width="1.8"/>
 <text x="52" y="286" font-size="15" fill="#0e7c86" font-weight="bold">Listening · 0:23</text>
 <text x="16" y="320.8" font-size="16" fill="#1b1f23" font-weight="bold">Nodes heard</text>
-<text x="16" y="345.2" font-size="14" fill="#1b1f23">Select only nodes that travel with you.</text>
-<rect x="12" y="363" width="336" height="54" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="2"/>
-<rect x="26" y="379" width="22" height="22" rx="4" fill="#0e7c86"/>
-<path transform="translate(37 390) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="62" y="386" font-size="15" fill="#1b1f23" font-weight="bold">mapper-01</text>
-<text x="62" y="405" font-size="13" fill="#4b5563">2 uplinks · 3 gateways</text>
-<rect x="12" y="425" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<rect x="27" y="442" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
-<text x="62" y="448" font-size="15" fill="#1b1f23" font-weight="bold">parking-7</text>
-<text x="62" y="467" font-size="13" fill="#4b5563">1 uplink · 1 gateway</text>
-<text x="16" y="498.2" font-size="14" fill="#0e7c86" font-weight="bold">How to set up an application</text>
+<text x="16" y="345.2" font-size="14" fill="#1b1f23">Select nodes that travel with you, or that send their</text>
+<text x="16" y="364.2" font-size="14" fill="#1b1f23">own position.</text>
+<rect x="12" y="382" width="336" height="54" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="2"/>
+<rect x="26" y="398" width="22" height="22" rx="4" fill="#0e7c86"/>
+<path transform="translate(37 409) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="405" font-size="15" fill="#1b1f23" font-weight="bold">mapper-01</text>
+<text x="62" y="424" font-size="13" fill="#4b5563">2 uplinks · 3 gateways</text>
+<rect x="12" y="444" width="336" height="54" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="27" y="461" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="62" y="467" font-size="15" fill="#1b1f23" font-weight="bold">parking-7</text>
+<text x="62" y="486" font-size="13" fill="#4b5563">1 uplink · 1 gateway</text>
+<text x="16" y="517.2" font-size="14" fill="#0e7c86" font-weight="bold">How to set up an application</text>
 <rect x="16" y="572" width="328" height="52" rx="26" fill="#0e7c86"/>
 <text x="180" y="604" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Use 1 node</text>
 </g>

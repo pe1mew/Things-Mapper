@@ -40,6 +40,7 @@ Status: **Draft**
 | 0.34 | 2026-12-22 | R. Welling (with Claude) | TDS-6.4: relation to the controlled node of ADR-0015 (*Proposed*); traceability REQ-F-186…189 |
 | 0.35 | 2026-12-22 | R. Welling (with Claude) | ADR-0015 accepted: TDS-6.4 and traceability |
 | 0.36 | 2026-12-22 | R. Welling (with Claude) | Upload is the only connection to ttnmapper.org (REQ-C-014): `OverlayTileLayer` removed (TDS-7), TDS-5.2 rows of a target the build does not have, `UploadWorker` with a target that does not answer, TDS-R-15; custom-endpoint targets decided for release 1.0 |
+| 0.37 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190/191): `PayloadPosition` (TDS-4.4), `GeoTagger`, `SessionController`, `ProfileService`, `Statistics` and `AlertEngine` (TDS-4.3), `profile.position_modes` and `measurement.no_position_reason` (TDS-5.1), service type `connectedDevice` for sessions without the app's position (TDS-9.1), TDS-R-19 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -232,7 +233,7 @@ both, so every pull request covers every target.
 | `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics, `MqttLink`, `format-chirpstack` |
 | `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy (ADR-0013): profile type `tts_v3_proxy`, `proxy-client`, `format-tts` (FDS-1.8, FDS-3.6); from WP-4.6 |
 | `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy (ADR-0013): profile type `chirpstack_v4_proxy`, `proxy-client`, `format-chirpstack` (FDS-1.8, FDS-3.6); from WP-4.6 |
-| `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node that travels with the mapper without a link to the app: identity from the profile (device ids, EUIs), expected send interval; no live data |
+| `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node without a link to the app: one that travels with the mapper, or one with GPS: identity from the profile (device ids, EUIs) with the position mode of each (FDS-4.6), expected send interval; no live data |
 | `node-rfm95` (TDS-3.21) | lib | interface: node | jvm (Linux, Raspberry Pi) | `NodeSource` that drives an RFM95 (SX1276) on the Pi's SPI bus as a LoRaWAN class A end device (TDS-6.4, REQ-F-177, later) |
 | `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
 | `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://…`); built when OP-2 is settled |
@@ -370,20 +371,20 @@ link, replay position source).
 
 | Component | Responsibility | FDS |
 |---|---|---|
-| `SessionController` | State machine FDS §5.1; owns the session scope; starts/stops link, position source, pipeline and upload workers; publishes `SessionState` | FDS-2 |
+| `SessionController` | State machine FDS §5.1; owns the session scope; starts/stops link, position source, pipeline and upload workers; publishes `SessionState`; starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
 | `FixSelector` | Implements FDS-4.2 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) and feeds the `TrackStore` | FDS-4.2, FDS-4.4 |
-| `GeoTagger` | FDS-4.3 inside the pipeline actor: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-8.6 |
+| `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-4.6, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, build payload (`IngressPayloadBuilder`), send through `HttpPort`, classify each answer by the success rule of FDS-10.2 (per target and format; `HttpPort` requests for uploads do not follow redirects) and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that (`Connectivity.online` time only); end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig` holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
-| `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store | FDS-9.2 |
+| `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store; the distance per group of FDS-9.2: the devices in mode `APP` together, each device in mode `NODE` by itself | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
-| `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet | FDS-11 |
+| `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet, and the uplinks in a row without a position per device in mode `NODE` (FDS-4.6) | FDS-11, FDS-4.6 |
 | `Diagnostics` | Ring buffer of events, counters, redacted samples, bundle builder | FDS-13 |
-| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard | FDS-1 |
+| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode from its first uplink and records whether the app or the user set it (FDS-4.6) | FDS-1, FDS-4.6 |
 | `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` at most once per key value (FDS-1.2) | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
@@ -406,6 +407,13 @@ interface UplinkAdapter {
   RFC 3339 timestamps with nanoseconds are parsed by a dedicated parser (no
   platform date APIs).
 - `PacketBrokerRules` (FDS §3.3), `Normalisation` (FDS-5.5) are shared.
+- `PayloadPosition` (in `core`, shared) implements FDS §3.2.3 as a pure
+  function `find(JsonElement?): NodePosition`, with `Found(lat, lon, alt?,
+  accuracyM?, hdop?, satellites?)` or `Missing(NOT_DECODED | NO_FIELDS |
+  NO_FIX)`. Each adapter passes it the member that holds the decoded payload
+  (`uplink_message.decoded_payload`, `object`) and puts the result in
+  `Parsed`; the decoded payload itself is not kept. The names are constants
+  annotated with the commits cited in FDS §3.2.3.
 - `DevicesHeard` (in `core`) counts, per session, every uplink that
   reaches the link by device, before `accepts` decides; a refused uplink
   is then dropped and nothing else of it is kept (FDS-1.7). `deviceOf`
@@ -466,7 +474,7 @@ CREATE TABLE measurement (
   time INTEGER NOT NULL, f_port INTEGER, f_cnt INTEGER,
   frequency INTEGER, modulation TEXT, bandwidth INTEGER, spreading_factor INTEGER, bit_rate INTEGER, coding_rate TEXT,
   lat REAL, lon REAL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER, speed REAL, bearing REAL,
-  fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, delivery_delay_ms INTEGER,
+  fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, no_position_reason TEXT, delivery_delay_ms INTEGER,
   best_level REAL, pb_only INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX measurement_session_time ON measurement(session_id, time);
 CREATE TABLE fix (
@@ -498,16 +506,22 @@ CREATE INDEX outbox_due ON outbox(target, state, next_attempt_at);
 CREATE TABLE profile (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
   tls INTEGER NOT NULL, insecure_ack INTEGER NOT NULL DEFAULT 0, application_id TEXT, tenant_id TEXT,
-  device_ids TEXT NOT NULL, topic_override TEXT, username TEXT, contribute INTEGER NOT NULL DEFAULT 1,
+  device_ids TEXT NOT NULL, position_modes TEXT NOT NULL DEFAULT '{}', topic_override TEXT, username TEXT, contribute INTEGER NOT NULL DEFAULT 1,
   secret_ref TEXT, source TEXT NOT NULL DEFAULT 'user', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
 ```
 
-Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades,
-its track (`fix`, FDS-4.5) and its devices heard (`device_heard`, FDS-1.7)
-included. `measurement.position_method` is
-`INTERPOLATED`, `NEAREST`, `PROJECTED` (provisional, not yet settled) or
-`ARRIVAL`; `fix_time` is the time the position applies to.
+Measurement ids are UUIDv7 (time-ordered). Deleting a session cascades, its
+track (`fix`, FDS-4.5) and its devices heard (`device_heard`, FDS-1.7)
+included. `measurement.position_method` is `INTERPOLATED`, `NEAREST`,
+`PROJECTED` (provisional, not yet settled), `ARRIVAL` or `NODE` (FDS-4.6;
+`position_source` is then `node`, `position_age_ms` null); `fix_time` is the
+time the position applies to, for `NODE` the reception time.
+`no_position_reason` is set only for a device in mode `NODE`.
+`profile.position_modes` is a JSON object from device to mode and who set
+it, for example `{"tracker-7": {"mode": "NODE", "by": "app"}}`; a device
+that is absent has no mode yet. Exports and provisioning files carry the
+mode alone, and what they set counts as set by the user (FDS §3.7).
 `outbox.state` is one of `PENDING`, `IN_FLIGHT`, `DONE`, `RETRY`, `REJECTED`,
 `EXPIRED`, `DISCARDED`, `WITHHELD`. `outbox.check_result` holds the reason
 code and value of a failed upload check (FDS-10.5) and is null when the
@@ -745,7 +759,7 @@ FDS-8.1:
 | `LineLayer` | segments per `LevelClass` in world coords (`FloatArray` chunks of 4 096) | one `drawLines` call per class per chunk; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | points per `LevelClass` and look (live, late); a per-zoom grid bin (cell = 1 px at current zoom) built incrementally; an index by measurement id, so that a settled point replaces its provisional place in O(1) | one `drawCircles` per class and look (late: dashed outline); the ring of the newest live point drawn last (FDS-8.6); at zoom < 12 draw bins instead of points (LOD) so 100 k points stay cheap |
-| `PositionLayer` | current fix, heading, accuracy | circle + arrow |
+| `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | circle + arrow |
 | attribution, legend | Compose overlays (not drawn by the renderer) | |
 
 Incremental updates: `MeasurementEvent`s append to the layer buffers (O(1));
@@ -799,9 +813,9 @@ rendering for the Compose shells while the car keeps the own renderer
 |---|---|
 | `ThingsMapperApp : Application` | Starts Koin with modules `core`, `data`, `net`, `map`, `androidPlatform`; creates notification channels |
 | `MainActivity` | Single activity, `setContent { App() }`, edge-to-edge, handles permission results and the QR scanner (`ML Kit`-free: uses `zxing-android-embedded`, Apache-2.0) |
-| `MappingService : Service` | Foreground service, `foregroundServiceType="location"`; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
+| `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
 | Position sources | `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), `FusedSource` in flavour `play` only |
-| Permissions | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`), `POST_NOTIFICATIONS` (33+), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `CAMERA` (QR, optional feature). No `AD_ID` (no edition uses an advertising id), no background-location permission (the service is started while the app is visible). `ACCESS_FINE_LOCATION` is required for a start; a refused `POST_NOTIFICATIONS` is not an obstacle, the foreground service runs without it (FDS-2.1). Coarse and fine location are requested together. The clipboard is read only on the *Paste* action (FDS-12.1). Battery optimisation: the app does **not** call `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; a diagnostics hint links to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` when drop-outs are detected. Doze is rarely entered while moving (significant-motion), so no exemption is needed for the normal use case |
+| Permissions | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`), `POST_NOTIFICATIONS` (33+), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` with `CHANGE_NETWORK_STATE` (a normal permission that Android accepts as the prerequisite of that type), `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `CAMERA` (QR, optional feature). No `AD_ID` (no edition uses an advertising id), no background-location permission (the service is started while the app is visible). `ACCESS_FINE_LOCATION` is required for a start, except when every node of the profile sends its own position (FDS-4.6); a refused `POST_NOTIFICATIONS` is not an obstacle, the foreground service runs without it (FDS-2.1). Coarse and fine location are requested together. The clipboard is read only on the *Paste* action (FDS-12.1). Battery optimisation: the app does **not** call `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; a diagnostics hint links to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` when drop-outs are detected. Doze is rarely entered while moving (significant-motion), so no exemption is needed for the normal use case |
 | Sounds | `SoundPool` for the packet cue, `RingtoneManager` picker for the user's choice, `AudioAttributes` usage `USAGE_ASSISTANCE_SONIFICATION` |
 | Export | `ActivityResultContracts.CreateDocument("text/csv")` and share sheet via `FileProvider` |
 | Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds `play-services-location` for `FusedSource`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
@@ -1156,6 +1170,7 @@ exact versions.
 | TDS-R-16 | The receive windows of the RFM95 node (TDS-6.4) are missed on the JVM, so joins and downlinks fail | Spike at the start of WP-4.5 with a go/no-go; fallback a native helper on an established LoRaWAN stack; the node is *Could* and outside every release so far |
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 | TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
+| TDS-R-19 | Google Play does not accept the foreground service type `connectedDevice` for a session with GPS nodes only (FDS-2.3), as the node is reached through the network server and not directly | Declare and test the type with the first internal-track upload (WP-2.12); fallback: the type `location` for every session, which then needs the location permission also with GPS nodes only; the position itself stays unused |
 
 ## 15. Traceability (requirements → design)
 
@@ -1167,6 +1182,7 @@ exact versions.
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
+| REQ-F-190, 191 | TDS-4.4 `PayloadPosition`, TDS-4.3 `GeoTagger`, `ProfileService`, `SessionController`, `AlertEngine`, TDS-5.1 (`position_modes`, `no_position_reason`), TDS-9.1 (service types, permissions) |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
 | REQ-F-184, 185 | TDS-3.18, 3.19, TDS-3.26 `proxy-client`, TDS-4.4 (adapters, `accepts` on each item), TDS-4.3 `GeoTagger` |

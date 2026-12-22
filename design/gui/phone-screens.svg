@@ -366,7 +366,7 @@
 <text x="24" y="437.5" font-size="15" fill="#1b1f23">My mapper on TTN</text>
 <text x="14" y="476" font-size="12" fill="#4b5563">Nodes</text>
 <rect x="12" y="482" width="336" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<text x="24" y="509.5" font-size="15" fill="#1b1f23">mapper-01, mapper-02</text>
+<text x="24" y="509.5" font-size="15" fill="#1b1f23">mapper-01, tracker-7</text>
 <path transform="translate(326 504) scale(0.85)" d="M-7 7L-6 3L4 -7L7 -4L-3 6Z" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <line x1="12" y1="544" x2="348" y2="544" stroke="#c7ccd1" stroke-width="1"/>
 <text x="14" y="572" font-size="15" fill="#1b1f23">TLS</text>
@@ -427,22 +427,28 @@
 <text x="52" y="263" font-size="14" fill="#1b1f23" font-weight="bold">Uplink received</text>
 <text x="336" y="263" font-size="12" fill="#4b5563" text-anchor="end">after 23 s, 3 gateways</text>
 <text x="14" y="316" font-size="18" fill="#1b1f23" font-weight="bold">Nodes heard</text>
-<text x="14" y="337" font-size="13" fill="#1b1f23">Select only the nodes that travel with you.</text>
-<rect x="12" y="352" width="336" height="50" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<rect x="26" y="366" width="22" height="22" rx="4" fill="#0e7c86"/>
-<path transform="translate(37 377) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="62" y="374" font-size="15" fill="#1b1f23" font-weight="bold">mapper-01</text>
-<text x="62" y="392" font-size="12" fill="#4b5563">2 uplinks · 3 gateways</text>
-<rect x="12" y="410" width="336" height="50" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<rect x="26" y="424" width="22" height="22" rx="4" fill="#0e7c86"/>
-<path transform="translate(37 435) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="62" y="432" font-size="15" fill="#1b1f23" font-weight="bold">mapper-02</text>
-<text x="62" y="450" font-size="12" fill="#4b5563">1 uplink · 2 gateways</text>
-<rect x="12" y="468" width="336" height="50" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<rect x="27" y="483" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
-<text x="62" y="490" font-size="15" fill="#1b1f23" font-weight="bold">parking-7</text>
-<text x="62" y="508" font-size="12" fill="#4b5563">1 uplink · 1 gateway</text>
-<text x="14" y="552" font-size="14" fill="#0e7c86" font-weight="bold">How to set up an application</text>
+<text x="14" y="337" font-size="13" fill="#1b1f23">Nodes that travel with you, or that send their own position</text>
+<rect x="12" y="350" width="336" height="68" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="26" y="373" width="22" height="22" rx="4" fill="#0e7c86"/>
+<path transform="translate(37 384) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="371" font-size="15" fill="#1b1f23" font-weight="bold">mapper-01</text>
+<text x="62" y="389" font-size="12" fill="#4b5563">2 uplinks · 3 gateways</text>
+<text x="62" y="406" font-size="13" fill="#0e7c86" font-weight="bold">takes this phone’s position</text>
+<path d="M328 378L334 384L328 390" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="424" width="336" height="68" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="26" y="447" width="22" height="22" rx="4" fill="#0e7c86"/>
+<path transform="translate(37 458) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="445" font-size="15" fill="#1b1f23" font-weight="bold">tracker-7</text>
+<text x="62" y="463" font-size="12" fill="#4b5563">1 uplink · 2 gateways</text>
+<text x="62" y="480" font-size="13" fill="#0e7c86" font-weight="bold">sends its own position · 9 sat</text>
+<path d="M328 452L334 458L328 464" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="498" width="336" height="68" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="27" y="522" width="20" height="20" rx="4" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="62" y="519" font-size="15" fill="#1b1f23" font-weight="bold">parking-7</text>
+<text x="62" y="537" font-size="12" fill="#4b5563">1 uplink · 1 gateway</text>
+<text x="62" y="554" font-size="13" fill="#0e7c86" font-weight="bold">takes this phone’s position</text>
+<path d="M328 526L334 532L328 538" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="14" y="592" font-size="14" fill="#0e7c86" font-weight="bold">How to set up an application</text>
 <rect x="0" y="708" width="360" height="72" fill="#ffffff"/>
 <line x1="0" y1="708" x2="360" y2="708" stroke="#c7ccd1" stroke-width="1"/>
 <rect x="12" y="720" width="162" height="48" rx="24" fill="#ffffff" stroke="#0e7c86" stroke-width="1.5"/>

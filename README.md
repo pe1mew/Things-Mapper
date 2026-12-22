@@ -41,14 +41,15 @@ Decided on 2026-12-20 in
   Nothing depends on an online service, and no release waits for one.
 - **Any node can map.** The position comes from the phone (or a GNSS
   receiver on the Raspberry Pi), so a node without GNSS can map coverage
-  too.
-- **Uploading is optional.** ttnmapper.org is one target. It may close —
-  its maintainer has asked the community whether to shut it down — so
-  Things Mapper offers it only while it accepts uploads. A custom endpoint
-  is the other target; for The Things Stack it can also send an uplink
-  message with the phone's position, the shape that webhook-based mapping
-  services read. Things Mapper sends no data that cannot serve its purpose
-  and runs no server of its own.
+  too. A node with its own GPS places its own points: the app takes the
+  position from its messages and does not use the phone's.
+- **Uploading is optional.** ttnmapper.org is one target. It may close — its
+  maintainer has asked the community whether to shut it down — so Things
+  Mapper offers it only while it accepts uploads. A custom endpoint is the
+  other target; for The Things Stack it can also send an uplink message with
+  the measured position, the shape that webhook-based mapping services read.
+  Things Mapper sends no data that cannot serve its purpose and runs no
+  server of its own.
 - **A small first release.** Release 1.0 is the Free edition on Android,
   without advertisements, purchases or cost screens. The rest follows:
 

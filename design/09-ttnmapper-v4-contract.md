@@ -14,6 +14,7 @@ TTN Mapper maintainer (OP-1)
 | 0.7 | 2026-12-20 | R. Welling (with Claude) | §8 and §9 obligation 5: a 2xx without the JSON body, and every 3xx, is an *unexpected answer* — retried and counted towards the pause (FDS-10.2, REQ-F-174) |
 | 0.8 | 2026-12-20 | R. Welling (with Claude) | §9 obligation 5: `401` and `403` → *access refused*, counted towards the pause (FDS-10.2, REQ-F-172) |
 | 0.9 | 2026-12-22 | R. Welling (with Claude) | §9 obligation 6: only the oldest item is tried while the server does not answer, pause after 24 h (FDS-10.2, REQ-F-172) |
+| 0.10 | 2026-12-22 | R. Welling (with Claude) | §4: the position may be the node's own, with `accuracy_source` `node` (REQ-F-190) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -144,13 +145,13 @@ values are accepted (§3 step 2). Column *TM* states what Things Mapper sends:
 | `bit_rate` | integer | `uint64` | bit/s | K | FSK |
 | `coding_rate` | string | `string` | `4/5` form (FDS-5.5) | K | |
 | `gateways` | array | `[]TtnMapperGateway` | one object per reception (§5) | R | Things Mapper sends at least one reception |
-| `latitude` | number | `float64` | WGS84 degrees | R | Things Mapper uploads geo-tagged measurements only (FDS-10.1) |
+| `latitude` | number | `float64` | WGS84 degrees | R | Things Mapper uploads geo-tagged measurements only (FDS-10.1), at the app's position or, for a node with GPS, the node's (FDS-4.6) |
 | `longitude` | number | `float64` | WGS84 degrees | R | |
 | `altitude` | number | `float64` | metres | K | |
 | `accuracy_meters` | number | `float64` | metres, horizontal | K | Validated (§6 rule 2) |
 | `satellites` | integer | `int32` | satellites used in the fix | K | Validated (§6 rule 1) |
 | `hdop` | number | `float64` | horizontal dilution of precision | K | Validated (§6 rule 3) |
-| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `gpsd`, `nmea`, … | K | The original sent Android provider names (`gps`, `network`) |
+| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `gpsd`, `nmea`, `node` (the node's own GPS, FDS-4.6), … | K | The original sent Android provider names (`gps`, `network`) |
 | `experiment` | string | `string` | experiment name | K | Non-empty → no validation, no clean-up (§3 step 3); kept out of the main coverage map |
 | `userid` | string | `string` | installation id: UUID v4, lower case, 36 characters (FDS §3.8) | R | The session's installation id — the condition of the TTN Mapper author's permission (REQ-C-012) |
 | `useragent` | string | `string` | `ThingsMapper/<version> (<platform>; <os>)` | R | Format subject to OP-1. The original sent `Android<release> App<versionCode>:<versionName>` |

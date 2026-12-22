@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif">
+<title>Things Mapper — phone wireframes: whose position the points of a node take (SCR-08), the map with GPS nodes only and the hint for a missing position (SCR-02)</title>
+<defs>
+<clipPath id="c">
+<rect width="360" height="640" rx="18"/>
+</clipPath>
+</defs>
+<rect x="0" y="0" width="1200" height="760" fill="#ffffff"/>
+  <!-- SCR-08  Whose position? -->
+  <text x="20" y="28" font-size="15" fill="#1b1f23" font-weight="bold">SCR-08  Whose position?</text>
+<text x="20" y="45" font-size="12" fill="#4b5563">A tap on the second line of a node opens this sheet</text>
+  <g transform="translate(20 54)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<path transform="translate(24 28) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="48" y="34" font-size="20" fill="#1b1f23" font-weight="bold">Test connection</text>
+<text x="14" y="76" font-size="18" fill="#1b1f23" font-weight="bold">Nodes heard</text>
+<rect x="12" y="92" width="336" height="68" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="26" y="115" width="22" height="22" rx="4" fill="#0e7c86"/>
+<path transform="translate(37 126) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="113" font-size="15" fill="#1b1f23" font-weight="bold">mapper-01</text>
+<text x="62" y="131" font-size="12" fill="#4b5563">2 uplinks · 3 gateways</text>
+<text x="62" y="148" font-size="13" fill="#0e7c86" font-weight="bold">takes this phone’s position</text>
+<path d="M328 120L334 126L328 132" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="168" width="336" height="68" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="26" y="191" width="22" height="22" rx="4" fill="#0e7c86"/>
+<path transform="translate(37 202) scale(0.75)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="189" font-size="15" fill="#1b1f23" font-weight="bold">tracker-7</text>
+<text x="62" y="207" font-size="12" fill="#4b5563">1 uplink · 2 gateways</text>
+<text x="62" y="224" font-size="13" fill="#0e7c86" font-weight="bold">sends its own position · 9 sat</text>
+<path d="M328 196L334 202L328 208" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="0" y="0" width="360" height="640" fill="#000000" opacity="0.32"/>
+<rect x="0" y="172" width="360" height="488" rx="18" fill="#fafafa" stroke="#c7ccd1" stroke-width="1"/>
+<rect x="160" y="180" width="40" height="4" rx="2" fill="#c7ccd1"/>
+<text x="16" y="214.4" font-size="18" fill="#1b1f23" font-weight="bold">Where do the points of tracker-7 go?</text>
+<rect x="12" y="239" width="336" height="92" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<circle cx="33" cy="266" r="9" fill="none" stroke="#4b5563" stroke-width="2"/>
+<text x="54" y="264.8" font-size="16" fill="#1b1f23" font-weight="bold">This phone’s position</text>
+<text x="54" y="290.2" font-size="14" fill="#1b1f23">For a node without GPS. It has to travel with</text>
+<text x="54" y="309.2" font-size="14" fill="#1b1f23">you.</text>
+<rect x="12" y="343" width="336" height="138" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="2"/>
+<circle cx="33" cy="370" r="9" fill="none" stroke="#0e7c86" stroke-width="2"/>
+<circle cx="33" cy="370" r="4.6" fill="#0e7c86"/>
+<text x="54" y="368.8" font-size="16" fill="#1b1f23" font-weight="bold">The node’s own position</text>
+<text x="54" y="394.2" font-size="14" fill="#1b1f23">For a node with GPS. It may be anywhere;</text>
+<text x="54" y="413.2" font-size="14" fill="#1b1f23">your phone’s position is not used.</text>
+<text x="54" y="437.4" font-size="13" fill="#4b5563">Last message: 52.0912, 5.1180 · 9 sat</text>
+<text x="54" y="460.4" font-size="13" fill="#0e7c86" font-weight="bold">What the node has to send</text>
+<text x="16" y="503.4" font-size="13" fill="#4b5563">Chosen by the app from the messages of the node. You</text>
+<text x="16" y="521.4" font-size="13" fill="#4b5563">can change it at any time.</text>
+<rect x="16" y="541" width="328" height="52" rx="26" fill="#0e7c86"/>
+<text x="180" y="573" font-size="16" fill="#ffffff" font-weight="bold" text-anchor="middle">Done</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+  <!-- SCR-02  Only nodes with GPS -->
+  <text x="420" y="28" font-size="15" fill="#1b1f23" font-weight="bold">SCR-02  Only nodes with GPS</text>
+<text x="420" y="45" font-size="12" fill="#4b5563">No own position; the map follows the newest point</text>
+  <g transform="translate(420 54)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="0" y="0" width="360" height="566" fill="#eef1f4"/>
+<path d="M0 486.76C108.0 441.48 180.0 566 360 509.40000000000003V566H0Z" fill="#cfe3ee"/>
+<rect x="223.2" y="249.04" width="93.6" height="96.22" rx="8" fill="#dcebdc"/>
+<path d="M0 67.92L360 113.2" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M280.8 0L342.0 566" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 311.3L360 311.3" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.8 0L72.0 566" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 169.79999999999998L360 226.4" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M86.39999999999999 0L216.0 566" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 452.8L360 373.56" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="236" y1="250" x2="296" y2="156" stroke="#ffff00" stroke-width="2" opacity="0.85"/>
+<line x1="236" y1="250" x2="66" y2="178" stroke="#00ff00" stroke-width="2" opacity="0.85"/>
+<path d="M296 149L303 156L296 163L289 156Z" fill="#ffff00" stroke="#1b1f23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 171L73 178L66 185L59 178Z" fill="#00ff00" stroke="#1b1f23" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318 397L325 404L318 411L311 404Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="268" y="142" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-tower</text>
+<text x="20" y="203" font-size="12" fill="#1b1f23" stroke="#eef1f4" stroke-width="3" paint-order="stroke">gw-harbour</text>
+<circle cx="52" cy="424" r="6" fill="#ff0000" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="74" cy="408" r="6" fill="#ff0000" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="96" cy="392" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="116" cy="374" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="136" cy="354" r="6" fill="#ff7f00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="156" cy="334" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="174" cy="314" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="192" cy="294" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="214" cy="272" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="236" cy="250" r="6" fill="#ffff00" stroke="#1b1f23" stroke-width="1"/>
+<circle cx="236" cy="250" r="10" fill="none" stroke="#1b1f23" stroke-width="2"/>
+<rect x="8" y="8" width="204" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(25 24) scale(0.62)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="28.3" font-size="12" fill="#1b1f23">TTS eu1 · connected</text>
+<circle cx="199" cy="24" r="5" fill="#1e8e3e"/>
+<rect x="220" y="8" width="132" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(237 24) scale(0.62)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="250" y="28.3" font-size="12" fill="#1b1f23">queue 0</text>
+<circle cx="339" cy="24" r="5" fill="#1e8e3e"/>
+<rect x="8" y="46" width="134" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(25 62) scale(0.62)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="66.3" font-size="12" fill="#1b1f23">node · 9 sat</text>
+<circle cx="129" cy="62" r="5" fill="#1e8e3e"/>
+<rect x="150" y="46" width="202" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(167 62) scale(0.62)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="180" y="66.3" font-size="12" fill="#1b1f23">5 s · −107 dBm · 2 GW</text>
+<circle cx="339" cy="62" r="5" fill="#6b7280"/>
+<circle cx="328" cy="464" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(328 464) scale(1)" d="M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2" fill="none" stroke="#1b1f23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="464" width="92" height="96" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1" opacity="0.94"/>
+<rect x="15" y="470" width="12" height="10" rx="1" fill="#ff0000" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="479.5" font-size="12" fill="#1b1f23">&gt; −100 dBm</text>
+<rect x="15" y="484.6" width="12" height="10" rx="1" fill="#ff7f00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="494.1" font-size="12" fill="#1b1f23">&gt; −105</text>
+<rect x="15" y="499.2" width="12" height="10" rx="1" fill="#ffff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="508.7" font-size="12" fill="#1b1f23">&gt; −110</text>
+<rect x="15" y="513.8" width="12" height="10" rx="1" fill="#00ff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="523.3" font-size="12" fill="#1b1f23">&gt; −115</text>
+<rect x="15" y="528.4" width="12" height="10" rx="1" fill="#00ffff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="537.9" font-size="12" fill="#1b1f23">&gt; −120</text>
+<rect x="15" y="543" width="12" height="10" rx="1" fill="#0000ff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="552.5" font-size="12" fill="#1b1f23">&gt; −140</text>
+<rect x="0" y="566" width="360" height="18" fill="#ffffff" opacity="0.88"/>
+<text x="352" y="579" font-size="12" fill="#1b1f23" text-anchor="end">© OpenStreetMap contributors</text>
+<circle cx="180" cy="522" r="36" fill="#c2410c"/>
+<rect x="168" y="510" width="24" height="24" rx="2" fill="#ffffff"/>
+<rect x="228" y="506" width="124" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="290" y="526.3" font-size="12" fill="#1b1f23" text-anchor="middle">18 min · 9.1 km</text>
+<rect x="0" y="584" width="360" height="56" fill="#ffffff"/>
+<line x1="0" y1="584" x2="360" y2="584" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(45 604) scale(0.9)" d="M-9 -6L-3 -9L3 -6L9 -9V6L3 9L-3 6L-9 9ZM-3 -9V6M3 -6V9" fill="none" stroke="#0e7c86" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="45" y="631" font-size="12" fill="#0e7c86" font-weight="bold" text-anchor="middle">Map</text>
+<path transform="translate(135 604) scale(0.9)" d="M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M-8.6 -1.5H8.6M0 -1.5V9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="135" y="631" font-size="12" fill="#4b5563" text-anchor="middle">Drive</text>
+<path transform="translate(225 604) scale(0.9)" d="M-9 -6H-8M-4 -6H9M-9 0H-8M-4 0H9M-9 6H-8M-4 6H9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="225" y="631" font-size="12" fill="#4b5563" text-anchor="middle">Sessions</text>
+<path transform="translate(315 604) scale(0.9)" d="M-7 0H-6.9M0 0H.1M7 0H7.1" fill="none" stroke="#4b5563" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="315" y="631" font-size="12" fill="#4b5563" text-anchor="middle">More</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+  <!-- SCR-02  The node’s position is missing -->
+  <text x="820" y="28" font-size="15" fill="#1b1f23" font-weight="bold">SCR-02  The node’s position is missing</text>
+<text x="820" y="45" font-size="12" fill="#4b5563">After three messages; your phone’s position is not used</text>
+  <g transform="translate(820 54)">
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="0" y="0" width="360" height="640" fill="#fafafa"/>
+<rect x="0" y="0" width="360" height="566" fill="#eef1f4"/>
+<path d="M0 486.76C108.0 441.48 180.0 566 360 509.40000000000003V566H0Z" fill="#cfe3ee"/>
+<rect x="223.2" y="249.04" width="93.6" height="96.22" rx="8" fill="#dcebdc"/>
+<path d="M0 67.92L360 113.2" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M280.8 0L342.0 566" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 311.3L360 311.3" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M28.8 0L72.0 566" fill="none" stroke="#dde1e5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 169.79999999999998L360 226.4" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M86.39999999999999 0L216.0 566" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M0 452.8L360 373.56" fill="none" stroke="#c7ccd1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 243L303 250L296 257L289 250Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M66 293L73 300L66 307L59 300Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M318 397L325 404L318 411L311 404Z" fill="#ffffff" stroke="#6b7280" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="88" width="344" height="124" rx="12" fill="#ffffff" stroke="#b26a00" stroke-width="1.5"/>
+<text x="24" y="111.2" font-size="14" fill="#1b1f23" font-weight="bold">Your network server does not decode the</text>
+<text x="24" y="130.2" font-size="14" fill="#1b1f23" font-weight="bold">messages of tracker-7.</text>
+<text x="24" y="153.4" font-size="13" fill="#1b1f23">Its packets are counted, but the app cannot place</text>
+<text x="24" y="171.4" font-size="13" fill="#1b1f23">them on the map.</text>
+<text x="24" y="198" font-size="14" fill="#0e7c86" font-weight="bold">What to do</text>
+<path transform="translate(334 106) scale(0.9)" d="M-5 -5L5 5M5 -5L-5 5" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="8" width="204" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(25 24) scale(0.62)" d="M-9 4V-1M-3 4V-5M3 4V-8M9 4V-2" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="28.3" font-size="12" fill="#1b1f23">TTS eu1 · connected</text>
+<circle cx="199" cy="24" r="5" fill="#1e8e3e"/>
+<rect x="220" y="8" width="132" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(237 24) scale(0.62)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="250" y="28.3" font-size="12" fill="#1b1f23">queue 0</text>
+<circle cx="339" cy="24" r="5" fill="#1e8e3e"/>
+<rect x="8" y="46" width="134" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(25 62) scale(0.62)" d="M0 9C-6 2 -7 -1 -7 -3A7 7 0 1 1 7 -3C7 -1 6 2 0 9ZM2.5 -3A2.5 2.5 0 1 1 -2.5 -3A2.5 2.5 0 1 1 2.5 -3" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="66.3" font-size="12" fill="#1b1f23">no position</text>
+<circle cx="129" cy="62" r="5" fill="#b26a00"/>
+<rect x="150" y="46" width="202" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(167 62) scale(0.62)" d="M-8 -5H8V6H-8ZM-8 -5L0 1L8 -5" fill="none" stroke="#4b5563" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="180" y="66.3" font-size="12" fill="#1b1f23">9 s · −99 dBm · 3 GW</text>
+<circle cx="339" cy="62" r="5" fill="#6b7280"/>
+<circle cx="328" cy="464" r="24" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(328 464) scale(1)" d="M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2" fill="none" stroke="#1b1f23" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="464" width="92" height="96" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1" opacity="0.94"/>
+<rect x="15" y="470" width="12" height="10" rx="1" fill="#ff0000" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="479.5" font-size="12" fill="#1b1f23">&gt; −100 dBm</text>
+<rect x="15" y="484.6" width="12" height="10" rx="1" fill="#ff7f00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="494.1" font-size="12" fill="#1b1f23">&gt; −105</text>
+<rect x="15" y="499.2" width="12" height="10" rx="1" fill="#ffff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="508.7" font-size="12" fill="#1b1f23">&gt; −110</text>
+<rect x="15" y="513.8" width="12" height="10" rx="1" fill="#00ff00" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="523.3" font-size="12" fill="#1b1f23">&gt; −115</text>
+<rect x="15" y="528.4" width="12" height="10" rx="1" fill="#00ffff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="537.9" font-size="12" fill="#1b1f23">&gt; −120</text>
+<rect x="15" y="543" width="12" height="10" rx="1" fill="#0000ff" stroke="#1b1f23" stroke-width="0.6"/>
+<text x="32" y="552.5" font-size="12" fill="#1b1f23">&gt; −140</text>
+<rect x="0" y="566" width="360" height="18" fill="#ffffff" opacity="0.88"/>
+<text x="352" y="579" font-size="12" fill="#1b1f23" text-anchor="end">© OpenStreetMap contributors</text>
+<circle cx="180" cy="522" r="36" fill="#c2410c"/>
+<rect x="168" y="510" width="24" height="24" rx="2" fill="#ffffff"/>
+<rect x="228" y="506" width="124" height="32" rx="16" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
+<text x="290" y="526.3" font-size="12" fill="#1b1f23" text-anchor="middle">2 min · 0 km</text>
+<rect x="0" y="584" width="360" height="56" fill="#ffffff"/>
+<line x1="0" y1="584" x2="360" y2="584" stroke="#c7ccd1" stroke-width="1"/>
+<path transform="translate(45 604) scale(0.9)" d="M-9 -6L-3 -9L3 -6L9 -9V6L3 9L-3 6L-9 9ZM-3 -9V6M3 -6V9" fill="none" stroke="#0e7c86" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="45" y="631" font-size="12" fill="#0e7c86" font-weight="bold" text-anchor="middle">Map</text>
+<path transform="translate(135 604) scale(0.9)" d="M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M-8.6 -1.5H8.6M0 -1.5V9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="135" y="631" font-size="12" fill="#4b5563" text-anchor="middle">Drive</text>
+<path transform="translate(225 604) scale(0.9)" d="M-9 -6H-8M-4 -6H9M-9 0H-8M-4 0H9M-9 6H-8M-4 6H9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="225" y="631" font-size="12" fill="#4b5563" text-anchor="middle">Sessions</text>
+<path transform="translate(315 604) scale(0.9)" d="M-7 0H-6.9M0 0H.1M7 0H7.1" fill="none" stroke="#4b5563" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="315" y="631" font-size="12" fill="#4b5563" text-anchor="middle">More</text>
+</g>
+<rect x="0" y="0" width="360" height="640" rx="18" fill="none" stroke="#333" stroke-width="2"/>
+</g>
+<text x="20" y="742" font-size="12" fill="#4b5563">Wireframes at 360 dp width; proportions and copy are indicative. Colours: 04 §2.1. Map symbols: map-symbols.svg. The map is a sketch.</text>
+</svg>

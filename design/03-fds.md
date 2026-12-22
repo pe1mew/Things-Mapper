@@ -31,6 +31,7 @@ Status: **Draft**
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | One word on the screens: *node* (GUI-OP-10): FDS-1.2, FDS-1.7 and FDS-1.8 name the list *Nodes heard*; help sheet and banner |
 | 0.26 | 2026-12-22 | R. Welling (with Claude) | FDS-1.7: the help sheet explains the limits — the region's radio rules always, the fair use policy only on The Things Network, not on a network server of one's own |
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | FDS-8.1: measurement points can be switched off too (REQ-F-063), with a notice on the map; earlier sessions look different; FDS-8.2: the standard map turns dark with the app's theme; FDS-12.2: contents of About. Upload is the only connection to ttnmapper.org (REQ-C-014): FDS-8.3 coverage overlay withdrawn; FDS-10.1 a release without the target; FDS-10.2 a target that does not answer at all |
+| 0.28 | 2026-12-22 | R. Welling (with Claude) | Position per node (REQ-F-190, REQ-F-191): new §3.2.3 position in the decoded payload and FDS-4.6 with the two modes, their choice, the hints and what a session needs; FDS-1.4, 1.7 (step 5), 2.1, 2.3, 2.4, 4.3, 4.4, 8.4–8.6, 9.1, 9.2, 11, 12.1, §3.1, §3.7 and §6 follow; the uplink-message format is called *with position* (FDS-10.4, 10.6) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -151,6 +152,7 @@ classDiagram
       id, name, type: TTS_V3, CHIRPSTACK_V4, TTS_V3_PROXY or CHIRPSTACK_V4_PROXY
       host, port, tls, insecureAcknowledged
       applicationId, tenantId, deviceIds[]
+      positionMode per device: APP, NODE or not set
       topicOverride?, contribute: Boolean
       secretRef (never the secret itself)
     }
@@ -164,7 +166,7 @@ classDiagram
       device: appId, devId, devEui?
       time (ns), fPort?, fCnt?
       radio: frequencyHz, modulation, bandwidthHz?, spreadingFactor?, bitRate?, codingRate?
-      position?: Position, deliveryDelayMs?
+      position?: Position, noPositionReason?, deliveryDelayMs?
       bestLevel?, pbOnly, experimentName?
       uploadState (derived from outbox)
     }
@@ -179,7 +181,7 @@ classDiagram
     class Position {
       lat, lon, alt?, accuracyM?, hdop?, satellites?
       speed?, bearing?, fixTime, source
-      method: INTERPOLATED, NEAREST, PROJECTED or ARRIVAL
+      method: INTERPOLATED, NEAREST, PROJECTED, ARRIVAL or NODE
     }
     class Gateway {
       key: networkId + gatewayId
@@ -274,6 +276,49 @@ is recognised by the presence of `devEUI` at the top level and rejected with
 a distinct diagnostic ("ChirpStack v3 format — not supported"), unless the
 optional legacy adapter is enabled (REQ-F-008, priority C).
 
+#### 3.2.3 Position in the decoded payload
+
+For a node in the mode *the node's position* (FDS-4.6). The app decodes no
+payload itself: the network server does, with a payload formatter (The
+Things Stack) or a payload codec (ChirpStack), and puts the result in
+`uplink_message.decoded_payload` or `object`. The app looks for a latitude
+and a longitude in these places, in this order, and takes the first place
+that has both:
+
+1. the top level;
+2. the objects `location`, `gps` and `value`;
+3. Cayenne LPP: `gps_{channel}` as The Things Stack writes it,
+   `gpsLocation.{channel}` as ChirpStack writes it; the lowest channel first.
+
+| Position field | Names in the payload | Notes |
+|---|---|---|
+| lat | `lat`, `latitude`, `latitudeDeg`, `gps_lat` | degrees |
+| lon | `lon`, `lng`, `long`, `longitude`, `longitudeDeg`, `gps_lng` | degrees |
+| alt | `alt`, `altitude`, `height`, `gpsalt`, `gps_alt` | metres |
+| accuracyM | `acc`, `accuracy`, `hacc` | metres |
+| hdop | `hdop`, `gps_hdop` | |
+| satellites | `sats`, `satellites`, `numsat`, `numsats` | |
+
+Names are compared without regard to upper and lower case; a value may be a
+number or a string that holds one. Altitude, accuracy, HDOP and satellites
+are read from the same place as the latitude, and when absent there from the
+top level. Speed and course are not read, because payloads give them without
+a common unit.
+
+A position is **valid** when it passes the test for gateway locations
+(FDS-5.3), is not one of the fallback points of a tracker without a fix (doc
+09 §6 rules 9 and 11), and the payload does not mark the fix as failed
+(`fixFailed` true, `gnss_fix` false).
+
+*Sources.* The names and the two marks are those TTN Mapper's server reads
+(`ttnmapper-services` commit `27fd73d`,
+`internal/ingressapi/utils/payload_fields_parser.go`), so that a node that
+works with TTN Mapper's integrations works here. The Things Stack infers a
+location from a subset of them (`lorawan-application-payload` commit
+`1198ff1`, `location.go`). `gpsLocation` is the output of ChirpStack's
+Cayenne LPP codec (`chirpstack` commit `fbdd5bf`,
+`chirpstack/src/codec/cayenne_lpp.rs`); TTN Mapper's server does not read it.
+
 ### 3.3 Network id and Packet Broker rules
 
 1. A reception whose `gateway_ids.gateway_id` equals `packetbroker` is
@@ -341,7 +386,7 @@ is out of range.
 | `accuracy_meters` | number | position.accuracyM | |
 | `satellites` | integer | position.satellites | when known |
 | `hdop` | number | position.hdop | when known |
-| `accuracy_source` | string | position.source | `gps`, `fused`, `gpsd`, `nmea`, … |
+| `accuracy_source` | string | position.source | `gps`, `fused`, `gpsd`, `nmea`, `node`, … |
 | `experiment` | string | session.experimentName | omitted when not an experiment |
 | `userid` | string | session.installationId (§3.8) | id of the installation that recorded the measurement; never empty |
 | `useragent` | string | `ThingsMapper/<version> (<platform>; <os>)` | format subject to OP-1 |
@@ -384,7 +429,8 @@ PositionAgeMs, UploadState, PositionMethod, DeliveryDelayMs
 signal level, `UserId` the session's installation id (§3.8), `UploadState`
 the state of the measurement's ttnmapper.org outbox item (`pending`, `done`,
 `retry`, `rejected`, `expired`, `discarded`, `withheld:<reason>` per FDS-10.5,
-or empty when no item exists). `PositionMethod` says how the position was taken and
+or empty when no item exists). `PositionMethod` says how the position was
+taken (FDS-4.3; `NODE`: sent by the node itself, FDS-4.6) and
 `DeliveryDelayMs` is the delivery delay (FDS-4.3).
 
 ### 3.6 GeoJSON export
@@ -418,7 +464,8 @@ and contains the secret only when the user chose *Include key*, FDS-1.5):
   "tls": true,
   "application_id": "my-app",
   "tenant_id": "ttn",
-  "device_ids": ["mapper-01"],
+  "device_ids": ["mapper-01", "tracker-7"],
+  "position_modes": {"mapper-01": "app", "tracker-7": "node"},
   "topic_override": null,
   "contribute": true
 }
@@ -430,7 +477,9 @@ optional `username`. Proxy profiles (FDS-1.8) carry the proxy's address in
 `host` and `port` (default 443, always TLS) and `device_ids` (device ids
 for `tts_v3_proxy`, EUIs for `chirpstack_v4_proxy`), and no
 `application_id`, `tenant_id` or `topic_override`: the stream code names
-the application. With *Include key* the member `"secret"` holds the API
+the application. `position_modes` gives the position mode per device
+(`app` or `node`, FDS-4.6); for a device that is not in it the first uplink
+decides. With *Include key* the member `"secret"` holds the API
 key (The Things Stack), the password (ChirpStack) or the stream code
 (proxy profiles).
 
@@ -491,6 +540,7 @@ tls = true
 application_id = "my-app"
 tenant_id = "ttn"
 device_ids = ["mapper-01"]
+position_modes = { mapper-01 = "app" }  # app | node (FDS-4.6); optional
 api_key_file = "secrets/ttn-eu1.key"   # relative to this file; or api_key_env = "THINGSMAPPER_TTN_KEY"
 active = true
 ```
@@ -608,10 +658,12 @@ listening while its screen is shown, and the device ids can be entered by
 hand. The test subscribes to all devices of the application (`+`) while it
 listens; after a successful test the editor offers the device ids (The
 Things Stack) or EUIs (ChirpStack) it received uplinks from, for selection,
-and only those selected are saved; the list asks to select only the nodes
-that travel with the phone and links to the help sheet of FDS-1.7. The test
-never stores anything and never uploads. *Realises* REQ-F-004, REQ-F-176,
-REQ-F-183.
+and only those selected are saved. The list shows with each node whether its
+messages hold a position of its own (§3.2.3), which sets its position mode
+(FDS-4.6); it asks to select the nodes that travel with the phone and those
+that send their own position, and links to the help sheet of FDS-1.7. The
+test never stores anything and never uploads. *Realises* REQ-F-004,
+REQ-F-176, REQ-F-183, REQ-F-190.
 
 #### FDS-1.5 Import, export, QR
 *Behaviour.* Export writes the profile JSON of §3.7 as a file or shows it
@@ -640,11 +692,12 @@ profile's devices (REQ-F-005).
 *Nodes heard* list (FDS-1.4), the nodes of the session statistics
 (FDS-9.2) and the hint below:
 
-1. Put the nodes that travel with you in an application of their own:
+1. Put the nodes you map in an application of their own:
    uplinks of other nodes in the application reach the phone too and
    use data for nothing (REQ-NF-007).
-2. Select only nodes that travel with you: a node that stays behind
-   would be placed at your position.
+2. Select nodes that travel with you: a node without GPS that stays behind
+   would be placed at your position. A node that sends its own position
+   (step 5) may be anywhere.
 3. More nodes along give more points: every node that travels with you
    is geo-tagged alike and adds measurements and detail to a campaign,
    as long as each keeps to the limits of step 4.
@@ -655,6 +708,13 @@ profile's devices (REQ-F-005).
    network server of your own that policy does not apply, so your nodes
    may send more often; the map then shows the coverage of your own
    gateways.
+5. A node with GPS places its own points. Your network server must decode
+   its messages into fields such as `latitude` and `longitude`: with a
+   payload formatter in The Things Stack, a payload codec in ChirpStack. The
+   sheet lists the names the app reads (§3.2.3). If the application already
+   has TTN Mapper's integration, TTN Mapper gets these points from there:
+   switch *Contribute* off in the profile, or each point is sent twice
+   (REQ-NF-007).
 
 *Overview.* A session counts the uplinks of every device it hears,
 mapped or not (TDS-4.4); the session statistics list them (FDS-9.2). Of
@@ -663,7 +723,7 @@ time it was last heard. *Hint.* The first uplink of an unselected device
 in a session raises a banner, once per session: "Your application also sends
 uplinks of nodes you do not map — they use data for nothing." with
 *How to set up an application* (opens the help sheet) and *Dismiss*.
-*Realises* REQ-F-183.
+*Realises* REQ-F-183, REQ-F-190.
 
 #### FDS-1.8 Proxy profile
 *Fields.* Proxy address (host, port default 443; always TLS), stream code
@@ -690,17 +750,19 @@ reported as in FDS-1.4, and:
 #### FDS-2.1 Start and stop
 *Trigger.* Primary control (`SCR-02`, `SCR-03`, `SCR-30`, `SCR-40`),
 notification action, kiosk auto-start. *Preconditions to start.* An active
-profile with at least one device exists; on Android the precise location
+profile with at least one device exists. Unless every node of the profile
+sends its own position (FDS-4.6), also: on Android the precise location
 permission is granted and location is switched on in the phone's settings
 (otherwise the permission step of FDS-12.1 runs first, and once it is
 satisfied the start continues without a second action); a position source is
 configured. The notification permission (API 33+) is asked in the same step,
 but a refusal does not prevent the start: Android runs the foreground
 service without it and then lists it only in its Task Manager. *Behaviour.*
-Start creates a session, starts the position source and the link; the state
-machine of §5.1 governs the rest. Stop disconnects, stops the source (unless
-another consumer needs it), closes the session, flushes pending database
-writes; queued uploads continue. *Realises* REQ-F-010, REQ-F-012.
+Start creates a session, starts the position source — not when every node
+sends its own position — and the link; the state machine of §5.1 governs the
+rest. Stop disconnects, stops the source (unless another consumer needs it),
+closes the session, flushes pending database writes; queued uploads
+continue. *Realises* REQ-F-010, REQ-F-012, REQ-F-191.
 
 #### FDS-2.2 Session state
 States and transitions in §5.1. The state is published to all shells; the
@@ -713,13 +775,20 @@ immediately (within 5 s), holding a partial wake lock while a session is
 active; the notification shows link, GNSS, packets and last-packet age and
 offers *Stop*; it is posted again only when its content changes — the
 last-packet age is the notification's own timestamp, which the system keeps
-current without new posts.
+current without new posts. A session in which every node sends its own
+position (FDS-4.6) has no use for the location: its service has the type
+`connectedDevice`, which Android describes as "interactions with external
+devices" over, among others, a network connection. The type `dataSync` does
+not fit, because Android 15 stops it after 6 hours a day in the background.
+*Sources.* Android developer documentation, read 2026-12-22: "Foreground
+service types" and "Foreground service timeouts".
 Desktop/Pi: the process runs as long as the window or the systemd unit
-lives. *Realises* REQ-F-011, REQ-F-015, REQ-F-092, REQ-NF-060.
+lives. *Realises* REQ-F-011, REQ-F-015, REQ-F-092, REQ-F-191, REQ-NF-060.
 
 #### FDS-2.4 Auto-start and resume (kiosk)
 With `auto_start_mapping = true` a session starts as soon as the active
-profile and the position source are available at launch; after a crash or
+profile and, where the session needs it (FDS-4.6), the position source are
+available at launch; after a crash or
 power loss the supervisor restarts the process and a new session starts
 (the previous one is closed with its last known time). *Realises*
 REQ-F-013, REQ-NF-012.
@@ -818,6 +887,9 @@ Source priority breaks ties: `gps`/`gpsd`/`nmea`/`car` > `fused` >
 `network` > `manual`. *Realises* REQ-F-033.
 
 #### FDS-4.3 Freshness and geo-tagging
+This function places the measurements of nodes that take the app's position;
+a node that sends its own position is placed by FDS-4.6.
+
 A measurement takes the position the surveyor had when the network
 received the uplink, not the position at the moment the message reaches
 the app. Between the two typically 0.5–3 s pass: the time on air, the
@@ -866,8 +938,11 @@ warning says that the network server's clock may be wrong.
 Published every second: state (`no source`, `searching`, `fix`, `stale`),
 accuracy, satellites (if known), age, source. Warnings: accuracy > 10 m
 (ttnmapper.org's documented quality guideline; uploads are withheld only above
-the server's 15 m, FDS-10.5), stale > freshness window. *Realises*
-REQ-F-034, REQ-F-091.
+the server's 15 m, FDS-10.5), stale > freshness window. In a session that
+does not use the app's position (FDS-4.6) the status comes from the last
+uplink instead: state `node` with the accuracy and the satellites the node
+gave, or `node: no position` with the reason. *Realises* REQ-F-034,
+REQ-F-091, REQ-F-191.
 
 #### FDS-4.5 Session track
 The fix selection (FDS-4.2) adds the current fix, at most once per second,
@@ -878,6 +953,64 @@ left provisional. It is deleted with its session (FDS-6.2), leaves the device
 only in a GeoJSON export that includes it (§3.6, FDS-7.2) and is never
 uploaded. *Realises* REQ-F-182, REQ-NF-062.
 
+#### FDS-4.6 Position per node
+Each node of a profile has one of two *position modes*, by what the node can
+do:
+
+| Mode | For | Position of its measurements |
+|---|---|---|
+| `APP`, *the app's position* | a node without GPS; it has to travel with the phone, or with the receiver of the desktop or the Pi | the app's own position at the reception time (FDS-4.3) |
+| `NODE`, *the node's position* | a node with GPS whose messages hold its position | the position in the decoded payload (§3.2.3); the app's position is never used for it |
+
+*Choosing the mode.* As long as a node's mode is not set, the first uplink
+that the app reads of it sets it, in the connection test (FDS-1.4), the
+onboarding (FDS-12.1) or a session: `NODE` when the decoded payload has a
+latitude and a longitude, also when they are not valid because the node has
+no fix yet, else `APP`. The profile shows the mode with every node, and the
+user can change it. A mode that is set changes only by the user's hand:
+otherwise a tracker that loses its fix would jump to the phone's place.
+
+*Placing.* A measurement of a node in mode `NODE` takes the position of its
+own message, with the method `NODE` and the source `node`. No fix is looked
+up, so there is no freshness window, no interpolation and no provisional
+position; the point is final when it is stored. The position counts as that
+of the reception time: a node that repeats an old fix without saying so
+cannot be recognised. Delivery delay, live and late (FDS-4.3), the upload
+check (FDS-10.5) and the uploads work as for any other measurement.
+
+*No position.* When the message holds no valid position the measurement is
+stored without one: counted, but not drawn and not uploaded. The phone's
+position does not take its place. The reason is kept:
+
+| Reason | When | Text of the hint |
+|---|---|---|
+| `NOT_DECODED` | the message has no decoded payload | "Your network server does not decode the messages of *tracker-7*." |
+| `NO_FIELDS` | the decoded payload has no latitude and longitude the app knows (§3.2.3) | "The app finds no position in the messages of *tracker-7*." |
+| `NO_FIX` | they are there but not valid | "*tracker-7* has no GPS position yet." |
+
+*Hints*, as banners, each at most once per node and session:
+
+- three uplinks in a row without a position from a node in mode `NODE`: the
+  text above; the first two with *What to do*, which opens step 5 of the
+  help sheet (FDS-1.7);
+- a valid position in a message of a node in mode `APP`: "*tracker-7* sends
+  its own position. Use it for its points?" with *Use it* and *Keep mine*.
+  After either answer, and for a mode the user or a profile file has set, the
+  hint does not come back.
+
+*What a session needs* follows from the modes of its nodes:
+
+| Nodes of the profile | Session |
+|---|---|
+| all `NODE` | does not use the app's position: no location permission, no position source, no session track (FDS-4.5). The GNSS indicator shows the nodes' state (FDS-4.4); follow mode follows the newest point (FDS-8.4) |
+| at least one `APP`, or not set yet | uses the app's position as described in FDS-2 and FDS-4.1–4.5, for the nodes in mode `APP` only |
+
+A mode changed during a session applies from the next uplink; stored
+measurements keep their position. When the change makes the app's position
+necessary, the location permission is asked first where the platform needs
+it, and then the position source starts. *Realises* REQ-F-190, REQ-F-191,
+REQ-F-044, REQ-NF-007.
+
 ### FDS-5 Processing pipeline
 
 #### FDS-5.1 Stages and ordering
@@ -887,7 +1020,7 @@ flowchart LR
     Q --> A[adapter parse]
     A -->|error| E[diagnostics]
     A --> D[duplicate merge<br/>optional]
-    D --> P[attach fix<br/>FDS-4.3]
+    D --> P[attach position<br/>FDS-4.3, FDS-4.6]
     P --> RU[rules: level, PB-only,<br/>gateway validation]
     RU --> T[(transaction:<br/>measurement, receptions,<br/>gateway registry, outbox)]
     T --> EV[event to shells<br/>map delta, indicators]
@@ -1020,12 +1153,17 @@ rotation on phone/car); any manual pan disables follow and shows the
 re-centre control; the control re-enables it. Zoom does not disable follow.
 Map state persists (REQ-F-067). While no map state is stored yet (first
 run), the first fix centres the map at zoom 16, so that the first
-measurements are visible without zooming. *Realises* REQ-F-060.
+measurements are visible without zooming. In a session that does not use the
+app's position (FDS-4.6) *Follow* follows the newest point instead of the
+fix, and the map shows no own position; with several such nodes it moves
+only when the newest point lies outside the visible part of the map.
+*Realises* REQ-F-060, REQ-F-191.
 
 #### FDS-8.5 Gateway sheet
 Shows id, EUI, network, description, location source, distance and bearing
-from the current fix, receptions in this session, best level, first/last
-seen; action *show on map*. *Realises* REQ-F-073.
+from the current fix (from the newest point in a session that does not use
+the app's position, FDS-4.6), receptions in this session, best level,
+first/last seen; action *show on map*. *Realises* REQ-F-073.
 
 #### FDS-8.6 Live view
 The live view is kept for the RF engineer (02 §2), who relates each point
@@ -1038,7 +1176,9 @@ gateway markers show which gateways received it (FDS-8.1), and the own
 position shows how far the surveyor has moved since. Late points (FDS-4.3)
 have a dashed outline and never take the ring; a catch-up that delivers
 many at once draws them without moving the map. Follow mode follows the
-own position, not the points. *Realises* REQ-F-180, REQ-F-181, REQ-NF-002.
+own position, not the points (exception: FDS-8.4). A point of a node that
+sends its own position (FDS-4.6) is final at once. *Realises* REQ-F-180,
+REQ-F-181, REQ-NF-002.
 
 ### FDS-9 Indicators and statistics
 
@@ -1046,25 +1186,30 @@ own position, not the points. *Realises* REQ-F-180, REQ-F-181, REQ-NF-002.
 | Indicator | Value | States |
 |---|---|---|
 | Link | profile name, state | `off`, `connecting`, `connected`, `reconnecting (n)`, `error` |
-| GNSS | accuracy m, satellites, age | `none`, `searching`, `ok (≤ 10 m)`, `poor (> 10 m)`, `stale` |
+| GNSS | accuracy m, satellites, age | `none`, `searching`, `ok (≤ 10 m)`, `poor (> 10 m)`, `stale`; in a session that does not use the app's position (FDS-4.6): `node`, or *warning* `node: no position` |
 | Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag, delivery delay | `—` before first packet; *warning* when age > alert threshold; `late` with the delay when the last packet was late (FDS-4.3) |
 | Session | packets (with / without position), duration, distance | |
 | Upload | consent state; queue depth; last result | `off`, `idle`, `sending (n)`, `retrying (n, next in s)`, `rejected (k)`, `paused` |
-Indicators update within 1 s of the underlying change. Withheld
-measurements (FDS-10.5) do not count in the Upload indicator and never turn
-it to a warning; the last-packet detail marks a withheld packet *not uploaded*
-with its reason (e.g. *accuracy 23 m*). *Realises* REQ-F-070, REQ-F-083,
-REQ-F-089, REQ-F-181.
+Indicators update within 1 s of the underlying change. Withheld measurements
+(FDS-10.5) do not count in the Upload indicator and never turn it to a
+warning; the last-packet detail marks a withheld packet *not uploaded* with
+its reason (e.g. *accuracy 23 m*). It also says where the position came
+from, *this phone* or *the node*, or why there is none (FDS-4.6). *Realises*
+REQ-F-070, REQ-F-083, REQ-F-089, REQ-F-181, REQ-F-190.
 
 #### FDS-9.2 Session statistics
-Computed from stored data on demand: packets, packets without position,
-unique gateways, distance (sum of great-circle distances between successive
-geo-tagged measurements, ignoring jumps > 1 km within 1 s), best and worst
-level, histogram of levels in the six legend classes, per-gateway table
-(receptions, best level, maximum distance measurement↔gateway), uploads by
-state (done, pending, rejected, expired, withheld by reason), and the
-devices heard, each with its uplinks, *mapped* or *not mapped* (FDS-1.7).
-*Realises* REQ-F-071, REQ-F-089, REQ-F-183.
+Computed from stored data on demand: packets, packets without position (for
+nodes that send their own position with the reason, FDS-4.6), unique
+gateways, distance (sum of great-circle distances between successive
+geo-tagged measurements, ignoring jumps > 1 km within 1 s; the nodes that
+take the app's position travel together and count as one, every node that
+sends its own position counts by itself, and the session shows the largest),
+best and worst level, histogram of levels in the six legend classes,
+per-gateway table (receptions, best level, maximum distance
+measurement↔gateway), uploads by state (done, pending, rejected, expired,
+withheld by reason), and the devices heard, each with its uplinks, *mapped*
+or *not mapped* (FDS-1.7). *Realises* REQ-F-071, REQ-F-089, REQ-F-183,
+REQ-F-190.
 
 #### FDS-9.3 Drive view
 The indicators of FDS-9.1 in large type with the primary control; no map
@@ -1187,7 +1332,7 @@ is set by the success rule of FDS-10.2.
 Settings of the endpoint ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3):
 
 - **Payload format:** *TTN Mapper* (`/android/v4` JSON, default) or *The
-  Things Stack uplink with phone position* (FDS-10.6). With the second
+  Things Stack uplink with position* (FDS-10.6). With the second
   format only measurements of The Things Stack profiles are queued for the
   endpoint; others are not.
 - **Headers:** any number of name/value pairs sent with every request. A
@@ -1263,7 +1408,7 @@ the payloads the pinned server rejects. *Realises* REQ-F-089, REQ-NF-007,
 REQ-NF-010.
 
 #### FDS-10.6 Uplink-message format
-For the custom endpoint with the format *The Things Stack uplink with phone
+For the custom endpoint with the format *The Things Stack uplink with
 position* (FDS-10.4). The body is built from the stored measurement at send
 time, like the `/android/v4` payload (FDS-10.3), in the structure of The
 Things Stack's uplink message, so that a service which takes uplinks from
@@ -1279,7 +1424,7 @@ value is unknown are omitted.
 | `uplink_message.settings.frequency`, `.settings.data_rate` (`lora`: `bandwidth`, `spreading_factor`, `coding_rate`; `fsk`: `bit_rate`) | measurement |
 | `uplink_message.rx_metadata[]`: `gateway_ids.gateway_id`, `gateway_ids.eui`, `time`, `timestamp`, `rssi` and `channel_rssi` (both the stored RSSI), `signal_rssi`, `snr`, `channel_index`, `location` (`latitude`, `longitude`, `altitude`, `source`) | one entry per stored reception |
 | `uplink_message.network_ids` (`net_id`, `tenant_id`, `cluster_id`) | when known (FDS §3.3) |
-| `uplink_message.decoded_payload`: `latitude`, `longitude`, `altitude`, `hdop`, `sats`, `accuracy` | the measurement's fix (FDS-4); `accuracy` is the horizontal accuracy in metres |
+| `uplink_message.decoded_payload`: `latitude`, `longitude`, `altitude`, `hdop`, `sats`, `accuracy` | the measurement's position, from the app or from the node (FDS-4.3, FDS-4.6), always under these names; `accuracy` is the horizontal accuracy in metres |
 
 Nothing else is sent: no raw payload, no decoded fields of the device, no
 device version or correlation ids, no installation id (REQ-NF-007). Only
@@ -1291,8 +1436,9 @@ REQ-NF-007.
 
 ### FDS-11 Alerts and sounds
 Per-packet sound (and vibration on phones) when enabled; alert conditions
-*GNSS lost > 30 s*, *link down > 30 s*, *no packet for N min* (N default 5)
-raise a visual banner and, when enabled, a distinct sound; alerts clear
+*GNSS lost > 30 s* (only in a session that uses the app's position,
+FDS-4.6), *link down > 30 s*, *no packet for N min* (N default 5) raise a
+visual banner and, when enabled, a distinct sound; alerts clear
 automatically when the condition ends. Sounds respect the platform's audio
 focus and silent mode. *Realises* REQ-F-090, REQ-F-091.
 
@@ -1336,9 +1482,10 @@ settings.
 - **Listen.** The profile is saved as soon as the key or the login is
   accepted, still incomplete (FDS-1.1), so that a key the console shows only
   once is not lost; it gets the application's name, to be changed later. The
-  devices heard are offered for selection, none of them selected; the choice
-  completes the profile. After *Choose the node later* the map offers
-  *Choose your node*, which returns to this step.
+  devices heard are offered for selection, none of them selected, each with
+  *sends its own position* where that is so (FDS-4.6); the choice completes
+  the profile. After *Choose the node later* the map offers *Choose your
+  node*, which returns to this step.
 - **Skip.** *Skip for now* in step 3 goes on to the permissions without a
   profile; the map then offers *Add a profile* (04 §10).
 - **Interruption.** The step and the values entered survive a rotation, a
@@ -1348,7 +1495,9 @@ settings.
 
 *Permissions on Android.* The step explains both permissions before the
 first system dialog, then shows the two dialogs one after the other. A
-permission that is already granted is not asked.
+permission that is already granted is not asked. When every chosen node
+sends its own position (FDS-4.6) the step asks only for the notifications;
+the location is asked later, if a node that needs it is added.
 
 | Answer | Reaction |
 |---|---|
@@ -1368,9 +1517,10 @@ service without the permission). Texts of the console: `lorawan-stack`
 commit `8647e9f`, `pkg/webui/locales/en.json` and `config/messages.json`.
 
 *Other platforms.* On the desktop step 4 asks for the position source
-(FDS-4.1) instead of the permissions. On desktop/kiosk with a provisioning
-file the steps that the file answers are skipped. iOS (phase 4) follows the
-same steps with its own dialogs.
+(FDS-4.1) instead of the permissions, and is left out when every chosen node
+sends its own position. On desktop/kiosk with a provisioning file the steps
+that the file answers are skipped. iOS (phase 4) follows the same steps with
+its own dialogs.
 
 No edition has an ad-consent step (FDS-17.4). In the Free edition the
 *Welcome* step also carries the start-screen notice (FDS-17.5). *Realises*
@@ -1789,7 +1939,8 @@ expiry.
 | Proxy no longer answers | as above, after an earlier answer in this session | Link `reconnecting (n)`, warning "The proxy no longer answers — still trying", session continues | Automatic backoff; catch-up from the last cursor |
 | Broker or proxy unreachable | DNS/TCP/timeout | Link `reconnecting (n)`, session continues | Automatic backoff |
 | Messages not parseable | 10 consecutive parse errors | Warning banner "format mismatch", diagnostics show sample | User checks profile type |
-| No fix | no position within 60 s of start | GNSS indicator `searching`, banner after 60 s | Automatic |
+| No fix | no position within 60 s of start, in a session that uses the app's position | GNSS indicator `searching`, banner after 60 s | Automatic |
+| A node with GPS sends no valid position | three uplinks in a row of a node in mode `NODE` (FDS-4.6) | Measurements stored without position; banner with the reason: not decoded, no known fields, or no fix yet | Payload formatter or codec on the network server; automatic once the node has a fix |
 | Fix too old / inaccurate | FDS-4.3 / 4.4 | Measurement stored without position; indicator `stale`/`poor` | Automatic |
 | Queue overflow | FDS-5.1 | Counter + warning "n messages dropped" | Reduce uplink rate; report |
 | Upload withheld | FDS-10.5 upload check | Not an error: upload state *withheld* with reason in statistics, last-packet detail and exports; the GNSS indicator already shows poor accuracy | None needed; better GNSS reception for the next measurements |
@@ -1810,15 +1961,15 @@ expiry.
 
 | Function | Requirements |
 |---|---|
-| FDS-1.1–1.8 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, 183, 184, REQ-NF-021 |
-| FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-NF-012, REQ-NF-060 |
+| FDS-1.1–1.8 | REQ-F-001…008, REQ-F-027, REQ-F-170, 171, 175, 176, 183, 184, 190, REQ-NF-021 |
+| FDS-2.1–2.4 | REQ-F-010…015, REQ-F-092, REQ-F-191, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.6 | REQ-F-020…027, REQ-F-112, 184, 185, REQ-NF-011, REQ-NF-020 |
-| FDS-4.1–4.5 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-NF-062 |
+| FDS-4.1–4.6 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-F-190, REQ-F-191, REQ-NF-007, REQ-NF-062 |
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.3 | REQ-F-050, 051, 055, 056, 065, 180, REQ-NF-010, REQ-NF-013 |
 | FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
-| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |
-| FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, REQ-NF-030 |
+| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, 191, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |
+| FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, 190, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-C-014, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
 | FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |

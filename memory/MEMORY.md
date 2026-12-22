@@ -103,13 +103,19 @@ topic file.
     The drawings of release 1.2 (`free-edition-ads.svg`,
     `support-and-costs.svg`) still have the old look; nothing before 1.2
     needs them.
-  - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
-    FDS-1.7): the app cannot limit the devices of an application, so it
-    shows the devices it hears and maps (statistics *Nodes*, table
-    `device_heard`) and a help sheet on setting up an application for
-    mapping: only nodes that travel with the phone, an application of
-    their own, duty cycle and fair use; several such nodes add points
-    and resolution.
+  - **Two position modes per node** (maintainer 2026-12-22, REQ-F-190/191,
+    FDS-4.6): a node without GPS takes the app's position; a node with GPS
+    sends its own in the decoded payload (FDS §3.2.3) and the app's position
+    is never used for it, not even when a message has none. The first uplink
+    sets the mode, the user can change it. With such nodes only: no location
+    permission, no position source, no track; the Android service type
+    `connectedDevice` is to be accepted by Google Play (TDS-R-19).
+  - Nodes of an application (maintainer 2026-12-21, REQ-F-183, FDS-1.7): the
+    app cannot limit the devices of an application, so it shows the devices
+    it hears and maps (statistics *Nodes*, table `device_heard`) and a help
+    sheet on setting up an application for mapping: nodes that travel with
+    the phone or send their own position, an application of their own, duty
+    cycle and fair use; several such nodes add points and resolution.
   - **ADR-0014 (Accepted): every interface a module of its own** —
     network sources, nodes and upload targets (TDS-3.16…3.25; building
     blocks TDS-3.13…3.15 and `proxy-client` TDS-3.26), chosen by

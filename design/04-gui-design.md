@@ -27,6 +27,7 @@ Status: **Draft**
 | 0.21 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (§6) with nine drawings `onboarding.svg`; new `phone-screens-2.svg` for SCR-05, 06, 07, 09, 10 and 12, their texts made more precise; §10 incomplete profile; new GUI-OP-10 *node* or *device* |
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | *Node* on every screen (GUI-OP-10 settled, rule in §9): SCR-04, SCR-07, SCR-08, §6 and the drawings `phone-screens.svg` and `onboarding.svg` |
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | New drawing `phone-screens-3.svg`: *Map layers* sheet (SCR-02) and About (SCR-11), both now specified; notice while points are hidden; looks of earlier sessions' points; help sheet of FDS-1.7 has four points; GUI-OP-11 and GUI-OP-12 settled, §7 follows; no coverage of ttnmapper.org on the map (REQ-C-014), also removed from `desktop-main.svg`; `paused` also when a target has not answered for a day |
+| 0.24 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190): SCR-08 shows with each node whose position its points take, with a sheet to change it (new drawing `node-position.svg`); GNSS chip, last-packet detail, SCR-04 and §6 follow; `phone-screens.svg` and `onboarding.svg` updated; the custom endpoint's format is called *with position* |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -112,7 +113,7 @@ the detail (diagnostics or the relevant setting).
 | Chip | Text examples | Colour |
 |---|---|---|
 | Link | `TTS eu1 · connected`, `reconnecting 3`, `error` | ok / warn / error / off |
-| GNSS | `4 m · 11 sat`, `23 m · 11 sat`, `stale 14 s`, `searching` (with a pin icon; the drive view writes *GNSS* in full) | ok / warn / warn / off |
+| GNSS | `4 m · 11 sat`, `23 m · 11 sat`, `stale 14 s`, `searching`; in a session that does not use the app's position (FDS-4.6): `node · 9 sat`, `no position` (with a pin icon; the drive view writes *GNSS* in full) | ok / warn / warn / off; ok / warn |
 | Last packet | `12 s · −97 dBm · 3 GW`, `PB only · −118 dBm`, `late 45 s · −102 dBm`, `— no packet` | neutral; warn when older than the alert threshold or late |
 | Upload | `queue 0`, `sending 4`, `retry in 30 s`, `rejected 2`, `paused`, `upload off` | ok / neutral / warn / error / warn / off |
 
@@ -120,9 +121,11 @@ Withheld measurements (FDS-10.5) are not counted in the Upload chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
 
-The last-packet detail shows the delivery delay of the packet. `late`
-means that it arrived more than the live threshold after the network
-received it (FDS-4.3), for example after a connection gap.
+The last-packet detail shows the delivery delay of the packet. `late` means
+that it arrived more than the live threshold after the network received it
+(FDS-4.3), for example after a connection gap. It also shows where the
+position came from: *this phone* or *the node*, or why there is none
+(FDS-4.6).
 
 `paused` means that a target's endpoint was not found, does not answer as an
 upload endpoint, refuses access or has not answered for a day, and its
@@ -197,7 +200,8 @@ flowchart TB
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
 08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 09,
 10, 12), [gui/phone-screens-3.svg](gui/phone-screens-3.svg) (map layers
-sheet, SCR-11), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
+sheet, SCR-11), [gui/node-position.svg](gui/node-position.svg) (SCR-08, SCR-02
+with a node that has GPS), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
 [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
@@ -297,14 +301,15 @@ two rows.
 
 ### SCR-04 Statistics
 
-Cards: *Session* (packets with/without position, duration, distance,
-unique gateways), *Signal* (best/worst level, histogram of six classes as
+Cards: *Session* (packets with/without position, duration, distance, unique
+gateways), *Signal* (best/worst level, histogram of six classes as
 horizontal bars in legend colours with counts), *Gateways* (table: id or
 description, receptions, best level, max distance; tap → SCR-12), *Upload*
 (done/pending/rejected/expired with retry/discard actions, and *withheld*
 with a count per reason — e.g. *accuracy over 15 m: 7* — without actions),
-*Nodes* (each node heard: id or EUI, uplinks, *mapped* or *not
-mapped*; with a node not mapped, the link *How to set up an
+*Nodes* (each node heard: id or EUI, uplinks, *mapped* or *not mapped*, and
+for a mapped node whose position its points take; with packets without
+position the reason; with a node not mapped, the link *How to set up an
 application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
@@ -350,17 +355,37 @@ the derived topic is shown read-only with an *edit topic* expert switch;
 the overflow of each profile.
 
 Linking a The Things Stack profile (FDS-1.2, ADR-0011): the form shows the
-host presets first and the API key field second, with the caption "Paste
-an API key from the console — the app fills in the rest". After a paste a
-status line under the key shows the lookup: a spinner, then for example
-"Key of application *my-app* — may read uplinks" (ok) or one of the
-messages of FDS-1.2 (warn); application id and tenant appear filled but
-stay editable. After a successful *Test connection* a checklist "Nodes
-heard" offers the ids or EUIs of the nodes that sent uplinks during the test,
-with the caption "Select only the nodes that travel with you" and the
-link *How to set up an application*. It opens the help sheet of FDS-1.7,
-a bottom sheet with its four points; the hint of FDS-1.7 is a dismissible
+host presets first and the API key field second, with the caption "Paste an
+API key from the console — the app fills in the rest". After a paste a
+status line under the key shows the lookup: a spinner, then for example "Key
+of application *my-app* — may read uplinks" (ok) or one of the messages of
+FDS-1.2 (warn); application id and tenant appear filled but stay editable.
+After a successful *Test connection* a checklist "Nodes heard" offers the
+ids or EUIs of the nodes that sent uplinks during the test, with the caption
+"Select nodes that travel with you, or that send their own position" and the
+link *How to set up an application*. It opens the help sheet of FDS-1.7, a
+bottom sheet with its five points; the hint of FDS-1.7 is a dismissible
 banner on the map (SCR-02), shown once per session, with the same link.
+
+**Where a node's points go** (FDS-4.6, REQ-F-190). In the *Nodes heard* list
+and in the *Nodes* field of the editor each node has a second line: *takes
+this phone's position* or *sends its own position*. A tap on that line opens
+a sheet with the two choices, each with one sentence that says when it fits:
+
+![the position sheet, the map while only nodes with GPS are mapped, the hint when a node's position is missing](gui/node-position.svg)
+
+- *This phone's position* — "For a node without GPS. It has to travel with
+  you." On the desktop and the Pi: *this computer's position*.
+- *The node's own position* — "For a node with GPS. It may be anywhere; your
+  phone's position is not used." Under it the position of its last message,
+  or the reason why there is none, and the link *What the node has to send*
+  (step 5 of the help sheet).
+
+The app has already set the choice that fits the messages, so most users
+never open the sheet. The hints of FDS-4.6 are dismissible banners on the
+map (SCR-02). While only nodes with GPS are mapped, the map shows no own
+position, *Follow* follows the newest point, and the GNSS chip reads
+`node · 9 sat`.
 
 Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
 Stack via proxy* and *ChirpStack via proxy*. The form shows the proxy
@@ -398,8 +423,8 @@ The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalo
 - **URL** as a secret field (REQ-F-170), because some services put a token
   in the path;
 - **Payload format** as two choices, *TTN Mapper* (default) and *The Things
-  Stack uplink with phone position*, with the caption "Only measurements of
-  The Things Stack profiles are sent in this format" (FDS-10.6);
+  Stack uplink with position*, with the caption "Only measurements of The
+  Things Stack profiles are sent in this format" (FDS-10.6);
 - **Headers** as a list of name and value rows with *Add header*; values are
   secret fields; the caption explains that `{experiment}` in a value is
   replaced by the session's experiment name.
@@ -636,8 +661,9 @@ entered in a field that changed it (EVAL-36).
      (SCR-08). For ChirpStack this screen is the form of SCR-08 without the
      nodes.
    - *Now let your node send* — what works so far has a check mark; the
-     nodes that are heard appear in a list, none of them selected. The
-     button counts: *Use 1 node*.
+     nodes that are heard appear in a list, none of them selected, each with
+     *sends its own position* where that is so (SCR-08). The button counts:
+     *Use 1 node*.
    - *Connected, but nothing heard yet* (after 60 s) — no error colour: it
      says that this can be normal, gives three things to check, keeps
      listening, and offers *Enter the node id by hand* and *Continue, choose
@@ -647,12 +673,14 @@ entered in a field that changed it (EVAL-36).
    When the answer was not enough, the card says what does not work and the
    button offers the way out: *Switch to precise*, *Allow location* or *Open
    the phone's settings*; *Go on without* always works. The notification
-   card says that mapping works without it.
+   card says that mapping works without it. The location card is left out
+   when every chosen node sends its own position (FDS-12.1).
 
-The map then shows the card *Ready to map* with the name of the node, until
-it is dismissed or the first session starts. After *Skip for now* or *choose
-the node later* the card is the empty state of §10. *Skip for now* is on the
-first two screens of step 3; in steps 1 and 2 there is nothing to skip.
+The map then shows the card *Ready to map* with the name of the node (for a
+node with GPS without the advice to take it along), until it is dismissed or
+the first session starts. After *Skip for now* or *choose the node later*
+the card is the empty state of §10. *Skip for now* is on the first two
+screens of step 3; in steps 1 and 2 there is nothing to skip.
 
 ## 7. Theming
 
@@ -684,13 +712,13 @@ shrink the label before the number). Dates and times appear in local time in
 the locale's format; UTC appears only in exported files, file names and
 diagnostics.
 
-**One word per thing.** The screens call the LoRaWAN device that travels
-along a *node*, never a *device*, and the machine the app runs on *this
-phone*, *this computer* or *this Raspberry Pi*, so that the two are not
-confused. Identifiers, exported files, the profile file and the design
-documents keep *device* (`device_ids`, `DevicesHeard`), as the network
-servers do. Names of other products, for example in the steps for the
-console, stay as those products write them.
+**One word per thing.** The screens call the LoRaWAN device that is mapped a
+*node*, never a *device*, and the machine the app runs on *this phone*,
+*this computer* or *this Raspberry Pi*, so that the two are not confused.
+Identifiers, exported files, the profile file and the design documents keep
+*device* (`device_ids`, `DevicesHeard`), as the network servers do. Names of
+other products, for example in the steps for the console, stay as those
+products write them.
 
 ## 10. Empty, loading and error states
 

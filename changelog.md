@@ -475,6 +475,13 @@ software. Design documents carry their own revision table in their header.
   New TC-UP-22…24.
 - The custom endpoint is part of release 1.0 (maintainer, 2026-12-22; upload
   gate, 07 §3), so that uploading does not depend on ttnmapper.org.
+- Two position modes per node, by what the node can do (maintainer,
+  2026-12-22; REQ-F-190, FDS-4.6): a node without GPS takes the app's
+  position; a node with GPS brings its own in the decoded payload (FDS
+  §3.2.3), and the app's position is not used for it, also not as a
+  substitute. With only such nodes the app needs no location permission
+  (REQ-F-191). New drawing `gui/node-position.svg`, FIX-POS, TC-PO-15…17,
+  TC-PR-20, TC-SE-10, TC-MA-17, TC-F-09 and TDS-R-19.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are
