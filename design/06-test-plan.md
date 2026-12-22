@@ -32,6 +32,7 @@ Status: **Draft**
 | 0.26 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183): new TC-PR-17; traceability |
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new TC-PR-18 proxy profile, TC-IN-17 long polling, TC-IN-18 catch-up, TC-IN-19 no answer; exit criteria for WP-4.6; traceability |
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | Consistency review: TC-PR-17 moves from M2.3 to M2.4, where WP-2.13 delivers the session statistics; TC-IN-17 covers a full idle wait and the device filter, TC-IN-19 a proxy that stops answering during a session; TC-DS-01 the stream code; traceability |
+| 0.29 | 2026-12-22 | R. Welling (with Claude) | Onboarding (FDS-12.1): TC-SO-01 extended, new TC-SO-07 permission answers, TC-SO-08 interruption, TC-PR-19 nothing heard and incomplete profile; TC-SE-08 with notifications refused; traceability, M2.3 |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -173,6 +174,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-16 | Profile transfer with the key by explicit choice | S | REQ-F-006, C-012 | export a TTS profile as file and as QR code, without and with *Include key*; cancel the warning once; import each on a second installation (file; QR by scanning on Android); a ChirpStack profile with password | default exports have no `secret`; *Include key* shows the warning, *Cancel* exports without key, *Include* adds `secret`; the option is off again for the next export; the import sheet shows the fields, *Key included* and the source; a carried key lands in secure storage and works; without key the editor asks for it; no export contains the installation id |
 | TC-PR-17 | Nodes of an application | U + I | REQ-F-183, F-005 | profile with two of three devices selected and the application wildcard; Mosquitto publishes uplinks of all three during two sessions; open *Devices heard* after a connection test, the session statistics and the help sheet | the statistics list three devices with their uplink counts, two *mapped* and one *not mapped*; the banner appears once per session, at the first uplink of the unselected device, and opens the help sheet; of the unselected device only its count and last time are stored; the help sheet names an application of its own, selecting only nodes that travel along, duty cycle and fair use |
 | TC-PR-18 | Proxy profile | U + I | REQ-F-184, F-006 | stub proxy (a test HTTP server serving fixtures); create a *The Things Stack via proxy* and a *ChirpStack via proxy* profile by pasting a stream code and by importing a QR code with and without *Include key*; test connection with an allowed code with uplinks, an allowed code without (`seen: false`), a code the stub answers by closing the connection, and `404` on `/v1/` | the stream code is in the secure store and a secret field, never in a URL or a log; an import without the key asks for it; each outcome shows the message of FDS-1.8; *Devices heard* lists the devices in the items |
+| TC-PR-19 | Nothing heard, incomplete profile | I + S | REQ-F-004, F-001, F-005 | connection test against Mosquitto without uplinks for 90 s, then one uplink; repeat and choose *Continue, choose the node later*; press Start; choose the node | after 60 s *connected, nothing heard yet* without an error; the uplink at 90 s is still offered; the incomplete profile is saved with its key, marked *no node yet* and not started; after the choice it starts |
 
 ### 6.2 Session control (TC-SE)
 
@@ -185,7 +187,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SE-05 | Activity destroyed and recreated | S | REQ-F-011 | rotate, kill activity (`am kill` of the UI only) | session continues; UI reattaches with correct state |
 | TC-SE-06 | Kiosk auto-start and resume after kill | S (Pi) | REQ-F-013, NF-012 | `auto_start_mapping`; `kill -9`; reboot | new session starts within 20 s; previous closed |
 | TC-SE-07 | Keep screen on setting | S | REQ-F-015 | toggle | flag applied/removed |
-| TC-SE-08 | Start continues after the permission flow | S (Android) | REQ-F-010, F-100 | fresh install with a profile; press Start once; grant the permissions | the session starts without a second press; after a denial the screen explains what is missing |
+| TC-SE-08 | Start continues after the permission flow | S (Android) | REQ-F-010, F-100 | fresh install with a profile; press Start once; grant the permissions | the session starts without a second press, also when only the notification permission is refused; after a denial the screen explains what is missing |
 | TC-SE-09 | Notification posted only on change | I (Android) | REQ-F-014 | map 10 min with one uplink per minute; count the posts of the notification | posts ≤ content changes (states, packet count); the last-packet age keeps counting without posts |
 
 ### 6.3 Ingest and protocols (TC-IN)
@@ -328,12 +330,14 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-SO-01 | Onboarding flow | S | REQ-F-100 | fresh install | steps per FDS-12.1; consent default off; skippable profile |
+| TC-SO-01 | Onboarding flow | S | REQ-F-100 | fresh install | four steps per FDS-12.1; the answer to *Contribute* is *No* until changed, and the question is absent in a build without the ttnmapper.org target; no node preselected; after the last step one press of Start starts the session; *Skip for now* leads to the card "Add a profile" |
 | TC-SO-02 | Settings catalogue present and persisted | S | REQ-F-101 | change each setting; restart | persisted |
 | TC-SO-03 | Localisation nl | S | REQ-F-102 | device locale nl | translated; layouts intact at +30 % |
 | TC-SO-04 | No hard-coded strings | U (lint) | REQ-F-102 | Android Lint `HardcodedText` | zero |
 | TC-SO-05 | Theme auto/dark/light | S | REQ-NF-031 | switch | tokens applied; level colours unchanged |
 | TC-SO-06 | Desktop settings survive a power cut | I | REQ-F-101, F-013 | JVM: a child process changes settings in a loop and is killed with `SIGKILL` at random moments (100 runs); load the settings after each kill | file always parses and holds either the previous or the new value; stored in `$XDG_CONFIG_HOME/thingsmapper/settings.properties`; nothing under `~/.java` |
+| TC-SO-07 | Answers to the permission dialogs | S (Android) | REQ-F-100, F-010 | per run a fresh install: (a) precise and notifications granted; (b) approximate only; (c) location refused once, (d) twice; (e) location switched off in the phone; (f) notifications refused; (g) *Go on without*, then Start | each reaction of the table in FDS-12.1; (d) opens the phone's settings, and the permission is recognised on return; (f) the session starts and records; (g) Start returns to the step and then continues by itself |
+| TC-SO-08 | Onboarding interrupted | S (Android) | REQ-F-100, NF-021 | in step 3 rotate; change to the browser and back; end the process while in the browser (`adb shell am kill`) and reopen: (a) with a key pasted but not accepted; (b) while listening | same step with server and entered values; (a) the key field is empty and no key is in the app's files; (b) the incomplete profile is there with its key in secure storage, and it listens again; the clipboard is not read before *Paste* is pressed |
 
 ### 6.12 Diagnostics and security (TC-DS)
 
@@ -527,7 +531,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | Requirement | Test cases |
 |---|---|
 | REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
-| REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006) |
+| REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006), TC-PR-19 |
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
 | REQ-F-183 | TC-PR-17 |
@@ -546,7 +550,7 @@ diagnostics bundle from Things Mapper; read `batterystats` for phone A.
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
 | REQ-F-080…089 | TC-UP-01…11, TC-UP-15, TC-UP-16, TC-KI-03 |
 | REQ-F-090…092 | TC-AL-01, 02, TC-SE-03 |
-| REQ-F-100…103 | TC-SO-01…06 |
+| REQ-F-100…103 | TC-SO-01…08 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
 | REQ-F-120…124 | TC-CA-01…06, TC-F-04 (Paid edition) |
 | REQ-F-130…135 | TC-KI-01…09, TC-F-03 |
@@ -602,7 +606,7 @@ and coverage.
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-ST-01/02/04/06, TC-UP-01…07, TC-UP-16, TC-RT-01/02; TC-LB-01…04; TC-PK-01/02 (bare desktop window); TC-IO-01/02 (iOS skeleton); coverage gate |
 | M2.2 Desktop MVP | TC-MA-*, TC-P-02/03 on desktop, TC-SE-01, TC-IS-*, TC-PO-05/06, TC-SO-06, TC-KI-09, TC-PK-01 |
-| M2.3 Android MVP | TC-SE-02…05, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-SO-01/02, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
+| M2.3 Android MVP | TC-SE-02…05, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-SO-01/02, TC-SO-07/08, TC-ST-07, TC-DS-01…05, TC-P-01/03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012) |
 | M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-F-01, TC-F-02, TC-F-05, TC-F-06, TC-F-08, TC-ST-09, TC-SO-03, TC-UP-18/19 when the upload gate builds the custom endpoint, TC-CX-* on Android, full regression of the Free build, TGT-01/03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, full regression on both editions |

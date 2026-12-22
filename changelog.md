@@ -442,6 +442,13 @@ software. Design documents carry their own revision table in their header.
   rows, the desktop's Stop control stays visible on every tab, the kiosk's
   gear is large enough for a finger, and the Stop control has readable
   colours by day and by night.
+- Onboarding elaborated (FDS-12.1, 04 §6, revision 0.21, with the drawings
+  `gui/onboarding.svg`): four steps, the permissions last; every answer to a
+  permission dialog has a way on; a refused notification permission no
+  longer prevents the start; a node that is not heard within a minute is not
+  an error, and a profile can be kept without a node. New drawings
+  `gui/phone-screens-2.svg` of the sessions, profiles, settings, diagnostics
+  and gateway screens. New TC-SO-07, TC-SO-08, TC-PR-19 and GUI-OP-10.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

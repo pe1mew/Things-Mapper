@@ -79,9 +79,15 @@ topic file.
     else the nearest fix. Points still appear at once (provisional for at
     most 2 s); late points (after a gap) have a dashed outline and the
     delivery delay is shown (REQ-F-180/181). The track leaves the device
-    only in a GeoJSON export that includes it. Looks: `design/gui/map-symbols.svg`
-    (GUI-OP-9 settled 2026-12-22);
-    risk: a wrong network-server clock (TDS-R-18).
+    only in a GeoJSON export that includes it. Looks:
+    `design/gui/map-symbols.svg` (GUI-OP-9 settled 2026-12-22); risk: a
+    wrong network-server clock (TDS-R-18).
+  - Onboarding (2026-12-22, FDS-12.1, 04 §6, `design/gui/onboarding.svg`):
+    four steps, permissions last; a refused notification permission does
+    not prevent the start; a profile is kept as soon as its key is
+    accepted, also without a node (*incomplete*). Every release 1.0
+    screen has a drawing except SCR-11 About and the layers sheet; the
+    drawings of release 1.2 still have the old look.
   - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
     FDS-1.7): the app cannot limit the devices of an application, so it
     shows the devices it hears and maps (statistics *Devices*, table
@@ -133,7 +139,8 @@ topic file.
     until then.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
-  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
+  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon,
+    GUI-OP-10 *node* or *device* on the screens.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower

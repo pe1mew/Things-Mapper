@@ -27,6 +27,7 @@ Status: **Draft**
 | 0.21 | 2026-12-21 | R. Welling (with Claude) | New FDS-1.7 nodes of an application (REQ-F-183): help sheet *Setting up an application for mapping*, devices heard counted per session, one-time hint for unselected devices; FDS-1.4 links to it; FDS-9.2 lists the devices heard; traceability |
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new FDS-1.8 proxy profile (fields, creation, test outcomes) and FDS-3.6 proxy link and catch-up (long polling, cursor, start after the newest uplink, three closed connections without an answer end in *Error*); §3.1 and §3.7 profile types; traceability |
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | Consistency review: FDS-3.6 closed connections are terminal only while the proxy has not answered in the session, and the app waits 45 s for an answer; the proxy in §2.1, §5.2 and §6; FDS-1.1 and FDS-13.2 cover the stream code; FDS-1.7 banner once per session |
+| 0.24 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (FDS-12.1): four steps, permissions last, answers to every permission outcome, interruption; FDS-1.1 incomplete profile (saved without a device); FDS-1.4 nothing heard within 60 s is not a failure; FDS-2.1 a refused notification permission does not prevent the start; FDS-8.1 outline in the text colour |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -534,20 +535,23 @@ the requirements it realises.
 #### FDS-1.1 Manage profiles
 *Purpose.* Keep the connection settings for one or more mapping devices.
 *Behaviour.* Create, edit, duplicate, delete; a profile has the fields of
-§3.1. Deleting the active profile is refused while a session runs. Secrets
-are stored through the secure-storage port; the profile record holds only a
-reference. Every secret — API key, password, authorisation header, stream code — is
+§3.1. Deleting the active profile is refused while a session runs. A profile
+may be saved without a device; it is then *incomplete*: it is kept with its
+secret, because a network server's console shows a new key only once, but it
+cannot be started until a device is chosen (FDS-12.1). Secrets are stored
+through the secure-storage port; the profile record holds only a reference.
+Every secret — API key, password, authorisation header, stream code — is
 edited in a *secret field*: its content is hidden by default, a reveal
 control shows it and hides it again, and it is hidden again when the screen
-is left; keyboard suggestions, autocorrection, automatic capitals and
-spaces and keyboard learning are off, and pasted text is kept as it is.
-Outside the editor a secret appears only as *set* or *not set*.
-*Realises* REQ-F-001, REQ-F-007, REQ-F-170, REQ-F-171, REQ-NF-021.
+is left; keyboard suggestions, autocorrection, automatic capitals and spaces
+and keyboard learning are off, and pasted text is kept as it is. Outside the
+editor a secret appears only as *set* or *not set*. *Realises* REQ-F-001,
+REQ-F-007, REQ-F-170, REQ-F-171, REQ-NF-021.
 
 #### FDS-1.2 The Things Stack v3 profile
 *Fields.* Host (presets `eu1`, `nam1`, `au1` `.cloud.thethings.network`;
 free text), application id, tenant id (default `ttn`; empty allowed for
-single-tenant), API key (secret), device ids (≥ 1), TLS (default on, port
+single-tenant), API key (secret), device ids (≥ 1 to start), TLS (default on, port
 8883; off → port 1883 and the *insecure acknowledged* flag must be set by the
 user in the editor), contribute (default on), optional topic override.
 *Derived.* MQTT username = `{application_id}@{tenant_id}` (or
@@ -584,23 +588,26 @@ into the application id field fills application id and tenant.
 #### FDS-1.3 ChirpStack v4 profile
 *Fields.* Host, port (default 8883 with TLS, 1883 without), TLS (default on),
 username/password (optional secret), application id (UUID), device EUIs
-(≥ 1, 16 hex), optional topic prefix, contribute. *Derived.* Topics
+(≥ 1 to start, 16 hex), optional topic prefix, contribute. *Derived.* Topics
 `{prefix}application/{applicationId}/device/{devEui}/event/up`, or `+` for all
 devices with filtering. *Realises* REQ-F-003, REQ-F-005.
 
 #### FDS-1.4 Test connection
-*Behaviour.* From the editor, run the link state machine (§5.2) once with the
-edited values: resolve → connect → authenticate → subscribe → wait up to
+*Behaviour.* From the editor, run the link state machine (§5.2) once with
+the edited values: resolve → connect → authenticate → subscribe → wait up to
 60 s for a message → parse it. Report the first failing step with its cause
-(DNS, TCP refused/timeout, TLS handshake/certificate, authentication refused,
-authorisation refused on subscribe, no message within the wait, message
-received but not parseable, success with device/gateway summary). The test
-subscribes to all devices of the application (`+`) for its wait; after a
-successful test the editor offers the device ids (The Things Stack) or EUIs
-(ChirpStack) it received uplinks from, for selection, and only those
-selected are saved; the list asks to select only the nodes that travel
-with the phone and links to the help sheet of FDS-1.7. The test never
-stores anything and never uploads. *Realises* REQ-F-004, REQ-F-176,
+(DNS, TCP refused/timeout, TLS handshake/certificate, authentication
+refused, authorisation refused on subscribe, message received but not
+parseable), or success with device/gateway summary. No message within the 60
+s is an outcome of its own, *connected, nothing heard yet*, and not a
+failure, because many nodes send only once every few minutes: the test keeps
+listening while its screen is shown, and the device ids can be entered by
+hand. The test subscribes to all devices of the application (`+`) while it
+listens; after a successful test the editor offers the device ids (The
+Things Stack) or EUIs (ChirpStack) it received uplinks from, for selection,
+and only those selected are saved; the list asks to select only the nodes
+that travel with the phone and links to the help sheet of FDS-1.7. The test
+never stores anything and never uploads. *Realises* REQ-F-004, REQ-F-176,
 REQ-F-183.
 
 #### FDS-1.5 Import, export, QR
@@ -652,7 +659,7 @@ uplinks of devices you do not map — they use data for nothing." with
 #### FDS-1.8 Proxy profile
 *Fields.* Proxy address (host, port default 443; always TLS), stream code
 (secret field, FDS-1.1), device ids (*The Things Stack via proxy*) or EUIs
-(*ChirpStack via proxy*), at least one, contribute. No application id,
+(*ChirpStack via proxy*), at least one to start, contribute. No application id,
 tenant or topic: the stream code names the application (ADR-0013 D4).
 *Creation.* By pasting the stream code the proxy's operator gives, or by
 importing a profile QR code that carries it (FDS-1.5). *Test connection.*
@@ -674,12 +681,15 @@ reported as in FDS-1.4, and:
 #### FDS-2.1 Start and stop
 *Trigger.* Primary control (`SCR-02`, `SCR-03`, `SCR-30`, `SCR-40`),
 notification action, kiosk auto-start. *Preconditions to start.* An active
-profile exists; on Android the location permission (precise) and — API 33+ —
-notification permission are granted (otherwise the permission flow of
-FDS-12.1 runs first, and once the permissions are granted the start
-continues without a second action); a position source is configured.
-*Behaviour.* Start creates a session, starts the position source and the
-link; the state machine of §5.1 governs the rest. Stop disconnects, stops the source (unless
+profile with at least one device exists; on Android the precise location
+permission is granted and location is switched on in the phone's settings
+(otherwise the permission step of FDS-12.1 runs first, and once it is
+satisfied the start continues without a second action); a position source is
+configured. The notification permission (API 33+) is asked in the same step,
+but a refusal does not prevent the start: Android runs the foreground
+service without it and then lists it only in its Task Manager. *Behaviour.*
+Start creates a session, starts the position source and the link; the state
+machine of §5.1 governs the rest. Stop disconnects, stops the source (unless
 another consumer needs it), closes the session, flushes pending database
 writes; queued uploads continue. *Realises* REQ-F-010, REQ-F-012.
 
@@ -960,7 +970,7 @@ The map is a viewport (centre, zoom 2–19, optional rotation) over ordered
 layers: base tiles → coverage overlay → reception lines → gateway markers →
 measurement points → own position → attribution, so that no gateway hides a
 point or the own position. Points: filled circle in the
-level colour with a thin dark outline; late points: dashed outline
+level colour with a thin outline in the text colour; late points: dashed outline
 (FDS-8.6); PB-only: ring; without position: not drawn. Lines: from measurement to each gateway with valid location, colour of
 the reception's level. Gateway markers: a compact symbol, never a network
 logo, in two looks — the gateway received the latest uplink, or only earlier
@@ -1259,19 +1269,80 @@ focus and silent mode. *Realises* REQ-F-090, REQ-F-091.
 #### FDS-12.1 Onboarding
 ```mermaid
 flowchart LR
-    W[Welcome:<br/>what Things Mapper does] --> D[Your data:<br/>what is stored locally,<br/>what ttnmapper.org receives]
-    D --> C{Contribute to<br/>ttnmapper.org?}
-    C -->|yes| P[Permissions with rationale:<br/>precise location, notifications]
-    C -->|not now| P
-    P --> PR[First profile:<br/>choose TTS v3 or ChirpStack v4]
-    PR --> T[Test connection]
-    T --> M[Map screen]
+    W[1 Welcome:<br/>purpose, what is needed] --> D[2 Your data:<br/>what is kept,<br/>contribute yes or no]
+    D --> C[3 Connect:<br/>choose the network]
+    C --> K[Get and paste the key,<br/>or enter the server]
+    K --> H[Listen:<br/>choose the nodes heard]
+    C -->|profile file or QR code| P
+    C -->|skip| P
+    K -->|skip| P
+    H -->|choose later| P
+    H --> P[4 Permissions:<br/>location, notifications]
+    P --> M[Map, ready to start]
 ```
-Onboarding runs once; every step is reachable again from settings. On
-desktop/kiosk with a provisioning file the steps that the file answers are
-skipped. No edition has an ad-consent step (FDS-17.4). In the Free edition
-the *Welcome* step also carries the start-screen notice (FDS-17.5).
-*Realises* REQ-F-100, REQ-NF-023.
+Four steps lead from the first start to a map on which one press of *Start*
+starts mapping. Onboarding runs once; every step is reachable again from
+settings.
+
+- **Order.** The permissions come last, directly before the map that uses
+  the location: Android advises to ask for a permission when the user starts
+  what needs it, and by then the user has seen what it is for.
+- **Your data.** The question *Contribute to ttnmapper.org?* is answered
+  with *No* until the user changes it (REQ-F-081). It is asked only by a
+  build that contains the ttnmapper.org target (upload gate, 07 §3);
+  otherwise the step only says that everything is kept on the device.
+- **Connect, The Things Stack.** The user picks the server and gets the
+  steps in the words of the console: *API keys*, *Add API key*, *Grant
+  individual rights*, only "read application traffic (uplink and downlink)",
+  *Create API key*. *Open the console* opens `https://{host}/console/` in
+  the browser. *Paste* reads the clipboard only when it is pressed. A key
+  that passes FDS-1.2 starts the test of FDS-1.4 without a further action;
+  any other answer of FDS-1.2 is shown under the field.
+- **Connect, ChirpStack.** The fields of FDS-1.3 without the devices, then
+  the same test. A proxy profile (FDS-1.8, phase 4) joins the choice when it
+  is built.
+- **Listen.** The profile is saved as soon as the key or the login is
+  accepted, still incomplete (FDS-1.1), so that a key the console shows only
+  once is not lost; it gets the application's name, to be changed later. The
+  devices heard are offered for selection, none of them selected; the choice
+  completes the profile. After *Choose the node later* the map offers
+  *Choose your node*, which returns to this step.
+- **Skip.** *Skip for now* in step 3 goes on to the permissions without a
+  profile; the map then offers *Add a profile* (04 §10).
+- **Interruption.** The step and the values entered survive a rotation, a
+  change to the browser and the end of the process. Only a key that is not
+  yet accepted is kept in memory alone and must be pasted again after the
+  end of the process.
+
+*Permissions on Android.* The step explains both permissions before the
+first system dialog, then shows the two dialogs one after the other. A
+permission that is already granted is not asked.
+
+| Answer | Reaction |
+|---|---|
+| Precise location | on to the notification dialog (API 33+), then the map |
+| Approximate location only | explains that an area of about 3 km² is not enough to place a measurement; *Switch to precise* asks again |
+| Location refused | explains what does not work; *Allow location* asks again |
+| Location refused more than once | Android shows no dialog any more: the button reads *Open the phone's settings*; on return the app checks the permission again |
+| Location switched off in the phone | asks to switch it on, with a button to that setting |
+| Notifications refused | says once that the status is not visible while the screen is off; mapping starts all the same (FDS-2.1) |
+| *Go on without* | the map and the sessions can be used; *Start* returns to this step and continues once it is satisfied |
+
+*Sources.* Android developer documentation, read 2026-12-22: "Request
+location permissions" and "About location permissions" (precise,
+approximate, 3 km²), "Request runtime permissions" (no dialog after a second
+refusal; ask in context), "Notification runtime permission" (foreground
+service without the permission). Texts of the console: `lorawan-stack`
+commit `8647e9f`, `pkg/webui/locales/en.json` and `config/messages.json`.
+
+*Other platforms.* On the desktop step 4 asks for the position source
+(FDS-4.1) instead of the permissions. On desktop/kiosk with a provisioning
+file the steps that the file answers are skipped. iOS (phase 4) follows the
+same steps with its own dialogs.
+
+No edition has an ad-consent step (FDS-17.4). In the Free edition the
+*Welcome* step also carries the start-screen notice (FDS-17.5). *Realises*
+REQ-F-100, REQ-F-081, REQ-NF-023.
 
 #### FDS-12.2 Settings catalogue
 | Group | Settings |

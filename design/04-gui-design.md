@@ -24,6 +24,7 @@ Status: **Draft**
 | 0.18 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: SCR-07/08 proxy profiles — type selector, proxy address, stream code in a secret field, test stepper with the outcomes of FDS-1.8; *proxy* on the type badge |
 | 0.19 | 2026-12-22 | R. Welling (with Claude) | SCR-08: the hint for unselected devices appears once per session (FDS-1.7) |
 | 0.20 | 2026-12-22 | R. Welling (with Claude) | Drawings redone to match the text, with a new sheet `map-symbols.svg` (settles GUI-OP-8 and GUI-OP-9); SCR-02: chips in two rows, map controls above the session pill, attribution strip; group count in a badge; points opaque; token `on-stop` and a darker `stop` by day; SCR-03: level shown as a colour bar beside the figure. Desktop, kiosk and car drawings redone alike; SCR-20: Stop below the tabs, on all three; SCR-30/31: the gear is a 64 px control on the map; SCR-41: the packet list is a second screen |
+| 0.21 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (§6) with nine drawings `onboarding.svg`; new `phone-screens-2.svg` for SCR-05, 06, 07, 09, 10 and 12, their texts made more precise; §10 incomplete profile; new GUI-OP-10 *node* or *device* |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -191,7 +192,9 @@ flowchart TB
 | SCR-41 | Car fallback (Paid edition only) | GridTemplate indicators + ListTemplate packets | FDS-14 | — | — | — | ✔ |
 
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
-08), [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
+08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 09,
+10, 12), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
+[gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
 [gui/android-auto.svg](gui/android-auto.svg) (SCR-40, 41),
@@ -219,7 +222,8 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 | Banner (below chips) | Alerts of FDS-11 and errors of FDS §6; dismissible when the condition has cleared |
 
 States: *no profile* (map with an empty-state card "Add a profile to start
-mapping" and a button), *idle*, *running*, *error* (banner in `stop`
+mapping" and a button), *incomplete profile* (the card "Choose your node"),
+*idle*, *running*, *error* (banner in `stop`
 colour).
 
 Controls, chips, legend and attribution never overlap one another; zoom
@@ -276,31 +280,45 @@ application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
 
-List rows: start date-time (local), duration, profile badge, `n pts · m no
-pos`, upload summary as a compact bar (done/pending/rejected, withheld as a
-neutral grey segment). Swipe or
-overflow: export, delete. Multi-select for export and *show on map*.
-Detail: statistics cards plus a static map preview of the session's points
-and an *Export* button (CSV, GeoJSON) and *Delete*. Choosing GeoJSON
-shows the switch *Include track* (off by default), which adds the driven
-route as a line (FDS-7.2).
+![phone wireframes: sessions, profiles, settings, diagnostics, gateway sheet](gui/phone-screens-2.svg)
+
+The session list shows the newest session first, a running one on top,
+marked *mapping now*. A row has the start date and time (local), duration
+and distance, the profile's name, the points and the packets without
+position, and the upload state twice: as a compact bar (sent, waiting,
+rejected, withheld as a neutral grey segment) and in words, so that colour
+is never the only cue. A session that is not contributed shows *kept on this
+phone* and no bar. Row overflow: export, delete. Holding a row starts the
+selection of several for export, deletion and *show on map*.
+
+Detail: a static map preview of the session's points with *Show on the map*,
+a summary, the upload state with the reasons for withholding, and a link to
+all statistics (SCR-04). The *Export* card has the choice CSV or GeoJSON.
+GeoJSON shows the switch *Include the driven route* (off by default), which
+adds the route as a line (FDS-7.2), with the caption "shows exactly where
+you went". *Delete* and *Export* stand at the bottom; *Delete* asks for
+confirmation.
 
 ### SCR-07 / SCR-08 Profiles and profile editor
 
-Profiles list: name, type badge (`TTS`/`CS4`, with *proxy* for proxy profiles), host, device count, active
-radio button, TLS lock icon (or an open-lock warning icon for acknowledged
-plaintext). Editor (see wireframe): type selector at the top (disabled when
-editing), then the type-specific fields of FDS-1.2/1.3; the secret field is
-hidden by default, and a small eye icon at its end shows the content and
-hides it again (content description *Show* / *Hide*); keyboard suggestions
-and autocorrection are off in it; a key whose form differs from the known
-form is flagged below the field without blocking *Save* (FDS-1.2, REQ-F-170,
+Profiles list (see wireframe): name, type badge (`TTS`/`CS4`, with *proxy*
+for proxy profiles), host, device count, active radio button, TLS lock icon
+with *encrypted* (or an open-lock warning icon with *not encrypted* for
+acknowledged plaintext). An incomplete profile (FDS-1.1) reads *no node yet*
+and offers *Choose a node*, which opens the listening step of the onboarding
+(§6). *Import* and *Add profile* stand at the bottom. Editor (see
+wireframe): type selector at the top (disabled when editing), then the
+type-specific fields of FDS-1.2/1.3; the secret field is hidden by default,
+and a small eye icon at its end shows the content and hides it again
+(content description *Show* / *Hide*); keyboard suggestions and
+autocorrection are off in it; a key whose form differs from the known form
+is flagged below the field without blocking *Save* (FDS-1.2, REQ-F-170,
 REQ-F-171); outside the editor the secret shows only as *set* or *not set*;
-the derived topic is shown read-only with an
-*edit topic* expert switch; *Test connection* runs FDS-1.4 and shows a
-stepper (resolve → connect → TLS → authenticate → subscribe → message) with
-the failing step highlighted; *Save* is enabled once required fields
-validate. Import/export/QR actions live in the list's overflow.
+the derived topic is shown read-only with an *edit topic* expert switch;
+*Test connection* runs FDS-1.4 and shows a stepper (resolve → connect → TLS
+→ authenticate → subscribe → message) with the failing step highlighted;
+*Save* is enabled once required fields validate. Export and QR code are in
+the overflow of each profile.
 
 Linking a The Things Stack profile (FDS-1.2, ADR-0011): the form shows the
 host presets first and the API key field second, with the caption "Paste
@@ -331,17 +349,20 @@ the source, before *Save*.
 
 ### SCR-09 Settings
 
-Grouped list per FDS-12.2. Destructive items (clear tile cache, delete all
-data) sit in a separate *Danger zone* group with confirmation dialogs stating
-the consequence. The installation id is shown read-only in the *Upload*
-group (and in *About*) as a monospace line with a *Copy* action and the
-caption "Identifies this installation on ttnmapper.org"; there is no reset
-(FDS §3.8). *Delete all data* states that the installation id is kept.
-Under the custom endpoint, the switch *Send measurements that fail the
-upload check* is off by default. Switching it on opens a short dialog with
-the warning text of FDS-10.5 and the actions *Send anyway* and *Cancel*;
-while it is on, the switch row carries a warning icon and the caption
-"Sends measurements that ttnmapper.org would reject" (REQ-NF-007).
+The destination *More* of the bottom navigation: the groups of FDS-12.2,
+*Statistics* and *Diagnostics*, one row each. Every row shows its current
+state in a second line, so that most questions are answered without opening
+it. Destructive items (clear tile cache, delete all data) sit in a separate
+*Danger zone* group with confirmation dialogs stating the consequence. The
+installation id is shown read-only in the *Upload* group (and in *About*) as
+a monospace line with a *Copy* action and the caption "Identifies this
+installation on ttnmapper.org"; there is no reset (FDS §3.8). *Delete all
+data* states that the installation id is kept. Under the custom endpoint,
+the switch *Send measurements that fail the upload check* is off by default.
+Switching it on opens a short dialog with the warning text of FDS-10.5 and
+the actions *Send anyway* and *Cancel*; while it is on, the switch row
+carries a warning icon and the caption "Sends measurements that
+ttnmapper.org would reject" (REQ-NF-007).
 
 The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
 
@@ -362,17 +383,19 @@ adds the caption "Set by the provisioning file".
 
 ### SCR-10 Diagnostics
 
-Counters as a compact grid; event list newest first with filter chips
-(link, GNSS, upload, parse); *Export bug report* with a checkbox "include
-last raw messages (redacted)"; the redaction is explained on the same
-screen.
+Counters as a compact grid; event list newest first with filter chips (link,
+GNSS, upload, parse), each event in words with its cause and local time;
+*Export bug report* with a checkbox "include last raw messages (redacted)";
+the redaction is explained on the same screen.
 
 ### SCR-12 Gateway sheet
 
-Bottom sheet (phone), side card (desktop), overlay card (kiosk): id, EUI,
-network, description, distance and bearing (with an arrow rotated relative to
-heading), receptions this session, best level with colour swatch, first/last
-seen, location source; *Show on map* centres the map on the gateway.
+Bottom sheet (phone; the gateway stays visible above it and carries a ring),
+side card (desktop), overlay card (kiosk): id with the symbol of the map,
+EUI, network, description, distance and bearing (with an arrow rotated
+relative to heading), the latest packet's level and SNR, receptions this
+session, best level with colour swatch, first/last seen, location source;
+*Show on map* centres the map on the gateway.
 
 ### SCR-20 Desktop / tablet main
 
@@ -534,21 +557,51 @@ mapping!*; no red colours, no countdowns, no "last chance" wording
 
 ## 6. Onboarding (SCR-01)
 
-Four full-screen steps with a progress indicator, per FDS-12.1:
+![onboarding wireframes](gui/onboarding.svg)
 
-1. **Welcome** — one paragraph, illustration of node + phone + gateway. In
-   the Free edition it also carries the start-screen notice (SCR-14).
-2. **Your data** — two columns: *stays on this device* (all measurements,
-   sessions, profiles, secrets) and *sent to ttnmapper.org when you agree*
-   (position, signal metadata, device and gateway ids, random installation
-   id); link to the privacy page.
-3. **Contribute?** — switch (default off until touched; the *Continue*
-   button reads "Continue without uploading" while it is off), and the
-   experiment option collapsed under *Advanced*.
-4. **Permissions** — cards for precise location (why: to place measurements)
-   and notifications (why: to show the mapping status while in background),
-   each with a system-prompt button and a status.
-5. **First profile** — SCR-08 embedded, with *Skip for now*.
+Four full-screen steps with a progress bar, *Step n of 4* and a back arrow,
+per FDS-12.1. Goal: after the last step one press of *Start* starts mapping.
+In TTN Mapper the first press was lost behind three dialogs (EVAL-35), the
+first screen gave no hint what to do (EVAL-34), and the key had to be
+entered in a field that changed it (EVAL-36).
+
+1. **Welcome** — a map with coloured points shows the result; two sentences
+   say what the app does; *What you need* lists the node, its application
+   and the key, so that nobody starts without them. In the Free edition it
+   also carries the start-screen notice (SCR-14).
+2. **Your data** — what is kept on the phone, then the question *Contribute
+   to ttnmapper.org?* with what that service receives for each point, and
+   two equal answers. *No, keep everything here* is set until the user
+   changes it. *Yes, send my points* carries the line "Things Mapper cannot
+   take back what was sent". Below them: where to change it, and the privacy
+   page. Without the ttnmapper.org target the question is absent.
+3. **Connect** — one question per screen:
+   - *Where does your node send its data?* The Things Network (or another
+     The Things Stack), ChirpStack, or *I have a profile* (QR code or file).
+     One tap leads on.
+   - *Get an API key* — server, four numbered steps in the words of the
+     console, *Open the console*, and the secret field with a large *Paste*
+     button. The check of the key's form and rights appears under the field
+     (SCR-08). For ChirpStack this screen is the form of SCR-08 without the
+     devices.
+   - *Now let your node send* — what works so far has a check mark; the
+     nodes that are heard appear in a list, none of them selected. The
+     button counts: *Use 1 node*.
+   - *Connected, but nothing heard yet* (after 60 s) — no error colour: it
+     says that this can be normal, gives three things to check, keeps
+     listening, and offers *Enter the node id by hand* and *Continue, choose
+     the node later*.
+4. **Permissions** — two cards explain precise location and notifications
+   before Android asks; the button names what comes next (*Allow location*).
+   When the answer was not enough, the card says what does not work and the
+   button offers the way out: *Switch to precise*, *Allow location* or *Open
+   the phone's settings*; *Go on without* always works. The notification
+   card says that mapping works without it.
+
+The map then shows the card *Ready to map* with the name of the node, until
+it is dismissed or the first session starts. After *Skip for now* or *choose
+the node later* the card is the empty state of §10. *Skip for now* is on the
+first two screens of step 3; in steps 1 and 2 there is nothing to skip.
 
 ## 7. Theming
 
@@ -584,7 +637,7 @@ diagnostics.
 
 | Screen | Empty | Loading | Error |
 |---|---|---|---|
-| Map | "Add a profile to start mapping" card | tiles show a subtle grid while loading | banner with reason and action |
+| Map | "Add a profile to start mapping" card; with an incomplete profile (FDS-1.1) "Choose your node" | tiles show a subtle grid while loading | banner with reason and action |
 | Sessions | "No sessions yet — press Start on the map" | skeleton rows | "Could not read the database" with *export logs* |
 | Statistics | "Statistics appear after the first packet" | spinner in card | — |
 | Profile editor test | — | stepper animating | failing step in `state-error` with explanation |
@@ -603,3 +656,4 @@ diagnostics.
 | GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
 | GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). |
 | GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. |
+| GUI-OP-10 | One word for the LoRaWAN device in the app. The onboarding, the profile list and the help sheet say *node*; the profile editor and the statistics say *device* (*Devices heard*). Proposal: *node* everywhere on the screens; identifiers, exports and the design documents keep *device*. |

@@ -5,6 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Two computers gave the same revision number to different changes (2026-12-22, R. Welling (with Claude))
+**Problem**: Document 04 got a revision 0.19 on the MacBook and another 0.19
+on the PC on the same day; the second one could not simply be pulled.
+**Root cause**: Work was prepared on both computers without fetching first,
+and the next free number was taken from the local file.
+**Fix**: `git fetch` before taking a revision number or an identifier, and
+again before handing over. The change that is on `main` keeps its number;
+the other one takes the next.
+
 ### The app's design of the proxy link passed every check but could not work (2026-12-22, R. Welling (with Claude))
 **Problem**: The app's request timeout (30 s) equalled the time the proxy
 holds a request, and a restart of the proxy would have ended a session.
