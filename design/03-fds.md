@@ -29,6 +29,7 @@ Status: **Draft**
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | Consistency review: FDS-3.6 closed connections are terminal only while the proxy has not answered in the session, and the app waits 45 s for an answer; the proxy in §2.1, §5.2 and §6; FDS-1.1 and FDS-13.2 cover the stream code; FDS-1.7 banner once per session |
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (FDS-12.1): four steps, permissions last, answers to every permission outcome, interruption; FDS-1.1 incomplete profile (saved without a device); FDS-1.4 nothing heard within 60 s is not a failure; FDS-2.1 a refused notification permission does not prevent the start; FDS-8.1 outline in the text colour |
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | One word on the screens: *node* (GUI-OP-10): FDS-1.2, FDS-1.7 and FDS-1.8 name the list *Nodes heard*; help sheet and banner |
+| 0.26 | 2026-12-22 | R. Welling (with Claude) | FDS-1.7: the help sheet explains the limits — the region's radio rules always, the fair use policy only on The Things Network, not on a network server of one's own |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -645,8 +646,14 @@ profile's devices (REQ-F-005).
    would be placed at your position.
 3. More nodes along give more points: every node that travels with you
    is geo-tagged alike and adds measurements and detail to a campaign,
-   as long as each keeps the region's duty cycle and the network's fair
-   use policy (The Things Network limits each node's airtime per day).
+   as long as each keeps to the limits of step 4.
+4. Know your limits. The radio rules of your region always apply: the
+   duty cycle in Europe (EU868), other limits elsewhere, such as a
+   maximum time per transmission. The Things Network adds its fair use
+   policy, which limits each node's airtime and downlinks per day. On a
+   network server of your own that policy does not apply, so your nodes
+   may send more often; the map then shows the coverage of your own
+   gateways.
 
 *Overview.* A session counts the uplinks of every device it hears,
 mapped or not (TDS-4.4); the session statistics list them (FDS-9.2). Of

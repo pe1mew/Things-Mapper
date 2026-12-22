@@ -5,6 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A recommended library turned out to be archived (2026-12-22, R. Welling (with Claude))
+**Problem**: LoRaMac-node was recommended for the firmware of a controlled
+node, because a stack comparison from January 2026 ranked it first. Its
+owner had archived it on 2026-11-02: no more fixes, security included.
+**Root cause**: The comparison was taken over without looking at the present
+state of the projects in it.
+**Fix**: Before a document names a library, look at its repository: archived,
+last change, licence, successor. Give the date of the check in the ADR.
+
 ### Two computers gave the same revision number to different changes (2026-12-22, R. Welling (with Claude))
 **Problem**: Document 04 got a revision 0.19 on the MacBook and another 0.19
 on the PC on the same day; the second one could not simply be pulled.
