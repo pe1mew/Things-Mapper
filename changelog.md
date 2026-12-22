@@ -449,6 +449,10 @@ software. Design documents carry their own revision table in their header.
   an error, and a profile can be kept without a node. New drawings
   `gui/phone-screens-2.svg` of the sessions, profiles, settings, diagnostics
   and gateway screens. New TC-SO-07, TC-SO-08, TC-PR-19 and GUI-OP-10.
+- The screens say *node* for the LoRaWAN device, never *device* (GUI-OP-10,
+  04 §9; maintainer, 2026-12-22): texts of the profile editor, the
+  statistics, the help sheet and the banner, and the phone drawings.
+  Identifiers and file formats are unchanged.
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

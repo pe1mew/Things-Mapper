@@ -213,7 +213,7 @@
 <circle cx="30" cy="281" r="7" fill="none" stroke="#0e7c86" stroke-width="1.8"/>
 <circle cx="30" cy="281" r="11" fill="none" stroke="#0e7c86" stroke-width="1.8"/>
 <text x="52" y="286" font-size="15" fill="#0e7c86" font-weight="bold">Listening · 0:23</text>
-<text x="16" y="320.8" font-size="16" fill="#1b1f23" font-weight="bold">Heard</text>
+<text x="16" y="320.8" font-size="16" fill="#1b1f23" font-weight="bold">Nodes heard</text>
 <text x="16" y="345.2" font-size="14" fill="#1b1f23">Select only nodes that travel with you.</text>
 <rect x="12" y="363" width="336" height="54" rx="12" fill="#ffffff" stroke="#0e7c86" stroke-width="2"/>
 <rect x="26" y="379" width="22" height="22" rx="4" fill="#0e7c86"/>

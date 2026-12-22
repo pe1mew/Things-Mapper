@@ -62,7 +62,7 @@ topic file.
     Stack profile links with the cluster and the pasted API key alone —
     `auth_info` names the application and checks the right to read
     traffic (REQ-F-175), as with the maintainer's Balena gateways, no
-    OAuth client needed; paste helper and *Devices heard* (REQ-F-176);
+    OAuth client needed; paste helper and *Nodes heard* (REQ-F-176);
     profile file or QR code may carry the key by explicit choice
     (REQ-F-006). Sign-in as The Things Stack's CLI rejected; *Sign in
     with The Things Network* deferred, off the critical path.
@@ -90,7 +90,7 @@ topic file.
     drawings of release 1.2 still have the old look.
   - Nodes of an application (maintainer 2026-12-21, REQ-F-183,
     FDS-1.7): the app cannot limit the devices of an application, so it
-    shows the devices it hears and maps (statistics *Devices*, table
+    shows the devices it hears and maps (statistics *Nodes*, table
     `device_heard`) and a help sheet on setting up an application for
     mapping: only nodes that travel with the phone, an application of
     their own, duty cycle and fair use; several such nodes add points
@@ -139,10 +139,11 @@ topic file.
     until then.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
     OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
-  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon,
-    GUI-OP-10 *node* or *device* on the screens.
+  - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
+  - Settled 2026-12-22 (maintainer): screens say *node*, never *device*;
+    identifiers and documents keep *device* (GUI-OP-10, 04 §9).
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
   priority). Do not continue it unless the maintainer asks.
   - It lives in `pe1mew/Things-Mapper-proxy`: AGPL-3.0-only, identifiers

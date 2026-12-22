@@ -28,6 +28,7 @@ Status: **Draft**
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new FDS-1.8 proxy profile (fields, creation, test outcomes) and FDS-3.6 proxy link and catch-up (long polling, cursor, start after the newest uplink, three closed connections without an answer end in *Error*); §3.1 and §3.7 profile types; traceability |
 | 0.23 | 2026-12-22 | R. Welling (with Claude) | Consistency review: FDS-3.6 closed connections are terminal only while the proxy has not answered in the session, and the app waits 45 s for an answer; the proxy in §2.1, §5.2 and §6; FDS-1.1 and FDS-13.2 cover the stream code; FDS-1.7 banner once per session |
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (FDS-12.1): four steps, permissions last, answers to every permission outcome, interruption; FDS-1.1 incomplete profile (saved without a device); FDS-1.4 nothing heard within 60 s is not a failure; FDS-2.1 a refused notification permission does not prevent the start; FDS-8.1 outline in the text colour |
+| 0.25 | 2026-12-22 | R. Welling (with Claude) | One word on the screens: *node* (GUI-OP-10): FDS-1.2, FDS-1.7 and FDS-1.8 name the list *Nodes heard*; help sheet and banner |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -558,7 +559,7 @@ user in the editor), contribute (default on), optional topic override.
 `{application_id}` when tenant empty); topics = one
 `v3/{username}/devices/{device_id}/up` per device, or
 `v3/{username}/devices/+/up` with filtering when the user selects *all
-devices of the application*. *Validation.* Ids match TTS id rules
+nodes of the application*. *Validation.* Ids match TTS id rules
 (`^[a-z0-9](?:[-]?[a-z0-9]){2,}$`), key non-empty, host resolvable format.
 An API key that does not have the known form — `NNSXS.` followed by two
 dot-separated parts of base32 characters (`A`–`Z`, `2`–`7`), 39 and 52
@@ -634,11 +635,11 @@ the application reaches the phone, and the app keeps only those of the
 profile's devices (REQ-F-005).
 
 *Help sheet* "Setting up an application for mapping", opened from the
-*Devices heard* list (FDS-1.4), the devices of the session statistics
+*Nodes heard* list (FDS-1.4), the nodes of the session statistics
 (FDS-9.2) and the hint below:
 
 1. Put the nodes that travel with you in an application of their own:
-   uplinks of other devices in the application reach the phone too and
+   uplinks of other nodes in the application reach the phone too and
    use data for nothing (REQ-NF-007).
 2. Select only nodes that travel with you: a node that stays behind
    would be placed at your position.
@@ -652,7 +653,7 @@ mapped or not (TDS-4.4); the session statistics list them (FDS-9.2). Of
 an unselected device's uplinks nothing is kept but the count and the
 time it was last heard. *Hint.* The first uplink of an unselected device
 in a session raises a banner, once per session: "Your application also sends
-uplinks of devices you do not map — they use data for nothing." with
+uplinks of nodes you do not map — they use data for nothing." with
 *How to set up an application* (opens the help sheet) and *Dismiss*.
 *Realises* REQ-F-183.
 
@@ -671,7 +672,7 @@ reported as in FDS-1.4, and:
 |---|---|
 | The connection is closed without an answer | "The proxy does not answer for this stream code — check the code with the proxy's operator" (ADR-0013 D2) |
 | The proxy holds nothing for the stream code (`seen: false`) | "No uplink has reached the proxy for this stream code yet — check that the network server's integration sends it in the header `Things-Mapper-Stream`" |
-| Uplinks | *Devices heard* (FDS-1.4) from the devices in the items |
+| Uplinks | *Nodes heard* (FDS-1.4) from the devices in the items |
 | `404` on the app's contract path (`/v1/…`) | "This proxy no longer speaks the app's contract version — update the app" (doc 10) |
 
 *Realises* REQ-F-184, REQ-F-176, REQ-F-183.

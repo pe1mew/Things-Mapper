@@ -25,6 +25,7 @@ Status: **Draft**
 | 0.19 | 2026-12-22 | R. Welling (with Claude) | SCR-08: the hint for unselected devices appears once per session (FDS-1.7) |
 | 0.20 | 2026-12-22 | R. Welling (with Claude) | Drawings redone to match the text, with a new sheet `map-symbols.svg` (settles GUI-OP-8 and GUI-OP-9); SCR-02: chips in two rows, map controls above the session pill, attribution strip; group count in a badge; points opaque; token `on-stop` and a darker `stop` by day; SCR-03: level shown as a colour bar beside the figure. Desktop, kiosk and car drawings redone alike; SCR-20: Stop below the tabs, on all three; SCR-30/31: the gear is a 64 px control on the map; SCR-41: the packet list is a second screen |
 | 0.21 | 2026-12-22 | R. Welling (with Claude) | Onboarding elaborated (§6) with nine drawings `onboarding.svg`; new `phone-screens-2.svg` for SCR-05, 06, 07, 09, 10 and 12, their texts made more precise; §10 incomplete profile; new GUI-OP-10 *node* or *device* |
+| 0.22 | 2026-12-22 | R. Welling (with Claude) | *Node* on every screen (GUI-OP-10 settled, rule in §9): SCR-04, SCR-07, SCR-08, §6 and the drawings `phone-screens.svg` and `onboarding.svg` |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -274,8 +275,8 @@ horizontal bars in legend colours with counts), *Gateways* (table: id or
 description, receptions, best level, max distance; tap → SCR-12), *Upload*
 (done/pending/rejected/expired with retry/discard actions, and *withheld*
 with a count per reason — e.g. *accuracy over 15 m: 7* — without actions),
-*Devices* (each device heard: id or EUI, uplinks, *mapped* or *not
-mapped*; with a device not mapped, the link *How to set up an
+*Nodes* (each node heard: id or EUI, uplinks, *mapped* or *not
+mapped*; with a node not mapped, the link *How to set up an
 application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
@@ -302,7 +303,7 @@ confirmation.
 ### SCR-07 / SCR-08 Profiles and profile editor
 
 Profiles list (see wireframe): name, type badge (`TTS`/`CS4`, with *proxy*
-for proxy profiles), host, device count, active radio button, TLS lock icon
+for proxy profiles), host, node count, active radio button, TLS lock icon
 with *encrypted* (or an open-lock warning icon with *not encrypted* for
 acknowledged plaintext). An incomplete profile (FDS-1.1) reads *no node yet*
 and offers *Choose a node*, which opens the listening step of the onboarding
@@ -326,8 +327,8 @@ an API key from the console — the app fills in the rest". After a paste a
 status line under the key shows the lookup: a spinner, then for example
 "Key of application *my-app* — may read uplinks" (ok) or one of the
 messages of FDS-1.2 (warn); application id and tenant appear filled but
-stay editable. After a successful *Test connection* a checklist "Devices
-heard" offers the device ids or EUIs that sent uplinks during the test,
+stay editable. After a successful *Test connection* a checklist "Nodes
+heard" offers the ids or EUIs of the nodes that sent uplinks during the test,
 with the caption "Select only the nodes that travel with you" and the
 link *How to set up an application*. It opens the help sheet of FDS-1.7,
 a bottom sheet with its three points; the hint of FDS-1.7 is a dismissible
@@ -337,7 +338,7 @@ Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
 Stack via proxy* and *ChirpStack via proxy*. The form shows the proxy
 address, the stream code in a secret field with the caption "Paste the
 stream code from the proxy's operator, or import its QR code", and the
-devices; the *Test connection* stepper reads resolve → connect → TLS →
+nodes; the *Test connection* stepper reads resolve → connect → TLS →
 stream code → uplinks, and the outcomes of FDS-1.8 appear under it.
 
 Export (SCR-07 overflow) offers *Save as file* and *Show QR code*, each
@@ -583,7 +584,7 @@ entered in a field that changed it (EVAL-36).
      console, *Open the console*, and the secret field with a large *Paste*
      button. The check of the key's form and rights appears under the field
      (SCR-08). For ChirpStack this screen is the form of SCR-08 without the
-     devices.
+     nodes.
    - *Now let your node send* — what works so far has a check mark; the
      nodes that are heard appear in a list, none of them selected. The
      button counts: *Use 1 node*.
@@ -633,6 +634,14 @@ shrink the label before the number). Dates and times appear in local time in
 the locale's format; UTC appears only in exported files, file names and
 diagnostics.
 
+**One word per thing.** The screens call the LoRaWAN device that travels
+along a *node*, never a *device*, and the machine the app runs on *this
+phone*, *this computer* or *this Raspberry Pi*, so that the two are not
+confused. Identifiers, exported files, the profile file and the design
+documents keep *device* (`device_ids`, `DevicesHeard`), as the network
+servers do. Names of other products, for example in the steps for the
+console, stay as those products write them.
+
 ## 10. Empty, loading and error states
 
 | Screen | Empty | Loading | Error |
@@ -656,4 +665,4 @@ diagnostics.
 | GUI-OP-7 | English and Dutch texts of SCR-14…17 (tone check: thank, explain, never blame). |
 | GUI-OP-8 | Gateway symbol (REQ-F-168/169, EVAL-37): shape, size, the looks *latest uplink* and *earlier only*, the spread and the group symbol with count, in light and night colours. *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a diamond of 14 dp; weighed against a square (as good, but heavier on the map) and a triangle (resembles the own-position arrow). |
 | GUI-OP-9 | Looks of the live view (FDS-8.6, REQ-F-180/181). *Settled 2026-12-22 (maintainer)*, drawn in [gui/map-symbols.svg](gui/map-symbols.svg): a neutral 2 dp ring around the newest point, a dashed outline for late points, a slide of 200 ms for a provisional point. |
-| GUI-OP-10 | One word for the LoRaWAN device in the app. The onboarding, the profile list and the help sheet say *node*; the profile editor and the statistics say *device* (*Devices heard*). Proposal: *node* everywhere on the screens; identifiers, exports and the design documents keep *device*. |
+| GUI-OP-10 | One word for the LoRaWAN device in the app. *Settled 2026-12-22 (maintainer)*: *node* on every screen (§9). |

@@ -309,7 +309,7 @@
 <text x="24" y="554" font-size="13" fill="#1b1f23">2 withheld — not sent, kept here</text>
 <text x="24" y="574" font-size="12" fill="#4b5563">accuracy over 15 m: 2</text>
 <rect x="12" y="600" width="336" height="112" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<text x="24" y="622" font-size="14" fill="#1b1f23" font-weight="bold">Devices</text>
+<text x="24" y="622" font-size="14" fill="#1b1f23" font-weight="bold">Nodes</text>
 <text x="24" y="644" font-size="13" fill="#1b1f23">mapper-01</text>
 <text x="218" y="644" font-size="13" fill="#1b1f23" text-anchor="end">128 uplinks</text>
 <text x="336" y="644" font-size="13" fill="#1b1f23" text-anchor="end">mapped</text>
@@ -364,7 +364,7 @@
 <text x="14" y="404" font-size="12" fill="#4b5563">Name</text>
 <rect x="12" y="410" width="336" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <text x="24" y="437.5" font-size="15" fill="#1b1f23">My mapper on TTN</text>
-<text x="14" y="476" font-size="12" fill="#4b5563">Devices</text>
+<text x="14" y="476" font-size="12" fill="#4b5563">Nodes</text>
 <rect x="12" y="482" width="336" height="44" rx="8" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <text x="24" y="509.5" font-size="15" fill="#1b1f23">mapper-01, mapper-02</text>
 <path transform="translate(326 504) scale(0.85)" d="M-7 7L-6 3L4 -7L7 -4L-3 6Z" fill="none" stroke="#4b5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -389,8 +389,8 @@
 </g>
 <rect x="0" y="0" width="360" height="780" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
-  <!-- SCR-08 Test connection and Devices heard -->
-  <text x="820" y="746" font-size="15" fill="#1b1f23" font-weight="bold">SCR-08 Test connection and Devices heard</text>
+  <!-- SCR-08 Test connection and Nodes heard -->
+  <text x="820" y="746" font-size="15" fill="#1b1f23" font-weight="bold">SCR-08 Test connection and Nodes heard</text>
   <g transform="translate(820 760)">
 <g clip-path="url(#c780)">
 <rect x="0" y="0" width="360" height="780" fill="#fafafa"/>
@@ -421,12 +421,12 @@
 <circle cx="32" cy="222" r="10" fill="#1e8e3e"/>
 <path transform="translate(32 222) scale(0.65)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="52" y="227" font-size="14" fill="#1b1f23" font-weight="bold">Subscribe</text>
-<text x="336" y="227" font-size="12" fill="#4b5563" text-anchor="end">all devices, during the test</text>
+<text x="336" y="227" font-size="12" fill="#4b5563" text-anchor="end">all nodes, during the test</text>
 <circle cx="32" cy="258" r="10" fill="#1e8e3e"/>
 <path transform="translate(32 258) scale(0.65)" d="M-6 0L-2 5L7 -5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="52" y="263" font-size="14" fill="#1b1f23" font-weight="bold">Uplink received</text>
 <text x="336" y="263" font-size="12" fill="#4b5563" text-anchor="end">after 23 s, 3 gateways</text>
-<text x="14" y="316" font-size="18" fill="#1b1f23" font-weight="bold">Devices heard</text>
+<text x="14" y="316" font-size="18" fill="#1b1f23" font-weight="bold">Nodes heard</text>
 <text x="14" y="337" font-size="13" fill="#1b1f23">Select only the nodes that travel with you.</text>
 <rect x="12" y="352" width="336" height="50" rx="10" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <rect x="26" y="366" width="22" height="22" rx="4" fill="#0e7c86"/>
@@ -448,7 +448,7 @@
 <rect x="12" y="720" width="162" height="48" rx="24" fill="#ffffff" stroke="#0e7c86" stroke-width="1.5"/>
 <text x="93" y="749" font-size="15" fill="#0e7c86" font-weight="bold" text-anchor="middle">Test again</text>
 <rect x="186" y="720" width="162" height="48" rx="24" fill="#0e7c86"/>
-<text x="267" y="749" font-size="15" fill="#ffffff" font-weight="bold" text-anchor="middle">Use 2 devices</text>
+<text x="267" y="749" font-size="15" fill="#ffffff" font-weight="bold" text-anchor="middle">Use 2 nodes</text>
 </g>
 <rect x="0" y="0" width="360" height="780" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
