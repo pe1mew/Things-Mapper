@@ -10,6 +10,7 @@ Status: **Draft**
 | 0.4 | 2026-12-22 | R. Welling (with Claude) | I-1 Google Play registration paid; I-9 Raspberry Pi 4 needed from M2.2 and available; new I-14 tracker with GPS, available ([design review](reviews/2026-12-22-design-review.md), findings 40 and 41) |
 | 0.5 | 2026-12-22 | R. Welling (with Claude) | The maintainer already owns the phones, node, Android Auto, Raspberry Pis and GPS (I-2…I-5, I-7, I-9, I-10 at €0, §2); left to buy: Touch Display 2 and an optional bench supply; subtotals and break-even follow |
 | 0.6 | 2026-12-22 | R. Welling (with Claude) | I-8 Touch Display 2 is already owned (€0); only the optional bench supply is left to buy; subtotals and break-even follow |
+| 0.7 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B (I-15, owned) and a GNSS receiver on USB (I-16, €30–60 at M3.1); one-time costs ≈ €53–185, total ≈ €855–985 |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -48,18 +49,20 @@ October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
 | I-6 | 12 V bench power supply (≥ 10 A), wiring harness, USB cables | run a head unit on the desk; not needed when testing in the car | €0–100 | M3.2, optional |
 | I-7 | Raspberry Pi 500 with a screen (planned: Raspberry Pi 5) | the processor of the Raspberry Pi 5 for performance and layout tests (REQ-P-004); it has no connector for a touch display ([Raspberry Pi documentation](https://www.raspberrypi.com/documentation/accessories/display.html)) | **€0** (estimate was €100–130) | available, already owned (recorded 2026-12-22) |
 | I-8 | Raspberry Pi Touch Display 2 (7") | kiosk display in portrait (SCR-31), on the Raspberry Pi 4 | **€0** (estimate was €60–75) | available, already owned (recorded 2026-12-22) |
-| I-9 | Raspberry Pi 4 (2 GB) with a 7" display (800×480) | minimum-spec performance tests, from the map renderer spike on (WP-2.4); kiosk | **€0** (estimate was €45–60) | available, already owned (recorded 2026-12-22) |
-| I-10 | GNSS receiver: two Dragino LoRa/GPS HATs (planned: a USB receiver) | gpsd/NMEA position source on the Raspberry Pi | **€0** (estimate was €30–60) | available, already owned (recorded 2026-12-22) |
+| I-9 | Raspberry Pi 4 (2 GB) with a 7" display (800×480) | performance tests with both displays, from the map renderer spike on (WP-2.4); kiosk | **€0** (estimate was €45–60) | available, already owned (recorded 2026-12-22) |
+| I-10 | GNSS receiver: two Dragino LoRa/GPS HATs (planned: a USB receiver) | position source on the Raspberry Pi: the GPS of the shield | **€0** (estimate was €30–60) | available, already owned (recorded 2026-12-22) |
 | I-11 | Apple computer with Apple silicon — bought: MacBook Air, second-hand (planned: Mac mini, 16 GB RAM) | Xcode, iOS builds, signing and debugging; there is no supported way to develop and publish iOS apps without a Mac | **€500 spent** (estimate was €500–1,000) | available (recorded 2026-12-20) |
 | I-12 | iPhone — bought: iPhone XR, second-hand (planned: one that runs the current iOS) | iOS test device; the XR runs iOS 18 at most (iOS 26 needs an iPhone 11 or later), so newer iOS versions are tested in the simulator | **€200 spent** (estimate was €300–700) | available (recorded 2026-12-20) |
 | I-13 | Apple Developer Program, first year | signing and App Store publication | **≈ €99 spent** (afterwards R-1) | enrolled 2026-12-20 |
 | I-14 | LoRaWAN tracker with GPS | field test of a node that sends its own position (TC-F-09, REQ-F-190) | €0 (already owned) | M2.4; available (recorded 2026-12-22) |
+| I-15 | Raspberry Pi 3 Model B (1 GB) with an 800×480 display | the smallest supported model (REQ-P-004): memory and speed from WP-2.1 on, kiosk | €0 (already owned) | available (recorded 2026-12-22) |
+| I-16 | GNSS receiver on USB | position source on the Raspberry Pi and the desktop without a shield (TC-PO-19) | €30–60 | M3.1 |
 
 | Subtotal | Range |
 |---|---|
-| Android, Android Auto and Raspberry Pi (I-1…I-10) | ≈ €23–125, of which €23 spent; without the hardware already owned it would be ≈ €850–1,450 |
+| Android, Android Auto and Raspberry Pi (I-1…I-10, I-14…I-16) | ≈ €53–185, of which €23 spent; without the hardware already owned it would be ≈ €850–1,450 |
 | Starting on iOS (I-11…I-13) | ≈ €800, spent |
-| **Total** | **≈ €825–925** |
+| **Total** | **≈ €855–985** |
 
 Items the maintainer already owns are entered with amount 0 in the funding
 data. A test phone that doubles as a personal phone counts only partly.
@@ -112,7 +115,7 @@ imbalance the awareness measures of ADR-0008 address.
 |---|---|---|
 | Recurring, Android only | €95–155 / year | 23–37 per year |
 | Recurring, Android and iOS | €340–565 / year | 81–134 per year (both stores together) |
-| One-time, Android + Android Auto + Pi | €23–125 | 6–30 |
+| One-time, Android + Android Auto + Pi | €53–185 | 13–44 |
 | One-time, starting on iOS | ≈ €800 (spent) | ≈ 190 |
 
 Each yearly supporter replaces roughly 0.8 Paid sales per year; sponsor

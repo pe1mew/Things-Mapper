@@ -5,7 +5,7 @@ Amends [ADR-0009](ADR-0009-shared-libraries.md) D1: the interface modules
 and their building blocks are further libraries in `lib/`.
 *Amended 2026-12-22* by [ADR-0016](ADR-0016-node-interface.md): the app does
 not drive the RFM95 itself (D4); a node program does, behind the node
-interface.
+interface. The same day the maintainer added D6: the position sources.
 
 ## Context
 
@@ -91,6 +91,24 @@ out of a build, and the design assumes one active profile (REQ-F-007).
 - **D5 — Targets per module.** Each module declares its Kotlin targets:
   the RFM95 node builds for `jvm` only (Linux on the Pi); the MQTT sources
   for `jvm` and `android` until WP-4.1 adds MQTT on iOS.
+- **D6 — Position sources are interfaces too** (maintainer, 2026-12-22).
+  Where the position comes from is a module like any other, chosen by the
+  build:
+
+  | Build | Receiver | Module |
+  |---|---|---|
+  | Android | the phone's own GPS | `position-android` (TDS-3.29), in the variants `play` also `position-fused` (TDS-3.30) |
+  | Desktop, Raspberry Pi | the GPS on a shield (Dragino LoRa/GPS HAT) or an external one on USB | `position-serial` (TDS-3.31) |
+
+  A shield and a USB receiver are the same to the app: a serial port that
+  delivers NMEA. gpsd is not used; it would be a second service to install and
+  look after, for one receiver with one reader.
+
+  The fixed position entered by hand stays in `core`: it is no interface to a
+  device, and every build has it. The position from the car exists only with
+  the car screens and stays with them. A position source belongs to the
+  installation, not to a binding (D3). The replay tool is outside the
+  applications; to them it looks like a receiver on a serial port.
 
 ## Consequences
 
@@ -107,6 +125,10 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   REQ-F-178; new WP-4.5 for the RFM95 node.
 - 03 and 04 change when REQ-F-177 and REQ-F-178 are planned: the FDS
   describes functions, and none changes for release 1.0.
+- D6: 02 REQ-P-004, REQ-F-030, REQ-F-032, REQ-F-132, REQ-F-140 and
+  REQ-NF-046; 03 FDS-4.1; 05 TDS-3.29…3.31, §9.1, §9.3; 06 TC-PO-05
+  withdrawn, new TC-PO-19; 07 WP-2.11 and WP-2.12. The shells keep no
+  position source of their own except the car's.
 - ADR-0009 D1 is amended: the library list grows by the interface modules
   and their building blocks.
 

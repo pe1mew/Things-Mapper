@@ -152,7 +152,7 @@
 <text x="1254" y="372" font-size="14" fill="#1b1f23" text-anchor="end">121 sent · 2 waiting · 2 withheld</text>
 <rect x="932" y="408" width="336" height="118" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <text x="946" y="433" font-size="15" fill="#1b1f23" font-weight="bold">Position</text>
-<text x="1254" y="433" font-size="13" fill="#4b5563" text-anchor="end">gpsd</text>
+<text x="1254" y="433" font-size="13" fill="#4b5563" text-anchor="end">USB receiver</text>
 <text x="946" y="458" font-size="14" fill="#4b5563">Coordinates</text>
 <text x="1254" y="458" font-size="14" fill="#1b1f23" text-anchor="end">52.0000 N  5.0000 E</text>
 <text x="946" y="480" font-size="14" fill="#4b5563">Accuracy</text>

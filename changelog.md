@@ -554,6 +554,16 @@ software. Design documents carry their own revision table in their header.
   Pi, which a program of its own drives. The module `node-rfm95` (TDS-3.21)
   is withdrawn; `node-link` and `node-socket` (TDS-3.27, 3.28) and TC-LB-08
   are new. The form of the interface is proposed, not decided.
+- The Raspberry Pi 3B (1 GB) is a supported kiosk (maintainer, 2026-12-22;
+  REQ-P-004). The application may use 400 MB there (REQ-NF-004); its start
+  time and frame rate are set after measuring in WP-2.1 and WP-2.4 (OP-6,
+  R-18).
+- Position sources are modules like the other interfaces (ADR-0014 D6): the
+  phone's own GPS, and on the desktop and the Raspberry Pi a receiver on a
+  shield or on USB, both read as a serial port. gpsd is dropped, and
+  TC-PO-05 with it; new are TDS-3.29…3.31 and TC-PO-19.
+- The replay tool stands outside the data collection applications, in
+  `tools/replay/` instead of `app/` (ADR-0009).
 
 **Fixed**
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are

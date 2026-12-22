@@ -29,7 +29,7 @@
 <path d="M762 108L770 116L762 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="12" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="32" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping</text>
-<text x="32" y="206" font-size="16" fill="#9aa1aa">gpsd · warning over 10 m</text>
+<text x="32" y="206" font-size="16" fill="#9aa1aa">GPS on the shield · warning over 10 m</text>
 <path d="M370 180L378 188L370 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="404" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="424" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Upload</text>
@@ -162,7 +162,7 @@
 <path d="M762 108L770 116L762 124" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="12" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="32" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Mapping</text>
-<text x="32" y="206" font-size="16" fill="#9aa1aa">gpsd · warning over 10 m</text>
+<text x="32" y="206" font-size="16" fill="#9aa1aa">GPS on the shield · warning over 10 m</text>
 <path d="M370 180L378 188L370 196" fill="none" stroke="#9aa1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="404" y="156" width="384" height="64" rx="10" fill="#1c1f24" stroke="#3a4048" stroke-width="1"/>
 <text x="424" y="184" font-size="20" fill="#e6e8eb" font-weight="bold">Upload</text>

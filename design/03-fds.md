@@ -35,6 +35,7 @@ Status: **Draft**
 | 0.29 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 with the maintainer's answers ([review](reviews/2026-12-22-design-review.md)): *Stop* ends uploading and clears the queue, new FDS-2.5 interrupted session (FDS-2.1, FDS-10.2, §5.1, §5.3); *Upload again*, *Wi-Fi only*, what the 24 h count, HTTP 429 (FDS-10.2); switching an upload off, a switch per target and profile (FDS-10.1); indicator over two targets (FDS-9.1); position mode from the first decoded payload (FDS-4.6); *coarser* and the quality of an interpolated position (FDS-4.2, FDS-4.3); form for the position source (FDS-4.1); network name for ChirpStack (FDS-1.3); changes during a session, *all nodes*, own certificate (FDS-1.1, FDS-1.2); new FDS-6.4 delete all data; redaction of whole keys and of the custom endpoint (FDS-13.2); kiosk with *Sessions*, *Exit*, *Shut down*, own keyboard and QR codes for links (FDS-15.1); no demo or replay data in the app (FDS-16); an uplink without a gateway entry is uploaded; domain model, files, CSV columns and settings completed (§3, FDS-12.2) |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | FDS-14.2: a session starts from the car while the phone is locked (REQ-F-120, maintainer); FDS-10.2: the hotspot of another phone counts as Wi-Fi |
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | Traceability: REQ-NF-048 (ADR-0016) |
+| 0.32 | 2026-12-22 | R. Welling (with Claude) | FDS-4.1: on the desktop and the Raspberry Pi a receiver on a serial port, on a shield or on USB; no gpsd; the provisioning file, FDS-4.2 and FDS-16 follow; §2.2 shows the replay tool outside the applications |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -80,7 +81,7 @@ Three principles run through every function:
 | Surveyor | Configures profiles, starts and stops sessions, looks at map and indicators, exports data |
 | Network server (TTS v3, ChirpStack v4) | Publishes uplink events over MQTT, or posts them to the proxy |
 | Things Mapper proxy (optional, phase 4) | Self-hosted by a network operator; keeps the uplinks of a stream for a short time and passes them to the app over HTTPS (ADR-0013, FDS-3.6) |
-| Position source | Delivers fixes: platform GNSS, gpsd, serial NMEA, car, or a fixed position entered by hand |
+| Position source | Delivers fixes: the phone's GNSS, a receiver on a serial port or USB, the car, or a fixed position entered by hand |
 | ttnmapper.org ingress | Accepts measurements (HTTP POST) |
 | Custom endpoint | Optional second receiver of measurements |
 | Tile servers | Base map tiles |
@@ -106,9 +107,10 @@ flowchart TB
     CM --> F13[FDS-13 Diagnostics]
     CM --> F14[FDS-14 Car mode]
     CM --> F15[FDS-15 Kiosk mode]
-    CM --> F16[FDS-16 Replay tool]
     CM --> F17[FDS-17 Editions and advertising]
     CM --> F18[FDS-18 Cost awareness and support]
+    RT[Replay tool: a program of its own<br/>for developers, outside the applications]
+    RT --> F16[FDS-16 Replay tool]
 ```
 
 ### 2.3 Main flow
@@ -415,7 +417,7 @@ is out of range.
 | `accuracy_meters` | number | position.accuracyM | |
 | `satellites` | integer | position.satellites | when known |
 | `hdop` | number | position.hdop | when known |
-| `accuracy_source` | string | position.source | `gps`, `fused`, `gpsd`, `nmea`, `node`, … |
+| `accuracy_source` | string | position.source | `gps`, `fused`, `nmea`, `node`, … |
 | `experiment` | string | session.experimentName | omitted when not an experiment |
 | `userid` | string | session.installationId (§3.8) | id of the installation that recorded the measurement; never empty |
 | `useragent` | string | `ThingsMapper/<version> (<platform>; <os>)` | format subject to OP-1 |
@@ -552,11 +554,9 @@ orientation = "landscape" # landscape | portrait
 keep_screen_on = true
 
 [gnss]
-source = "gpsd"          # gpsd | nmea | manual
-gpsd_host = "localhost"
-gpsd_port = 2947
-# nmea_device = "/dev/ttyACM0"
-# nmea_baud = 9600
+source = "nmea"          # nmea | manual
+nmea_device = "/dev/serial0"  # the shield; on USB: "/dev/serial/by-id/…"
+nmea_baud = 9600
 # latitude = 52.0861      # for manual: the fixed position (FDS-4.1)
 # longitude = 5.1187
 # altitude = 4.2
@@ -1011,21 +1011,29 @@ What the app does depends on whether the proxy has answered in this session:
 | `gps` | Android (platform GNSS, GPS provider) | lat, lon, alt, accuracy, speed, bearing, fix time, satellites (from GNSS status when available) |
 | `fused` | Android with Play Services flavour | as `gps` without satellites |
 | `network` | Android | coarse; used only as last resort for display, never for geo-tagging when accuracy > 50 m |
-| `gpsd` | Linux/Pi | TPV/SKY reports: lat, lon, alt, epx/epy → accuracy, hdop, satellites used, speed, track |
-| `nmea` | Linux/Pi (serial/USB) | GGA/RMC/GSA: lat, lon, alt, hdop, satellites, speed, course; accuracy estimated from HDOP × 5 m |
+| `nmea` | Desktop and Raspberry Pi: a receiver on a serial port, either on a shield (Dragino LoRa/GPS HAT) or on USB | GGA/RMC/GSA: lat, lon, alt, hdop, satellites, speed, course; accuracy estimated from HDOP × 5 m |
 | `car` | Android Auto | host location when granted |
 | `manual` | all | a fixed position entered by hand (latitude, longitude, altitude optional), without accuracy, HDOP or satellites; for a fixed installation or a place without reception |
 
 *Choosing the source.* One form, in the settings (FDS-12.2) and on the
-desktop also in the onboarding (FDS-12.1): the source; its address (`gpsd`:
-host and port), serial port and speed (`nmea`, from a list of the ports
-found) or the fixed position (`manual`: fields, or *Use the centre of the
-map*); and below it the live status of that source — state, position,
-accuracy, satellites, age — so that the user sees at once whether it works.
-A phone offers *This phone's GPS* (default) and *Fixed position*. A
-measurement at a fixed position is uploaded like any other, with
-`accuracy_source` `manual`; while the fixed position is in use the GNSS
-indicator says so. There is no source that replays a recording (REQ-C-015).
+desktop also in the onboarding (FDS-12.1): the source; the port and its
+speed (`nmea`, from a list of the ports found) or the fixed position
+(`manual`: fields, or *Use the centre of the map*); and below it the live
+status of that source — state, position, accuracy, satellites, age — so that
+the user sees at once whether it works. A phone offers *This phone's GPS*
+(default) and *Fixed position*. A measurement at a fixed position is
+uploaded like any other, with `accuracy_source` `manual`; while the fixed
+position is in use the GNSS indicator says so. There is no source that
+replays a recording (REQ-C-015). Which sources a build offers follows from
+its modules (REQ-NF-046).
+
+*A receiver on the desktop and the Raspberry Pi.* A shield and a USB
+receiver are the same to the app: a serial port that delivers NMEA. The app
+opens only the port the user or the provisioning file has chosen, because
+opening a port can disturb another device behind it, such as a node on USB.
+A USB receiver is remembered by its own name, not by the order in which it
+was plugged in. When it is pulled out, the GNSS indicator says so; the app
+tries the port again every 5 s and goes on when the receiver is back.
 *Realises* REQ-F-030, REQ-F-032.
 
 #### FDS-4.2 Fix selection
@@ -1035,8 +1043,8 @@ best fix received in the last freshness window; a coarser fix is taken only
 when that better one has expired. So the ordinary variation from fix to fix
 — 4 m, 5 m, 4 m — never holds the position back. The rule applies within one
 source as between sources. Of two fixes with the same time the source
-priority decides: `gps`/`gpsd`/`nmea`/`car` > `fused` > `network` >
-`manual`. *Realises* REQ-F-033.
+priority decides: `gps`/`nmea`/`car` > `fused` > `network` > `manual`.
+*Realises* REQ-F-033.
 
 #### FDS-4.3 Freshness and geo-tagging
 This function places the measurements of nodes that take the app's position;
@@ -1892,14 +1900,14 @@ subscribes to a profile's topics and writes messages with receipt timestamps
 to a JSON-lines file (redacting nothing — recordings are the user's own
 data, but the tool warns that they contain device ids); a *publish* mode
 that replays a recording to a broker (topic rewrite option, speed factor,
-loop); a *track* mode that serves a GPX/NMEA track as a gpsd-compatible TCP
-stream (`TPV`/`SKY` JSON) in step with the recording. The tool is for
-developers: it is built and distributed apart from the app, and no app
-package contains it or recorded data. The app has no demo mode and no source
-that replays a recording (REQ-C-015); it sees a replay as an ordinary broker
-and an ordinary gpsd. Because it cannot tell the difference, tests with
-replayed data run without upload consent or against a stub server (doc 09 §9
-obligation 7). *Realises* REQ-F-140, REQ-C-015.
+loop); a *track* mode that writes a GPX/NMEA track as NMEA sentences, in
+step with the recording, to a port that the app reads like a receiver. The
+tool is for developers: it is built and distributed apart from the app, and
+no app package contains it or recorded data. The app has no demo mode and no
+source that replays a recording (REQ-C-015); it sees a replay as an ordinary
+broker and an ordinary receiver. Because it cannot tell the difference,
+tests with replayed data run without upload consent or against a stub server
+(doc 09 §9 obligation 7). *Realises* REQ-F-140, REQ-C-015.
 
 ### FDS-17 Editions and advertising
 

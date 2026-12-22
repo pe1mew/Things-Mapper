@@ -18,9 +18,11 @@ app/
 ├── android/              Android application (phone/tablet) + Android Auto car service
 ├── desktop/              Compose for Desktop application (Linux x86-64 and aarch64 / Raspberry Pi)
 ├── ios-kit/              Kotlin side of the iOS app: builds the framework ThingsMapperKit
-├── ios/                  Xcode side of the iOS app (XcodeGen project; not a Gradle module)
-└── tools/replay/         Developer tool: replays recorded uplinks and GNSS tracks
+└── ios/                  Xcode side of the iOS app (XcodeGen project; not a Gradle module)
 ```
+
+The replay tool for developers is no application and stands outside this
+folder, in `tools/replay/`.
 
 The iOS app needs a Mac with Xcode; see [`ios/README.md`](ios/README.md)
 and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). The

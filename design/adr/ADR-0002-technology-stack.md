@@ -47,6 +47,11 @@ compiled for `iosArm64` in CI where possible (REQ-P-005).
   is the safe default until the spike proves GL.
 - JVM memory and start-up on the Pi are budgeted (REQ-NF-001, NF-004) and
   measured (TC-P-01/04).
+- *Added 2026-12-22 (maintainer):* the Raspberry Pi 3B with 1 GB is a
+  supported kiosk as well. The estimate of 150–250 MB above has not been
+  measured on it. That happens with the first package of WP-2.1 and with the
+  map in WP-2.4 (OP-6, TDS-R-20); the choice of technology stands until
+  then.
 - Versions of Kotlin, Compose Multiplatform and AGP are pinned per milestone.
 
 ## Links

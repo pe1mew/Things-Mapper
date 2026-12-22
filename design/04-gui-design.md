@@ -31,6 +31,7 @@ Status: **Draft**
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): one text per chip state, with the profile's name (§2.4); session bar on every screen without the primary control (§3); new section SCR-13 with the order and texts of banners and dialogs; way out of the error state; upload state per target and *Upload again* (SCR-04/05/06); network name, all nodes, own certificate, duplicate, delete, QR scanner (SCR-07/08); form for the position source (SCR-09, §6); kiosk with *Sessions*, *Exit*, *Shut down*, its own touch keyboard and QR codes for links (settles GUI-OP-2); sound switch and GNSS tile in the car; ways out while no node is selected (§6); black in the legend; text colours, 24 sp in the drive view, chips 48 dp apart; owners for the open points; drawings follow |
 | 0.26 | 2026-12-22 | R. Welling (with Claude) | App icon (§2.5, GUI-OP-1 settled): new drawings `app-icon.svg` and `app-icon-master.svg`; About (SCR-11, `phone-screens-3.svg`) shows it |
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | §2.5: `app-icon-rounded.svg` for the README and other documents |
+| 0.28 | 2026-12-22 | R. Welling (with Claude) | Position source: one choice *GPS receiver* for a shield or USB, no gpsd; the drawings of the onboarding, the desktop and the kiosk follow |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -538,15 +539,15 @@ adds the caption "Set by the provisioning file".
 step 4 of the onboarding on the desktop:
 
 - *Where does the position come from?* Phone: *This phone's GPS* or *Fixed
-  position*. Desktop and Raspberry Pi: *gpsd*, *GPS receiver on a serial
-  port* or *Fixed position*.
-- The fields of the choice: host and port (`localhost`, 2947); a list of the
-  serial ports found, and the speed; or latitude, longitude and altitude
-  with *Use the centre of the map*.
+  position*. Desktop and Raspberry Pi: *GPS receiver* (on a shield or on
+  USB) or *Fixed position*.
+- The fields of the choice: the port, from a list with plain names (*Shield
+  (GPIO)*, *USB: …* with the name of the device), and the speed (9600); or
+  latitude, longitude and altitude with *Use the centre of the map*.
 - A status card that follows the form at once: *4 m · 11 satellites · 1 s
-  old* with the coordinates, or what is wrong — *gpsd does not answer on
-  localhost:2947*, *no data on this port at 9600 baud*, *connected, no
-  position yet*.
+  old* with the coordinates, or what is wrong — *receiver not connected*,
+  *no right to read this port*, *no data on this port at 9600 baud*,
+  *connected, no position yet*.
 
 **Uploads.** *Wi-Fi only* carries the caption "Waits until there is Wi-Fi or
 a cable. A mobile router counts as Wi-Fi." Switching the consent, a

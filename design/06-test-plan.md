@@ -44,6 +44,7 @@ Status: **Draft**
 | 0.38 | 2026-12-22 | R. Welling (with Claude) | TC-P-03: on the Raspberry Pi 4 once with each display (REQ-NF-003) |
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | New TC-SO-11 (app icon, REQ-C-006), at M2.3 |
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: new TC-LB-08 (exchangeable nodes behind the node interface, REQ-NF-048); TC-F-03 with an unconnected node |
+| 0.41 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B supported: new LAB-Pi3, in TC-KI-01, TC-P-01/03/04, TC-F-03, TC-PK-02 and the exit criteria; new TC-PO-19 (GPS on the shield and on USB); no gpsd: TC-PO-05 withdrawn, TC-PO-03/04/06/18 and TC-RT-02 changed; TC-LB-05 also without a position source |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -133,7 +134,8 @@ contract behaviour.
 | LAB-Phone-B | Huawei Mate 20 Lite, Android 10 with EMUI: the second phone of the field test (TTN Mapper v3), and a check of a maker with strict battery management. A mid-range phone of 2018, so a speed reached here should also be reached on the 2022-class phone of REQ-NF-001; one missed here is measured again on LAB-Phone-A and C. Android 8 is covered by the emulator with API 26 | S, F, performance |
 | LAB-Phone-C | Samsung Galaxy S23, Android 16 or newer: acceptance only, at the end of M2.3 and before each release, not for daily tests. Until then, what exists only since Android 13 or 14 (notification permission, foreground-service types, limits on starts from the background) is tested on emulators with API 34 and 36 | S, F, A |
 | LAB-Tablet | 10" tablet (expanded layout) | S |
-| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, Touch Display 2 (720×1280, connected) and the 7" display 800×480, one at a time, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) directly and through gpsd, internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
+| LAB-Pi3 | Raspberry Pi 3 Model B Rev 1.2 (1 GB), the smallest supported model; Raspberry Pi OS 64-bit on Debian 13, 800×480 touch display on the DSI connector, GPS of a Dragino LoRa/GPS HAT on `/dev/serial0` (the Pi of the kiosk repository); for TC-PO-19 also a GNSS receiver on USB, which is not there yet (doc 08 I-16) | S, F, performance |
+| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, Touch Display 2 (720×1280, connected) and the 7" display 800×480, one at a time, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
 | LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for the Touch Display 2, so SCR-31 (720×1280) is shown in a window of that size here, and with touch on LAB-Pi4 | S, performance |
 | LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
@@ -145,8 +147,9 @@ contract behaviour.
 
 All environments are available (maintainer, 2026-12-22): phones, tablet,
 Raspberry Pis with both displays, Linux desktop, car, both network servers,
-the node and the tracker. There is no USB GNSS receiver; a desktop without a
-receiver uses gpsd on the Raspberry Pi over the network (REQ-F-030).
+the node and the tracker. A GNSS receiver on USB is still missing (doc 08
+I-16, needed at M3.1); until then a desktop uses a fixed position or the
+replay tool.
 
 ## 5. Test data
 
@@ -246,10 +249,10 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 |---|---|---|---|---|---|
 | TC-PO-01 | Freshness window | U | REQ-F-031 | fixes at t−5, t−15 with window 10 (t = reception time) | first attached, second → no position |
 | TC-PO-02 | Coarse fix never replaces fresh precise fix | U | REQ-F-033 | gps 4 m then network 800 m 2 s later; gps 4 m, 5 m, 11 m, 13 m one second apart | the network fix is taken only after the gps fix has expired; 5 m and 11 m are taken at once, 13 m (more than a factor 3) only when the 4 m fix has expired |
-| TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy gpsd vs manual | gpsd wins |
-| TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | gpsd TPV/SKY fixtures; Android `Location` with extras | all present in measurement |
-| TC-PO-05 | gpsd source | I | REQ-F-030 | replay tool `track` mode | fixes flow; reconnect after gpsd restart |
-| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA | GGA/RMC/GSA parsed; accuracy from HDOP |
+| TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy `nmea` vs `manual` | `nmea` wins |
+| TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | NMEA fixtures; Android `Location` with extras | all present in measurement |
+| TC-PO-05 | *Withdrawn 2026-12-22* (maintainer): gpsd is not used (ADR-0014 D6), see TC-PO-06 and TC-PO-19. Was: gpsd source | — | — | — | — |
+| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s |
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s | `poor`, `stale` states, warning banner after 30 s |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
@@ -261,7 +264,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-15 | Position in the decoded payload | U | REQ-F-190 | FIX-POS through both adapters | latitude, longitude and the optional fields as in the table of FDS §3.2.3; the first place that has both is taken; without a valid position `NOT_DECODED`, `NO_FIELDS` or `NO_FIX` as FDS-4.6 says |
 | TC-PO-16 | A node with GPS never takes the app's position | I | REQ-F-190, F-044 | session with fresh fixes of the app; a node in mode `NODE` sends a valid position 5 km away, then a message without a fix, then one that is not decoded | first: point at the node's position, method `NODE`, final at once, outbox rows written; others: stored without position with the reason, not drawn, not queued; the app's position appears in none of them |
 | TC-PO-17 | Nodes of both modes in one session | I | REQ-F-190 | one node in each mode, uplinks alternating while the app moves and the node with GPS drives another route | each measurement at the position of its mode; method `NODE` and source `node` for the second node only; the track holds the app's fixes only; the measurements of the first node are the same as in a session without the second |
-| TC-PO-18 | Choosing the position source | S | REQ-F-030, F-034 | desktop: the form in the onboarding and in the settings with *gpsd* (running, stopped, wrong port), a serial port (right and wrong speed) and a fixed position from the centre of the map; phone: *Fixed position*; map and upload with it to the stub | the status card shows at once what works or what is wrong; the choice survives a restart; the GNSS chip reads `fixed position`; measurements have the position, no accuracy, HDOP or satellites, source `manual`, and are uploaded; no source offers a recording (REQ-C-015) |
+| TC-PO-18 | Choosing the position source | S | REQ-F-030, F-034 | desktop: the form in the onboarding and in the settings with a receiver on a serial port (right and wrong speed, no right to read the port, not connected) and a fixed position from the centre of the map; phone: *Fixed position*; map and upload with it to the stub | the status card shows at once what works or what is wrong; the choice survives a restart; the GNSS chip reads `fixed position`; measurements have the position, no accuracy, HDOP or satellites, source `manual`, and are uploaded; no source offers a recording (REQ-C-015) |
+| TC-PO-19 | GPS on the shield and on USB | S (Pi) | REQ-P-004, F-030, F-034, F-132 | LAB-Pi3: map with the GPS of the shield; choose the USB receiver in the settings; during a session pull it out and put it into another USB port; have a second USB device with a serial port connected all the time | position, accuracy and satellites come from the chosen receiver; the GNSS chip shows the loss; the position returns within 10 s without any action; the other device is never opened |
 
 ### 6.5 Rules (TC-RU)
 
@@ -417,7 +421,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4 with each display, and on LAB-Pi5 | layouts SCR-30/31; targets ≥ 64 px |
+| TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4 with each display, on LAB-Pi3 (800×480) and on LAB-Pi5 | layouts SCR-30/31; targets ≥ 64 px |
 | TC-KI-02 | Touch keyboard | S (Pi) | REQ-F-130 | edit a profile, a number field and a secret, with and without a system keyboard installed and a USB keyboard connected | the app's own keyboard appears for every field; all symbols of keys, hosts and topics can be entered; the USB keyboard works too |
 | TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with a `secret_file` of mode 0644; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; custom endpoint stays off with the same diagnostic, ttnmapper.org uploads continue; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
 | TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill the process; in another run let its window hang (`SIGSTOP`) | restarted in ≤ 10 s, the hanging one after the watchdog's 2 min; a new session starts (TC-SE-06) |
@@ -433,7 +437,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-RT-01 | Record → publish round trip | I | REQ-F-140 | record from Mosquitto; publish back; compare | identical payloads and relative timing (± 50 ms) |
-| TC-RT-02 | Track server gpsd-compatible | I | REQ-F-140 | `gpspipe`-style client | valid TPV/SKY JSON |
+| TC-RT-02 | Track as a GPS receiver | I | REQ-F-140 | `track` through `socat` into the module `position-serial` | valid GGA, RMC and GSA; the fixes have the places and times of the track |
 | TC-RT-03 | *Withdrawn 2026-12-22* with REQ-F-141 (REQ-C-015). Was: in-app demo mode | — | — | — | — |
 
 ### 6.16 Network/tiles (TC-N)
@@ -447,10 +451,10 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame | median ≤ 3 s (phone), ≤ 8 s (Pi 4) |
+| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4); on LAB-Pi3 the value of OP-6 |
 | TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
-| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi4 once with each display (800×480 and 720×1280); pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 on each display |
-| TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map | heap ≤ 256 MB, no OOM |
+| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi4 once with each display (800×480 and 720×1280); on LAB-Pi3 with 20 k and with 5 k points; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 on each display; on LAB-Pi3 the value of OP-6 |
+| TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
 
 ### 6.18 Field (TC-F)
@@ -459,7 +463,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-F-01 | Urban drive, phone, TTS | F | TGT-02 | protocol §7, 1 h | ≥ 99 % of what the app received stored, ≥ 99 % of those passing the upload check uploaded ≤ 5 min after connectivity |
 | TC-F-02 | Side-by-side with TTN Mapper v3 | F | TGT-03 | protocol §7 with second phone | same measurements ± duplicates; for the measurements Things Mapper uploaded, payload diff = `useragent`, `userid` and the position, which lies earlier on the track by about speed × delivery delay (REQ-F-179, TGT-03) |
-| TC-F-03 | Pi in car, unconnected node, gpsd, internet over a phone's Wi-Fi hotspot | F | TGT-04 | 4 h drive | no restart; queue drained; fps target |
+| TC-F-03 | Pi in car, unconnected node, GPS of the shield, internet over a phone's Wi-Fi hotspot | F | TGT-04 | 4 h drive with LAB-Pi4 and LAB-Pi3 at the same time | no restart; queue drained; fps target; no swapping on LAB-Pi3 |
 | TC-F-04 | Android Auto on real head unit | F | TGT-05 | 30 min drive | usable, no distraction violations, night mode |
 | TC-F-05 | Battery | F | REQ-NF-005, TGT-07 | 1 h screen-off session, `batterystats` before/after | ≤ 8 % |
 | TC-F-06 | ChirpStack v4 private network | F | REQ-F-003 | private gateway + CS4 | measurements stored; upload disabled per profile works; with a network name uploaded with `NS_CHIRP://…` |
@@ -517,7 +521,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-PK-01 | x86_64 `.deb` installs on every supported release | S (CI) | REQ-P-003, C-008 | in clean `debian:12`, `debian:13`, `ubuntu:22.04` and newest-Ubuntu-LTS containers: `apt-get update && apt-get install -y ./thingsmapper_*_amd64.deb`, then `thingsmapper --version` | installs without unmet dependencies on every release; prints the version and git SHA; exit code 0 |
-| TC-PK-02 | arm64 `.deb` installs on Raspberry Pi OS bases | S (CI) | REQ-P-004, C-008 | as TC-PK-01 in clean arm64 `debian:12` and `debian:13` containers (bases of Raspberry Pi OS Bookworm and Trixie); once per milestone also on LAB-Pi4 with Raspberry Pi OS Bookworm | as TC-PK-01; the kiosk unit and `/usr/share/thingsmapper/kiosk/autostart` are installed, the unit is not enabled |
+| TC-PK-02 | arm64 `.deb` installs on Raspberry Pi OS bases | S (CI) | REQ-P-004, C-008 | as TC-PK-01 in clean arm64 `debian:12` and `debian:13` containers (bases of Raspberry Pi OS Bookworm and Trixie); once per milestone also on LAB-Pi4 with Raspberry Pi OS Bookworm and on LAB-Pi3 with Trixie | as TC-PK-01; the kiosk unit and `/usr/share/thingsmapper/kiosk/autostart` are installed, the unit is not enabled |
 
 ### 6.23 Libraries (TC-LB)
 
@@ -527,7 +531,7 @@ verifies that the Free edition has no car service.
 | TC-LB-02 | Common tests pass on every target | U (CI) | REQ-NF-045, P-005 | run every library's `commonTest` as JVM test, Android host test and `iosSimulatorArm64Test` | same tests pass on all three; no target skipped in CI |
 | TC-LB-03 | Port contract suites | U/I (CI) | REQ-NF-045, NF-040 | run each contract suite of `testing` against every implementation of its port — e.g. `SecretStoreContract` against the in-memory fake, Secret Service, the `0600` file store, the Android Keystore store (instrumented, CI-Android) and later the iOS Keychain store | every implementation passes the same suite |
 | TC-LB-04 | Public API changes are explicit | U (CI) | REQ-NF-045 | change a public declaration of a library without updating its ABI dump | CI fails until the dump is updated in the same pull request |
-| TC-LB-05 | Interfaces chosen by the build | U (CI) | REQ-NF-046 | build the desktop shell with only `source-chirpstack-mqtt`, `node-unconnected` and `target-custom-v3` in its interface list | builds without a source change; the profile types offer only ChirpStack and the upload settings only the custom endpoint; importing a The Things Stack profile is refused with a message naming `source-tts-mqtt` |
+| TC-LB-05 | Interfaces chosen by the build | U (CI) | REQ-NF-046 | build the desktop shell with only `source-chirpstack-mqtt`, `node-unconnected` and `target-custom-v3` in its interface list, and no position source | builds without a source change; the profile types offer only ChirpStack and the upload settings only the custom endpoint, the position settings only the fixed position; importing a The Things Stack profile is refused with a message naming `source-tts-mqtt` |
 | TC-LB-06 | No module names an interface module | U (CI) | REQ-NF-046 | dependency-graph check over `lib/` and `app/`; in a test branch add a dependency from `core`, `ui` or another interface module to `target-custom-v3` | the check passes on `main`; with the added dependency CI fails; only the generated `InstalledInterfaces` refers to interface modules |
 | TC-LB-07 | Two bindings side by side | I | REQ-NF-047, F-178 | two bindings in one session: a scripted The Things Stack link with fake target A and a scripted ChirpStack link with fake target B; interleaved uplinks; then pause target A and stop the first binding | each measurement carries its binding id; each target receives only its binding's measurements; the pause of A does not touch B; the second binding keeps running |
 | TC-LB-08 | Exchangeable nodes behind the node interface | I | REQ-NF-048, F-186 | one build of the mapper, first with an unconnected node alone, then with two scripted nodes that differ in stack name, radio and abilities; change from one to the other; a node with unknown fields, with another major version, and one whose connection breaks during a session; search the dependencies of the build for a LoRaWAN stack or an SPI/GPIO library | all three work without a change in the mapper; with the unconnected node nothing is missing or shown as a fault; with the others the mapper offers only what each node can do; unknown fields ignored; the other major version refused with a message that names both; after the break the session goes on and the link returns by itself; no stack and no SPI/GPIO library in the build |
@@ -548,7 +552,7 @@ Things Mapper (`freePlay`, `paidPlay` or `freeFoss` as under test), phone B
 with TTN Mapper v3 linked to the same device; both subscribed (MQTT allows
 several subscribers); on phone A uploads to ttnmapper.org on and a custom
 endpoint set to a server of the tester that answers like the ingress API and
-can be stopped; Pi 4 box powered from the car with gpsd running and on the
+can be stopped; Pi boxes powered from the car, with the GPS of the shield, on the
 Wi-Fi hotspot of a third phone, so that sharing the connection does not
 weigh on the battery of phone A; note app versions, git SHA, weather, time.
 
@@ -590,7 +594,7 @@ Things Mapper; read `batterystats` for phone A.
 
 | Requirement | Test cases |
 |---|---|
-| REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
+| REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PO-19, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
 | REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006), TC-PR-19, TC-PR-21…23, TC-SE-13 (REQ-F-007), TC-F-06 (REQ-F-003) |
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
@@ -599,7 +603,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-185 | TC-IN-18 |
 | REQ-F-010…015 | TC-SE-01…13, TC-IS-07 (REQ-F-010) |
 | REQ-F-020…028 | TC-IN-01…16, TC-IN-19, TC-PR-21 (REQ-F-024) |
-| REQ-F-030…036 | TC-PO-01…09, TC-PO-13, TC-PO-18, TC-F-07 |
+| REQ-F-030…036 | TC-PO-01…04, 06…09, TC-PO-13, TC-PO-18, 19, TC-F-07 |
 | REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
 | REQ-F-182 | TC-PO-14, TC-ST-06 |
 | REQ-F-190 | TC-PO-15…17, TC-PR-20, TC-PR-22, TC-IS-03, TC-ST-04, TC-UP-18, TC-F-09 |
@@ -670,11 +674,11 @@ and coverage.
 
 | Milestone | Must pass |
 |---|---|
-| M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window); TC-IO-01, 02 (iOS skeleton); coverage gate |
-| M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04…06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
+| M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window, its memory and start time also measured on LAB-Pi3); TC-IO-01, 02 (iOS skeleton); coverage gate |
+| M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4) and on LAB-Pi3 (values for OP-6), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04, 06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
 | M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, 11, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012); TC-SE-02, 03, 08, 10, 12 and TC-SO-07 also on LAB-Phone-C |
 | M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TC-F-01 and TC-CX also on LAB-Phone-C, TGT-01 (Android) and TGT-03 review, TGT-06 |
-| M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-P-01/03 on Pi, TGT-01 for the desktop, regression of the desktop and Pi builds |
+| M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-PO-19, TC-P-01/03 on Pi, TC-P-04 on LAB-Pi3, TGT-01 for the desktop, regression of the desktop and Pi builds |
 | M3.2 Android Auto, editions and support (release 1.2) | TC-CA-*, TC-F-04, TC-ED-*, TC-SU-*, TC-UP-12 (needs the Paid edition), full regression on both editions |
 | M3.3 | *Withdrawn 2026-12-20* (ADR-0012): its criteria moved to M2.4, M3.1 and M3.2 |
 | WP-4.6 Proxy (phase 4) | TC-PR-18, TC-IN-17…19 against the stub proxy; TC-F-08 over a proxy |

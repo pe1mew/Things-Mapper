@@ -47,7 +47,9 @@ possible.
 
 *Changed 2026-12-22 (maintainer):* the target for the Pi 4 counts for both
 supported displays, 800×480 and the Touch Display 2 with 720×1280, which has
-2.4 times the pixels; before, it was set for 800×480 only.
+2.4 times the pixels; before, it was set for 800×480 only. The Raspberry Pi
+3B is measured in the same spike at 800×480; its values are set afterwards
+(OP-6) and do not decide between the two renderers.
 
 ## Consequences
 

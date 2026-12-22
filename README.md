@@ -21,7 +21,7 @@ ChirpStack v4), today's platform rules, and more than one kind of device:
 |---|---|---|---|
 | Android phone / tablet | touch, on the move | 1.0 | designed |
 | Linux desktop (x86-64) | mouse/keyboard, development and desk use | pre-releases from phase 2, supported from 1.1 | designed |
-| Raspberry Pi 4/5 + touch display | dedicated in-vehicle mapping box | 1.1 | designed |
+| Raspberry Pi 3B/4/5 + touch display | dedicated in-vehicle mapping box | 1.1 | designed |
 | Android Auto | car head unit (projection from the phone) — Paid edition | 1.2 | designed |
 | iOS | phase 4 — the repository is set up for iOS development on a Mac from phase 2: a skeleton app is built and tested in CI ([app/ios](app/ios/README.md), ADR-0010); a Mac with Apple silicon, an iPhone and an Apple Developer Program membership for developing the iOS app are ready | phase 4 | prepared |
 
@@ -86,7 +86,7 @@ and the development time is volunteered. Indicative figures (details in
 
 | | One-time | Per year |
 |---|---|---|
-| Android, Android Auto, Raspberry Pi (most hardware was already owned) | ≈ €23–125 | ≈ €95–155 |
+| Android, Android Auto, Raspberry Pi (most hardware was already owned) | ≈ €53–185 | ≈ €95–155 |
 | Starting on iOS (Mac, iPhone, Apple Developer Program) | ≈ €800, spent | ≈ €245–410 extra |
 
 The Mac (a MacBook Air with Apple silicon, €500) and the iPhone (an iPhone
@@ -135,7 +135,8 @@ Design goals of the remake:
 | `design/` | All design documents of phase 1 (evaluation, requirements, FDS, GUI design, TDS, test plan, implementation plan, ADRs) |
 | `design/gui/` | Wireframes and the app icon (SVG), referenced by the GUI design |
 | `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); lands in phase 2 |
-| `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS, replay tool) built on `lib/` — lands in phase 2 (see the implementation plan); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
+| `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS) built on `lib/` — lands in phase 2 (see the implementation plan); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
+| `tools/` | Tools for developers, outside the applications, such as the replay tool; lands in phase 2 |
 | `documentation/` | End-user documentation — written alongside the implementation |
 | `AGENTS.md`, `CLAUDE.md` | Project file for AI coding agents: constraints and where to read before a task (`CLAUDE.md` imports `AGENTS.md`) |
 | `memory/` | What was learned working on the project: current state, topic notes, gotcha log — shared by all contributors and their agents |

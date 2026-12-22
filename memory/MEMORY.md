@@ -137,13 +137,15 @@ topic file.
       button.
     - The network name of a ChirpStack profile has no default from the broker's
       address.
-  - **ADR-0014 (Accepted): every interface a module of its own** —
-    network sources, nodes and upload targets (TDS-3.16…3.25; building
-    blocks TDS-3.13…3.15 and `proxy-client` TDS-3.26), chosen by
-    the build's interface list and created per binding; nothing assumes a
-    single instance (REQ-NF-046/047). A radio node on the Pi
-    (REQ-F-177) and several nodes with their own network servers and
-    targets (REQ-F-178) are *Could*.
+  - **ADR-0014 (Accepted): every interface a module of its own** — network
+    sources, nodes, upload targets and position sources (TDS-3.16…3.31 with
+    their building blocks), chosen by the build's interface list and created
+    per binding; nothing assumes a single instance (REQ-NF-046/047). A radio
+    node on the Pi (REQ-F-177) and several nodes with their own network
+    servers and targets (REQ-F-178) are *Could*. Position sources (D6,
+    maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
+    a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
+    is outside the applications, in `tools/replay/`.
   - **ADR-0016 (D1, D2 accepted 2026-12-22): the mapper is independent of the
     node.** The maintainer's foundation principle. The base case is a node
     that travels along without a connection, on the phone first and on the
@@ -192,7 +194,7 @@ topic file.
     REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
     then; nothing else waits for it.
   - Early in phase 2: TDS-OP-2 exact Compose/Kotlin/AGP versions (WP-2.1),
-    OP-6 Pi 4 performance (spike WP-2.4), OP-5 The Things Stack endpoints.
+    OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4), OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
@@ -212,10 +214,11 @@ topic file.
     together; range; touch with a real finger.
   - **The radio side there is independent of the mapper** (maintainer,
     2026-12-22, ADR-0016 below), and the mapper on the kiosk is a variant of
-    the one modular application (ADR-0014), not an app of its own. Not
-    decided: whether the Pi 3B becomes a supported device; REQ-P-004 names the
-    Pi 4 with 2 GB or more and the Pi 5, and the application has not been
-    measured on 1 GB. Ask before changing REQ-P-004.
+    the one modular application (ADR-0014), not an app of its own. **The Pi 3B
+    is a supported kiosk** (REQ-P-004). With 1 GB it is the tightest target:
+    400 MB for the application (REQ-NF-004), measured as early as the first
+    package of WP-2.1 (OP-6, R-18); nothing has been measured with the
+    application yet.
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.
@@ -249,13 +252,13 @@ topic file.
     `design/gui/app-icon-master.svg`, never draw it again. The ruleset on
     `main` refuses force pushes and deletion for everybody, so a pushed commit
     is never amended.
-  - **Test hardware** (test plan §4, doc 08 §2), nothing left to buy: Galaxy
+  - **Test hardware** (test plan §4, doc 08 §2): Galaxy
     S9 and Huawei Mate 20 Lite, both Android 10, for daily tests; the Galaxy
     S23 is for acceptance only, do not plan daily work on it (maintainer).
     Newer Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
     Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino LoRa/GPS
-    HATs as GNSS receiver, no USB receiver. The Pi 3B of the kiosk repository,
-    with one HAT and an 800×480 display, is not in the test plan. The map must
+    HATs as GNSS receiver. The Pi 3B of the kiosk repository is LAB-Pi3. A
+    GNSS receiver on USB is still to be bought (I-16, M3.1). The map must
     reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
     WP-2.4.
   - **Where:** Android and iOS are developed on the maintainer's MacBook Air

@@ -3,7 +3,9 @@
 Status: **Accepted** (maintainer decision, 2026-10-25) · Date: 2026-10-25.
 D1 amended by [ADR-0014](ADR-0014-interfaces-as-modules.md) (2026-12-20):
 the interface modules and their building blocks are further libraries in
-`lib/`.
+`lib/`. *Amended 2026-12-22* (maintainer): the position sources of D3 are
+interface modules too (ADR-0014 D6), and the replay tool, which is no data
+collection application, moves from `app/` to a small build of its own.
 
 ## Context
 
@@ -52,10 +54,11 @@ types.
 **D1 — Two builds (option B).**
 - `lib/` is a standalone Gradle build with the libraries `core`, `data`,
   `net`, `map`, `ui`, `ads`, `support` and `testing`.
-- `app/` is the build of the shells `android`, `desktop`, `tools/replay`
-  and `ios-kit`, the Kotlin side of the iOS shell (D7). It includes `lib/`
-  as a composite build and depends on the coordinates
-  `nl.pe1mew.thingsmapper:<library>`.
+- `app/` is the build of the shells `android`, `desktop` and `ios-kit`, the
+  Kotlin side of the iOS shell (D7). It includes `lib/` as a composite build
+  and depends on the coordinates `nl.pe1mew.thingsmapper:<library>`. The
+  replay tool has its own build, `tools/replay/`, that includes `lib/` in
+  the same way (2026-12-22).
 - The convention plugins (`build-logic/`), the version catalogue
   (`gradle/libs.versions.toml`) and the Gradle wrapper sit at the
   repository root and are used by both builds, so both use the same
@@ -77,8 +80,8 @@ for `core`'s ports.
   `androidMain`, `iosMain`. Example: the secret store, with Android
   Keystore, Secret Service / file, and later Keychain implementations.
 - A shell keeps only its lifecycle, dependency wiring, packaging and code
-  that no other shell can use: the Android service and Car App service,
-  the systemd unit, the gpsd and NMEA sources.
+  that no other shell can use: the Android service and Car App service, the
+  systemd unit. (Until 2026-12-22 also the position sources.)
 
 **D4 — Targets.**
 - Every library builds for `jvm`, `android`, `iosArm64` and

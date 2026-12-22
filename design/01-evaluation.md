@@ -9,6 +9,7 @@ Status: **Draft**
 | 0.3 | 2026-12-20 | R. Welling (with Claude) | New §9 hands-on walkthrough of the GUI on a phone: method, navigation map, screens, earlier findings confirmed, new findings EVAL-33…EVAL-42 with the maintainer's verdicts; §1, §6 and §8 follow |
 | 0.4 | 2026-12-22 | R. Welling (with Claude) | The ttnmapper.org coverage overlay is dropped (§6, EVAL-19; ADR-0012 D5) |
 | 0.5 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): EVAL-03 (a profile file can carry the key by choice) and EVAL-22 (nothing is fetched from ttnmapper.org) follow later decisions |
+| 0.6 | 2026-12-22 | R. Welling (with Claude) | § on what is new: GNSS on a serial port or USB, without gpsd |
 
 Related: [02 Requirements](02-requirements.md) (uses the `EVAL-nn` findings as
 rationale), [license.md](../license.md), [ADR-0001](adr/ADR-0001-license.md).
@@ -247,7 +248,7 @@ classes.
 | Bug report by e-mail with logcat | **Change** | Redacted diagnostics bundle |
 | Version in About | **Keep** | Plus licences / third-party notices |
 | Donation buttons, third-party logos | **Drop** | |
-| — | **New** | Desktop and Raspberry Pi shells, GNSS via gpsd/serial, Android Auto, profiles, offline queue, onboarding with consent, secure secret storage, dark/light themes, localisation, diagnostics, replay/simulator tool, CI and tests |
+| — | **New** | Desktop and Raspberry Pi shells, GNSS on a serial port or USB, Android Auto, profiles, offline queue, onboarding with consent, secure secret storage, dark/light themes, localisation, diagnostics, replay/simulator tool, CI and tests |
 
 ## 7. What is carried over from the original
 

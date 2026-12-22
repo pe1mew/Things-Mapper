@@ -95,7 +95,7 @@ Proposed, for the maintainer's review:
   |---|---|---|
   | node | *hello* | interface version, region, DevEUI, abilities, names of stack and radio |
   | node | *state* | joined or not, when the next uplink is allowed, airtime used |
-  | mapper | *send* | request number; optional data rate, power, confirmed, link check |
+  | mapper | *send* | request number; optional data rate, power, confirmed, link check, a position for the payload |
   | node | *refused* | request number, reason, waiting time |
   | node | *sent* | request number, frame counter, frequency, data rate, power, airtime |
   | node | *received* | frame counter of the uplink it answers, receive window, frequency, data rate, RSSI, SNR, port |
@@ -106,9 +106,12 @@ Proposed, for the maintainer's review:
 - **D6 — Times as an age.** A small node has no correct clock. It reports how
   many milliseconds ago something happened, and the mapper turns that into
   its own time, from which the position follows (FDS-4.3).
-- **D7 — The GPS is not part of it.** On the Raspberry Pi `gpsd` reads the
-  receiver and serves the mapper and the node program alike, because only
-  one program can read the serial port.
+- **D7 — The mapper reads the GPS receiver.** The receiver is a position
+  source of the mapper (ADR-0014 D6), and a serial port has one reader; gpsd
+  is not used (maintainer, 2026-12-22). A node program that puts a position
+  in its payload gets it from the mapper with *send*. A node program that
+  runs without the mapper, as the test program does today, reads the
+  receiver itself; the two cannot run side by side in that way.
 - **D8 — The contract lives in this repository**, as document 11 with its
   own version, and with a scripted test node (TC-LB-08). Node programs and
   firmware live elsewhere, under the licence their stack allows, and name

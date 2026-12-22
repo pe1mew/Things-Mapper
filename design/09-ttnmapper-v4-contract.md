@@ -16,6 +16,7 @@ TTN Mapper maintainer (OP-1)
 | 0.9 | 2026-12-22 | R. Welling (with Claude) | §9 obligation 6: only the oldest item is tried while the server does not answer, pause after 24 h (FDS-10.2, REQ-F-172) |
 | 0.10 | 2026-12-22 | R. Welling (with Claude) | §4: the position may be the node's own, with `accuracy_source` `node` (REQ-F-190) |
 | 0.11 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): network id for ChirpStack settled, name from the profile, no default (§10, OP-2); `time` is the top-level `received_at`; `gateways` may be empty; `accuracy_source` `manual`; obligations 1, 5, 6 and 7: switching off and *Stop* discard, 429 counts as no answer, no demo or replayed data |
+| 0.12 | 2026-12-22 | R. Welling (with Claude) | `accuracy_source` no longer lists `gpsd` (ADR-0014 D6) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -152,7 +153,7 @@ values are accepted (§3 step 2). Column *TM* states what Things Mapper sends:
 | `accuracy_meters` | number | `float64` | metres, horizontal | K | Validated (§6 rule 2) |
 | `satellites` | integer | `int32` | satellites used in the fix | K | Validated (§6 rule 1) |
 | `hdop` | number | `float64` | horizontal dilution of precision | K | Validated (§6 rule 3) |
-| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `gpsd`, `nmea`, `node` (the node's own GPS, FDS-4.6), `manual` (a fixed position, FDS-4.1), … | K | The original sent Android provider names (`gps`, `network`) |
+| `accuracy_source` | string | `string` | position source: `gps`, `fused`, `nmea`, `node` (the node's own GPS, FDS-4.6), `manual` (a fixed position, FDS-4.1), … | K | The original sent Android provider names (`gps`, `network`) |
 | `experiment` | string | `string` | experiment name | K | Non-empty → no validation, no clean-up (§3 step 3); kept out of the main coverage map |
 | `userid` | string | `string` | installation id: UUID v4, lower case, 36 characters (FDS §3.8) | R | The session's installation id — the condition of the TTN Mapper author's permission (REQ-C-012) |
 | `useragent` | string | `string` | `ThingsMapper/<version> (<platform>; <os>)` | R | Format subject to OP-1. The original sent `Android<release> App<versionCode>:<versionName>` |

@@ -45,6 +45,7 @@ Status: **Draft**
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | TDS-9.2: start from the car while the phone is locked (REQ-F-120) |
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | §13, TDS-R-1: 15 fps on both displays of the Raspberry Pi 4 (REQ-NF-003) |
 | 0.41 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: the LoRaWAN stack and the radio stay outside the mapper — TDS-3.21 `node-rfm95` withdrawn, new TDS-3.27 `node-link` and TDS-3.28 `node-socket`, §6.4 rewritten as the node interface, TDS-R-16 moves to the node program |
+| 0.42 | 2026-12-22 | R. Welling (with Claude) | Position sources are interface modules (ADR-0014 D6): new TDS-3.29 `position-android`, TDS-3.30 `position-fused`, TDS-3.31 `position-serial` for a receiver on a shield or on USB; gpsd dropped (TDS-6.4, 9.3, 9.4). Raspberry Pi 3B: memory budget, TDS-R-20. The replay tool stands outside `app/` (TDS-2.1, TDS-3.8) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -74,7 +75,7 @@ blueprint for phase 2 and 3 of the implementation plan.
 | Ordered, bounded processing | REQ-F-045 | Single pipeline actor with a bounded channel |
 | Same map on Compose and on a car `Surface` | REQ-F-120, REQ-F-064 | Own raster-tile renderer drawing through a `DrawTarget` abstraction ([ADR-0003](adr/ADR-0003-map-rendering.md)) |
 | TLS by default, secrets never leak | REQ-NF-020, REQ-NF-021 | Secure-storage port, redaction at the logging sink, TLS-first clients |
-| Runs on a Raspberry Pi 4 without a GPU driver stack | REQ-P-004, REQ-C-008 | Compose for Desktop with Skia software rendering fallback; no OpenGL-only libraries |
+| Runs on a Raspberry Pi 3B with 1 GB, and on a Pi 4 without a GPU driver stack | REQ-P-004, REQ-C-008 | Compose for Desktop with Skia software rendering fallback; no OpenGL-only libraries |
 | Testable without hardware | REQ-F-140, REQ-NF-041, REQ-C-015 | Ports have test implementations in the module `testing`, which no app package contains; separate replay tool |
 | No proprietary SDK in the core | REQ-C-003 | GMS only in the `play` variants, under additional permission (a); no ad, analytics or tracking SDK in any variant |
 | Free edition with ads, Paid edition without ads and with Android Auto, otherwise identical | REQ-F-150…162 | Edition as build-time constant; ads behind the `AdProvider` port in module `ads`; car service in the `paid` source set only (TDS-9.5, [ADR-0007](adr/ADR-0007-editions-and-monetisation.md)) |
@@ -96,7 +97,8 @@ blueprint for phase 2 and 3 of the implementation plan.
 | [ADR-0008](adr/ADR-0008-cost-awareness-and-support.md) | Cost page, *Why this update* release notes, yearly thank-you card, voluntary support (store billing or GitHub Sponsors), Paid price €6, no commercial services |
 | [ADR-0009](adr/ADR-0009-shared-libraries.md) | Shared code as libraries in the Gradle build `lib/`, tested on every target; the shells in `app/` include it as a composite build; Xcode links one Kotlin framework |
 | [ADR-0010](adr/ADR-0010-ios-development-setup.md) | iOS shell as `app/ios-kit` + XcodeGen project `app/ios/`; direct integration via `embedAndSignAppleFrameworkForXcode`; Free and Paid targets; signing outside the repository; skeleton in CI from WP-2.1 |
-| [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) | Every interface — network source, node, upload target — a module of its own, selected by the build's interface list; instances per binding, so several nodes can run at once later |
+| [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) | Every interface — network source, node, upload target, position source — a module of its own, selected by the build's interface list; instances per binding, so several nodes can run at once later |
+| [ADR-0016](adr/ADR-0016-node-interface.md) | The mapper is independent of the node: an unconnected node is the base case, a connected one is reached through one node interface; no LoRaWAN stack or radio driver in the mapper |
 
 ## 2. Architecture overview
 
@@ -106,8 +108,7 @@ blueprint for phase 2 and 3 of the implementation plan.
 flowchart TB
     subgraph Shells["Shells (platform code)"]
         AND[android: phone app,<br/>foreground service,<br/>Car App service]
-        DESK[desktop: Compose for Desktop,<br/>kiosk, systemd, gpsd/NMEA]
-        REPLAY[tools/replay CLI]
+        DESK[desktop: Compose for Desktop,<br/>kiosk, systemd]
         IOS[ios: Xcode app + ios-kit,<br/>skeleton from WP-2.1]
     end
     subgraph UI["ui (Compose Multiplatform, common)"]
@@ -127,10 +128,12 @@ flowchart TB
     end
     subgraph IF["interface modules (one per interface, chosen by the build, ADR-0014)"]
         SRC[network sources:<br/>TTS MQTT, ChirpStack MQTT,<br/>TTS proxy, ChirpStack proxy]
-        NODE[nodes:<br/>unconnected, RFM95 on the Pi]
+        NODE[nodes:<br/>unconnected; later connected<br/>over a socket, USB, Bluetooth LE]
+        POS[position sources:<br/>the phone's own GPS,<br/>serial port: shield or USB]
         TGT[upload targets:<br/>TTN Mapper TTS, TTN Mapper ChirpStack,<br/>custom v3, custom v4]
-        BB[building blocks:<br/>format-tts, format-chirpstack,<br/>format-ingress-v4, proxy-client]
+        BB[building blocks:<br/>format-tts, format-chirpstack,<br/>format-ingress-v4, proxy-client,<br/>node-link]
     end
+    REPLAY[replay tool: a program of its own<br/>for developers, no part of the applications]
     AND --> UI
     DESK --> UI
     AND --> Core
@@ -179,9 +182,10 @@ on the kiosk — by a systemd user unit that the graphical session starts
 (TDS-9.3); the Compose window is the only UI; the session lives as
 long as the process. Optional embedded status HTTP server.
 
-**Replay tool.** Separate JVM CLI process for developers that uses `core`,
-`net` and `testing` without `ui`; it is not part of any app package
-(REQ-C-015).
+**Replay tool.** A program of its own for developers, outside the data
+collection applications: it stands in `tools/`, not in `app/`, and uses
+`core`, `net` and `testing` without `ui`. To the applications it looks like
+a broker and a GPS receiver; no app package contains it (REQ-C-015).
 
 ### 2.3 Threading and concurrency model (TDS-2.3)
 
@@ -220,11 +224,12 @@ long as the process. Optional embedded status HTTP server.
 
 ## 3. Module structure (TDS-3)
 
-Two Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
+Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
 TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
-TDS-3.13…3.26 (ADR-0014) — and **`app/`** holds the shells TDS-3.6…3.8 and
-3.12. The Xcode project of the iOS shell, `app/ios/`, is not a Gradle module
-(TDS-9.7).
+TDS-3.13…3.31 (ADR-0014) — and **`app/`** holds the shells TDS-3.6, 3.7 and
+3.12. The replay tool (TDS-3.8) is no shell and has a small build of its
+own, **`tools/replay/`**, that includes `lib/` in the same way. The Xcode
+project of the iOS shell, `app/ios/`, is not a Gradle module (TDS-9.7).
 Every library builds for `jvm` (Linux desktop and Pi), `android`,
 `iosArm64` and `iosSimulatorArm64`. Apple targets build on macOS hosts only;
 the Android target is enabled where an Android SDK is configured. CI has
@@ -237,9 +242,9 @@ both, so every pull request covers every target.
 | `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
 | `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
-| `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position sources, packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
-| `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, gpsd/NMEA sources, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
-| `tools/replay` (TDS-3.8) | app | JVM application | jvm | Record, publish and track modes; a developer tool, distributed apart from the app (REQ-C-015) |
+| `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
+| `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
+| `tools/replay` (TDS-3.8) | tools | JVM application | jvm | Record, publish and track modes; a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
 | `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
@@ -260,27 +265,34 @@ both, so every pull request covers every target.
 | `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
 | `node-link` (TDS-3.27) | lib | KMP library (building block) | android, jvm, iOS | The node interface (ADR-0016, TDS-6.4): messages, version and abilities, turning ages into times; `NodeSource` for every controlled node, on top of a byte stream that a connection module supplies; with WP-4.7 |
 | `node-socket` (TDS-3.28) | lib | interface: node | jvm (Linux) | Connection to a node program on the same computer over a Unix domain socket, `node-link`; with WP-4.5. `node-usb` and `node-ble` follow with WP-4.7 |
+| `position-android` (TDS-3.29) | lib | interface: position source | android | The phone's own GNSS receiver through Android (`gps`, and `network` for display only) (FDS-4.1, TDS-9.1) |
+| `position-fused` (TDS-3.30) | lib | interface: position source | android | Google's fused position (`fused`); only in the build variants `play` |
+| `position-serial` (TDS-3.31) | lib | interface: position source | jvm (Linux) | A receiver that sends NMEA on a serial port, on a shield or on USB (`nmea`) (FDS-4.1, TDS-9.3) |
 
 #### Interface modules (ADR-0014)
 
-- **One module per interface.** Network sources, nodes and upload targets
-  are the modules TDS-3.16…3.25 and TDS-3.28 in `lib/interfaces/`; code that
-  several of them share sits in the building blocks TDS-3.13…3.15, TDS-3.26
-  (`proxy-client`, ADR-0013) and TDS-3.27 (`node-link`, ADR-0016). An
-  interface module depends on `core`, `net`, `data` ports and building
-  blocks only.
+- **One module per interface.** Network sources, nodes, upload targets and
+  position sources are the modules TDS-3.16…3.25 and TDS-3.28…3.31 in
+  `lib/interfaces/`; code that several of them share sits in the building
+  blocks TDS-3.13…3.15, TDS-3.26 (`proxy-client`, ADR-0013) and TDS-3.27
+  (`node-link`, ADR-0016). An interface module depends on `core`, `net`,
+  `data` ports and building blocks only. The fixed position is no interface
+  to a device and stays in `core`; the position from the car exists only
+  with the car screens and stays with them.
 - **Registration.** Each interface module exports one object implementing
   `InterfaceModule` (TDS-4.2): its id, kind (network source, node, upload
-  target), field spec and a factory for instances.
-- **Selection by the build.** A shell's build lists its interface modules
-  in the convention plugin's block, for example
-  `thingsmapper { interfaces("source-tts-mqtt", "node-unconnected", "target-custom-v3") }`.
-  The plugin (`build-logic/`) adds the dependencies and generates
-  `InstalledInterfaces`, the list of their `InterfaceModule` objects, which
-  the dependency wiring reads — Kotlin Multiplatform has no
-  `ServiceLoader` on iOS. No source file names an interface module; a CI
-  check of the dependency graph fails when `core`, `ui`, another library or
-  another interface module depends on one (TC-LB-06).
+  target, position source), field spec and a factory for instances.
+- **Selection by the build.** A shell's build lists its interface modules in
+  the convention plugin's block, for example `thingsmapper {
+  interfaces("source-tts-mqtt", "node-unconnected", "target-custom-v3",
+  "position-serial") }`. A module can be listed for one build variant only,
+  as `position-fused` for `play`. The plugin (`build-logic/`) adds the
+  dependencies and generates `InstalledInterfaces`, the list of their
+  `InterfaceModule` objects, which the dependency wiring reads — Kotlin
+  Multiplatform has no `ServiceLoader` on iOS. No source file names an
+  interface module; a CI check of the dependency graph fails when `core`,
+  `ui`, another library or another interface module depends on one
+  (TC-LB-06).
 - **Generic UI.** Profile types, upload targets and their forms come from
   `InstalledInterfaces` and the field specs, so leaving a module out needs
   no code change. A profile file, QR code or provisioning file that names an
@@ -296,18 +308,21 @@ both, so every pull request covers every target.
   Release 1.0 creates one binding (REQ-F-007); measurements carry their
   binding id (`measurement.binding_id`), the outbox keeps state per target
   instance, and no link or target is a global, so several bindings can run
-  side by side (REQ-F-178, TC-LB-07).
+  side by side (REQ-F-178, TC-LB-07). The position source belongs to the
+  installation, not to a binding: all bindings take their positions from the
+  same one.
 - **Tests.** Each module carries its own tests and fixtures; the contract
   suites of `testing` run against every module that implements a port.
 
 Interfaces per build (whether the ttnmapper.org target is built is still
 open at the upload gate of 07 §3):
 
-| Build | Network sources | Nodes | Upload targets |
-|---|---|---|---|
-| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as the upload gate decides |
-| Desktop and Pi, release 1.1 | as Android | as Android; `node-socket` when WP-4.5 is done | as Android |
-| Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — |
+| Build | Network sources | Nodes | Position sources | Upload targets |
+|---|---|---|---|---|
+| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `position-android`; in the variants `play` also `position-fused` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as the upload gate decides |
+| Desktop and Pi, release 1.1 | as Android | as Android; `node-socket` when WP-4.5 is done | `position-serial` | as Android |
+| Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — | — |
+| iOS (phase 4) | with WP-4.1 | `node-unconnected` | a module for the iPhone's own GNSS | with WP-4.1 |
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
 2026-10-24, TDS-OP-1 closed). Android `applicationId` = package root for the Free
@@ -363,7 +378,7 @@ interface LinkPort {                       // implemented by net (MQTT) and prox
     suspend fun connect(config: LinkConfig, secret: Secret)
     suspend fun disconnect()
 }
-interface PositionSource {                 // gps, gpsd, nmea, manual, car
+interface PositionSource {                 // position-android, position-fused, position-serial; manual in core; car
     val fixes: Flow<Fix>; val status: StateFlow<SourceStatus>
     suspend fun start(); suspend fun stop()
 }
@@ -393,8 +408,8 @@ interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; sus
 interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
-interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28)
-    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET
+interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31)
+    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE
     val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
     fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
 }
@@ -819,8 +834,7 @@ flowchart LR
   end
   C1 -- "local socket" --- N1["Node program on the Pi<br/>stack A or B, radio X or Y"]
   C2 -- "USB, Bluetooth LE" --- N2["Node with its own controller<br/>any stack, any radio"]
-  G["gpsd"] --> M
-  G --> N1
+  G["GPS receiver<br/>on a shield or on USB"] -- "serial port" --> M
   N0["Unconnected node<br/>travels along"] -. "uplinks, by way of the network server" .-> M
 ```
 
@@ -842,8 +856,9 @@ flowchart LR
 - **Loss of the node.** When the connection breaks, the module tries again
   with the backoff of the link state machine; the session goes on, and
   Diagnostics shows the state. What was sent meanwhile is *unknown*.
-- **GPS.** `gpsd` serves the mapper and the node program; the interface
-  carries no positions.
+- **GPS.** The mapper reads the receiver through its position source; a
+  serial port has one reader. A node program that puts a position in its
+  payload gets it from the mapper with the order to send (ADR-0016 D7).
 
 ## 7. Map (TDS-7)
 
@@ -956,12 +971,12 @@ rendering for the Compose shells while the car keeps the own renderer
 | `ThingsMapperApp : Application` | Starts Koin with modules `core`, `data`, `net`, `map`, `androidPlatform`; creates notification channels |
 | `MainActivity` | Single activity, `setContent { App() }`, edge-to-edge, handles permission results and the QR scanner (`ML Kit`-free: uses `zxing-android-embedded`, Apache-2.0) |
 | `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; `onStartCommand` returns `START_NOT_STICKY`, so Android does not start it again by itself after the process died — a `location` service may not be started from the background — and the next start of the app runs `SessionRecovery` instead; posts the notification again only when its content changes; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
-| Position sources | `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), `FusedSource` in flavour `play` only |
+| Position sources | Module `position-android`: `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), module `position-fused`: `FusedSource`, in the variants `play` only |
 | Permissions | `ACCESS_FINE_LOCATION` (+ `ACCESS_COARSE_LOCATION`), `POST_NOTIFICATIONS` (33+), `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_LOCATION`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` with `CHANGE_NETWORK_STATE` (a normal permission that Android accepts as the prerequisite of that type), `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `VIBRATE`, `CAMERA` (QR, optional feature, asked when the scanner opens for the first time). Android ends the process when the user withdraws a permission or a one-time permission runs out, so there is no callback to wait for: the next start finds the interrupted session (FDS-2.5). No `AD_ID` (no edition uses an advertising id), no background-location permission (the service is started while the app is visible). `ACCESS_FINE_LOCATION` is required for a start, except when every node of the profile sends its own position (FDS-4.6); a refused `POST_NOTIFICATIONS` is not an obstacle, the foreground service runs without it (FDS-2.1). Coarse and fine location are requested together. The clipboard is read only on the *Paste* action (FDS-12.1). Battery optimisation: the app does **not** call `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`; a diagnostics hint links to `ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS` when drop-outs are detected. Doze is rarely entered while moving (significant-motion), so no exemption is needed for the normal use case |
 | Sounds, vibration | `SoundPool` for the packet cue, `RingtoneManager` picker for the user's choice, `AudioAttributes` usage `USAGE_ASSISTANCE_SONIFICATION`; `VibrationEffect` through `Vibrator` (`VibratorManager` from API 31) |
 | Screen | `FLAG_KEEP_SCREEN_ON` on the activity's window while a session runs and the setting is on (FDS-2.3) |
 | Export | `ActivityResultContracts.CreateDocument("text/csv")` and share sheet via `FileProvider` |
-| Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds `play-services-location` for `FusedSource`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
+| Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds the module `position-fused` with `play-services-location`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
 | `minSdk` 26, `targetSdk` 36, `compileSdk` 36; R8 enabled with keep rules for `kotlinx.serialization` and HiveMQ/Netty | |
 
 ### 9.2 Android Auto (TDS-9.2)
@@ -983,8 +998,9 @@ rendering for the Compose shells while the car keeps the own renderer
 | Element | Design |
 |---|---|
 | Entry | `main()` parses `--config`, `--kiosk`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlkt`, precedence of FDS §3.7); starts Koin; `application { Window(...) }` with `undecorated`/`fullscreen` in kiosk mode |
-| Rendering | Skiko default (OpenGL) with automatic fallback to software (`skiko.renderApi=SOFTWARE`) when GL is unavailable; on the Pi the systemd unit sets `SKIKO_RENDER_API=SOFTWARE` by default (Pi 4's VideoCore VI GL works with the KMS driver but software rendering is the predictable baseline; the spike WP-2.4 decides the default) |
-| Position sources | `GpsdSource` (TCP `?WATCH={"enable":true,"json":true}`, TPV/SKY parsing, reconnect), `NmeaSerialSource` (jSerialComm; GGA/RMC/GSA parsing shared with gpsd's NMEA fallback; the list of ports for the form of FDS-4.1), `ManualSource` (in `core`, also used on the phone) |
+| Rendering | Skiko default (OpenGL) with automatic fallback to software (`skiko.renderApi=SOFTWARE`) when GL is unavailable; on the Pi the systemd unit sets `SKIKO_RENDER_API=SOFTWARE` by default (Pi 4's VideoCore VI GL works with the KMS driver but software rendering is the predictable baseline; the spike WP-2.4 decides the default, for the Pi 3B and the Pi 4 separately) |
+| Memory on the Raspberry Pi 3B | 1 GB for everything; the kiosk's system with its test screen used about 217 MB (maintainer's measurement, 2026-12-22, kiosk repository at `e5e23a2`). Budget for the application: 400 MB of resident memory (REQ-NF-004). The heap limit in the launcher and the size of the tile cache in memory follow from the measurements of WP-2.1 and WP-2.4 |
+| Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. After an error it tries the same port again every 5 s. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone |
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5) |
 | Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, `Environment=SKIKO_RENDER_API=SOFTWARE`. A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
@@ -997,11 +1013,13 @@ rendering for the Compose shells while the car keeps the own renderer
 
 `thingsmapper-replay record|publish|track` built with `clikt`; `record` uses
 `MqttLink` and writes JSON Lines; `publish` uses a publisher variant of the
-MQTT client; `track` serves gpsd-style JSON on a TCP port from GPX/NMEA with
-`--speed` and `--loop`; a `local` sub-command starts a Mosquitto container
+MQTT client; `track` writes NMEA sentences from GPX/NMEA with `--speed` and
+`--loop` to its output, which `socat` turns into a serial port that the app
+opens like a receiver's; a `local` sub-command starts a Mosquitto container
 (docker) and runs publish and track together from a recording that the
-developer names. The tool has its own distribution (`installDist`) and is in
-no app package (REQ-C-015).
+developer names. The tool stands outside the applications: it has its own
+build (`tools/replay/`) and distribution (`installDist`) and is in no app
+package (REQ-C-015).
 
 ### 9.5 Editions and advertising (TDS-9.5)
 
@@ -1280,7 +1298,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Kermit | shells | Apache-2.0 | behind the `Log` port |
 | tomlkt | desktop | Apache-2.0 | |
 | XcodeGen | build tool (`app/ios`) | MIT | generates the Xcode project from `project.yml`; not shipped in the app |
-| jSerialComm | desktop | LGPL-3.0 / Apache-2.0 (dual) | dynamically linked, GPL-compatible |
+| jSerialComm | `position-serial` (desktop, Pi) | LGPL-3.0 / Apache-2.0 (dual) | dynamically linked, GPL-compatible |
 | dbus-java (optional) | desktop | MIT | Secret Service |
 | zxing-android-embedded | android | Apache-2.0 | QR import |
 | ZXing core | ui (Android, JVM) | Apache-2.0 | QR code for display (`QrEncoder`) |
@@ -1289,7 +1307,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Test: kotlin.test, Turbine, kotest-assertions, Testcontainers, MockK | tests | Apache-2.0 / MIT | |
 | Fallback: MapComposeMP | ui (only if ADR-0003 fallback is triggered) | Apache-2.0 | |
 | cryptography-kotlin (Ed25519 verification) | ads | Apache-2.0 | sponsor catalogue signature |
-| Google Play services location (`play-services-location`) | android `play` variants | proprietary (Google terms) | under additional permission (a); absent from `foss` |
+| Google Play services location (`play-services-location`) | `position-fused` (android `play` variants) | proprietary (Google terms) | under additional permission (a); absent from `foss` |
 | Google Play Billing Library | android `play` variants | proprietary (Google terms) | supporter subscription and tips, under additional permission (a); absent from `foss` |
 
 All GPL-3.0-compatible except Google Play services in the `play` variants,
@@ -1303,6 +1321,7 @@ exact versions.
 | Start ≤ 3 s phone / ≤ 8 s Pi (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
 | Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message (a second when a provisional position settles, drawn as an in-place update), incremental layer append, no full redraw | TC-P-02 |
 | ≥ 30 fps phone / 15 fps Pi 4 on both displays, with 20 k points + 20 k lines (REQ-NF-003) | World-coordinate buffers, batched draws per class, LOD binning, no allocation in the frame | TC-P-03, spike WP-2.4 |
+| Raspberry Pi 3B: 1 GB, 800×480 (REQ-P-004, REQ-NF-004) | Application ≤ 400 MB, no swapping; bounded caches; fewer frames before fewer functions | TC-P-01, 03, 04 on LAB-Pi3; bare window in WP-2.1, map in WP-2.4 (OP-6) |
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
 | Tile traffic (REQ-NF-006) | Disk cache with validators, per-host semaphore 2, no prefetch | TC-N-06 |
@@ -1312,7 +1331,7 @@ exact versions.
 
 | ID | Item | Mitigation |
 |---|---|---|
-| TDS-R-1 | Own map renderer underperforms on Pi 4, most likely on the Touch Display 2 with 2.4 times the pixels of 800×480 | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) or Pi 5 minimum |
+| TDS-R-1 | Own map renderer underperforms on Pi 4, most likely on the Touch Display 2 with 2.4 times the pixels of 800×480 | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |
@@ -1335,6 +1354,7 @@ exact versions.
 | TDS-R-17 | One module per interface (ADR-0014) adds build configuration and slows builds | Convention plugins for interface modules; generated registration; configuration cache; modules stay small and depend only on ports and building blocks |
 | TDS-R-18 | The network server's clock is wrong (a self-hosted server without NTP), so positions taken at the reception time (FDS-4.3) shift along the track | A clock ahead falls back to the position at arrival (flag `TIME_AT_ARRIVAL`); a clock behind makes every point late, which the diagnostics report after 5 minutes; delivery-delay statistics per session |
 | TDS-R-19 | Google Play does not accept the foreground service type `connectedDevice` for a session with GPS nodes only (FDS-2.3), as the node is reached through the network server and not directly | Declare and test the type with the first internal-track upload (WP-2.12); fallback: the type `location` for every session, which then needs the location permission also with GPS nodes only; the position itself stays unused |
+| TDS-R-20 | The Raspberry Pi 3B is too small for a JVM application with Compose: 1 GB of memory, and the slowest processor of the supported models | Measured before the kiosk is built: memory and start time of the bare window in WP-2.1, the map in WP-2.4 (OP-6). Then in this order: a tighter heap and smaller caches, rendering by the GPU, a lower frame rate or fewer points on this model; if that is not enough, the maintainer decides on a lighter screen on the same libraries |
 
 ## 15. Traceability (requirements → design)
 
@@ -1344,7 +1364,7 @@ exact versions.
 | REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
 | REQ-F-010…015 | TDS-4.3 `SessionController`, `SessionRecovery`, TDS-9.1 `MappingService` and screen, TDS-9.3 kiosk, TDS-8 (`SessionBar`) |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
-| REQ-F-030…036 | TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 position sources |
+| REQ-F-030…036 | TDS-3.29…3.31 `position-*`, TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3 |
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
 | REQ-F-190, 191 | TDS-4.4 `PayloadPosition`, TDS-4.3 `GeoTagger`, `ProfileService`, `SessionController`, `AlertEngine`, TDS-5.1 (`position_modes`, `no_position_reason`), TDS-9.1 (service types, permissions) |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
