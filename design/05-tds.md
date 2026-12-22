@@ -35,6 +35,7 @@ Status: **Draft**
 | 0.29 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (REQ-F-183, FDS-1.7): `DevicesHeard` counts every uplink per device before the device filter; table `device_heard`; `Statistics` lists the devices heard; traceability |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new building block `proxy-client` (TDS-3.26); `source-tts-proxy` and `source-chirpstack-proxy` described, from WP-4.6; build matrix; traceability |
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | TDS-9.7: Android is developed on the same Mac as iOS, which needs the Android SDK there |
+| 0.32 | 2026-12-22 | R. Welling (with Claude) | Consistency review: `proxy-client` in the layer diagram and module range, with a 45 s timeout (TDS-6.2) and *Error* only before the proxy's first answer; `UplinkAdapter.deviceOf`, since proxy items have no topic (TDS-4.4); stream code masked in logs (TDS-10.2); threat table follows ADR-0011 D3 (*Include key*) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -119,7 +120,7 @@ flowchart TB
         SRC[network sources:<br/>TTS MQTT, ChirpStack MQTT,<br/>TTS proxy, ChirpStack proxy]
         NODE[nodes:<br/>unconnected, RFM95 on the Pi]
         TGT[upload targets:<br/>TTN Mapper TTS, TTN Mapper ChirpStack,<br/>custom v3, custom v4]
-        BB[building blocks:<br/>format-tts, format-chirpstack,<br/>format-ingress-v4]
+        BB[building blocks:<br/>format-tts, format-chirpstack,<br/>format-ingress-v4, proxy-client]
     end
     AND --> UI
     DESK --> UI
@@ -198,7 +199,7 @@ long as the process. Optional embedded status HTTP server.
 
 Two Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
 TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
-TDS-3.13…3.25 (ADR-0014) — and **`app/`** holds the shells TDS-3.6…3.8 and
+TDS-3.13…3.26 (ADR-0014) — and **`app/`** holds the shells TDS-3.6…3.8 and
 3.12. The Xcode project of the iOS shell, `app/ios/`, is not a Gradle module
 (TDS-9.7).
 Every library builds for `jvm` (Linux desktop and Pi), `android`,
@@ -233,7 +234,7 @@ both, so every pull request covers every target.
 | `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://…`); built when OP-2 is settled |
 | `target-custom-v3` (TDS-3.24) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the uplink-message format, `UplinkMessagePayloadBuilder` (FDS-10.6) |
 | `target-custom-v4` (TDS-3.25) | lib | interface: upload target | android, jvm, iOS | Custom endpoint in the TTN Mapper v4 format (FDS-10.4), `format-ingress-v4` |
-| `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; three connections closed without an answer end in *Error* (FDS-3.6); contract version 1 of the proxy (doc 10) |
+| `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
 
 #### Interface modules (ADR-0014)
 
@@ -324,9 +325,9 @@ legend colours as constants).
 ### 4.2 Ports (TDS-4.2)
 
 ```kotlin
-interface LinkPort {                       // implemented by net (MQTT)
+interface LinkPort {                       // implemented by net (MQTT) and proxy-client (HTTPS)
     val state: StateFlow<LinkState>
-    val messages: Flow<RawMessage>          // topic, payload bytes, receivedAt
+    val messages: Flow<RawMessage>          // topic (null from a proxy), payload bytes, receivedAt
     suspend fun connect(config: LinkConfig, secret: Secret)
     suspend fun disconnect()
 }
@@ -387,7 +388,8 @@ link, replay position source).
 interface UplinkAdapter {
     val type: NetworkServerType
     fun topics(profile: Profile): List<String>
-    fun accepts(profile: Profile, topic: String): Boolean        // device filter for wildcard subscriptions
+    fun deviceOf(raw: RawMessage): String?                       // id or EUI: from the topic, else from the payload
+    fun accepts(profile: Profile, device: String): Boolean       // device filter for wildcards and proxy streams
     fun parse(raw: RawMessage, profile: Profile): ParseResult     // Parsed | Ignored(reason) | Error(reason, redactedSample)
 }
 ```
@@ -401,11 +403,15 @@ interface UplinkAdapter {
   platform date APIs).
 - `PacketBrokerRules` (FDS §3.3), `Normalisation` (FDS-5.5) are shared.
 - `DevicesHeard` (in `core`) counts, per session, every uplink that
-  reaches the link by device — the id or EUI from the topic on MQTT, from
-  the item on a proxy stream — before `accepts` decides; a refused uplink
-  is then dropped and nothing else of it is kept (FDS-1.7). The tally is
-  written to `device_heard` once a minute and when the session closes,
-  and raises the one-time hint at the first refused uplink of a session.
+  reaches the link by device, before `accepts` decides; a refused uplink
+  is then dropped and nothing else of it is kept (FDS-1.7). `deviceOf`
+  gives the device: on MQTT from the topic; an item of a proxy stream has
+  no topic, so there it reads only the device id (The Things Stack) or EUI
+  (ChirpStack) from the network server's JSON. A message without a
+  readable device goes on to `parse` and counts as a parse error
+  (FDS-3.4). The tally is written to `device_heard` once a minute and when
+  the session closes, and raises the hint once per session, at the first
+  refused uplink.
 - `AdapterRegistry` (in `core`) maps `NetworkServerType` → adapter and is
   filled from `InstalledInterfaces`; adding a network server is a new
   format library and source module plus one entry in the shells' interface
@@ -639,8 +645,11 @@ Ktor client 3.x with the OkHttp engine on Android/JVM (Darwin later),
 `ThingsMapper/<version> (<platform>; <os>)`, `ContentNegotiation` with
 `kotlinx.serialization`. Used by `UploadWorker` (POST JSON), the tile
 fetcher (GET with `If-None-Match`/`If-Modified-Since`, `Cache-Control`
-honoured, ≤ 2 concurrent per host through a per-host semaphore) and the
-optional gateway-details lookup.
+honoured, ≤ 2 concurrent per host through a per-host semaphore), the
+optional gateway-details lookup and `proxy-client`. The latter sets its own
+request and socket timeout of 45 s per request, because the proxy holds a
+request for up to 30 s (FDS-3.6): with the default an idle stream would end
+in a timeout each time.
 
 ### 6.3 Connectivity (TDS-6.3)
 
@@ -1011,8 +1020,8 @@ ports; tests register fakes from `testing`.
 
 ### 10.2 Logging and redaction
 Kermit with a `RedactingLogWriter` that masks values of keys matching
-`(?i)(api[_-]?key|password|token|secret|authorization)` in structured
-fields and strings matching the TTS API key shape (`NNSXS\.[A-Z0-9]{20,}`).
+`(?i)(api[_-]?key|password|token|secret|authorization|stream[_-]?code|things-mapper-stream)`
+in structured fields and HTTP headers, and strings matching the TTS API key shape (`NNSXS\.[A-Z0-9]{20,}`).
 `Secret` never reaches a log. Levels: `verbose` off in release; `debug`
 toggle in diagnostics; file sinks on desktop.
 
@@ -1027,11 +1036,11 @@ messages come from the FDS §6 table via resource ids.
 | Threat | Control |
 |---|---|
 | Credential interception on the wire | TLS default, certificate validation, plaintext only with acknowledgement and visible warning (REQ-NF-020) |
-| Credential extraction from device/backups | Keystore-encrypted store (Android), 0600 files or Secret Service (Linux), `allowBackup=false`, no secrets in exports/bug reports (REQ-NF-021) |
+| Credential extraction from device/backups | Keystore-encrypted store (Android), 0600 files or Secret Service (Linux), `allowBackup=false`, no secrets in bug reports, in exports only the secret of a profile exported with *Include key* (REQ-F-006, REQ-NF-021) |
 | Secrets in logs | `RedactingLogWriter`, `Secret` type, review checklist |
 | Malicious broker/server input | Lenient but bounded parsing (payload cap 64 kB, string caps), no code paths that interpret payload content, JSON pointers of the generic adapter cannot escape the document |
 | Malicious tile/config URLs | URL scheme allow-list (`https`, `http` with acknowledgement), no redirects to other hosts for tiles |
-| QR provisioning abuse | Profile JSON only, key-like strings refused, user confirms before saving |
+| QR provisioning abuse | Profile JSON only; before saving, the import shows the fields, the source and whether a key is included; an included key goes only to the secret store (FDS-1.5, ADR-0011 D3) |
 | Supply chain | Pinned versions, Maven Central/Google only, licence report, Dependabot |
 | Ad content as attack or privacy vector | Sponsor catalogue signature-verified (Ed25519), https only, image size and format caps, no WebView, targets open in the external browser; ad requests carry no identifiers; ad code absent from the Paid edition; no ad-network SDK in any edition |
 | Installation id shared between installations (breaks the filtering condition of REQ-C-012) | Id kept outside settings, backups and device-to-device transfer (TDS-5.5); not in profile files, provisioning files or the edition transfer; no reset; machine fingerprint on desktop/Pi; CI checks of the Android backup and extraction rules (TC-UP-13) |

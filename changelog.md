@@ -160,6 +160,22 @@ software. Design documents carry their own revision table in their header.
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- Consistency review of the nodes-of-an-application and proxy changes
+  (2026-12-22):
+  - Three connections closed without an answer end a session only while the
+    proxy has not answered in it; after that the app keeps retrying with a
+    warning, because a restarting proxy looks the same as a refused stream
+    code (REQ-F-025, REQ-NF-011, FDS-3.6, §5.2, §6, TC-IN-19).
+  - The app waits 45 s for the proxy, which holds a request for 30 s
+    (TDS-6.2, TC-IN-17).
+  - `UplinkAdapter.deviceOf` reads the device from the topic or, for a proxy
+    item, from the payload (TDS-4.4).
+  - TC-PR-17 and the banner for unselected devices move to WP-2.13 and
+    M2.4; the banner appears once per session.
+  - Stream codes are masked in logs and bug reports (FDS-13.2, TDS-10.2).
+  - The proxy appears in 02 §3 and §4.1, FDS §2.1 and the TDS layer diagram.
+  - ADR-0013 follows PX-ADR-0002 (a web server in front ends TLS), and its
+    open questions are settled; WP-4.6 notes that the proxy is on hold.
 - ADR-0013: the proxy repository is licensed under AGPL-3.0-only and its
   identifiers carry the prefix `PX-` (maintainer, 2026-12-22; settles open
   question 4).
@@ -421,6 +437,9 @@ software. Design documents carry their own revision table in their header.
   for that case.
 
 **Fixed**
+- REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are
+  never exported and that key-like strings in a QR code are refused; both
+  now follow ADR-0011 D3 (*Include key*).
 - Three table rows that broke on GitHub, where an unescaped `|` inside a
   code span split the cell: EVAL-17 (01), REQ-F-042 (02) and the Android
   Auto manifest row of TDS-9.2 (05). The pipes are now escaped as `\|`;

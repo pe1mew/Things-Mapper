@@ -22,6 +22,7 @@ Status: **Draft**
 | 0.16 | 2026-12-20 | R. Welling (with Claude) | SCR-05/06: the GeoJSON export offers *Include track* (FDS-7.2, REQ-F-182) |
 | 0.17 | 2026-12-21 | R. Welling (with Claude) | Nodes of an application (FDS-1.7, REQ-F-183): SCR-08 *Devices heard* asks to select only the nodes that travel along and links to the help sheet; SCR-04 card *Devices*; one-time banner on SCR-02 for unselected devices |
 | 0.18 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: SCR-07/08 proxy profiles — type selector, proxy address, stream code in a secret field, test stepper with the outcomes of FDS-1.8; *proxy* on the type badge |
+| 0.19 | 2026-12-22 | R. Welling (with Claude) | SCR-08: the hint for unselected devices appears once per session (FDS-1.7) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -298,8 +299,8 @@ stay editable. After a successful *Test connection* a checklist "Devices
 heard" offers the device ids or EUIs that sent uplinks during the test,
 with the caption "Select only the nodes that travel with you" and the
 link *How to set up an application*. It opens the help sheet of FDS-1.7,
-a bottom sheet with its three points; the one-time hint of FDS-1.7 is a
-dismissible banner on the map (SCR-02) with the same link.
+a bottom sheet with its three points; the hint of FDS-1.7 is a dismissible
+banner on the map (SCR-02), shown once per session, with the same link.
 
 Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
 Stack via proxy* and *ChirpStack via proxy*. The form shows the proxy

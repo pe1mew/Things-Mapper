@@ -26,6 +26,7 @@ Status: **Draft**
 | 0.20 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.19: FDS-4.3 interpolates only between fixes at most 2 s apart (no position across a tunnel) and cites The Things Stack source for `uplink_message.received_at`; §2.3 provisional positions get their outbox rows when they settle; §3.1 `deliveryDelayMs`; §3.6, FDS-4.5 and FDS-7.2: the session track as an optional GeoJSON line, with `position_method` and `delivery_delay_ms` on measurement points |
 | 0.21 | 2026-12-21 | R. Welling (with Claude) | New FDS-1.7 nodes of an application (REQ-F-183): help sheet *Setting up an application for mapping*, devices heard counted per session, one-time hint for unselected devices; FDS-1.4 links to it; FDS-9.2 lists the devices heard; traceability |
 | 0.22 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted: new FDS-1.8 proxy profile (fields, creation, test outcomes) and FDS-3.6 proxy link and catch-up (long polling, cursor, start after the newest uplink, three closed connections without an answer end in *Error*); §3.1 and §3.7 profile types; traceability |
+| 0.23 | 2026-12-22 | R. Welling (with Claude) | Consistency review: FDS-3.6 closed connections are terminal only while the proxy has not answered in the session, and the app waits 45 s for an answer; the proxy in §2.1, §5.2 and §6; FDS-1.1 and FDS-13.2 cover the stream code; FDS-1.7 banner once per session |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -69,7 +70,8 @@ Three principles run through every function:
 | Actor / system | Role |
 |---|---|
 | Surveyor | Configures profiles, starts and stops sessions, looks at map and indicators, exports data |
-| Network server (TTS v3, ChirpStack v4) | Publishes uplink events over MQTT |
+| Network server (TTS v3, ChirpStack v4) | Publishes uplink events over MQTT, or posts them to the proxy |
+| Things Mapper proxy (optional, phase 4) | Self-hosted by a network operator; keeps the uplinks of a stream for a short time and passes them to the app over HTTPS (ADR-0013, FDS-3.6) |
 | Position source | Delivers fixes: platform GNSS, gpsd, serial NMEA, car, manual, replay |
 | ttnmapper.org ingress | Accepts measurements (HTTP POST) |
 | Custom endpoint | Optional second receiver of measurements |
@@ -120,7 +122,7 @@ sequenceDiagram
     L-->>UI: link state
     P-->>UI: GNSS state
     loop every uplink
-        L->>PL: raw message (topic, payload, t_recv)
+        L->>PL: raw message (topic if MQTT, payload, t_recv)
         PL->>PL: parse (adapter), rules, position at reception time (FDS-4.3)
         PL->>DB: measurement + receptions + gateways + outbox (one transaction)
         Note over PL,DB: a provisional position gets its outbox rows when it settles (FDS-6.1)
@@ -534,7 +536,7 @@ the requirements it realises.
 *Behaviour.* Create, edit, duplicate, delete; a profile has the fields of
 §3.1. Deleting the active profile is refused while a session runs. Secrets
 are stored through the secure-storage port; the profile record holds only a
-reference. Every secret — API key, password, authorisation header — is
+reference. Every secret — API key, password, authorisation header, stream code — is
 edited in a *secret field*: its content is hidden by default, a reveal
 control shows it and hides it again, and it is hidden again when the screen
 is left; keyboard suggestions, autocorrection, automatic capitals and
@@ -642,7 +644,7 @@ profile's devices (REQ-F-005).
 mapped or not (TDS-4.4); the session statistics list them (FDS-9.2). Of
 an unselected device's uplinks nothing is kept but the count and the
 time it was last heard. *Hint.* The first uplink of an unselected device
-in a session raises a one-time banner: "Your application also sends
+in a session raises a banner, once per session: "Your application also sends
 uplinks of devices you do not map — they use data for nothing." with
 *How to set up an application* (opens the help sheet) and *Dismiss*.
 *Realises* REQ-F-183.
@@ -757,10 +759,22 @@ the proxy's retention reaches. Those uplinks are placed at their reception
 time on the session's track and drawn as late (FDS-4.3, FDS-8.6); an item
 whose id is not newer than the cursor is ignored. *Failures.* Transport
 failures and timeouts are transient and retried with the backoff of
-FDS-3.1. A connection closed without an answer is transient once; three in
-a row are **terminal**: the session goes to *Error* with "The proxy does
-not answer for this stream code" and a link to the profile editor.
-*Realises* REQ-F-184, REQ-F-185.
+FDS-3.1. The app waits 45 s for an answer, longer than the 30 s for which
+the proxy holds a request, so a quiet stream is not a timeout. A connection
+closed without an answer has two possible causes that look alike: the
+proxy does not allow the stream code, or it is not running (ADR-0013 D2).
+What the app does depends on whether the proxy has answered in this session:
+
+- *Not yet:* three closed connections in a row are **terminal**: the
+  session goes to *Error* with "The proxy does not answer for this stream
+  code" and a link to the profile editor.
+- *Answered before:* the code was allowed, so the proxy is probably
+  restarting. The app keeps retrying with the backoff for as long as the
+  session is active; from the third closed connection in a row it shows the
+  warning "The proxy no longer answers — still trying", until an answer
+  arrives.
+
+*Realises* REQ-F-025, REQ-F-184, REQ-F-185, REQ-NF-011.
 
 ### FDS-4 Positioning
 
@@ -1286,7 +1300,8 @@ REQ-NF-050.
 A ZIP with `report.txt` (versions, platform, settings without secrets,
 counters), `events.log` (redacted), optionally `messages.json` (last 20 raw
 messages, redacted, only when the user ticks the option). Redaction masks
-values of members whose names match `key|password|token|secret|authorization`
+values of members and headers whose names match
+`key|password|token|secret|authorization|stream[_-]?code|things-mapper-stream`
 and any string that matches the shape of a TTS API key (`NNSXS.` prefix).
 Profiles appear with host and ids only. *Realises* REQ-F-111, REQ-F-112,
 REQ-NF-021.
@@ -1627,6 +1642,12 @@ stateDiagram-v2
     Failed --> [*]
 ```
 
+A proxy link (FDS-3.6) uses the same states without a subscription: the
+first answer leads from *Connecting* to *Connected*; a transport failure, a
+timeout or a connection closed without an answer leads to *Backoff*; three
+closed connections in a row lead to *Failed* only while the proxy has not
+answered in this session.
+
 ### 5.3 Outbox item
 
 ```mermaid
@@ -1659,7 +1680,9 @@ expiry.
 |---|---|---|---|
 | Wrong credentials | CONNACK not authorised | Session → Error: "The network server refused the credentials of profile *X*." Button: edit profile | User edits, restarts |
 | TLS certificate invalid | handshake failure | Error with certificate subject and issuer; option to configure a custom CA in the profile | Profile edit |
-| Broker unreachable | DNS/TCP/timeout | Link `reconnecting (n)`, session continues | Automatic backoff |
+| Proxy gives no answer, none yet in this session | three connections in a row closed without an answer (FDS-3.6) | Session → Error: "The proxy does not answer for this stream code". Button: edit profile | User checks the code with the proxy's operator, restarts |
+| Proxy no longer answers | as above, after an earlier answer in this session | Link `reconnecting (n)`, warning "The proxy no longer answers — still trying", session continues | Automatic backoff; catch-up from the last cursor |
+| Broker or proxy unreachable | DNS/TCP/timeout | Link `reconnecting (n)`, session continues | Automatic backoff |
 | Messages not parseable | 10 consecutive parse errors | Warning banner "format mismatch", diagnostics show sample | User checks profile type |
 | No fix | no position within 60 s of start | GNSS indicator `searching`, banner after 60 s | Automatic |
 | Fix too old / inaccurate | FDS-4.3 / 4.4 | Measurement stored without position; indicator `stale`/`poor` | Automatic |

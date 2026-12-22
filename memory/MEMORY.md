@@ -98,9 +98,9 @@ topic file.
   - **ADR-0013 (Accepted 2026-12-22, OP-15 closed): the Things Mapper
     proxy.** Optional and self-hosted by network operators, in its own
     repository, which owns the contract (pinned here as doc 10, not yet
-    written); inbound on TTN Mapper's paths; uplinks only; one process,
-    one HTTPS port, one store; HTTPS long polling with a cursor, MQTT
-    optional and not in the first version. Transparent, with the least
+    written); inbound on TTN Mapper's paths; uplinks only; one process
+    and one store behind a web server that ends TLS (PX-ADR-0002); HTTPS
+    long polling with a cursor, MQTT optional and not in the first version. Transparent, with the least
     admin work: one stream code in the integration's header and in the
     app, filtered on the full code with allow and deny lists as in
     `lorawan-multiplexer-converter`, but closed by default;

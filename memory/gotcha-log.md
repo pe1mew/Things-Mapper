@@ -5,6 +5,17 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The app's design of the proxy link passed every check but could not work (2026-12-22, R. Welling (with Claude))
+**Problem**: The app's request timeout (30 s) equalled the time the proxy
+holds a request, and a restart of the proxy would have ended a session.
+The docs check passed and every identifier was traced.
+**Root cause**: The new link was written next to rules made for MQTT and
+uploads (timeouts, terminal errors, the topic as device filter) without
+comparing it with them, or with the numbers in the proxy's documents.
+**Fix**: For a new link or interface, compare its timeouts, error classes
+and message fields with the general rules here (TDS-4.4, TDS-6.2, FDS §5.2,
+FDS §6, REQ-F-025) and with the limits of the other side.
+
 ### The docs check crashed on a local folder that git ignores (2026-12-21, R. Welling (with Claude))
 **Problem**: `scripts/check-docs.py` stopped with a `UnicodeDecodeError` in
 the working tree, while CI passed on the same commit.

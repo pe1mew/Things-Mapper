@@ -34,6 +34,7 @@ Status: **Draft**
 | 0.28 | 2026-12-20 | R. Welling (with Claude) | Review of rev 0.27: REQ-F-179 interpolates only between fixes at most 2 s apart, else takes the nearest fix; REQ-F-182 and REQ-F-052: the session track may be included in the GeoJSON export (the export of REQ-NF-062) |
 | 0.29 | 2026-12-21 | R. Welling (with Claude) | New REQ-F-183 nodes of an application (maintainer): the app cannot limit the devices of an application (REQ-NF-007), so it shows which devices it hears and maps and explains how to set up an application for mapping; several nodes that travel with the phone raise measurements and resolution; appendix A |
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | ADR-0013 accepted (OP-15 closed): §4.2 names the proxy as the one server-side component; new REQ-F-184 proxy profile and REQ-F-185 catch-up through the proxy (phase 4); appendix A |
+| 0.31 | 2026-12-22 | R. Welling (with Claude) | Consistency review: the proxy in the system context (§3, §4.1); REQ-F-025 and REQ-NF-011 cover the proxy (a proxy that restarts does not end a session); stream codes named as secrets (REQ-F-170, REQ-NF-021); REQ-NF-021 names the *Include key* exception of REQ-F-006; OP-15 done |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -126,6 +127,8 @@ flowchart LR
         SH3[Desktop / Pi shell]
     end
     NS[(Network server<br/>TTS v3 / ChirpStack v4<br/>MQTT over TLS)] -->|uplink events| CORE
+    NS -.->|webhook / HTTP integration| PX[Things Mapper proxy<br/>optional, self-hosted, phase 4]
+    PX -.->|uplinks over HTTPS| CORE
     GNSS[GNSS: phone, gpsd, serial NMEA, car] -->|position| CORE
     CORE -->|measurements JSON| ING[ttnmapper.org<br/>ingress /android/v4]
     CORE -->|measurements JSON| CUST[Custom HTTPS endpoint]
@@ -136,7 +139,8 @@ flowchart LR
 ```
 
 External interfaces (detailed in the FDS): MQTT uplink streams of The Things
-Stack v3 and ChirpStack v4; GNSS sources; the ttnmapper.org ingress API
+Stack v3 and ChirpStack v4; from phase 4 the optional Things Mapper proxy
+(ADR-0013), which passes on the same uplinks over HTTPS; GNSS sources; the ttnmapper.org ingress API
 (`POST /android/v4`); optional custom HTTPS endpoint; raster tile servers
 (XYZ) and the ttnmapper.org coverage TMS; local files for export, import and
 provisioning.
@@ -146,7 +150,8 @@ provisioning.
 ### 4.1 In scope (this design)
 
 - Mapping client for LoRaWAN uplink metadata from The Things Stack v3 and
-  ChirpStack v4 over MQTT.
+  ChirpStack v4 over MQTT, and later through the optional Things Mapper
+  proxy (phase 4, ADR-0013).
 - Positioning from the platform GNSS (Android), gpsd or serial NMEA (Linux),
   replay files (development), manual fixed position (tests).
 - Live map, indicators and statistics; local storage; export; optional
@@ -197,7 +202,7 @@ provisioning.
 | REQ-F-007 | Exactly one profile is **active**; changing the active profile while mapping stops the session first. | M | |
 | REQ-F-008 | Adding support for a further network server shall require a new protocol adapter and its profile form only; pipeline, storage, map and upload shall not change. | S | REQ-NF-043 |
 | REQ-F-009 | TTN v2, OAuth login via embedded web views, handler discovery and credential-bearing deep links are **not** supported. | W | EVAL-03 |
-| REQ-F-170 | **Secret fields** (API keys, passwords, authorisation headers) shall hide their content by default; the user can show it on demand and hide it again, and it is hidden again when the screen is left. | M | EVAL-36, EVAL-12; maintainer 2026-12-20 |
+| REQ-F-170 | **Secret fields** (API keys, passwords, authorisation headers, stream codes) shall hide their content by default; the user can show it on demand and hide it again, and it is hidden again when the screen is left. | M | EVAL-36, EVAL-12; maintainer 2026-12-20 |
 | REQ-F-171 | Secret fields shall keep what the user typed or pasted unchanged: keyboard suggestions, autocorrection, automatic capitals and spaces, and learning by the keyboard are off. Before saving, a The Things Stack API key that does not have the known form is reported; the user may still save it. | M | EVAL-36 |
 | REQ-F-175 | **Link with the pasted key:** for a The Things Stack profile, after the user pastes an API key the system shall ask the chosen cluster once which entity the key belongs to and which rights it has (`GET /api/v3/auth_info`), fill the application id and derive the MQTT username, and say plainly when the key lacks the right to read application traffic, belongs to something other than an application, or is not known on that cluster (then suggest another cluster without sending the key there). The key is sent only to the chosen cluster, over HTTPS; when the cluster cannot be reached, the fields are filled by hand or with REQ-F-176. | S | EVAL-36; [ADR-0011](adr/ADR-0011-linking-without-typed-key.md) D1 |
 | REQ-F-176 | **Paste helpers and device offer:** pasting The Things Stack's MQTT username (`{application}@{tenant}`) into the application field shall fill application id and tenant; a successful connection test (REQ-F-004) shall offer the device ids or EUIs it received uplinks from, for selection. | S | EVAL-36; [ADR-0011](adr/ADR-0011-linking-without-typed-key.md) D1 |
@@ -227,7 +232,7 @@ provisioning.
 | REQ-F-022 | Unknown JSON members shall be ignored; missing optional members tolerated; a message that cannot be parsed shall be counted, logged without secrets and skipped — the session continues. | M | EVAL-06 (silent failure), EVAL-11 |
 | REQ-F-023 | **Packet Broker** receptions shall be handled as TTN Mapper does: the pseudo-gateway `packetbroker` is not a reception; forwarded receptions use the forwarder's gateway id/EUI and `forwarder_tenant_id@forwarder_net_id` as their network id (`ttnv2` → `thethingsnetwork.org`); a measurement whose receptions are all forwarded is marked *PB-only*. | M | EVAL-08 |
 | REQ-F-024 | The measurement's network id shall be `NS_TTS_V3://{tenant}@{net_id}` for TTS; for ChirpStack v4 the convention of ttnmapper.org's `chirp/v4` integration shall be used (open point OP-2; proposal in [09](09-ttnmapper-v4-contract.md) §10). | M | EVAL-08 |
-| REQ-F-025 | On connection loss the system shall reconnect automatically with exponential backoff (1 s … 60 s, jittered) for as long as a session is active; the reconnect state shall be visible. Only authentication and authorisation failures are terminal, and they are explained to the user. | M | EVAL-14 |
+| REQ-F-025 | On connection loss the system shall reconnect automatically with exponential backoff (1 s … 60 s, jittered) for as long as a session is active; the reconnect state shall be visible. Only authentication and authorisation failures are terminal, and they are explained to the user; through the proxy (REQ-F-184) that is a stream code the proxy has not answered once in the session (FDS-3.6). | M | EVAL-14 |
 | REQ-F-026 | Duplicate uplinks (same device and frame counter within 30 s) should be merged into one measurement. | C | Robustness |
 | REQ-F-027 | MQTT 5 may be used where the broker offers it; TLS shall be the default (REQ-NF-020). | C / M | EVAL-10 |
 | REQ-F-028 | A *generic MQTT/JSON* adapter with user-supplied JSON paths may be provided for network servers not natively supported. | C | REQ-F-008 |
@@ -436,7 +441,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | ID | Requirement | Prio |
 |---|---|---|
 | REQ-NF-010 | No parsed measurement is lost between receipt and durable storage except at most the one in flight when the process is killed; every stored, geo-tagged, consented measurement that passes the upload check (REQ-F-089) is eventually uploaded at least once. | M |
-| REQ-NF-011 | Sessions survive network changes (Wi-Fi ↔ mobile), broker restarts and device sleep; reconnection is automatic and indefinite (REQ-F-025). | M |
+| REQ-NF-011 | Sessions survive network changes (Wi-Fi ↔ mobile), restarts of the broker or the proxy and device sleep; reconnection is automatic and indefinite (REQ-F-025). | M |
 | REQ-NF-012 | Crash-free session rate ≥ 99.5 %; the kiosk process is supervised (systemd restart) and resumes the session (REQ-F-013). | M |
 | REQ-NF-013 | Database migrations are tested from every released schema version; exports round-trip through import (REQ-F-054) without loss of the exported columns. | M |
 
@@ -445,7 +450,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | ID | Requirement | Prio |
 |---|---|---|
 | REQ-NF-020 | TLS is the default for MQTT and HTTP; certificates are validated against the platform trust store; a custom CA can be configured per profile; plaintext connections require a per-profile acknowledgement and are marked in the UI. | M |
-| REQ-NF-021 | Secrets (API keys, passwords) are stored in platform secure storage (Android Keystore-backed encryption; Linux: Secret Service/libsecret when available, otherwise a file with mode 0600 and a warning), masked in the UI, never logged, never exported, never included in bug reports. | M |
+| REQ-NF-021 | Secrets (API keys, passwords, stream codes) are stored in platform secure storage (Android Keystore-backed encryption; Linux: Secret Service/libsecret when available, otherwise a file with mode 0600 and a warning), masked in the UI, never logged, never included in bug reports, and never exported, except the secret of one profile when the user ticks *Include key* after the warning (REQ-F-006). | M |
 | REQ-NF-022 | Data minimisation: uploads contain only the contract fields; the installation id is a random UUID; no analytics or crash-reporting SDK that sends data to third parties; advertising exists only in the Free edition and only under REQ-F-153…155 (no location or measurement data reaches an ad source). | M |
 | REQ-NF-023 | Transparency: a privacy page in the app and in the documentation describes stored and shared data; the Google Play Data Safety declaration matches it; the user can export and delete all data. | M |
 | REQ-NF-024 | Supply chain: dependencies are pinned, come from Maven Central or Google's repository (no JitPack in release builds), and a licence report is generated per release. | S |
@@ -539,7 +544,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | OP-12 | Whether the TTN Mapper author's permission also covers the additional permission in license.md (store and platform vendor libraries, app-store distribution) for reused upstream code — licence route L-B (ADR-0007 D5). If yes, REQ-C-009 can be relaxed; until then it stays in force. | Maintainer | before upstream code is copied into `app/` |
 | OP-13 | **Linking without a typed key** (maintainer, 2026-12-20: "such a long password is terrible to submit by hand"). Evaluate (a) The Things Stack's account server — OAuth 2.0 in the system browser with PKCE, which REQ-F-009 does not exclude — to obtain the access for a profile without typing an API key: client registration on The Things Network, the rights granted, token lifetime and refresh, storage under REQ-NF-021; and (b) a simple import of the link settings *including* the secret, for example a QR code or file that carries the key by the user's explicit choice, which REQ-F-006 excludes today. Outcome: an ADR, and REQ-F-006/009 changed if adopted. *Evaluated 2026-12-20:* [ADR-0011](adr/ADR-0011-linking-without-typed-key.md) (*Proposed*) recommends linking with the pasted key alone — the app asks the cluster which application the key belongs to (`auth_info`) and fills the rest — with paste helpers as the fallback, and a profile transfer with the key by explicit choice; signing in as The Things Stack's CLI is rejected. *Sign in with The Things Network*, creating an API key with only `RIGHT_APPLICATION_TRAFFIC_READ`, is deferred and outside the critical path: it needs an OAuth client approved by The Things Industries, and no aid from them is expected (maintainer, 2026-12-20). Its questions stay open in the ADR for completeness; nothing waits for them. *Closed 2026-12-20:* ADR-0011 accepted by the maintainer — REQ-F-175 and REQ-F-176 (D1), REQ-F-006 changed (D3). | Maintainer, developer | before WP-2.12 |
 | OP-14 | Agreement with the operators of community mapping services (LoRa NextGEN Mapper at `ttnmapper.live`, the copy at `ttn-mapper.org`, or a successor of ttnmapper.org) before Things Mapper offers a preset for their service in the uplink-message format (REQ-F-173, REQ-C-013). Nothing waits for it. | Maintainer | never blocks a release |
-| OP-15 | Things Mapper proxy ([ADR-0013](adr/ADR-0013-things-mapper-proxy.md)): a self-hosted server in its own repository that takes uplinks from ChirpStack's HTTP integration and The Things Stack's webhooks and serves them to the apps that name the stream with its stream code, with a contract owned by that repository. Accept, change or reject; nothing before release 1.0 waits for it. *Settled 2026-12-22:* ADR-0013 accepted; the app side is REQ-F-184 and REQ-F-185, in WP-4.6 (phase 4). | Maintainer | before the app-side work is planned (phase 3) |
+| OP-15 | Things Mapper proxy ([ADR-0013](adr/ADR-0013-things-mapper-proxy.md)): a self-hosted server in its own repository that takes uplinks from ChirpStack's HTTP integration and The Things Stack's webhooks and serves them to the apps that name the stream with its stream code, with a contract owned by that repository. Accept, change or reject; nothing before release 1.0 waits for it. *Settled 2026-12-22:* ADR-0013 accepted; the app side is REQ-F-184 and REQ-F-185, in WP-4.6 (phase 4). | Maintainer | done |
 | OP-16 | Radio node on the Pi (REQ-F-177, [ADR-0014](adr/ADR-0014-interfaces-as-modules.md)): what it delivers (sent frames, downlinks, LinkCheck), when it sends (interval, distance, on demand), how it is registered and keyed, which regions first, and whether its MAC runs on the JVM or in a native helper (TDS-6.4, TDS-R-16). | Maintainer, developer | before WP-4.5 |
 | A-1 | Users provide their own mapping device and network-server credentials. | — | — |
 | A-2 | ttnmapper.org continues to serve coverage tiles per network id. *Uncertain since 2026-12-20* (R-16): without them the coverage overlay (REQ-F-062) is not available. | — | — |

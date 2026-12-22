@@ -12,7 +12,10 @@ stream code in the integration's header and in the app; the operator
 enters the stream codes to relay and everything else is dropped silently;
 the app keeps its own devices from the stream; replaces the pairing of
 mappers; 2026-12-22: as a security measure the proxy answers only messages
-with an allowed stream code and gives no answer at all to any other)
+with an allowed stream code and gives no answer at all to any other).
+Amended 2026-12-22 by the proxy repository's
+[PX-ADR-0002](https://github.com/pe1mew/Things-Mapper-proxy/blob/main/design/adr/PX-ADR-0002-web-server-in-front.md):
+a web server in front of the proxy ends TLS (D1, *Consequences*)
 
 ## Context
 
@@ -229,8 +232,11 @@ sequenceDiagram
 - **D1 — An optional, self-hosted proxy.** The project ships the proxy as
   software (a container image), not as a service: each network operator,
   or a community that runs a network, hosts its own. The project runs no
-  public instance. It is one component: one process with one HTTPS port
-  for the network servers and the app (D2, D5) and one store. The proxy
+  public instance. It is one component: one process with one port for the
+  network servers and the app (D2, D5) and one store. *Amended 2026-12-22
+  (PX-ADR-0002; was: one HTTPS port):* the proxy speaks plain HTTP on its
+  host, behind the operator's web server, which ends TLS. For the network
+  servers and the app nothing changes: they use HTTPS. The proxy
   does not parse uplinks and passes the JSON on unchanged, so it needs none
   of the libraries in `lib/`. Its filter is on the stream code in the
   header alone (D2, D4), and it reads nothing from the uplinks
@@ -389,8 +395,9 @@ sequenceDiagram
   contract. Doc 08 is unchanged for the project: each operator pays for
   its own host.
 - Security, in the proxy repository: the proxy is reachable from the
-  internet. TLS with its own certificate; secrets only in its
-  configuration. Stream codes are long and random and handled like
+  internet through the web server in front of it, which ends TLS with its
+  certificate (PX-ADR-0002; was: the proxy's own certificate). Secrets only
+  in the proxy's configuration. Stream codes are long and random and handled like
   passwords: sent only in a header, never in a URL, and kept in the store
   only as a hash. Whoever knows an allowed stream code can read that
   stream and post into it. Closed by default, the proxy relays only the
@@ -403,9 +410,9 @@ sequenceDiagram
 
 ## Open questions
 
-Questions 1 and 4 are settled; questions 2, 3, 5 and 6 belong to the proxy
-repository (PX-OP-1…4 in its PX-ADR-0001) and are settled there before its
-contract version 1, and doc 10 records what reaches the app.
+All are settled: 1 and 4 here; 2, 3, 5 and 6 in the proxy repository
+(PX-OP-1…4 in its requirements, maintainer, 2026-12-22). Doc 10 records
+what reaches the app.
 
 1. *Settled on acceptance (2026-12-22): long polling, as D5 decides.*
    Was: long polling or Server-Sent Events for HTTPS delivery (D5)? Long
@@ -413,20 +420,24 @@ contract version 1, and doc 10 records what reaches the app.
    through reverse proxies. With positions taken at the reception time
    (REQ-F-179), the difference — at most one round trip, and rarely —
    moves no point; it only delays its appearance.
-2. Retention: 24 hours enough for a day of mapping without mobile data, and
-   a cap on the number of uplinks per stream (D3)?
-3. Protobuf for the ChirpStack HTTP integration from the start (D2)?
+2. *Settled 2026-12-22 (PX-OP-1): 24 hours, and at most 50 000 uplinks per
+   stream.* Was: retention: 24 hours enough for a day of mapping
+   without mobile data, and a cap on the number of uplinks per stream (D3)?
+3. *Settled 2026-12-22 (PX-OP-2): no, JSON only.* Was: protobuf
+   for the ChirpStack HTTP integration from the start (D2)?
 4. *Settled 2026-12-22 (maintainer): AGPL-3.0-only.* Was: licence of the
    proxy repository, GPL-3.0-only like the app, or AGPL-3.0-only, which
    obliges an operator who runs a changed proxy to offer its source to its
    users (D9)?
-5. MQTT to the app (D5): add it later at all, and if so as the built-in
-   server (P6: self-contained, but a second server inside the proxy) or by
+5. *Settled 2026-12-22 (PX-OP-3): not in version 1; looked at again when an
+   operator asks for it.* Was: MQTT to the app (D5): add it later
+   at all, and if so as the built-in server (P6: self-contained, but a second server inside the proxy) or by
    publishing to an external broker (P5: a simpler proxy, but not
    self-contained, and for ChirpStack little more than direct MQTT)? With
    MQTT, would WebSocket on port 443 be needed for networks that block
    8883?
-6. Per-mapper read keys were weighed on 2026-12-21 and are not proposed:
+6. *Settled 2026-12-22 (PX-OP-4): acceptable, no read keys.* Was:
+   per-mapper read keys were weighed on 2026-12-21 and are not proposed:
    each mapper would be an entry for the operator to manage, against D4.
    With one stream code, whoever holds it can also post into the stream, and
    leaving out one mapper means a new stream code in the network server and
