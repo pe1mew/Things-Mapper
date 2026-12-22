@@ -196,7 +196,7 @@ software. Design documents carry their own revision table in their header.
   the least admin work for its operator (maintainer). The network server's
   integration sends a stream code in the header `Things-Mapper-Stream`, and
   the app names the stream it wants with the same code. The filter is on the
-  full stream code: an allow list and a deny list as in the maintainer's
+  full stream code: an allow list and a deny list as in
   `lorawan-multiplexer-converter`, but closed by default — everything is
   dropped silently until the operator enters a stream code. This replaces
   the integration secret and the pairing of mappers with tokens (former D4);

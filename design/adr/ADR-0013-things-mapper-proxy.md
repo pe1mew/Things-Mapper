@@ -59,13 +59,13 @@ that identifies the stream (for example `97AAF8DDACC2AE47435A735CEF1D9`),
 and the app uses the same code to name the stream it wants the proxy to
 pass on. The proxy shall be as transparent as possible, so that its
 operator has the least admin work. It filters on the full stream code
-with an allow list and a deny list, as the maintainer's
-`lorawan-multiplexer-converter` filters its traffic, but closed by
-default: everything is dropped silently until the operator enters a
-stream code. A proxy that generates stream codes, with a QR code that
-simplifies enrolling the app, is a *maybe* for the proxy's FDS (D4).
-This replaces the pairing of mappers with tokens of the earlier D4, and
-the per-mapper read keys weighed the same day (open question 6).
+with an allow list and a deny list, as `lorawan-multiplexer-converter`
+filters its traffic, but closed by default: everything is dropped
+silently until the operator enters a stream code. A proxy that
+generates stream codes, with a QR code that simplifies enrolling the
+app, is a *maybe* for the proxy's FDS (D4). This replaces the pairing of
+mappers with tokens of the earlier D4, and the per-mapper read keys
+weighed the same day (open question 6).
 
 ## Findings
 
@@ -74,7 +74,9 @@ ChirpStack `chirpstack/chirpstack` at commit `fbdd5bf` (master, read
 pins); Eclipse Mosquitto at tag `v2.0.22`; Moquette at `f605d75`, HiveMQ
 Community Edition at `1d21583` and Mochi MQTT at `5b7f94b` (default
 branches, read 2026-12-20); `pe1mew/lorawan-multiplexer-converter` at
-`8ca1ac0` (MIT, master, read 2026-12-21).
+`8ca1ac0` (MIT, master, read 2026-12-21), the maintainer's fork of
+`1rabbit/lorawan-multiplexer-converter`, which derives from ChirpStack's
+packet multiplexer by Orne Brocaar.
 
 | Item | Finding | Source |
 |---|---|---|
@@ -108,7 +110,7 @@ branches, read 2026-12-20); `pe1mew/lorawan-multiplexer-converter` at
   names the stream it wants with the same code.
 - **Transparent, with the least admin work** (maintainer, 2026-12-21):
   the proxy relays what it receives; the operator enters stream codes,
-  not accounts — an allow list and a deny list as in the maintainer's
+  not accounts — an allow list and a deny list as in
   `lorawan-multiplexer-converter`, but closed by default.
 - **The live view** (REQ-F-180, the RF engineer's use case): an uplink
   reaches the app one network trip after it reaches the proxy. The delay

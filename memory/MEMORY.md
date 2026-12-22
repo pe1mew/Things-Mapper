@@ -102,8 +102,8 @@ topic file.
     one HTTPS port, one store; HTTPS long polling with a cursor, MQTT
     optional and not in the first version. Transparent, with the least
     admin work: one stream code in the integration's header and in the
-    app, filtered on the full code with allow and deny lists as in the
-    maintainer's `lorawan-multiplexer-converter`, but closed by default;
+    app, filtered on the full code with allow and deny lists as in
+    `lorawan-multiplexer-converter`, but closed by default;
     no answer at all to a message without an allowed code (security
     measure). The proxy reads nothing from the uplinks; the app keeps
     its own devices from the stream. App side, phase 4 after release
@@ -135,12 +135,19 @@ topic file.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid, GUI-OP-1 icon.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
+- **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
+  priority). Do not continue it unless the maintainer asks.
+  - It lives in `pe1mew/Things-Mapper-proxy`: AGPL-3.0-only, identifiers
+    with the prefix `PX-`, design documents only.
+  - Reached: requirements (01), functional design (02) and technical
+    design (03) as drafts; a web server in front ends TLS (PX-ADR-0002);
+    Rust (PX-ADR-0003, D1).
+  - To resume: the maintainer reviews PX-ADR-0003 D2–D4 (hyper behind a
+    gate, SQLite, packaging) and the limits in 02 §5; then the test plan
+    (04) and the contract (05). Contract version 1 starts WP-4.6 and doc
+    10; 02 §6 of the proxy lists what then changes in this repository.
 - Waiting for the maintainer:
   - The upload gate (07 §3): which upload targets WP-2.8 builds.
-  - The proxy (ADR-0013), in `pe1mew/Things-Mapper-proxy` since
-    2026-12-22: AGPL-3.0-only, identifiers with the prefix `PX-`, design
-    phase. Its PX-ADR-0001 takes over the decisions and holds the open
-    points PX-OP-1…8. Its contract version 1 starts WP-4.6 and doc 10.
   - The RFM95 stack study (OP-16): the maintainer has studied several
     LoRaWAN stacks for driving an RFM95; bringing it into OP-16 is to be
     discussed later (maintainer, 2026-12-21). Ask for the findings before
