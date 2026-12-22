@@ -30,6 +30,7 @@ Status: **Draft**
 | 0.24 | 2026-12-22 | R. Welling (with Claude) | Position per node (FDS-4.6, REQ-F-190): SCR-08 shows with each node whose position its points take, with a sheet to change it (new drawing `node-position.svg`); GNSS chip, last-packet detail, SCR-04 and §6 follow; `phone-screens.svg` and `onboarding.svg` updated; the custom endpoint's format is called *with position* |
 | 0.25 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): one text per chip state, with the profile's name (§2.4); session bar on every screen without the primary control (§3); new section SCR-13 with the order and texts of banners and dialogs; way out of the error state; upload state per target and *Upload again* (SCR-04/05/06); network name, all nodes, own certificate, duplicate, delete, QR scanner (SCR-07/08); form for the position source (SCR-09, §6); kiosk with *Sessions*, *Exit*, *Shut down*, its own touch keyboard and QR codes for links (settles GUI-OP-2); sound switch and GNSS tile in the car; ways out while no node is selected (§6); black in the legend; text colours, 24 sp in the drive view, chips 48 dp apart; owners for the open points; drawings follow |
 | 0.26 | 2026-12-22 | R. Welling (with Claude) | App icon (§2.5, GUI-OP-1 settled): new drawings `app-icon.svg` and `app-icon-master.svg`; About (SCR-11, `phone-screens-3.svg`) shows it |
+| 0.27 | 2026-12-22 | R. Welling (with Claude) | §2.5: `app-icon-rounded.svg` for the README and other documents |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -173,7 +174,10 @@ vertical, in the driving direction: the node's radio signal.
   this project, in the layers *background*, *foreground* and *monochrome*.
   The icons of all shells are made from it and never drawn again by hand:
   the adaptive icon of Android with these three layers, the square icon of
-  iOS (its rounding is the system's), the icons of the Linux package.
+  iOS (its rounding is the system's), the icons of the Linux package. The
+  README and other documents use
+  [gui/app-icon-rounded.svg](gui/app-icon-rounded.svg), the same icon with
+  rounded corners.
 - **Notification** of a session on Android: the pin and the waves alone, in
   one colour; the road is too fine at 24 dp.
 - **Colours** as in the drawing. They belong to the icon alone; the app

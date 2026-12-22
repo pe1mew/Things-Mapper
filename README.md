@@ -1,5 +1,7 @@
 # Things Mapper
 
+<img src="design/gui/app-icon-rounded.svg" alt="Things Mapper app icon: a map pin on a curved road, with three radio waves" width="128" align="right">
+
 **A multi-platform LoRaWAN coverage mapper — a remake of TTN Mapper.**
 
 Things Mapper pairs the reception metadata of a LoRaWAN mapping device

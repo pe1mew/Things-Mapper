@@ -161,8 +161,8 @@ software. Design documents carry their own revision table in their header.
 - App icon, chosen by the maintainer: an outlined map pin rides a curved
   road like the needle of a record player, with three radio waves from its
   top (04 §2.5, GUI-OP-1 settled; drawings `design/gui/app-icon.svg` and
-  `app-icon-master.svg`; new TC-SO-11). With it all entry criteria for phase
-  2 are met (07 §8).
+  `app-icon-master.svg`; new TC-SO-11); it stands at the top of the README.
+  With it all entry criteria for phase 2 are met (07 §8).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
