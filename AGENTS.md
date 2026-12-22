@@ -47,6 +47,11 @@ Kotlin Multiplatform libraries in `lib/` and app shells in `app/`.
    connection is the base case, and no function may come to need one. No
    LoRaWAN stack, radio driver or LoRaWAN keys in `lib/` or `app/`; a
    connected node is reached through the node interface only.
+10. **Only what data collection needs** (REQ-C-014, REQ-C-015). Before
+    proposing a function, service or dependency for the app, name the step
+    of collecting, showing, keeping or uploading the user's own measurements
+    that fails without it. If there is none, leave it out, or place it
+    outside the applications. What the maintainer has already decided stays.
 
 ## Before You Start
 
@@ -70,8 +75,9 @@ Requirement (02) → function (03 FDS) → screens (04, if visible) → componen
 (05 TDS) → test cases (06) → work package (07) → contract (09, if upload;
 11, if the node interface) → ADR (if it changes a decision) →
 `changelog.md`. In each changed document: add a row to its revision table
-and update its traceability table. New identifiers take the next free number
-**on the current `main`**.
+and update its traceability table. New identifiers and revision numbers take
+the next free number **on the current `main`**: run `git fetch` first, and
+again before handing over, because work is done on more than one computer.
 
 ## Conventions that are easy to get wrong
 

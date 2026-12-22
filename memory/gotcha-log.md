@@ -188,5 +188,6 @@ matches nothing is an error instead of being passed through as text.
 | Pattern | Occurrences | Promoted to |
 |---|---|---|
 | Pipes in table code spans | 1 | `AGENTS.md` § Conventions; `scripts/check-docs.py` |
-| Identifier clash between parallel branches | 2 (2026-12-19, 2026-12-22 with a revision number) | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"); `scripts/check-docs.py` |
+| Identifier clash between parallel branches | 2 (2026-12-19, 2026-12-22 with a revision number) | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"; since 2026-12-22 also for revision numbers, with `git fetch` first); `scripts/check-docs.py` |
 | A 200 from a catch-all server proves nothing | 1 | REQ-F-174 and FDS-10.2 success rule (unexpected answers) |
+| The design gains things the app does not need | 5 cases in one entry (2026-12-22) | `AGENTS.md` § Hard constraints, rule 10 |
