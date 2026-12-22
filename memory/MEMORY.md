@@ -146,7 +146,7 @@ topic file.
     servers and targets (REQ-F-178) are *Could*. Position sources (D6,
     maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
     a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
-    is outside the applications, in `tools/replay/`.
+    is outside the applications, in `tools/replay/` (not built yet).
   - **ADR-0016 (accepted 2026-12-22): the mapper is independent of the node.**
     The maintainer's foundation principle. The base case is a node that
     travels along without a connection, on the phone first and on the kiosk

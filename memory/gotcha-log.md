@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The design kept gaining things the app does not need (2026-12-22, R. Welling (with Claude))
+**Problem**: Within one day the maintainer took five things out of the
+design again: the coverage overlay of ttnmapper.org (REQ-F-062), demo and
+replay data in the app (REQ-C-015), a radio driver with its LoRaWAN stack in
+the mapper (ADR-0016), gpsd as a service between receiver and app, and the
+replay tool as an application of its own in `app/` (ADR-0014 D6).
+**Root cause**: They were taken over from the original app or added because
+they are usual, without asking whether collecting measurements needs them.
+**Fix**: Before proposing a function, service or dependency, name the step
+of collecting, showing, keeping or uploading the user's own measurements
+that fails without it. If there is none, leave it out, or place it outside
+the applications.
+
 ### A test plan's field test could not give its result (2026-12-22, R. Welling (with Claude))
 **Problem**: The queue test switched the phone to airplane mode and then
 expected 99 % of all uplinks. Uplinks arrive over the same network, so they
@@ -53,7 +66,7 @@ comparing it with them, or with the numbers in the proxy's documents.
 and message fields with the general rules here (TDS-4.4, TDS-6.2, FDS §5.2,
 FDS §6, REQ-F-025) and with the limits of the other side.
 
-### The docs check crashed on a local folder that git ignores (2026-12-21, R. Welling (with Claude))
+### The docs check crashed on a local folder that git ignores (2026-12-21, R. Welling (with Claude)) [RESOLVED]
 **Problem**: `scripts/check-docs.py` stopped with a `UnicodeDecodeError` in
 the working tree, while CI passed on the same commit.
 **Root cause**: The script walked every folder of the working tree except a
@@ -118,7 +131,7 @@ take no screenshots of screens that show a secret. A secret that was
 printed once is exposed: delete it at the source (here the API key in the
 TTN console).
 
-### An agent rewrote a revision row that was already committed (2026-12-20, R. Welling (with Claude))
+### An agent rewrote a revision row that was already committed (2026-12-20, R. Welling (with Claude)) [x2]
 **Problem**: While an agent was extending a change, the maintainer committed
 and pushed the agent's staged earlier part in the same checkout. The agent's
 follow-up edit reworded revision rows that were already in `main`.
@@ -127,6 +140,11 @@ and amended its own rows instead of adding new ones.
 **Fix**: Run `git status` and `git log -1` before touching a revision table
 (after a pull as well, when work also happens on another computer). A row
 that is in a commit is never reworded; the follow-up change gets a new row.
+**Again, the other way round (2026-12-22)**: a change taken for committed was
+still only staged, and the next one was written on top of it. `git log -1`
+and `git status` show it, but only when they are read before the first edit.
+Way out: leave the index alone, check it as an exported tree, commit it
+first, and only then `git add` the second change (`8d700bd`, `374c745`).
 
 ### A design change contradicts an older statement in another document (2026-12-20, R. Welling)
 **Problem**: FDS §3.4 (2026-12-19) said that Things Mapper does not filter
@@ -140,7 +158,7 @@ trace link, so nobody revisits it.
 describe the old behaviour ("does not", "only", the feature's name), not
 just its identifiers.
 
-### Parallel branches reused a sequential identifier (2026-12-19, R. Welling)
+### Parallel branches reused a sequential identifier (2026-12-19, R. Welling) [x2]
 **Problem**: Merging PR #2 (from 2026-10-25) after PR #4 put two different
 `TDS-R-12` risks in `05-tds.md`. Both branches had also added revision rows
 0.6 and 0.7 to the same four documents.
@@ -150,6 +168,7 @@ number" on each branch, and git cannot see that two of them clash.
 renumbered (here to `TDS-R-14`) and every reference to it is updated.
 Revision rows are put in date order and renumbered. `scripts/check-docs.py`
 now reports duplicate identifiers and gaps in revision numbers.
+**Again (2026-12-22)**: a revision number, taken on two computers; see above.
 
 ### A `|` inside a code span breaks a GitHub table (2026-10-25, R. Welling)
 **Problem**: Table rows in 01, 02 and 05 rendered with shifted cells on
@@ -169,5 +188,5 @@ matches nothing is an error instead of being passed through as text.
 | Pattern | Occurrences | Promoted to |
 |---|---|---|
 | Pipes in table code spans | 1 | `AGENTS.md` § Conventions; `scripts/check-docs.py` |
-| Identifier clash between parallel branches | 1 | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"); `scripts/check-docs.py` |
+| Identifier clash between parallel branches | 2 (2026-12-19, 2026-12-22 with a revision number) | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"); `scripts/check-docs.py` |
 | A 200 from a catch-all server proves nothing | 1 | REQ-F-174 and FDS-10.2 success rule (unexpected answers) |
