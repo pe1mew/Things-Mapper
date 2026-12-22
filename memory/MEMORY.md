@@ -137,11 +137,10 @@ topic file.
     M3.2): OP-10 / GUI-OP-5 edition names.
 - Waiting for the maintainer:
   - The upload gate (07 §3): which upload targets WP-2.8 builds.
-  - The proxy repository (ADR-0013) exists since 2026-12-22:
-    `pe1mew/Things-Mapper-proxy`, public, still empty (no commits, no
-    licence yet — open question 4). Its contract version 1 starts
-    WP-4.6 and doc 10. Open questions 2–6 of the ADR (retention cap, protobuf,
-    GPL or AGPL, MQTT later, per-mapper read keys) are settled there.
+  - The proxy (ADR-0013), in `pe1mew/Things-Mapper-proxy` since
+    2026-12-22: AGPL-3.0-only, identifiers with the prefix `PX-`, design
+    phase. Its PX-ADR-0001 takes over the decisions and holds the open
+    points PX-OP-1…8. Its contract version 1 starts WP-4.6 and doc 10.
   - The RFM95 stack study (OP-16): the maintainer has studied several
     LoRaWAN stacks for driving an RFM95; bringing it into OP-16 is to be
     discussed later (maintainer, 2026-12-21). Ask for the findings before

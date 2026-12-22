@@ -160,6 +160,9 @@ software. Design documents carry their own revision table in their header.
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- ADR-0013: the proxy repository is licensed under AGPL-3.0-only and its
+  identifiers carry the prefix `PX-` (maintainer, 2026-12-22; settles open
+  question 4).
 - The proxy repository exists (maintainer, 2026-12-22):
   [`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy); ADR-0013 D9 and its
   consequences, the document list and the memory name it.

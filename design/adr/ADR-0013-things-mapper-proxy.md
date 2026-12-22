@@ -361,9 +361,10 @@ sequenceDiagram
   versioned in the path (`/v1/…`). Things-Mapper pins a released version
   of that contract in a consumer document (doc 10), as doc 09 does for
   ttnmapper.org, and the app says which contract versions it supports.
-  The rules of this repository carry over: GPL-3.0-only unless the
-  maintainer decides otherwise (open question 4), clean implementation
-  (REQ-C-009), resource economy (REQ-NF-007).
+  Its licence is AGPL-3.0-only (maintainer, 2026-12-22; open question 4)
+  and its identifiers carry the prefix `PX-`. Two rules of this
+  repository carry over: clean implementation (REQ-C-009) and resource
+  economy (REQ-NF-007).
 
 ## Consequences
 
@@ -400,9 +401,9 @@ sequenceDiagram
 
 ## Open questions
 
-Question 1 is settled by the decision; questions 2–6 belong to the proxy
-repository and are settled there before its contract version 1, and doc
-10 records what reaches the app.
+Questions 1 and 4 are settled; questions 2, 3, 5 and 6 belong to the proxy
+repository (PX-OP-1…4 in its PX-ADR-0001) and are settled there before its
+contract version 1, and doc 10 records what reaches the app.
 
 1. *Settled on acceptance (2026-12-22): long polling, as D5 decides.*
    Was: long polling or Server-Sent Events for HTTPS delivery (D5)? Long
@@ -413,9 +414,10 @@ repository and are settled there before its contract version 1, and doc
 2. Retention: 24 hours enough for a day of mapping without mobile data, and
    a cap on the number of uplinks per stream (D3)?
 3. Protobuf for the ChirpStack HTTP integration from the start (D2)?
-4. Licence of the proxy repository: GPL-3.0-only like the app, or
-   AGPL-3.0-only, which obliges an operator who runs a changed proxy to
-   offer its source to its users (D9)?
+4. *Settled 2026-12-22 (maintainer): AGPL-3.0-only.* Was: licence of the
+   proxy repository, GPL-3.0-only like the app, or AGPL-3.0-only, which
+   obliges an operator who runs a changed proxy to offer its source to its
+   users (D9)?
 5. MQTT to the app (D5): add it later at all, and if so as the built-in
    server (P6: self-contained, but a second server inside the proxy) or by
    publishing to an external broker (P5: a simpler proxy, but not
