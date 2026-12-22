@@ -17,7 +17,7 @@ designs of its multi-platform remake.
 | 07 | [Implementation plan](07-implementation-plan.md) | Phases, milestones, work packages, dependencies, risks, release strategy | Draft |
 | 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft |
 | 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft |
-| 10 | Interface contract: Things Mapper proxy (not yet written) | Pins a released version of the contract that the proxy repository owns — endpoint, header, answers, cursor and retention (ADR-0013 D9); written in WP-4.6 | Planned |
+| 10 | Interface contract: Things Mapper proxy (not yet written) | Pins a released version of the contract that the proxy repository ([`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy)) owns — endpoint, header, answers, cursor and retention (ADR-0013 D9); written in WP-4.6 | Planned |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
 
 Each document's current revision is in the revision table in its header.

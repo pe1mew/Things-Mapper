@@ -160,6 +160,9 @@ software. Design documents carry their own revision table in their header.
   follow; ADR-0013 weighs the ways to deliver to the app for the live view.
 
 **Changed**
+- The proxy repository exists (maintainer, 2026-12-22):
+  [`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy); ADR-0013 D9 and its
+  consequences, the document list and the memory name it.
 - ADR-0013 accepted (maintainer, 2026-12-22; closes OP-15): the Things
   Mapper proxy, self-hosted in its own repository, is the one server-side
   component (02 §4.2). New REQ-F-184 proxy profile and REQ-F-185 catch-up

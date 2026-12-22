@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The docs check crashed on a local folder that git ignores (2026-12-21, R. Welling (with Claude))
+**Problem**: `scripts/check-docs.py` stopped with a `UnicodeDecodeError` in
+the working tree, while CI passed on the same commit.
+**Root cause**: The script walked every folder of the working tree except a
+fixed list. A clone kept locally inside the repository and excluded through
+`.git/info/exclude` held Markdown files that are not UTF-8, so the script
+read files that git never commits and CI never sees.
+**Fix**: The script now asks git which Markdown files it would commit
+(`git ls-files --cached --others --exclude-standard`), so `scratch/`,
+`secrets/` and excluded clones are skipped; without git it walks the tree
+as before. Put an ignored folder in `.gitignore` or `.git/info/exclude`,
+not in the script's skip list.
+
 ### CI failed on the first of two commits split by staging (2026-12-20, R. Welling (with Claude))
 **Problem**: The docs check failed on `853371f` (links to ADR-0013 not
 found) and passed on the next commit, `3976845`, which added only the
