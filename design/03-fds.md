@@ -38,6 +38,7 @@ Status: **Draft**
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | FDS-4.1: on the desktop and the Raspberry Pi a receiver on a serial port, on a shield or on USB; no gpsd; the provisioning file, FDS-4.2 and FDS-16 follow; §2.2 shows the replay tool outside the applications |
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | FDS-4.2: a fix without accuracy; FDS-5.3: *moved* from 100 m on, as in TC-RU-04 |
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: Packet Broker rules in the order TTN Mapper applies them (§3.3): the forwarder's gateway first, then `packetbroker` is dropped; members that are 0 are left out by both servers (§3.2), so the first uplink after a join has frame counter 0 |
+| 0.35 | 2026-12-23 | R. Welling (with Claude) | Reception time of ChirpStack (§3.2.2, FDS-4.3): the earliest `nsTime`, unless a gateway has GPS time; found in recorded messages |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -286,7 +287,8 @@ stored, drawn in black (level unknown) and uploaded like any other
 | appId | `deviceInfo.applicationName` (fallback `deviceInfo.applicationId`) | TTN Mapper v3 used the name |
 | devId | `deviceInfo.deviceName` | |
 | devEui | `deviceInfo.devEui` | upper-cased |
-| time, receptionTime | `time` (event time), else first `rxInfo[].gwTime`/`rxInfo[].time`, else receipt time | one value for both |
+| time | `time` (event time), else the first time of a reception, else receipt time | |
+| receptionTime | the event time when an item of `rxInfo[]` has `timeSinceGpsEpoch`, else the earliest `rxInfo[].nsTime`, else the event time | decides the position (FDS-4.3) |
 | fPort, fCnt | `fPort`, `fCnt` | |
 | frequencyHz | `txInfo.frequency` | Hz |
 | modulation, bandwidthHz, spreadingFactor, codingRate | `txInfo.modulation.lora.{bandwidth, spreadingFactor, codeRate}` → `LORA` | `CR_4_5` → `4/5` |
@@ -1070,8 +1072,13 @@ in the submodule at `be325ba`), so the delay became position error.
 
 *Times.* The **reception time** `t_r` is taken from the message: for The
 Things Stack `uplink_message.received_at`, else the measurement time of
-§3.2.1; for ChirpStack the measurement time of §3.2.2; for the local nodes
-the time they report. The Things Stack documents
+§3.2.1; for ChirpStack the reception time of §3.2.2; for the local nodes
+the time they report. ChirpStack's event time is exact only when a gateway has
+GPS time. Else it is the clock of the first gateway that sends one, which may
+give whole seconds only, or the end of the wait for copies (`get_rx_timestamp`
+in `chirpstack/src/uplink/helpers.rs` at v4.20.2); recorded messages were
+0.7 s early and 0.2 s late, while `nsTime` is when the network server received
+the message. The Things Stack documents
 `uplink_message.received_at` as "Server time when the Network Server
 received the message" and the top-level `received_at` as the Application
 Server's (`api/ttn/lorawan/v3/messages.proto` lines 242–243 and 691–692,

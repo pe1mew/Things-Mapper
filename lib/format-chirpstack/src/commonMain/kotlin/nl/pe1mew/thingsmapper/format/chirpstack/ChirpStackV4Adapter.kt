@@ -81,17 +81,17 @@ public object ChirpStackV4Adapter : UplinkAdapter {
                 ?.trim()
                 ?.ifEmpty { null }
                 ?.let { "NS_CHIRP://$it" }
-        val receptions =
+        val rxInfo =
             event
                 .children("rxInfo")
                 // Absent from older versions, and then there is nothing against it
                 .filter { (it.text("crcStatus") ?: CRC_OK) == CRC_OK }
-                .mapNotNull { reception(it, networkId) }
+        val receptions = rxInfo.mapNotNull { reception(it, networkId) }
         val time = event.time("time") ?: receptions.firstNotNullOfOrNull { it.time }
         return ParsedUplink(
             device = device,
             time = time ?: arrival,
-            receptionTime = time,
+            receptionTime = receptionTime(rxInfo, time),
             radio = radio(event.child("txInfo")),
             receptions = receptions.map { if (it.time == null) it.copy(time = time ?: arrival) else it },
             nodePosition = PayloadPosition.find(event.element("object")),
@@ -100,6 +100,19 @@ public object ChirpStackV4Adapter : UplinkAdapter {
             fCnt = event.long("fCnt"),
             timeEstimated = time == null || receptions.any { it.time == null },
         )
+    }
+
+    /**
+     * The event has the time of a gateway with GPS if there is one. Else it has the clock of any gateway,
+     * perhaps in whole seconds, or the end of the wait for copies; then the server's own clock is better.
+     */
+    private fun receptionTime(
+        rxInfo: List<JsonFields>,
+        eventTime: EpochNanos?,
+    ): EpochNanos? {
+        val byGps = rxInfo.any { "timeSinceGpsEpoch" in it }
+        val byServer = rxInfo.mapNotNull { it.time("nsTime") }.minOrNull()
+        return if (byGps) eventTime else byServer ?: eventTime
     }
 
     private fun reception(

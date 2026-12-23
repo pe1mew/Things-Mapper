@@ -208,6 +208,8 @@ software. Design documents carry their own revision table in their header.
   ChirpStack v4 (`lib/format-chirpstack`), the position a node sends in its
   payload, the checks of the profile fields, masking of secrets, and test
   messages (TC-IN-01…08, TC-PO-11, TC-PO-15, TC-PR-01…03, 13).
+- Reception time of ChirpStack messages: when the network server received
+  them, no longer the event time, which may be the clock of any gateway.
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

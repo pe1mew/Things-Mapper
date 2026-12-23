@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### ChirpStack's event time is not when the uplink was received (2026-12-23, R. Welling (with Claude))
+**Problem**: In two recorded messages `time` was 0.7 s before and 0.2 s after
+the reception, which is 19 m and 6 m at 100 km/h. The messages made up from
+the definitions had shown nothing.
+**Root cause**: Without GPS time ChirpStack takes the clock of the first
+gateway that sends one, here in whole seconds, or the end of its wait for
+copies (`uplink/helpers.rs` at v4.20.2).
+**Fix**: The earliest `nsTime` decides the position (FDS §3.2.2). Test with
+recorded messages early: made-up ones only hold what one already thought of.
+
 ### What is 0 is missing from the messages of network servers (2026-12-23, R. Welling (with Claude))
 **Problem**: The Things Stack sends no `f_cnt` with the first uplink after a
 join, and ChirpStack no `antenna` for antenna 0 and an empty `location` for a

@@ -148,6 +148,18 @@ class ChirpStackV4AdapterTest {
         assertFalse(byGateway.timeEstimated)
     }
 
+    /** TC-PO-11: without GPS time the event may have the clock of any gateway. */
+    @Test
+    fun theReceptionTimeIsThatOfTheNetworkServer() {
+        val withoutGps = Fixtures.chirpstack.getValue("lora-sf12-three-gateways").replace("timeSinceGpsEpoch", "none")
+        val uplink = assertIs<ParseResult.Parsed>(ChirpStackV4Adapter.parse(raw(withoutGps), profile)).uplink
+        assertEquals(time("2026-12-01T10:00:00.452345678Z"), uplink.receptionTime)
+        assertEquals(time("2026-12-01T10:00:00.500123456Z"), uplink.time)
+        val old = withoutGps.replace("nsTime", "none")
+        val withoutServerTime = assertIs<ParseResult.Parsed>(ChirpStackV4Adapter.parse(raw(old), profile)).uplink
+        assertEquals(withoutServerTime.time, withoutServerTime.receptionTime)
+    }
+
     /** TC-IN-05, TC-PO-15. */
     @Test
     fun readsNumbersInStringsAndThePositionOfTheNode() {
