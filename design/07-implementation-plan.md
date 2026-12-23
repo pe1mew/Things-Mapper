@@ -56,6 +56,7 @@ Status: **Draft**
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | WP-2.11 and WP-2.12 build the settings in two levels of detail (REQ-F-197, accepted) |
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | WP-2.3 covers REQ-F-198 (powers as reported); the adapters already do so |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | WP-2.10 and WP-3.1: day and night, on the kiosk by the sun (REQ-NF-031, TC-KI-12) |
+| 0.53 | 2026-12-23 | R. Welling (with Claude) | New WP-4.9: dimming of the kiosk at night (REQ-F-199) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -182,6 +183,7 @@ Mapper is not tested yet; that needs its operator's agreement (OP-14).
 | WP-4.6 | Proxy profile and link (app side) | ADR-0013: `proxy-client` (TDS-3.26), `source-tts-proxy` and `source-chirpstack-proxy` (TDS-3.18/3.19), the proxy profile and its connection test (FDS-1.8), long polling and catch-up (FDS-3.6), doc 10 pinning the proxy's contract version 1; TC-PR-18, TC-IN-17…19, TC-F-08 over a proxy; REQ-F-184, 185. Starts when the proxy repository has released its contract version 1, after release 1.0. *On hold (maintainer, 2026-12-22):* the proxy has lower priority; not continued until the maintainer asks |
 | WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (OP-17), REQ-F-186…189, REQ-F-193…196. (1) Trial without app code: a node program on the Pi logs what it sends, compared with what the network heard; go/no-go. (2) `node-link` with a scripted test node against the contract of the node interface ([document 11](11-node-interface.md), version 0.2; TC-LB-08, TC-LB-09, REQ-NF-048), which becomes version 1.0 when two node programs on different stacks have passed; then WP-4.5, or firmware in a repository of its own with `node-usb`; its board is still to be chosen, not the LoStik. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
 | WP-4.8 | Power supply of the kiosk | `power-status` (TDS-3.33) and the port `PowerSource`, battery symbol and banner (FDS-15.4), against [document 12](12-power-status.md); TC-KI-11; REQ-F-192. Starts when the UPS of the kiosk repository has run on its battery |
+| WP-4.9 | Dimming of the kiosk at night | Setting, brightness through logind (FDS-15.5, TDS-9.3); TC-KI-13; REQ-F-199. Needs WP-3.1. Begins with one test on the Pi 3B: does its display follow `SetBrightness` |
 
 ## 4. Sequencing
 

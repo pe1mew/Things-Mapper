@@ -45,6 +45,7 @@ Status: **Draft**
 | 0.39 | 2026-12-23 | R. Welling (with Claude) | FDS-12.2: two levels of detail accepted (REQ-F-197) |
 | 0.40 | 2026-12-23 | R. Welling (with Claude) | FDS-5.5: powers stay as reported (REQ-F-198) |
 | 0.41 | 2026-12-23 | R. Welling (with Claude) | New FDS-12.3: day and night, on the kiosk by the sun, and what happens without a fix or with a wrong clock (REQ-NF-031) |
+| 0.42 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.5: the kiosk dims its display at night, off by default (REQ-F-199) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -567,6 +568,7 @@ show_all_settings = false  # true: every parameter (FDS-12.2)
 
 [display]
 keep_screen_on = true
+# night_brightness = 30   # percent: dim the kiosk at night (FDS-15.5, after 1.1)
 
 [gnss]
 source = "nmea"          # nmea | manual
@@ -1823,7 +1825,7 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 | Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (enabled, URL, authorisation, payload format, headers, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only (off by default) |
 | Storage | size limit for the warning (FDS-6.3), export folder (kiosk, FDS-7.1), *Delete all data* (FDS-6.4) |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
-| Display | theme light/dark/auto, keep screen on (default on for phone and kiosk), units |
+| Display | theme light/dark/auto, keep screen on (default on for phone and kiosk), units; on the kiosk, after release 1.1, *Dim the display at night* and *Brightness at night* (FDS-15.5) |
 | Kiosk | *Sessions*, *Exit*, *Shut down* (FDS-15.1), status page (FDS-15.3); values of the provisioning file are read-only |
 | Diagnostics | open diagnostics, export bug report, log level |
 | About | version, edition, installation id (show, copy), copyright, no warranty and licence (GPL-3.0) with the TTN Mapper author's permission, third-party notices, privacy page, user guide, report a problem, source code |
@@ -2005,6 +2007,25 @@ waits for upload: it is sent, and mapping goes on, after the next start
 that is *unknown*, for example without contact with the UPS, is shown in
 Diagnostics only. Nothing of the status is stored with the measurements or
 sent. *After release 1.1.* *Realises* REQ-F-192.
+
+#### FDS-15.5 Dimming at night
+The dark theme changes the colours only; the light behind the display stays
+as strong as by day. The setting *Dim the display at night*, off by default,
+lowers it from sunset to sunrise, by the calculation of FDS-12.3 and
+whatever the theme.
+
+- *Brightness at night* is set from 10 to 100 %, 30 % at first. While the
+  user moves it, the display shows the result, also by day.
+- As long as place or time is missing, or the clock is not known to be
+  right, the display is at full brightness. The theme keeps its last state
+  in that case, but a dimmed display in daylight could not be read.
+- The setting is shown only when the system has a display that can be
+  dimmed; a monitor on HDMI, for example, has its own controls.
+- When it is off, the app never touches the brightness. Switching it off,
+  *Exit* and *Shut down* bring back full brightness. When the brightness
+  cannot be set, Diagnostics says why, and mapping goes on.
+
+*After release 1.1.* *Realises* REQ-F-199.
 
 ### FDS-16 Replay tool
 Command-line tool `thingsmapper-replay` with: a *recording* mode that
@@ -2399,7 +2420,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |
 | FDS-13.1–13.2 | REQ-F-110…112, REQ-NF-021, REQ-NF-050 |
 | FDS-14.1–14.2 | REQ-F-120…123, REQ-F-160, REQ-NF-032 |
-| FDS-15.1–15.4 | REQ-F-130…135, REQ-F-192, REQ-NF-012 |
+| FDS-15.1–15.5 | REQ-F-130…135, REQ-F-192, REQ-F-199, REQ-NF-012 |
 | FDS-16 | REQ-F-140, REQ-C-015 |
 | FDS-17.1–17.6 | REQ-F-150…162, REQ-NF-022, REQ-NF-060, REQ-NF-063, REQ-NF-064 |
 | FDS-18.1–18.5 | REQ-F-163…167, REQ-C-011, REQ-NF-060 |

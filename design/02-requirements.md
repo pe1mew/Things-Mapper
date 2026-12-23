@@ -56,6 +56,7 @@ Status: **Draft**
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | REQ-F-197 (two levels of detail) accepted by the maintainer |
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-198: powers in dBm as the gateway or radio reports them; antenna gain and cable loss are up to the engineer |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | REQ-NF-031: day and night on every platform, the kiosk by sunset and sunrise; a change interrupts nothing |
+| 0.53 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-199: the kiosk may dim its display at night, off by default |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -416,6 +417,7 @@ requirements of this section apply from release 1.1.
 | REQ-F-134 | The settings of the kiosk shall offer *Sessions*, *Exit* and *Shut down*; the last two ask for a confirmation, and *Shut down* first stops a running session (REQ-F-082). *Shut down* is how the user switches the Raspberry Pi off; the kiosk offers no other way. The kiosk opens no browser: a link is shown as a QR code. | M | Maintainer 2026-12-22. *Changed:* was C and a long press on a title the kiosk does not show |
 | REQ-F-135 | A local read-only status web page for headless monitoring may be offered. | C | |
 | REQ-F-192 | **Power supply of the kiosk:** when the Raspberry Pi has a UPS, the kiosk may show that it runs on battery, since when and how full the battery is, and that the UPS is shutting the computer down, with the reason. The mapper is then ended in order. A program outside the mapper knows the UPS board and shuts the computer down; the kiosk reads its status through one documented contract ([document 12](12-power-status.md)), the same for every board. What is waiting for upload survives such a shutdown (REQ-F-082). Without a UPS nothing is shown or missing. *After release 1.1.* | C | Maintainer 2026-12-23; [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D7 |
+| REQ-F-199 | **Dimming at night:** the kiosk may dim its display from sunset to sunrise, as an option that is off by default, with a brightness the user chooses. It never makes the display so dark that it cannot be read, and shows it at full brightness when it does not know whether it is night. The option is offered only where the display can be dimmed. *After release 1.1.* | C | Maintainer 2026-12-23; REQ-NF-031 |
 
 ### 6.15 Developer tooling
 
@@ -660,6 +662,7 @@ REQ-F-183 follows from the maintainer's note on resource economy with whole
 applications (2026-12-21). REQ-F-186…189 and OP-17 follow from the
 maintainer's question about a node controlled from the app (2026-12-22,
 ADR-0015), REQ-F-193…198 from the maintainer's review of document 11
+(2026-12-23), REQ-F-199 from the day and night mode of the kiosk
 (2026-12-23); REQ-F-190 and REQ-F-191 from the maintainer's two position
 modes, by what the node can do (2026-12-22); REQ-C-015 from the maintainer's
 answers to the design review of 2026-12-22

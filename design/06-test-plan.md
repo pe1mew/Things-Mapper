@@ -61,6 +61,7 @@ Status: **Draft**
 | 0.55 | 2026-12-23 | R. Welling (with Claude) | TC-SO-12: REQ-F-197 accepted |
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | TC-IN-01, TC-IN-02, TC-LB-09: powers as reported (REQ-F-198) |
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-12 day and night on the kiosk; TC-SO-05 during a session (REQ-NF-031) |
+| 0.58 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-13: dimming at night (REQ-F-199) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -450,6 +451,7 @@ verifies that the Free edition has no car service.
 | TC-KI-10 | Settings sheet of the kiosk | S (Pi) | REQ-F-134, F-053 | during a session with waiting uploads: open *Sessions* and export to a USB stick, once without a stick; open every link; *Exit*, then *Shut down*, each first with *Cancel* | file on the stick, or "No USB stick found"; links as QR codes, no browser; the confirmation names the running session and the waiting points; *Exit* ends the app without a restart; *Shut down* stops the session, clears the queue and switches the Pi off; the database is intact at the next start |
 | TC-KI-11 | Power supply of the kiosk | I, S (Pi) | REQ-F-192, F-082, F-013 | I: a script writes the status file of [document 12](12-power-status.md): its four examples, unknown members, half a file, 5 kB, wrong types, no new `time` for 30 s, a jump of the system clock, the file removed. S, with a UPS: pull the supply during a session with waiting uploads and let the UPS shut the Pi down; connect the supply again; once more without a UPS, and once with *Shut down* in the kiosk while the UPS feeds the Pi | nothing shown on the supply and without a UPS; on battery the symbol with the time; the banner before the shutdown; what does not fit is dropped, an old or missing status is *unknown* and shown in Diagnostics only; the mapper ends in order within 10 s, not by being killed (journal); the session is closed as *interrupted*, nothing waiting is discarded, and mapping goes on after the start; after *Shut down* the UPS cuts the power as well |
 | TC-KI-12 | Day and night on the kiosk | U, S (Pi) | REQ-NF-031, F-130 | U: `isNight` around sunrise and sunset in Utrecht in June and in December, in a place south of the equator, and in Tromsø in June and in December; with a fix, with a fixed position, with only a stored measurement, with none; with a clock that is not known to be right. S, on LAB-Pi3: start by day and after sunset; choose *Light*, *Dark* and *Auto* during a session; start after sunset without a receiver and without a network | U: within 5 minutes of an almanac; no sunset in Tromsø in June and no sunrise in December; without place or time the last theme, the first time the light one. S: layout SCR-30 readable in both colours, the *Standard* map in the night rendering with the dark theme; no uplink lost and no restart; the last theme without fix and network |
+| TC-KI-13 | Dimming at night | U, S (Pi) | REQ-F-199 | U: day, night and unknown, with the setting on and off; 10, 30 and 100 % of a range of 255 and of 31. S, on LAB-Pi3 with its 7-inch display: setting on after sunset and by day; move the slider; *Exit*; end the process with `kill -9`; start without a fix and without a network; the same on a Pi with a monitor on HDMI | U: full brightness when unknown; never below 10 %; nothing written when the setting is off or nothing changed. S: dimmed at night only, readable at 10 %; full brightness after *Exit* and without place or time; the right brightness after the restart; no setting with the monitor; no root rights needed |
 
 ### 6.15 Replay tool (TC-RT)
 
@@ -643,6 +645,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-120…124 | TC-CA-01…07, TC-F-04 (Paid edition) |
 | REQ-F-130…135 | TC-KI-01…10, TC-F-03 |
 | REQ-F-192 | TC-KI-11 |
+| REQ-F-199 | TC-KI-13 |
 | REQ-F-140 | TC-RT-01, 02 |
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |

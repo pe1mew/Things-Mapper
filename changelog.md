@@ -246,6 +246,8 @@ software. Design documents carry their own revision table in their header.
   (REQ-F-198, document 11).
 - Day and night on every platform: on the kiosk the theme changes at sunset
   and sunrise, also without a network, or by setting (REQ-NF-031, FDS-12.3).
+- The kiosk may dim its display at night, off by default, after release 1.1
+  (REQ-F-199, FDS-15.5).
 - How the app ends when the system asks for it, as when a UPS shuts the
   Raspberry Pi down (FDS-2.5, document 12).
 

@@ -37,6 +37,7 @@ Status: **Draft**
 | 0.31 | 2026-12-23 | R. Welling (with Claude) | SCR-09: switch *Show all settings*; SCR-08: *More options* and *Edit topic* follow it (REQ-F-197, *Proposed*) |
 | 0.32 | 2026-12-23 | R. Welling (with Claude) | SCR-09: *Show all settings* accepted (REQ-F-197) |
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | SCR-30 and §7: day and night on the kiosk refer to FDS-12.3 |
+| 0.34 | 2026-12-23 | R. Welling (with Claude) | SCR-30: dimming at night in the settings sheet (FDS-15.5) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -676,7 +677,9 @@ a finger. The gear is a round control of 64 px at the lower left of the map
 (opens the settings sheet), the layers control one at the lower right. All
 targets ≥ 64 px; tiles and rows are displays, not controls. Night theme
 automatically between sunset and sunrise or by setting (FDS-12.3); by day the
-same layout in the light colours.
+same layout in the light colours. After release 1.1 the group *Display* of
+the settings sheet also has *Dim the display at night* with a slider from 10
+to 100 % (FDS-15.5).
 
 *Settings sheet* (FDS-15.1), full screen with a large *Back to the map* at
 the top left: the groups of FDS-12.2 as rows of 64 px, *Sessions* first —
