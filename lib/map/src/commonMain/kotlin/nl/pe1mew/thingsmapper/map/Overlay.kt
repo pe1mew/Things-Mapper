@@ -17,8 +17,12 @@ private const val DRAFT_PIXELS = 1_600_000.0
 private const val LEAST_DRAFT = 1.5
 private const val MOST_DRAFT = 3.0
 
+/** So many points or lines may be missing from a picture; they are drawn on top of it in every frame. */
+internal const val MOST_MISSING = 30
+
 /** A picture is shown at another zoom up to this difference. */
 private const val ZOOM_REACH = 0.5
+private const val SAME_ZOOM = 1e-9
 
 /** Lines, gateways and points as one picture, with what it was drawn for. */
 internal class Overlay(
@@ -28,6 +32,19 @@ internal class Overlay(
     val layers: MapLayers,
 ) {
     fun has(point: Int) = point < scene.data.points.count && !scene.isProvisional(point)
+
+    /** Whether little enough is missing from it to be drawn on top; other changes to the gateways always are. */
+    fun isFresh(
+        now: SceneSnapshot,
+        layers: MapLayers,
+    ) = this.layers == layers && scene.corrections == now.corrections &&
+        now.data.points.count - scene.data.points.count <= MOST_MISSING &&
+        now.data.lines.count - scene.data.lines.count <= MOST_MISSING
+
+    /** Whether it is as good as a new one for this camera. */
+    fun isSharp(now: Camera) = suits(now, layers) && isAtZoomOf(now) && share(now) == 1.0
+
+    fun isAtZoomOf(now: Camera) = abs(camera.zoom - now.zoom) < SAME_ZOOM
 
     /** Whether it shows the right things at about the right size, though perhaps not everywhere. */
     fun suits(

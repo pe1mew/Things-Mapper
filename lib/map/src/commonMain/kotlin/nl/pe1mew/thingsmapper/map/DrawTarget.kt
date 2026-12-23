@@ -30,3 +30,28 @@ internal expect fun drawTarget(canvas: Canvas): DrawTarget
 
 /** Tells the platform that a picture does not change any more, so that drawing it copies nothing. */
 internal expect fun ImageBitmap.finished(): ImageBitmap
+
+/** Gives the memory back at once: the garbage collector does not see how large a picture is, and comes late. */
+internal expect fun ImageBitmap.release()
+
+/** The same for the canvas of a picture, which holds on to it. */
+internal expect fun Canvas.release()
+
+/** Draws a picture that does not change any more. */
+internal fun picture(
+    width: Int,
+    height: Int,
+    draw: (Canvas) -> Unit,
+): ImageBitmap {
+    val image = ImageBitmap(width, height)
+    val canvas = Canvas(image)
+    var done = false
+    try {
+        draw(canvas)
+        done = true
+    } finally {
+        canvas.release()
+        if (!done) image.release()
+    }
+    return image.finished()
+}

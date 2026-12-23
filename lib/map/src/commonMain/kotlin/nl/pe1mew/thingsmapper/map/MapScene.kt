@@ -39,6 +39,9 @@ public class MapScene {
     internal var newest = -1
         private set
 
+    /** Counts the points that moved after they had settled: pictures show them at their old place. */
+    private var corrections = 0
+
     /** Points whose place may still change; they are drawn on every frame. */
     internal val provisional = mutableSetOf<Int>()
 
@@ -67,7 +70,7 @@ public class MapScene {
         require(point in 0..<pointCount)
         data.points.x[point] = WebMercator.x(lon)
         data.points.y[point] = WebMercator.y(lat)
-        provisional -= point
+        if (!provisional.remove(point)) corrections++
         version++
     }
 
@@ -99,9 +102,9 @@ public class MapScene {
     }
 
     /** For drawing at once, on the thread that changes the scene. */
-    internal fun current(): SceneSnapshot = SceneSnapshot(data, provisional, version)
+    internal fun current(): SceneSnapshot = SceneSnapshot(data, provisional, version, corrections)
 
-    internal fun snapshot(): SceneSnapshot = SceneSnapshot(data.copyOf(), provisional.toSet(), version)
+    internal fun snapshot(): SceneSnapshot = SceneSnapshot(data.copyOf(), provisional.toSet(), version, corrections)
 }
 
 /** Level class and look of a point in one byte. */
@@ -127,6 +130,7 @@ internal class SceneSnapshot(
     val data: SceneData,
     val provisional: Set<Int>,
     val version: Int,
+    val corrections: Int = 0,
 ) {
     fun isProvisional(point: Int) = provisional.isNotEmpty() && point in provisional
 }

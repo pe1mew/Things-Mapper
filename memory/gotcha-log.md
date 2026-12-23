@@ -5,6 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Pictures that nobody uses any more fill the memory (2026-12-23, R. Welling (with Claude))
+**Problem**: The memory of the map rose in every phase of the trial, to
+278 MB on the Pi 3B, while the Java heap stayed below 20 MB.
+**Root cause**: The pixels of an `ImageBitmap` lie outside the Java heap. The
+garbage collector sees a small object and does not hurry.
+**Fix**: Release a large picture, and on Skia also its canvas, as soon as
+nothing shows it (`ImageBitmap.release`). Watch `VmRSS` per phase, not the
+heap.
+
 ### 60 fps, and most of the points were not there (2026-12-23, R. Welling (with Claude))
 **Problem**: The map trial gave 60 fps on the phone and the Pi 4, and was
 recorded as passed for the Pi. A screenshot while panning showed points and

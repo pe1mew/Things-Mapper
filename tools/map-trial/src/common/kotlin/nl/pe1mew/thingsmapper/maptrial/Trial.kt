@@ -46,6 +46,7 @@ class Trial(
         report("$points points and lines, $device")
         if ("overlay" in without) state.layers = MapLayers(points = false, lines = false, gateways = false)
         phase("first seconds, still") { it }
+        phase("still, 5 uplinks a second", uplinks = true) { it }
         phase("still, every frame drawn") { it.copy(x = it.x + 1e-12) }
         if ("moving" !in without) {
             phase("pan") { it.panned(-step * cos(turn), step * sin(turn)) }
@@ -63,6 +64,7 @@ class Trial(
         val times = ArrayList<Long>()
         val covered = ArrayList<Double>()
         val drawings = state.drawings
+        val cpu = cpuSeconds()
         val start = withFrameNanos { it }
         var last = start
         var uplink = start
@@ -85,21 +87,33 @@ class Trial(
         val p95 = times[times.size * 95 / 100] / MEGA
         val result =
             "%-24s %5.1f fps, 95 %% within %4.0f ms, longest %4.0f ms; points and lines on %3.0f %% of the map, " +
-                "at least %3.0f %%, drawn %4.1f times a second"
+                "at least %3.0f %%, drawn %4.1f times a second; %3.0f %% of a core, %3.0f MB"
         val drawn = (state.drawings - drawings) / ((last - start) / NANOS)
+        val load = 100 * (cpuSeconds() - cpu) / ((last - start) / NANOS)
         val share = covered.map { it * 100 }
-        report(result.format(name, fps, p95, times.last() / MEGA, share.average(), share.min(), drawn))
+        val worst = times.last() / MEGA
+        report(result.format(name, fps, p95, worst, share.average(), share.min(), drawn, load, residentMb()))
     }
 }
 
 private fun memory(): String {
     val heap = Runtime.getRuntime().run { totalMemory() - freeMemory() } / MEGA
-    val status = File("/proc/self/status").takeIf { it.exists() }?.readLines().orEmpty()
-    return "heap %.0f MB; %s".format(
-        heap,
-        status
-            .filter {
-                it.startsWith("VmRSS") || it.startsWith("VmHWM")
-            }.joinToString("; "),
-    )
+    return "heap %.0f MB, at most %.0f MB resident".format(heap, status("VmHWM"))
+}
+
+private fun residentMb() = status("VmRSS")
+
+/** In MB, from Linux and Android; 0 elsewhere. */
+private fun status(name: String): Double {
+    val lines = File("/proc/self/status").takeIf { it.exists() }?.readLines().orEmpty()
+    val line = lines.firstOrNull { it.startsWith(name) } ?: return 0.0
+    return line.filter { it.isDigit() }.toDouble() / 1000
+}
+
+/** Processor time of the whole program, counted by the system in 1/100 s; 0 where there is no such count. */
+private fun cpuSeconds(): Double {
+    val stat = File("/proc/self/stat").takeIf { it.exists() }?.readText() ?: return 0.0
+    // After the name, which may hold spaces, user and system time are the 12th and 13th value
+    val values = stat.substringAfterLast(") ").split(' ')
+    return (values[11].toDouble() + values[12].toDouble()) / 100
 }

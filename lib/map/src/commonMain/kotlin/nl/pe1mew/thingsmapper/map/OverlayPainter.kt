@@ -3,8 +3,6 @@
 
 package nl.pe1mew.thingsmapper.map
 
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import nl.pe1mew.thingsmapper.core.LevelClass
 import kotlin.math.max
@@ -46,9 +44,8 @@ internal class OverlayPainter(
         camera: Camera,
     ): Overlay {
         val wider = if (draft) camera.forDraft() else camera.forSharp()
-        val image = ImageBitmap(wider.viewport.width, wider.viewport.height)
-        draw(scene, wider, drawTarget(Canvas(image)))
-        return Overlay(image.finished(), wider, scene, layers)
+        val image = picture(wider.viewport.width, wider.viewport.height) { draw(scene, wider, drawTarget(it)) }
+        return Overlay(image, wider, scene, layers)
     }
 
     fun draw(
@@ -56,7 +53,11 @@ internal class OverlayPainter(
         camera: Camera,
         target: DrawTarget,
     ) {
-        if (layers.lines) drawLines(scene, camera, target, 0..<scene.data.lines.count)
+        if (layers.lines) {
+            val count = scene.data.lines.count
+            val step = if (draft) 1 + (count - 1).coerceAtLeast(0) / DRAFT_LINES else 1
+            drawLines(scene, camera, target, 0..<count step step)
+        }
         if (layers.gateways) drawGateways(scene.data.gateways, camera, target)
         if (layers.points) drawPoints(scene, camera, target)
     }
@@ -65,17 +66,16 @@ internal class OverlayPainter(
         scene: SceneSnapshot,
         camera: Camera,
         target: DrawTarget,
-        range: IntRange,
+        which: Iterable<Int>,
     ) {
         val lines = scene.data.lines
         val points = scene.data.points
         val gateways = scene.data.gateways
         val segments = FloatArray(LINES_AT_ONCE * VALUES_PER_LINE)
         val width = if (draft) 0f else camera.viewport.density
-        val step = if (draft) 1 + (range.count() - 1).coerceAtLeast(0) / DRAFT_LINES else 1
         LevelClass.entries.forEach { level ->
             var n = 0
-            for (i in range step step) {
+            for (i in which) {
                 val point = lines.point[i]
                 if (lines.level[i].toInt() != level.ordinal || scene.isProvisional(point)) continue
                 if (n == LINES_AT_ONCE) {
@@ -109,15 +109,18 @@ internal class OverlayPainter(
         return max(x1, x2) >= 0 && min(x1, x2) <= width && max(y1, y2) >= 0 && min(y1, y2) <= height
     }
 
-    private fun drawGateways(
+    fun drawGateways(
         gateways: Gateways,
         camera: Camera,
         target: DrawTarget,
+        only: IntArray? = null,
     ) {
-        val centres = FloatArray(2 * gateways.count)
-        val looks = ByteArray(gateways.count)
+        val count = only?.size ?: gateways.count
+        val centres = FloatArray(2 * count)
+        val looks = ByteArray(count)
         var n = 0
-        for (i in 0..<gateways.count) {
+        for (k in 0..<count) {
+            val i = only?.get(k) ?: k
             centres[2 * n] = camera.screenX(gateways.x[i], gateways.y[i]).toFloat()
             centres[2 * n + 1] = camera.screenY(gateways.x[i], gateways.y[i]).toFloat()
             val level = gateways.level[i]
@@ -128,18 +131,21 @@ internal class OverlayPainter(
     }
 
     /** From new to old, to leave out what a newer point covers; then drawn from old to new. */
-    private fun drawPoints(
+    fun drawPoints(
         scene: SceneSnapshot,
         camera: Camera,
         target: DrawTarget,
+        only: IntArray? = null,
     ) {
         val points = scene.data.points
-        val centres = FloatArray(2 * points.count)
-        val styles = ByteArray(points.count)
+        val count = only?.size ?: points.count
+        val centres = FloatArray(2 * count)
+        val styles = ByteArray(count)
         val cells = Cells(camera.viewport)
-        var first = points.count
+        var first = count
         for (earlier in listOf(false, true)) {
-            for (i in points.count - 1 downTo 0) {
+            for (k in count - 1 downTo 0) {
+                val i = only?.get(k) ?: k
                 val isEarlier = PointStyle.look(points.style[i].toInt()) == PointLook.EARLIER_SESSION
                 if (isEarlier != earlier || scene.isProvisional(i)) continue
                 val x = camera.screenX(points.x[i], points.y[i]).toFloat()
@@ -155,7 +161,7 @@ internal class OverlayPainter(
         target.drawSymbols(
             centres.copyOfRange(2 * first, centres.size),
             styles.copyOfRange(first, styles.size),
-            points.count - first,
+            count - first,
             symbols.points,
         )
     }

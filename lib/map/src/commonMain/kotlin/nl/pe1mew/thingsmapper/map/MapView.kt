@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -28,24 +29,33 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.time.TimeSource
+import kotlin.time.measureTimedValue
 
 private const val ZOOM_PER_WHEEL_STEP = 0.5
 private const val SAME_SCALE = 1e-6
 
 /** The map rests when it has not moved for so long. */
 private const val REST_MS = 100L
+
+/** The sharp picture is kept so many times as long as it took to draw: a tenth of the time of one processor core. */
+private const val PAUSE = 10
 
 /** What the map shows; the screen around it changes the scene and calls [changed]. */
 public class MapState(
@@ -62,6 +72,9 @@ public class MapState(
 
     /** What stands in for it where it does not reach, or does not suit any more. */
     internal var draft by mutableStateOf<Overlay?>(null)
+
+    /** Whether the map has stood still for a moment. */
+    internal var rests by mutableStateOf(true)
 
     /** How often lines, gateways and points were drawn in the background; for measuring. */
     public var drawings: Int = 0
@@ -82,12 +95,31 @@ public class MapState(
         return listOfNotNull(upper, draft?.takeIf { !whole && it.layers == layers }).ifEmpty { listOfNotNull(sharp) }
     }
 
-    internal fun needsDraft(): Boolean {
+    /** While the map [zooms], a draft of about its zoom will do; after that, scaling it would slow down every frame. */
+    internal fun needsDraft(zooms: Boolean): Boolean {
         val rests =
             sharp?.let { it.layers == layers && it.camera.showsLike(camera) && it.share(camera) == 1.0 } ?: false
-        val fits = draft?.let { it.scene.version == version && it.suits(camera, layers) && it.hasRoom(camera) } ?: false
+        val fits =
+            draft?.let {
+                isFresh(it) && it.suits(camera, layers) && it.hasRoom(camera) && (zooms || it.isAtZoomOf(camera))
+            } ?: false
         return !rests && !fits
     }
+
+    /** What was drawn on top of the pictures in the latest frame. */
+    internal var news: News? = null
+
+    /** When the sharp picture may be drawn again for something that is drawn on top until then. */
+    internal var nextSharp = TimeSource.Monotonic.markNow()
+
+    /** Whether the sharp picture is not the very latest. */
+    internal fun misses(): Boolean = sharp?.scene?.version != version || needsSharp()
+
+    /** Whether the sharp picture cannot be used, not even with something drawn on top. */
+    internal fun needsSharp(): Boolean = sharp?.let { isFresh(it) && it.isSharp(camera) } != true
+
+    /** Reads the version, so that a flow of it notices a change to the scene. */
+    internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), layers)
 }
 
 /**
@@ -106,16 +138,32 @@ public fun MapView(
     val small = remember(colours, density) { Symbols(colours, min(1f, density)) }
 
     LaunchedEffect(state, small) {
-        snapshotFlow { state.camera to state.layers }.conflate().collect {
-            if (state.needsDraft()) state.draft = state.paint(small, draft = true)
+        var zoom = Double.NaN
+        snapshotFlow { state.camera to state.layers }.conflate().collect { (camera, _) ->
+            val zooms = camera.zoom != zoom
+            zoom = camera.zoom
+            if (state.needsDraft(zooms)) {
+                val old = state.draft
+                state.draft = state.paint(small, draft = true)
+                releaseLater(old)
+            }
         }
     }
     LaunchedEffect(state, symbols) {
         // A map that moves again needs another picture; new points do not, or many of them would never let one finish
         snapshotFlow { state.camera }.collectLatest {
+            state.rests = false
             if (state.sharp != null) delay(REST_MS)
-            snapshotFlow { state.version to state.layers }.conflate().collect {
-                state.sharp = state.paint(symbols, draft = false)
+            state.rests = true
+            while (true) {
+                snapshotFlow { state.misses() }.first { it }
+                // What is missing is drawn on top meanwhile, unless it is too much
+                withTimeoutOrNull(-state.nextSharp.elapsedNow()) { snapshotFlow { state.needsSharp() }.first { it } }
+                val old = state.sharp
+                val (new, duration) = measureTimedValue { state.paint(symbols, draft = false) }
+                state.sharp = new
+                state.nextSharp = TimeSource.Monotonic.markNow() + duration * PAUSE
+                releaseLater(old)
             }
         }
     }
@@ -141,11 +189,19 @@ public fun MapView(
                 }
             },
     ) {
-        // While the sharp picture lags behind the camera, speed counts more than smooth edges
-        val moving = state.sharp?.camera?.showsLike(state.camera) != true
-        drawTiles(state.camera, tiles, if (moving) FilterQuality.None else FilterQuality.Low)
+        // While the map moves, speed counts more than smooth edges
+        drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
         drawPictures(state.shown(), state.camera)
         drawNewer(state, symbols)
+    }
+}
+
+/** A frame on its way to the screen may still need the picture. */
+private fun CoroutineScope.releaseLater(picture: Overlay?) {
+    if (picture == null) return
+    launch {
+        repeat(2) { withFrameNanos { } }
+        picture.image.release()
     }
 }
 
@@ -190,7 +246,7 @@ private fun DrawScope.drawTiles(
 }
 
 /** The upper picture, and the lower one around it. */
-private fun DrawScope.drawPictures(
+internal fun DrawScope.drawPictures(
     pictures: List<Overlay>,
     camera: Camera,
 ) {

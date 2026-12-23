@@ -106,9 +106,7 @@ disagree about current state, this index wins — then fix the topic file.
   - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
     measured on a Galaxy S9, the Pi 4 and the Pi 3B (the primary target): all
     meet REQ-NF-003 (TDS §7.3), so the own renderer stays (ADR-0003). To do:
-    use the background pictures again instead of leaving them to the garbage
-    collector (327 of 400 MB on the Pi 3B); draw the sharp picture less often
-    at rest, because it takes 3.5 s there and comes with every uplink; loading
+    loading
     and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap, and
     labels (TC-MA-12, 13); follow mode; the slide of a settling point.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);

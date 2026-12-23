@@ -114,9 +114,7 @@ internal class Symbols(
         draw: Pen.() -> Unit,
     ): ImageBitmap {
         val px = 2 * ceil((radiusDp + ROOM) * density).toInt()
-        val bitmap = ImageBitmap(px, px)
-        Pen(Canvas(bitmap), Offset(px / 2f, px / 2f)).draw()
-        return bitmap.finished()
+        return picture(px, px) { Pen(it, Offset(px / 2f, px / 2f)).draw() }
     }
 
     private fun fill(colour: Color) =

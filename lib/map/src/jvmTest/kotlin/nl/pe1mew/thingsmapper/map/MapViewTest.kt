@@ -6,14 +6,23 @@ package nl.pe1mew.thingsmapper.map
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import nl.pe1mew.thingsmapper.core.LevelClass
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import java.io.File
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
@@ -22,6 +31,10 @@ class MapViewTest {
     private val view = Viewport(400, 300)
     private val camera = Camera.at(52.0, 5.0, 13.0, view)
     private val scene = MapScene()
+
+    /** Compose draws into pictures only after a window of it has been made. */
+    @BeforeTest
+    fun prepareCompose() = ImageComposeScene(1, 1).close()
 
     private fun lat(py: Int) = WebMercator.lat(camera.worldY(0.0, py.toDouble()))
 
@@ -48,7 +61,7 @@ class MapViewTest {
 
         fun settled(): Image {
             var image = window.render()
-            repeat(200) {
+            repeat(2000) {
                 if (state.sharp?.scene?.version == scene.version && it > 2) return image
                 Thread.sleep(5)
                 image = window.render(it * 16_000_000L)
@@ -157,6 +170,31 @@ class MapViewTest {
         window.close()
     }
 
+    /** Scaling a picture costs time in every frame. */
+    @Test
+    fun afterZoomingTheDraftGetsTheZoomOfTheMap() {
+        point(200, 150, LevelClass.GREEN)
+        val state = MapState(scene, camera)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) { MapView(state, { null }, Modifier.fillMaxSize()) }
+        var time = 0L
+
+        fun frame() = window.render(time).also { time += 16_000_000L }
+        waitFor { frame().let { state.sharp?.share(state.camera) == 1.0 } }
+        repeat(30) {
+            state.camera = state.camera.zoomed(state.camera.zoom - 0.01, 200.0, 150.0)
+            frame()
+        }
+        waitFor {
+            state
+                .keepMoving()
+                .also { frame() }
+                .draft
+                ?.isAtZoomOf(state.camera) == true
+        }
+        window.close()
+    }
+
     /** The draft lies around the sharp picture without a gap and without covering it. */
     @Test
     fun theDraftContinuesTheSharpPicture() {
@@ -193,6 +231,87 @@ class MapViewTest {
             Thread.sleep(2)
         }
         error("did not happen")
+    }
+
+    /** The map as a frame shows it: with this picture and with what is drawn on top of it. */
+    private fun frame(picture: Overlay): ImageBitmap {
+        val state = MapState(scene, camera).apply { sharp = picture }
+        return ImageBitmap(view.width, view.height).also {
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(it), Size(400f, 300f)) {
+                drawPictures(state.shown(), camera)
+                drawNewer(state, symbols)
+            }
+        }
+    }
+
+    private val symbols by lazy { Symbols(MapColours.DAY, 1f) }
+
+    private fun picture() = OverlayPainter(symbols).paint(scene.snapshot(), camera)
+
+    /** TC-MA-11, 12, 15: with little news the old picture is kept, and the map looks as with a new one. */
+    @Test
+    fun newsOnTopOfAnOldPictureLooksLikeANewPicture() {
+        val gateways =
+            listOf(200 to 150, 206 to 153, 1 to 100, 300 to 299).map { (x, y) ->
+                scene.addGateway(lat(y), lon(x))
+            }
+        point(198, 148, LevelClass.RED)
+        point(205, 150, LevelClass.BLUE, PointLook.EARLIER_SESSION)
+        point(4, 100, LevelClass.CYAN)
+        val moving = point(60, 40, LevelClass.ORANGE, provisional = true)
+        scene.addLine(moving, gateways[0], LevelClass.ORANGE)
+        scene.latest(mapOf(gateways[1] to LevelClass.BLUE))
+        val old = picture()
+
+        scene.latest(gateways.associateWith { LevelClass.GREEN } - gateways[1])
+        scene.settle(moving, lat(60), lon(60))
+        scene.addLine(point(350, 40, LevelClass.RED), gateways[0], LevelClass.RED)
+        scene.addLine(0, gateways[3], LevelClass.CYAN)
+        val new = picture()
+        assertTrue(old.isFresh(scene.current(), MapLayers()))
+
+        val expected = frame(new).toPixelMap()
+        val actual = frame(old).toPixelMap()
+        // Smooth edges are drawn over the old ones, which makes them a little less transparent
+        val pixels = (0..<view.width).flatMap { x -> (0..<view.height).map { y -> x to y } }
+        val clear = pixels.filter { (x, y) -> expected[x, y].alpha.let { it == 0f || it == 1f } }
+        val different = clear.filter { (x, y) -> expected[x, y] != actual[x, y] }
+        // The new line of the first point begins on top of that point
+        assertEquals(emptyList(), different.filterNot { (x, y) -> x in 190..206 && y in 140..156 })
+        assertTrue(different.size < 20, "$different")
+    }
+
+    @Test
+    fun aPictureThatMissesTooMuchIsDrawnAgain() {
+        val first = point(200, 150, LevelClass.RED)
+        val old = picture()
+        repeat(MOST_MISSING) { point(it, 20, LevelClass.RED) }
+        assertTrue(old.isFresh(scene.current(), MapLayers()))
+        assertFalse(old.isFresh(scene.current(), MapLayers(lines = false)))
+        point(60, 20, LevelClass.RED)
+        assertFalse(old.isFresh(scene.current(), MapLayers()))
+        val new = picture()
+        scene.settle(first, lat(100), lon(100))
+        assertFalse(new.isFresh(scene.current(), MapLayers()), "a settled point moved")
+    }
+
+    /** A picture is large, and the garbage collector does not see that. */
+    @Test
+    fun aPictureThatIsReplacedIsReleased() {
+        val state = MapState(scene, camera)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) { MapView(state, { null }, Modifier.fillMaxSize()) }
+        var time = 0L
+
+        fun frame() = window.render(time).also { time += 16_000_000L }
+        waitFor { frame().let { state.sharp?.share(state.camera) == 1.0 } }
+        val old = checkNotNull(state.sharp)
+        state.layers = MapLayers(lines = false)
+        waitFor { frame().let { state.sharp !== old } }
+        waitFor { frame().let { old.image.asSkiaBitmap().isClosed } }
+        assertFalse(checkNotNull(state.sharp).image.asSkiaBitmap().isClosed)
+        frame()
+        window.close()
     }
 
     @Test

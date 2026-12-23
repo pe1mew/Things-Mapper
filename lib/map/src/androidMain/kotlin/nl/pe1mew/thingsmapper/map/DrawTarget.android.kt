@@ -14,6 +14,11 @@ internal actual fun drawTarget(canvas: Canvas): DrawTarget = AndroidDrawTarget(c
 
 internal actual fun ImageBitmap.finished(): ImageBitmap = apply { prepareToDraw() }
 
+internal actual fun ImageBitmap.release() = asAndroidBitmap().recycle()
+
+/** Nothing to do: it goes with its bitmap. */
+internal actual fun Canvas.release() = Unit
+
 private class AndroidDrawTarget(
     private val canvas: android.graphics.Canvas,
 ) : DrawTarget {

@@ -219,6 +219,9 @@ software. Design documents carry their own revision table in their header.
   at 60 fps on a Raspberry Pi 4 with its graphics chip: the own renderer stays
   (ADR-0003)
   (TC-MA-01, TC-MA-02, parts of TC-MA-11, 12, 15 and TC-P-03).
+- The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B
+  with 20 000 points and lines, and less processor time while it rests: a new
+  uplink is drawn on top of the finished picture.
 - The map shows a quick draft of points and lines while it moves; before, they
   were missing on much of a moving map (TDS-7.3).
 - The map trial for a phone (`tools/map-trial`), with the same scene as on the

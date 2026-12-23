@@ -60,6 +60,7 @@ Status: **Draft**
 | 0.54 | 2026-12-23 | R. Welling (with Claude) | New `tools/map-trial` (TDS-3.32), which measures the map on a phone; `compileSdk` 37.2 (TDS-9.1, TDS-OP-2); TDS-7.3: a draft picture while the map moves, because points and lines were missing on much of a moving map; frame rates measured again on the phone and the Pi 4 |
 | 0.55 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the draft picture leaves out lines above 5 000 and is drawn in strips; the Pi 4 and the Raspberry Pi 3B measured again, both within REQ-NF-003 |
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | New module `power-status` (TDS-3.33) and port `PowerSource` for the UPS of a kiosk (ADR-0014 D7, document 12) |
+| 0.57 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: replaced pictures give their memory back at once (155 MB instead of 278 on the Raspberry Pi 3B), changed gateways are drawn on top, the sharp picture is drawn less often, a draft again when zooming ends; measured on the phone and both Pis |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -941,20 +942,29 @@ neighbours) so the map never flashes white.
 `OverlayPainter` draws lines, gateways and points into a picture in the
 background. A frame draws the tiles, puts that picture where its content is
 now, and draws on top what the picture does not have yet: provisional points,
-new points with their lines, and the ring of the newest one. So a new uplink
-shows on the next frame, and the frame rate does not depend on the number of
-points. There are two such pictures (`Overlay`):
+new points with their lines, gateways whose colour changed (with the points
+that lie on them, which stay on top), and the ring of the newest point. So a
+new uplink shows on the next frame, and the frame rate does not depend on the
+number of points. New lines lie over older points until the next picture.
+There are two such pictures (`Overlay`):
 
 - the **sharp** one, a fifth larger than the map on each side, drawn once the
-  map has rested for 0.1 s and after a change to the scene; its drawing ends
-  early when the map moves again;
+  map has rested for 0.1 s; its drawing ends early when the map moves again.
+  For new uplinks it is drawn again after ten times as long as it took to draw,
+  so that it takes a tenth of one processor core at most, or at once when more
+  than 30 points or lines are missing, or a settled point was moved;
 - the **draft**, 1.5 to 3 times as wide and high as the map, with one pixel per
   dp and lines of one pixel that are not smoothed. It is drawn while the map
   moves, and only when the last one has less than half of its room left, is
-  more than half a zoom level off, or misses a change. Of more than 5 000
-  lines it leaves some out, evenly. It shows around the sharp picture, in up
+  more than half a zoom level off, or misses as much as above; and once when
+  zooming ends, because a scaled picture slows down every frame. Of more than
+  5 000 lines it leaves some out, evenly. It shows around the sharp picture, in up
   to four strips because a clip with a hole is slow without a graphics chip,
   and alone where the zoom differs too much for that one.
+
+A picture that is replaced gives its memory back two frames later
+(`ImageBitmap.release`): it takes 3 to 6 MB on a Pi and up to 19 MB on a
+phone, outside the Java heap, so the garbage collector sees no reason to hurry.
 
 One sharp picture alone is not enough: it takes up to some seconds on a phone,
 and a map that kept moving showed points and lines on 33 % of its area there
@@ -1005,21 +1015,20 @@ the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
 
 **Frame rates** (2026-12-23, 20 000 points and lines, 200 gateways, tiles made
 up in the program; panning at 360 dp a second). Points and lines cover the
-whole map, but for a moment with 89 % on the Pi 3B:
+whole map, but for a moment with 99 % on the Pi 3B:
 
 | | Pan | Zoom | Pan, 5 uplinks/s | Peak memory |
 |---|---|---|---|---|
-| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`), 800×480 | 20 fps | 13 fps | 16 fps | 327 MB |
-| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 60 fps | 320 MB |
-| Pi 4, `SOFTWARE`, 800×444 | 43 fps | 23 fps | 30 fps | 241 MB |
-| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 304 MB |
+| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`), 800×480 | 20 fps | 13 fps | 19 fps | 155 MB |
+| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 60 fps | 264 MB |
+| Pi 4, `SOFTWARE`, 800×444 | 46 fps | 24 fps | 34 fps | 159 MB |
+| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 276 MB |
 
-60 fps is the limit of the displays. The phone was measured while a draft
-still had all lines. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of its
+60 fps is the limit of the displays. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of its
 desktop above the window. All three meet REQ-NF-003. The Java heap stays below
-20 MB; much of the rest is probably pictures that wait for the garbage
-collector (not measured). It comes near the 400 MB of the Pi 3B (REQ-NF-004)
-before tiles are cached, so the pictures are to be used again instead.
+20 MB. Before replaced pictures gave their memory back at once, the peaks in the
+same run were 278 MB on the Pi 3B and 271 and 349 MB on the Pi 4 (software and
+graphics chip), rising all the time.
 
 On the Pi 3B a draft with all 20 000 lines took about a second, and zooming
 was at 8.5 fps with it; the sharp picture takes 3.5 s.
