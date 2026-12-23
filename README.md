@@ -136,7 +136,7 @@ Design goals of the remake:
 |---|---|
 | `design/` | All design documents of phase 1 (evaluation, requirements, FDS, GUI design, TDS, test plan, implementation plan, ADRs) |
 | `design/gui/` | Wireframes and the app icon (SVG), referenced by the GUI design |
-| `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); so far `core` |
+| `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); so far `core`, `testing` and the interface module `node-unconnected` |
 | `gradle/`, `build-logic/`, `gradlew` | Versions, shared build rules and the Gradle wrapper for all builds; how to build: [lib/README.md](lib/README.md) |
 | `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS) built on `lib/`; so far a bare desktop window and an iOS skeleton ([how to build](app/README.md)); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
 | `tools/` | Tools for developers, outside the applications, such as the replay tool; lands in phase 2 |

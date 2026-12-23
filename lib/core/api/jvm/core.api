@@ -26,6 +26,36 @@ public final class nl/pe1mew/thingsmapper/core/Dbm {
 	public final synthetic fun unbox-impl ()D
 }
 
+public final class nl/pe1mew/thingsmapper/core/InterfaceId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/InterfaceId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/InterfaceKind : java/lang/Enum {
+	public static final field NETWORK_SOURCE Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public static final field NODE Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public static final field POSITION_SOURCE Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public static final field UPLOAD_TARGET Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getPrefix ()Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/core/InterfaceModule {
+	public abstract fun getId-iwCC9cU ()Ljava/lang/String;
+	public abstract fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+}
+
 public final class nl/pe1mew/thingsmapper/core/Level {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/Level;
 	public final fun of-tY1er-c (Lnl/pe1mew/thingsmapper/core/Dbm;Lnl/pe1mew/thingsmapper/core/Db;)Lnl/pe1mew/thingsmapper/core/Dbm;

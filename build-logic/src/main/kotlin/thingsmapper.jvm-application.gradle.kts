@@ -8,6 +8,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.compose")
     id("thingsmapper.lint")
+    id("thingsmapper.shell")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")

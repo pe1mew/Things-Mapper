@@ -1,7 +1,8 @@
 # lib/
 
 Shared Kotlin Multiplatform libraries of Things Mapper. Work package WP-2.1
-has started: `core` exists, with its first function; the other modules follow.
+has started: `core` exists with its first functions, `testing` with the first
+contract suite, and `interfaces/node-unconnected`; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells
@@ -28,6 +29,7 @@ lib/
 ├── ui/              Compose Multiplatform: screens, view models, theme
 ├── ads/             sponsor ad slot and policy (Free edition)
 ├── support/         funding data, start screen and support policies
+├── interfaces/      one module per network source, node, upload target and position source
 └── testing/         fixtures, fakes, contract test suites for the ports
 ```
 
@@ -56,3 +58,21 @@ and the ABI check are skipped; the iOS tests run on macOS only. CI
 What every library has in common — targets, lint, ABI check, coverage — is in
 the convention plugin `build-logic/src/main/kotlin/thingsmapper.library.gradle.kts`;
 all versions are in `gradle/libs.versions.toml`.
+
+## Adding an interface module
+
+Every way to the outside is a module of its own
+([ADR-0014](../design/adr/ADR-0014-interfaces-as-modules.md)). For
+`target-example`:
+
+1. Make the folder `interfaces/target-example/` with a `build.gradle.kts` that
+   applies the plugin `thingsmapper.interface`, and add the name to the list in
+   `settings.gradle.kts`. The name starts with `source`, `node`, `target` or
+   `position`.
+2. Export the object `TargetExampleModule` from the package
+   `nl.pe1mew.thingsmapper.target.example`, and test it with
+   `InterfaceModuleContract`, as `interfaces/node-unconnected` does.
+3. Add the name to the block `thingsmapper { interfaces(...) }` of each shell
+   that shall contain it. Nothing else may name the module: the shells get it
+   through the generated `InstalledInterfaces`, and `checkModuleGraph` fails
+   otherwise.

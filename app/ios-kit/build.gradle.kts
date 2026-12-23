@@ -5,6 +5,10 @@ plugins {
     id("thingsmapper.apple-framework")
 }
 
+thingsmapper {
+    interfaces("node-unconnected")
+}
+
 // The Xcode project passes the edition of its target (ADR-0010 D4)
 val edition = providers.gradleProperty("thingsmapper.edition").orElse("free").get()
 require(edition in setOf("free", "paid")) { "thingsmapper.edition is free or paid, not '$edition'" }

@@ -15,10 +15,11 @@ disagree about current state, this index wins — then fix the topic file.
 | `memory/kiosk-and-hardware.md` | Working on the Raspberry Pi kiosk, or testing on a real device | The kiosk has a repository of its own; which phones, Pis and displays exist |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
 
-## Current state (2026-12-22)
+## Current state (2026-12-23)
 
 - Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
-  the MacBook**, steps 1 to 3 of 4 are done (below). `lib/core` builds and is tested
+  the MacBook**, all 4 steps are done except two points for the
+  maintainer (below). `lib/core` builds and is tested
   on the JVM, Android and the iOS simulator; `app/desktop` is a bare window,
   `app/ios` a skeleton app of both editions. The design documents are
   still marked *Draft*; the design review of 01–07 is done and worked in.
@@ -95,10 +96,16 @@ disagree about current state, this index wins — then fix the topic file.
     `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) *done:* the
     bare desktop window and its `.deb` packages in CI, how to build:
     `app/README.md`; (3) *done:* the iOS skeleton, how to build:
-    `app/ios/README.md`; (4) the
-    interface-module check (ADR-0014) and the remaining checks.
+    `app/ios/README.md`; (4) *done:* the plugin
+    and the check for interface modules (ADR-0014), how to add one:
+    `lib/README.md`; `lib/testing`, Dependabot, issue templates. Next: WP-2.2.
+  - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
+    listing a module for one Android variant only comes with WP-2.12.
   - **For the maintainer:** install the arm64 package of a `desktop` run on
-    the Raspberry Pi 3B and measure start time and memory (OP-6, R-18).
+    the Raspberry Pi 3B and measure start time and memory (OP-6, R-18). On
+    GitHub's arm64 runner the bare window took about 120 MB (`238afde`). And
+    decide whether the ruleset on `main` shall require the CI checks (WP-2.1):
+    that also blocks a direct push of a commit that CI has not checked.
   - `compileSdk` rises to 37.1 with the first Compose library for Android,
     WP-2.10 (TDS-9.1); that needs the SDK platform 37.1 on the MacBook.
 

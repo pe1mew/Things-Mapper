@@ -50,6 +50,7 @@ Status: **Draft**
 | 0.44 | 2026-12-22 | R. Welling (with Claude) | WP-2.1, step 1: versions of Kotlin, AGP and Gradle pinned (§11, TDS-OP-2); the ABI check needs an Android SDK (§3) |
 | 0.45 | 2026-12-22 | R. Welling (with Claude) | WP-2.1, step 2: Compose Multiplatform 1.13.0, `compileSdk` 37.1 with the first Compose library (TDS-9.1, TDS-OP-2 closed); command, menu entry and icon of the desktop package (TDS-9.3); convention plugins (§3) |
 | 0.46 | 2026-12-22 | R. Welling (with Claude) | WP-2.1, step 3: iOS 15.0 as deployment target, build script, icon and runner of the iOS skeleton (TDS-9.7); jpackage's own menu entry removed from the package (TDS-9.3) |
+| 0.47 | 2026-12-23 | R. Welling (with Claude) | WP-2.1, step 4: naming rule for interface modules, what the check of the dependency graph covers (§3), first form of `InterfaceModule` with `InterfaceKind.prefix` (TDS-4.2) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -290,13 +291,18 @@ both, so every pull request covers every target.
   the convention plugin's block, for example `thingsmapper {
   interfaces("source-tts-mqtt", "node-unconnected", "target-custom-v3",
   "position-serial") }`. A module can be listed for one build variant only,
-  as `position-fused` for `play`. The plugin (`build-logic/`) adds the
+  as `position-fused` for `play`. A module's name starts with its
+  kind (`source`, `node`, `target` or `position`); `source-tts-mqtt` exports
+  the object `SourceTtsMqttModule` from the package
+  `nl.pe1mew.thingsmapper.source.tts.mqtt`. The plugin (`build-logic/`) adds the
   dependencies and generates `InstalledInterfaces`, the list of their
   `InterfaceModule` objects, which the dependency wiring reads — Kotlin
   Multiplatform has no `ServiceLoader` on iOS. No source file names an
-  interface module; a CI check of the dependency graph fails when `core`,
-  `ui`, another library or another interface module depends on one
-  (TC-LB-06).
+  interface module; the task `checkModuleGraph`, part of `check` in every
+  module, fails when `core`, `ui`, another library or another interface
+  module depends on one, directly or through others, when a shell reaches one
+  that is not in its list, and when anything reaches a LoRaWAN stack or a
+  library for SPI or GPIO (REQ-NF-048) (TC-LB-06).
 - **Generic UI.** Profile types, upload targets and their forms come from
   `InstalledInterfaces` and the field specs, so leaving a module out needs
   no code change. A profile file, QR code or provisioning file that names an
@@ -414,7 +420,7 @@ interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
 interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31)
-    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE
+    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE; its prefix starts the id
     val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
     fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
 }

@@ -1,0 +1,6 @@
+public final class nl/pe1mew/thingsmapper/node/unconnected/NodeUnconnectedModule : nl/pe1mew/thingsmapper/core/InterfaceModule {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/node/unconnected/NodeUnconnectedModule;
+	public fun getId-iwCC9cU ()Ljava/lang/String;
+	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+}
+

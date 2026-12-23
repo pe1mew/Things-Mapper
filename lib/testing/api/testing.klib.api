@@ -1,0 +1,17 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:testing>
+abstract class nl.pe1mew.thingsmapper.testing/InterfaceModuleContract { // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.<init>|<init>(){}[0]
+
+    abstract val module // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.module|{}module[0]
+        abstract fun <get-module>(): nl.pe1mew.thingsmapper.core/InterfaceModule // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.module.<get-module>|<get-module>(){}[0]
+
+    final fun nameStartsWithTheKind() // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.nameStartsWithTheKind|nameStartsWithTheKind(){}[0]
+    final fun objectIsNamedAfterTheId() // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.objectIsNamedAfterTheId|objectIsNamedAfterTheId(){}[0]
+}

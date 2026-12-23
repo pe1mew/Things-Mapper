@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+# Proposes updates once a month, grouped into one pull request each (WP-2.1).
+# Kotlin sets the limits for Gradle, AGP and Compose: raise them together, at
+# a milestone (gradle/libs.versions.toml).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+  # The root settings file includes lib/ and app/, which share one catalogue
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gradle:
+        patterns: ["*"]

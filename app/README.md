@@ -44,6 +44,10 @@ supported release with `desktop/packaging/test-install.sh`.
 
 The tests of `ios-kit` need a Mac with Xcode; on Linux they are skipped.
 
+Each shell lists its interface modules in its `build.gradle.kts`, in the
+block `thingsmapper { interfaces(...) }`; see
+[lib/README.md](../lib/README.md#adding-an-interface-module).
+
 The iOS app needs a Mac with Xcode; see [`ios/README.md`](ios/README.md)
 and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). The
 desktop window and the iOS app exist as skeletons from WP-2.1, so CI

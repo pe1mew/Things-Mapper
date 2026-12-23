@@ -6,6 +6,28 @@
 // - Show declarations: true
 
 // Library unique name: <nl.pe1mew.thingsmapper:core>
+final enum class nl.pe1mew.thingsmapper.core/InterfaceKind : kotlin/Enum<nl.pe1mew.thingsmapper.core/InterfaceKind> { // nl.pe1mew.thingsmapper.core/InterfaceKind|null[0]
+    enum entry NETWORK_SOURCE // nl.pe1mew.thingsmapper.core/InterfaceKind.NETWORK_SOURCE|null[0]
+    enum entry NODE // nl.pe1mew.thingsmapper.core/InterfaceKind.NODE|null[0]
+    enum entry POSITION_SOURCE // nl.pe1mew.thingsmapper.core/InterfaceKind.POSITION_SOURCE|null[0]
+    enum entry UPLOAD_TARGET // nl.pe1mew.thingsmapper.core/InterfaceKind.UPLOAD_TARGET|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.core/InterfaceKind.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.core/InterfaceKind> // nl.pe1mew.thingsmapper.core/InterfaceKind.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val prefix // nl.pe1mew.thingsmapper.core/InterfaceKind.prefix|{}prefix[0]
+        final fun <get-prefix>(): kotlin/String // nl.pe1mew.thingsmapper.core/InterfaceKind.prefix.<get-prefix>|<get-prefix>(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.core/InterfaceKind // nl.pe1mew.thingsmapper.core/InterfaceKind.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/InterfaceKind> // nl.pe1mew.thingsmapper.core/InterfaceKind.values|values#static(){}[0]
+}
+
+abstract interface nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.core/InterfaceModule|null[0]
+    abstract val id // nl.pe1mew.thingsmapper.core/InterfaceModule.id|{}id[0]
+        abstract fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.core/InterfaceModule.id.<get-id>|<get-id>(){}[0]
+    abstract val kind // nl.pe1mew.thingsmapper.core/InterfaceModule.kind|{}kind[0]
+        abstract fun <get-kind>(): nl.pe1mew.thingsmapper.core/InterfaceKind // nl.pe1mew.thingsmapper.core/InterfaceModule.kind.<get-kind>|<get-kind>(){}[0]
+}
+
 final value class nl.pe1mew.thingsmapper.core/Db { // nl.pe1mew.thingsmapper.core/Db|null[0]
     constructor <init>(kotlin/Double) // nl.pe1mew.thingsmapper.core/Db.<init>|<init>(kotlin.Double){}[0]
 
@@ -26,6 +48,17 @@ final value class nl.pe1mew.thingsmapper.core/Dbm { // nl.pe1mew.thingsmapper.co
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Dbm.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Dbm.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Dbm.toString|toString(){}[0]
+}
+
+final value class nl.pe1mew.thingsmapper.core/InterfaceId { // nl.pe1mew.thingsmapper.core/InterfaceId|null[0]
+    constructor <init>(kotlin/String) // nl.pe1mew.thingsmapper.core/InterfaceId.<init>|<init>(kotlin.String){}[0]
+
+    final val value // nl.pe1mew.thingsmapper.core/InterfaceId.value|{}value[0]
+        final fun <get-value>(): kotlin/String // nl.pe1mew.thingsmapper.core/InterfaceId.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/InterfaceId.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/InterfaceId.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/InterfaceId.toString|toString(){}[0]
 }
 
 final object nl.pe1mew.thingsmapper.core/Level { // nl.pe1mew.thingsmapper.core/Level|null[0]

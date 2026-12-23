@@ -12,6 +12,7 @@ plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlinx.kover")
     id("thingsmapper.lint")
+    id("thingsmapper.module-graph")
 }
 
 val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")

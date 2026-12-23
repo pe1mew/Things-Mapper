@@ -1,0 +1,7 @@
+public abstract class nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {
+	public fun <init> ()V
+	protected abstract fun getModule ()Lnl/pe1mew/thingsmapper/core/InterfaceModule;
+	public final fun nameStartsWithTheKind ()V
+	public final fun objectIsNamedAfterTheId ()V
+}
+

@@ -186,6 +186,12 @@ software. Design documents carry their own revision table in their header.
   Paid app for iOS 15 and newer. One screen shows the version and a level
   computed by `core`; tests check both and the edition. `app.yml` builds and
   tests both editions on the simulator (TC-IO-01, TC-IO-02).
+- Interface modules (WP-2.1, step 4, ADR-0014): a shell lists its interface
+  modules in its build file; the build adds them and generates
+  `InstalledInterfaces`. `checkModuleGraph` refuses any other dependency on an
+  interface module, and every LoRaWAN stack or radio driver (TC-LB-06). First
+  module `node-unconnected`, and `lib/testing` with the first contract suite.
+- Dependabot, monthly and grouped, and two issue templates.
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
