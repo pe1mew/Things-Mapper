@@ -107,20 +107,36 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
 - **ADR-0016 (accepted 2026-12-22): the mapper is independent of the node.**
   The maintainer's foundation principle: `AGENTS.md`, hard constraint 9. It
   holds on the phone first and on the kiosk too.
-  The contract is `design/11-node-interface.md`,
-  interface version 0.1, built on neither side yet; the RadioLib test node
-  of the kiosk repository does not speak it. Its example lines are test
-  data. Accepted with it (maintainer, 2026-12-22), so do not ask again:
-  - An uplink carries one byte; the position only when the user switches
-    that on.
+  The contract is `design/11-node-interface.md`, interface version 0.2, built
+  on neither side yet; the RadioLib test node of the kiosk repository does not
+  speak it. Its example lines are test data. Accepted with it (maintainer,
+  2026-12-22 and 2026-12-23), so do not ask again:
+  - An uplink carries one byte; a position only when the user switches that
+    on.
+  - The mapper composes the payload, or asks the node to send the position of
+    its own GNSS receiver.
+  - Uplinks and downlinks are reported with their content and with the state
+    of the radio at that moment.
+  - A node that only the mapper reaches is set up through the mapper; keys
+    pass through and are forgotten. A node program on the Pi may use a JSON
+    file of its own instead and then does not offer it.
+  - The duty cycle limit can be switched off per radio, with a warning; the
+    maintainer wants this because the mapper is a tool for engineers.
+  - ADR can be set: off is the default, because the mapper is made for drive
+    tests and the app then controls the data rate; on, if the user wants, at
+    a fixed place, so that the result stands for a device installed there.
+  - The LoStik (RN2483) gets a node program in front of it; it is not the
+    first USB node. USB stays in the contract, its first board is open.
+  - Pairing over Bluetooth LE uses a six-digit number, as Meshtastic and
+    MeshCore do, but not one number for all nodes.
   - The node sends at once or refuses; there is no queue.
   - The node keeps the region's radio rules; the mapper plans the fair use
     policy, because only the mapper knows the network.
-  - After 90 s without a message from the mapper the node may send by
-    itself again.
+  - After 90 s without a message from the mapper the node may send by itself
+    again.
   - Bluetooth LE uses the Nordic UART service.
-  - Version 1.0 follows when two node programs on different stacks have
-    passed the tests.
+  - Version 1.0 follows when two node programs on different stacks have passed
+    the tests.
 - **ADR-0014 (Accepted): every interface a module of its own** — network
   sources, nodes, upload targets and position sources (TDS-3.16…3.31 with
   their building blocks), chosen by the build's interface list and created
@@ -133,9 +149,11 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
 - **ADR-0014 D7 (maintainer, 2026-12-23): various nodes, GNSS receivers, UPS
   boards and so on are welcome**, each kind behind a port and a contract,
   with the hardware side in a program outside the mapper. The contract with
-  a UPS is `design/12-power-status.md` (a proposal). Not expected: the kiosk
-  does not press *Stop* when the UPS shuts the Pi down, because *Stop*
-  discards the upload queue and an interruption keeps it.
+  a UPS is `design/12-power-status.md` (accepted). The UPS ends the mapper
+  in order when the battery is low; the user switches the Pi off with *Shut
+  down* in the mapper, the only way the kiosk offers. Not expected: a
+  shutdown by the UPS is no *Stop*, because *Stop* discards the upload
+  queue.
 - **Two position modes per node** (maintainer 2026-12-22, REQ-F-190/191,
   FDS-4.6): a node without GPS takes the app's position; a node with GPS
   sends its own in the decoded payload (FDS §3.2.3) and the app's position

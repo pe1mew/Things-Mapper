@@ -45,8 +45,9 @@ Multiplatform libraries in `lib/` (so far `core`, `testing` and a first interfac
 9. **The mapper is independent of the node** (REQ-NF-048, ADR-0016; the
    maintainer's foundation principle). A node that travels along without a
    connection is the base case, and no function may come to need one. No
-   LoRaWAN stack, radio driver or LoRaWAN keys in `lib/` or `app/`; a
-   connected node is reached through the node interface only.
+   LoRaWAN stack or radio driver in `lib/` or `app/`; LoRaWAN keys only pass
+   through when a node is set up, and are never stored, logged or exported
+   (REQ-F-193); a connected node is reached through the node interface only.
 10. **Only what data collection needs** (REQ-C-014, REQ-C-015). Before
     proposing a function, service or dependency for the app, name the step
     of collecting, showing, keeping or uploading the user's own measurements

@@ -160,8 +160,8 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   position source of their own except the car's.
 - D7: 02 new REQ-F-192, REQ-NF-046; 03 FDS-15.4; 04 SCR-30; 05 TDS-3.33 and
   the port `PowerSource`; 06 TC-KI-11; 07 WP-4.8; new document 12. Nothing
-  of it is part of release 1.0 or 1.1. The contract in document 12 and what
-  the mapper shows are proposals of this change.
+  of it is part of release 1.0 or 1.1. Accepted by the maintainer on
+  2026-12-23, with document 12.
 - ADR-0009 D1 is amended: the library list grows by the interface modules
   and their building blocks.
 

@@ -1,11 +1,13 @@
 # 12 — Interface contract: power status
 
-Status: **Draft** — version **0.1**, a proposal; the writing side exists in
-the kiosk repository, the mapper does not read it yet
+Status: **Draft** — version **0.1**, accepted by the maintainer on
+2026-12-23; the writing side exists in the kiosk repository, the mapper does
+not read it yet
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-23 | R. Welling (with Claude) | First version (ADR-0014 D7), from the status file of the battery monitor in the kiosk repository, commit `31daab9` |
+| 0.2 | 2026-12-23 | R. Welling (with Claude) | Accepted. §1, §3, §4: the power service ends the mapper in order through the system; *Shut down* in the mapper is the user's way; the board cuts the power after every switching off |
 
 Related: [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D7 (decision);
 [02 Requirements](02-requirements.md) REQ-F-192, REQ-NF-046;
@@ -26,7 +28,9 @@ what is going on, so that any board can be used without a change in the mapper.
 The mapper only shows the status. It never drives the board, and it never
 decides about shutting down for lack of power: that has to work when the
 mapper hangs too. Without a power service nothing is missing and nothing is
-shown.
+shown. Two ways lead to switching off: the power service when the battery is
+low, which ends the mapper in order, and the user with *Shut down* in the
+mapper, the only way the kiosk offers.
 
 *Shall*, *should* and *may* are used as in the requirements.
 
@@ -58,9 +62,15 @@ shown.
 ## 3. Duties of the power service
 
 1. It shuts the computer down in time by the normal way of the system
-   (`systemctl poweroff`), whether a mapper runs or not.
-2. It writes `shutdown` before it does so.
-3. It needs nothing from the mapper and does not wait for it.
+   (`systemctl poweroff`), whether a mapper runs or not. The system then
+   asks the mapper to end and gives it time for that.
+2. It starts early enough that the battery lasts for ending the programs and
+   switching off.
+3. It writes `shutdown` before it does so.
+4. It needs nothing from the mapper and does not wait for an answer.
+5. After every switching off, also one with *Shut down* in the mapper, it
+   lets the board cut the power once the computer is off; otherwise the
+   battery runs empty. A restart is no switching off.
 
 ## 4. Duties of the mapper
 
@@ -72,10 +82,11 @@ shown.
    forward, because the clock of a Raspberry Pi jumps when it is set.
 3. It shows the status as FDS-15.4 describes, stores none of it with the
    measurements and sends it nowhere.
-4. It does not press *Stop* by itself when `shutdown` appears. *Stop* would
-   discard what waits for upload (REQ-F-082), while a session that the shutdown
-   interrupts keeps it, and the kiosk goes on after the next start (FDS-2.5,
-   FDS-2.4).
+4. It does not press *Stop* by itself when `shutdown` appears; when the
+   system asks it to end, it closes the session in order within 10 s
+   (FDS-2.5). *Stop* would discard what waits for upload (REQ-F-082), while
+   a session that the shutdown interrupts keeps it, and the kiosk goes on
+   after the next start (FDS-2.5, FDS-2.4).
 
 ## 5. Examples
 

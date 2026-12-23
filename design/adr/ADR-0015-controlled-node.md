@@ -9,7 +9,8 @@ order of WP-4.7 and WP-4.5. *Amended 2026-12-22* by
 [ADR-0016](ADR-0016-node-interface.md): the protocol of D2 becomes the one
 node interface for every stack, radio and connection, the Raspberry Pi's own
 radio included; the question in TDS-6.4 between the JVM and a native program
-is settled for the program.
+is settled for the program. *Changed 2026-12-23* by the maintainer's review
+of document 11: D2, D3, D4, D7 and D8, new D11, D12 and D13.
 
 ## Context
 
@@ -71,17 +72,25 @@ Facts checked on 2026-12-22:
   simplest to build and debug (Android, desktop, Pi). Bluetooth LE follows
   for phones and is the only way on an iPhone. In the terms of ADR-0014: the
   interface modules `node-usb` and `node-ble` with a shared building block
-  for the protocol. A Bluetooth link is paired and encrypted, so that nobody
-  nearby can spend the node's airtime. The app asks for Android's Bluetooth
-  permission only when the user adds such a node.
+  for the protocol. A Bluetooth link is paired with a six-digit number and
+  encrypted, so that nobody nearby can spend the node's airtime or set it
+  up. The app asks for Android's Bluetooth permission only when the user
+  adds such a node. A ready-made node with commands of its own, first the
+  LoStik (RN2483), gets a node program in front of it on the Raspberry Pi or
+  the desktop; the board for USB is still to be chosen (maintainer,
+  2026-12-23).
 - **D3 — The app decides when to send.** Triggers: a distance travelled, a
   time, or a button. Per uplink it may choose data rate, power, *confirmed*
-  and a link check. The node refuses what the region's rules forbid and says
-  when the next uplink is possible.
+  and a link check. The app also composes the payload — one byte, or its
+  position when the user wants that — or has the node send the position of
+  its own GNSS receiver (maintainer, 2026-12-23). The node refuses what the
+  region's rules forbid and says when the next uplink is possible.
 - **D4 — The node reports facts.** Per uplink: frame counter, send time,
   frequency, data rate, power, airtime. Per downlink: receive window,
-  frequency, data rate, RSSI, SNR, port. In addition joins and link check
-  answers.
+  frequency, data rate, RSSI, SNR, port and the content. In addition joins
+  and link check answers. With every uplink and downlink comes the state of
+  the radio at that moment. What a radio cannot tell is left out
+  (maintainer, 2026-12-23).
 - **D5 — Both views are joined, with three outcomes.** The app matches its
   node's report with the network's uplink by DevEUI, join session and frame
   counter:
@@ -122,8 +131,10 @@ Facts checked on 2026-12-22:
   gateways only. Link checks are off by default on The Things Network and
   counted against the 10 downlinks: whether the policy counts them is not
   stated, so the app takes the careful reading.
-- **D8 — Keys stay in the node.** The app never reads, shows or stores the
-  node's LoRaWAN keys; it knows the EUIs.
+- **D8 — Keys end in the node.** The app never reads or stores the node's
+  LoRaWAN keys; it knows the EUIs. *Changed 2026-12-23 (maintainer):* when a
+  node is set up through the app (D11), the app passes the keys on once and
+  then forgets them. It does not store, show again, log or export them.
 - **D9 — Nothing new is uploaded.** Measurements of heard uplinks are
   uploaded as today. Uplinks not heard, downlinks and link checks stay in
   the app and its exports: the format of ttnmapper.org has no field for
@@ -144,11 +155,31 @@ Facts checked on 2026-12-22:
   native program that speaks the protocol of D2 over a local socket — the
   fallback TDS-6.4 already names — and so one more link, not a second
   design.
+- **D11 — A node that only the mapper can reach is set up and controlled
+  through the mapper** (maintainer, 2026-12-23): identity and keys, region,
+  ADR, data rate, power, a new join. What can be set depends on the radio,
+  and the node says so. A radio on the Raspberry Pi may choose its own way,
+  such as a JSON file read by its node program; it then does not offer to be
+  set up through the mapper.
+- **D12 — The duty cycle limit can be switched off for each radio**
+  (maintainer, 2026-12-23), because the mapper is a tool for engineers. It
+  is on by default. Switching it off shows a brief warning, is visible as
+  long as it lasts and is stored with the session; the node returns to the
+  limit when it restarts or the mapper is gone. The other radio rules stay,
+  and so does the planning by the fair use policy on The Things Network
+  (D7).
+- **D13 — ADR follows the way of measuring** (maintainer, 2026-12-23). In a
+  drive test ADR is off and the app controls the data rate; that is the
+  default. At a fixed place the user may switch ADR on, so that the
+  measurement stands for a device installed there. The data rate, the power
+  and whether ADR was on are stored with every uplink, because points
+  measured in the two ways cannot be compared.
 
 ## Consequences
 
-- 02: new REQ-F-186…189, all *Could* and after release 1.0; OP-17; §4.2
-  names the logging of downlinks as the exception to "no downlinks".
+- 02: new REQ-F-186…189, and REQ-F-193…196 from the review of 2026-12-23,
+  all *Could* and after release 1.0; OP-17; §4.2 names the logging of
+  downlinks as the exception to "no downlinks".
 - 03: the help sheet of FDS-1.7 says what a network server of one's own
   changes. The functions follow when WP-4.7 is planned.
 - 07: new WP-4.7; WP-4.5 waits for its trial.
@@ -171,8 +202,9 @@ Facts checked on 2026-12-22:
 1. The result of the trial (D10).
 2. Which stack for the firmware? Not LoRaMac-node, which is archived. The
    first candidate is RadioLib, the second arduino-lmic (comparison below).
-3. Which board, with USB, Bluetooth LE and an SX1262 radio?
-4. How does the node get its keys, and which regions come first?
+3. Which board, with USB, Bluetooth LE and an SX1262 radio? Not the LoStik
+   (D2).
+4. Which regions come first? How the node gets its keys is settled in D11.
 5. How long does the app wait before *not heard* (D5)?
 6. Licence and name of the firmware's repository.
 

@@ -41,6 +41,7 @@ Status: **Draft**
 | 0.35 | 2026-12-23 | R. Welling (with Claude) | Reception time of ChirpStack (§3.2.2, FDS-4.3): the earliest `nsTime`, unless a gateway has GPS time; found in recorded messages |
 | 0.36 | 2026-12-23 | R. Welling (with Claude) | FDS-15.1 and the provisioning file: one kiosk layout, 800×480; the key `orientation` is dropped (REQ-P-004) |
 | 0.37 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.4: the kiosk shows that it runs on the battery of a UPS and that it is being shut down (REQ-F-192) |
+| 0.38 | 2026-12-23 | R. Welling (with Claude) | FDS-2.5: how the app ends when the system asks for it; FDS-15.4: the UPS ends the mapper in order, *Shut down* is the user's way; FDS-1.7: step 6 of the help sheet, ADR off on a node that moves; FDS-12.2: two levels of detail (REQ-F-197, *Proposed*) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -559,6 +560,7 @@ kiosk = true
 auto_start_mapping = true
 theme = "auto"           # light | dark | auto
 locale = "nl"
+show_all_settings = false  # true: every parameter (FDS-12.2)
 
 [display]
 keep_screen_on = true
@@ -822,6 +824,11 @@ profile's devices (REQ-F-005).
    has TTN Mapper's integration, TTN Mapper gets these points from there:
    switch *Contribute* off in the profile, or each point is sent twice
    (REQ-NF-007).
+6. Switch ADR off on a node that travels with you and choose its data rate
+   yourself. With ADR on, the network changes data rate and power on the
+   way, and the points cannot be compared. At a fixed place ADR may stay on:
+   the result then stands for a device installed there. This is set in the
+   node, not in the app.
 
 *Overview.* A session counts the uplinks of every device it hears, mapped or
 not (TDS-4.4); the session statistics list them (FDS-9.2). Of an unselected
@@ -936,8 +943,14 @@ interruption is not a stop: what waited for upload is sent now, without a
 session having to run, as long as the app is open; no background job is
 scheduled for it. A phone or desktop says so once: "Mapping was interrupted
 at 14:32. 42 points are still being sent." and does not start a new session
-by itself; the kiosk does (FDS-2.4). *Realises* REQ-F-012, REQ-F-082,
-REQ-NF-010.
+by itself; the kiosk does (FDS-2.4).
+
+*Ended by the system.* When the system asks the app to end — the UPS or
+somebody else shuts the Raspberry Pi down, or the user logs out — the app
+uses at most 10 s to do it in order: steps 1–3 and 5 of *Stop* (FDS-2.1).
+Step 4 is left out, so that the queue stays as it is, and the session is
+marked *interrupted*. The next start goes on as above. *Realises* REQ-F-012,
+REQ-F-082, REQ-NF-010, REQ-F-192.
 
 ### FDS-3 Ingest
 
@@ -1810,7 +1823,36 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 | About | version, edition, installation id (show, copy), copyright, no warranty and licence (GPL-3.0) with the TTN Mapper author's permission, third-party notices, privacy page, user guide, report a problem, source code |
 | Edition | Free: *Get the ad-free edition with Android Auto*; Paid: *Import from Things Mapper (Free)* (FDS-17.5); both editions: *Become a sponsor* and *About sponsor banners* in About |
 | Support | *Support Things Mapper* (FDS-18.5), *What Things Mapper costs* (FDS-18.2), supporter status, *Restore purchases* and *Manage subscription* (store builds), *What's new* with *Why this update* (FDS-18.3) |
-*Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-087, REQ-F-157, REQ-F-158, REQ-F-163…166.
+
+**Two levels of detail** (*Proposed*, REQ-F-197). At the top of Settings
+stands the switch *Show all settings*, off by default; the provisioning file
+has `show_all_settings`. It works for the whole app at once.
+
+| Where | Always shown | Only with *Show all settings* |
+|---|---|---|
+| Profile editor | everything outside *More options* | *More options*: certificate authority, username, topic prefix; editing the topic |
+| Mapping | position source, experiment | freshness window, live threshold, accuracy warning threshold, duplicate merge |
+| Map | base map, points, lines, gateways, legend, follow rotation, clearing the tile cache | custom source, size of the tile cache |
+| Upload | consent, installation id, Wi-Fi only, custom endpoint with URL, authorisation and format | headers, *send measurements that fail the upload check* |
+| Storage | export folder, *Delete all data* | size limit |
+| Kiosk | *Sessions*, *Exit*, *Shut down* | status page |
+| Diagnostics | open diagnostics, export bug report | log level |
+| Connected node (after release 1.0) | when it sends, data rate, position in the payload, identity and keys, region | ADR, power, confirmation, link check, port, sub-band, duty cycle limit |
+
+The groups that are not in this table have one level. The rules:
+
+- The switch only shows and hides. It changes no value, and the app works
+  the same at both levels.
+- A setting that is not at its default is shown at both levels, so that
+  nothing works unseen; a duty cycle limit that is off, for example. The
+  same holds for values from the provisioning file.
+- A group with hidden settings ends with a line that says how many there
+  are, such as "4 more settings", with *Show all*, which turns the switch
+  on. So nobody has to know that the switch exists.
+- Warnings and confirmations are the same at both levels.
+
+*Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-197, REQ-F-087, REQ-F-157,
+REQ-F-158, REQ-F-163…166.
 
 ### FDS-13 Diagnostics
 
@@ -1920,9 +1962,11 @@ the whole width says so with the reason from the file: "The UPS is shutting
 this Raspberry Pi down: battery low (3390 mV). Mapping goes on after the
 next start." (The second sentence only with `auto_start_mapping`.)
 
-The app does not stop the session for it. *Stop* would discard what waits
-for upload (FDS-2.1); the shutdown is an interruption (FDS-2.5), so that
-this is sent and mapping goes on after the next start (FDS-2.4). A status
+The UPS switches the Raspberry Pi off by the normal way of the system, which
+ends the app in order (FDS-2.5). That is no *Stop*, which would discard what
+waits for upload: it is sent, and mapping goes on, after the next start
+(FDS-2.4). The user switches the Raspberry Pi off with *Shut down*
+(FDS-15.1), with or without a UPS; the kiosk offers no other way. A status
 that is *unknown*, for example without contact with the UPS, is shown in
 Diagnostics only. Nothing of the status is stored with the measurements or
 sent. *After release 1.1.* *Realises* REQ-F-192.
@@ -2332,4 +2376,5 @@ REQ-C-012, realised by §3.8, REQ-C-007, REQ-C-013, REQ-C-014 and REQ-C-015,
 realised above). Not built in the releases planned so far, or without a
 function yet: REQ-F-028 (*Could*, WP-4.2), REQ-F-036 and REQ-F-068 (*Could*,
 no work package), REQ-F-124 (*Could*), REQ-F-177 and REQ-F-178 (OP-16,
-WP-4.3 and WP-4.5), REQ-F-186…189 (OP-17, WP-4.7).
+WP-4.3 and WP-4.5), REQ-F-186…189 and
+REQ-F-193…196 (OP-17, WP-4.7).

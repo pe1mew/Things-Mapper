@@ -61,6 +61,7 @@ Status: **Draft**
 | 0.55 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the draft picture leaves out lines above 5 000 and is drawn in strips; the Pi 4 and the Raspberry Pi 3B measured again, both within REQ-NF-003 |
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | New module `power-status` (TDS-3.33) and port `PowerSource` for the UPS of a kiosk (ADR-0014 D7, document 12) |
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: replaced pictures give their memory back at once (155 MB instead of 278 on the Raspberry Pi 3B), changed gateways are drawn on top, the sharp picture is drawn less often, a draft again when zooming ends; measured on the phone and both Pis |
+| 0.58 | 2026-12-23 | R. Welling (with Claude) | TDS-6.4: set-up of a node, how a key passes through, content and state, node program for the LoStik (document 11, interface version 0.2); TDS-9.3: ending on `SIGTERM`; TDS-5.3: `DetailLevel` of settings and profile fields (REQ-F-197, *Proposed*) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -737,6 +738,13 @@ defaults and migration of keys:
   is `~/.java/.userPrefs` and cannot follow the XDG paths without a custom
   `PreferencesFactory`.
 
+**Two levels of detail** (REQ-F-197, *Proposed*). Each `SettingKey` and each
+`ProfileFieldRule` carries a `DetailLevel`, `BASIC` or `ALL` (`Level` in
+`core` is the signal level). One pure function in `core` decides what is
+shown: the level is `BASIC`, or *Show all settings* is on, or the value
+differs from the default. The screens ask only this function, so a new
+setting cannot be forgotten: without a level it does not compile.
+
 The provisioning file (FDS §3.7, TOML via `tomlkt`) overlays settings as
 read-only values; it is a separate, human-written file that the application
 never writes.
@@ -892,28 +900,38 @@ flowchart LR
 - **Layers.** A connection module supplies a stream of bytes and nothing
   else. `node-link` reads and writes the messages, checks the version, and
   offers `NodeSource` to `core`. `NodeSource` gets commands besides its
-  observations with WP-4.7 (ADR-0015).
+  observations with WP-4.7 (ADR-0015): send, set up, change settings, join.
 - **Node program on the Pi** (REQ-F-177, *Could*, OP-16, WP-4.5). A process
   of its own with the stack, the radio driver, the keys, the frame counters
   and the join counter, which it stores and never reuses. It keeps the
-  region's limits and, on The Things Network, the fair use policy. It lives
+  region's limits, the duty cycle unless the user has switched it off
+  (REQ-F-194), and, on The Things Network, the fair use policy. It lives
   outside this repository. The first one exists as a test: RadioLib on an
-  RFM95 (ADR-0016, *Context*).
-- **Requests.** `node-link` has one *send* open at a time and gives it up
+  RFM95 (ADR-0016, *Context*). A second one is planned in front of a LoStik
+  (RN2483 on USB): it translates that module's text commands. A node program
+  gets its keys through the mapper or from a file of its own (REQ-F-193).
+- **Requests.** `node-link` has one request open at a time and gives it up
   after 30 s (*unknown*). It sends *hello* after connecting and every 30 s
   when it has nothing else to say. It turns the `age_ms` of a report into a
   time on the scale of the positions (TDS-10.5).
-- **Observations.** Per uplink what was sent (frame counter, frequency, data
-  rate, power, airtime, age), per downlink what was received (receive
-  window, RSSI, SNR), and the margin and number of gateways of a link check.
-  The pipeline joins these with the network source's view of the same frame
-  by DevEUI, join session and frame counter (ADR-0015 D5).
+- **Observations.** Per uplink what was sent (content, frame counter,
+  frequency, data rate, power, airtime, age), per downlink what was received
+  (content, port, receive window, RSSI, SNR), with each the state of the
+  radio at that moment, and the margin and number of gateways of a link
+  check. The pipeline joins these with the network source's view of the same
+  frame by DevEUI, join session and frame counter (ADR-0015 D5).
+- **Set-up and keys** (REQ-F-193). A key goes from the secret field straight
+  into the message *commission* and is cleared after it; it never reaches
+  the profile, the `SecretStore`, the database, the log or an export.
+  `node-link` logs *commission* by its name only. The switch for the duty
+  cycle limit is a setting of the node in the profile, and `node-link` sends
+  it again after each *hello*.
 - **Loss of the node.** When the connection breaks, the module tries again
   with the backoff of the link state machine; the session goes on, and
   Diagnostics shows the state. What was sent meanwhile is *unknown*.
 - **GPS.** The mapper reads the receiver through its position source; a
-  serial port has one reader. A node program that puts a position in its
-  payload gets it from the mapper with the order to send (ADR-0016 D7).
+  serial port has one reader. The mapper composes the payload; a node with a
+  receiver of its own can be asked to send its own position (ADR-0016 D7).
 
 ## 7. Map (TDS-7)
 
@@ -1127,7 +1145,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, on the Pi 3B `SKIKO_RENDER_API=SOFTWARE` (row *Rendering*) and, in the environment of labwc, `WLR_XWAYLAND` for an X server with shared memory (§7.3). A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
 | Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage puts files only in the application's own directory; a Gradle task after `packageDeb` (`debPackage`, `app/desktop/packaging/complete-deb.sh`) therefore unpacks the package, adds the command `/usr/bin/thingsmapper`, the menu entry with its icon and, with WP-3.1, the systemd unit and `/usr/share/thingsmapper/kiosk/`, and packs it again (`dpkg-deb`). Before that, `make-class-archive.sh` makes two class archives of the JVM (CDS): one of Java's own classes, which jpackage leaves out, and one of the classes that the first window loads, for which it opens the window once in Xvfb. Java finds the jar files again by path, size and time, so both are made in a copy at `/opt/thingsmapper`, the place of installation; a build without the right to write there leaves them out with a warning. They nearly halve the start time and make the package 8 MB larger, 41 MB when installed. An archive that does not fit the jar files or the JVM is ignored without harm, so the install test checks that they are used. Not yet checked: a kernel with memory pages of 16 KB, the default on a Raspberry Pi 5. The menu entry is a file of the package. jpackage's own is taken out: its install scripts call `xdg-desktop-menu`, which fails, and the installation with it, on a system without a desktop. The icon is drawn from the master (04 §2.5) during the build. jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names, and a library that is absent on the build host is silently left out of `Depends:`. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
-| Exit and Shut down | In the settings sheet of the kiosk (FDS-15.1), each with a confirmation. Both run *Stop* first. *Exit* ends the process with code 0, which `Restart=on-failure` does not restart. *Shut down* then runs `systemctl poweroff`; logind allows that to the user of the active local session by default, and when it refuses, the kiosk shows the reason |
+| Exit and Shut down | In the settings sheet of the kiosk (FDS-15.1), each with a confirmation. Both run *Stop* first. *Exit* ends the process with code 0, which `Restart=on-failure` does not restart. *Shut down* then runs `systemctl poweroff`; logind allows that to the user of the active local session by default, and when it refuses, the kiosk shows the reason. *Ended by the system* (FDS-2.5): on `SIGTERM` a shutdown hook of the JVM closes the session in order within 10 s; the unit has `TimeoutStopSec=15` |
 | Export folder | The folder of the settings, else the first writable volume mounted under `/media` or `/run/media` (from `/proc/mounts`); written with a temporary file, `fsync` and rename, then the kiosk says that the stick can be removed |
 | Screen | Desktop: `org.freedesktop.ScreenSaver.Inhibit` over D-Bus while a session runs; kiosk: the guide switches the compositor's idle blanking off |
 
@@ -1498,7 +1516,7 @@ exact versions.
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
 | REQ-F-080…089, 172…174 | TDS-4.2 `UploadTargetPort`, TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds, vibration, notification |
-| REQ-F-100…103 | TDS-8 (onboarding, resources), TDS-5.3 |
+| REQ-F-100…103, REQ-F-197 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-F-120…124 | TDS-9.2 |
 | REQ-F-130…135 | TDS-9.3, TDS-8 (touch keyboard, `LinkCard`), TDS-10.5 (132) |
@@ -1515,7 +1533,7 @@ exact versions.
 | REQ-NF-048 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-6.4, ADR-0016, document 11 |
 | REQ-F-177 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-4.2 (`NodeSource`), TDS-6.4 |
 | REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
-| REQ-F-186…189 | — (design with WP-4.7, after its trial, ADR-0015; port TDS-4.2 `NodeSource`) |
+| REQ-F-186…189, REQ-F-193…196 | TDS-6.4, document 11 (the interface); the rest with WP-4.7, after its trial (ADR-0015; port TDS-4.2 `NodeSource`) |
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |

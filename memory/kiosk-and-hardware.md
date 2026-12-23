@@ -38,6 +38,10 @@ Read when working on the kiosk, or before planning a test on a real device.
     (`design/12-power-status.md`) and shuts the Pi down. Running on the
     battery is not tested yet; work on the board is paused, according to its
     README.
+  - **A LoStik** (RN2483 on USB, 57600 baud, text commands) is to get a node
+    program of its own there. It reports no frequency, airtime or receive
+    window, and RSSI only from firmware 1.0.5 (document 11 §11, from
+    Microchip's manual DS40001784G).
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.

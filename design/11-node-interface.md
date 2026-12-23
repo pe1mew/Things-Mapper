@@ -1,16 +1,17 @@
 # 11 — Interface contract: node interface
 
-Status: **Draft** — interface version **0.1**, not yet built on either side
+Status: **Draft** — interface version **0.2**, not yet built on either side
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-22 | R. Welling (with Claude) | First version, from ADR-0016 D3–D8 (accepted 2026-12-22) |
 | 0.2 | 2026-12-23 | R. Welling (with Claude) | §2: the socket has a folder of its own, `/run/things-mapper-node/`, with its permissions; §12: the messages as a JSON schema and the example lines as a file. The lines do not change, so the interface version stays 0.1 |
+| 0.3 | 2026-12-23 | R. Welling (with Claude) | Interface version **0.2**, after the maintainer's review: the content of uplinks and downlinks and the state of the radio with each of them (§5.2, §5.5, §5.6); the mapper composes the payload or asks for the node's own position (§5.3); set-up through the mapper with *commission*, *configure*, *join* and *settings* (§5.8–§5.11); duty cycle limit can be switched off per radio (§5.12); pairing with a number, ready-made nodes behind a node program (§2); longer lines (§3); RN2483 (§11). Frequency, receive window and RSSI can be left out; ADR by the way of measuring (§5.3) |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);
 [02 Requirements](02-requirements.md) REQ-NF-048, REQ-F-177, REQ-F-186…189,
-OP-16, OP-17; [05 TDS](05-tds.md) TDS-3.27, TDS-3.28, §6.4;
+REQ-F-193…195, OP-16, OP-17; [05 TDS](05-tds.md) TDS-3.27, TDS-3.28, §6.4;
 [06 Test plan](06-test-plan.md) TC-LB-08, TC-LB-09;
 [07 Implementation plan](07-implementation-plan.md) WP-4.5, WP-4.7.
 
@@ -31,11 +32,15 @@ Things Mapper.
 
 What the interface does:
 
-- the mapper asks the node to send an uplink, now;
-- the node reports what it sent and what it received.
+- the mapper sets the node up — keys, region, settings — as far as the node
+  allows that;
+- the mapper has the node send an uplink, now, with a payload the mapper
+  composes or with the position of the node's own GNSS receiver;
+- the node reports what it sent and what it received, the content included,
+  with the state of the radio at that moment.
 
-What it leaves out on purpose: the LoRaWAN keys, the content of downlinks,
-the node's set-up, and positions measured by the node.
+What it leaves out on purpose: reading a key back, which no message makes
+possible, and sending downlinks, which is up to the network.
 
 *Shall*, *should* and *may* are used as in the requirements. *Node* means
 the program or firmware on the other side, *mapper* the Things Mapper
@@ -62,6 +67,22 @@ the mapper. Access is given by the file permissions: the folder has mode
 0750 and the socket 0660, with a group that the user of the mapper belongs
 to.
 
+**Pairing over Bluetooth LE.** Keys and airtime are behind this connection,
+so the node accepts only a phone that has been paired with a number of six
+digits (LE Secure Connections, passkey entry). The phone's own system asks
+for it. A node with a screen shows a new random number for each pairing. A
+node without a screen has a fixed number, different for each node and for
+example printed on it. One number for all nodes shall not be used:
+Meshtastic nodes without a screen and MeshCore nodes start with 123456, and
+Meshtastic itself advises to change it (`bluetooth.mdx` at `fcf4cbb`,
+`faq.md` at `0ec9083`).
+
+**Ready-made nodes with commands of their own**, such as the LoStik (an
+RN2483 with text commands on USB), are connected through a node program that
+translates. For the mapper such a node is one on the local socket; the USB
+port belongs to the node program. The row *USB* is for a node whose own
+controller speaks this interface.
+
 One mapper is connected at a time; a node program closes a second connection
 at once.
 
@@ -75,15 +96,17 @@ For a try-out by hand, a terminal is enough, for example
 
 - Each message is one JSON object on one line, in UTF-8, ended by a line
   feed. A carriage return before it is ignored.
-- A line from the mapper has at most 256 bytes, a line from the node at most
-  1024, the line feed included. A longer line is dropped as a whole.
+- A line from the mapper has at most 1024 bytes, a line from the node at
+  most 2048, the line feed included. A longer line is dropped as a whole.
 - Every object has the member `type`. The other members follow in any order.
 - A line that does not begin with `{` is no message. The mapper ignores it,
   so that a controller's start-up text does no harm. A node shall not write
   its log to the connection.
-- Member names carry their unit: `_ms`, `_s`, `_hz`, `_dbm`, `_db`. Numbers
-  are plain decimal numbers. EUIs and device addresses are strings of upper
-  case hexadecimal digits, most significant byte first.
+- Member names carry their unit: `_ms`, `_s`, `_hz`, `_dbm`, `_db`, `_mv`,
+  `_c`. Numbers are plain decimal numbers. EUIs, device addresses and keys
+  are strings of upper case hexadecimal digits, most significant byte first;
+  a payload is written the same way, two digits per byte in the order of
+  sending.
 - **A value that is not known is left out.** It is never guessed and never
   replaced by 0.
 - Unknown types, members and list entries are ignored. Names that begin with
@@ -109,8 +132,18 @@ only what is listed:
 |---|---|
 | `send` | Sends an uplink when the mapper asks. A node without it sends by itself, and the mapper only listens |
 | `data_rate`, `power`, `confirmed`, `link_check` | The option of the same name in *send* works |
-| `position` | Puts the position from *send* in the payload |
+| `own_position` | Has a GNSS receiver of its own and sends its position as the payload when asked |
+| `commission` | Takes its identity and keys from the mapper (§5.8) |
+| `join` | Starts a join when the mapper asks |
 | `snr` | Reports the SNR of downlinks |
+
+Which settings the mapper can change is in `settable` of *hello*. What a
+radio cannot do is not listed, and the mapper does not offer it. A node may
+also be set up in its own way: a node program on the Raspberry Pi can take
+identity, keys and settings from a JSON file of its own. It then lists
+neither `commission` nor anything in `settable`; the mapper shows the
+settings and says that they are changed in the node's program. Such a file
+should use the member names of §5.8 and §5.9.
 
 The names of program, stack and radio are for people. The mapper shows them
 in Diagnostics and shall not decide anything by them.
@@ -122,16 +155,19 @@ M = always present, O = optional (left out when unknown or not applicable).
 ### 5.1 `hello` — both directions
 
 The mapper sends it after connecting, and again whenever it has sent nothing
-for 30 s. The node answers with its own *hello*, followed by *state*. The
-node also sends both without being asked, right after it has started. It
-answers whatever version the mapper names; refusing is up to the mapper (§4).
+for 30 s. The node answers with its own *hello*, followed by *state* and
+*settings*. The node also sends the three without being asked, right after
+it has started. It answers whatever version the mapper names; refusing is up
+to the mapper (§4).
 
 | Member | From | | Content |
 |---|---|---|---|
-| `version` | both | M | Interface version, `"0.1"` |
-| `dev_eui` | node | M | 16 hexadecimal digits |
-| `region` | node | M | Channel plan, such as `EU868`, `US915`, `AS923-1` |
+| `version` | both | M | Interface version, `"0.2"` |
+| `dev_eui` | node | O | 16 hexadecimal digits; left out while the node has none |
+| `region` | node | O | Channel plan, such as `EU868`, `US915`, `AS923-1`; left out while none is set |
 | `can` | node | M | List of abilities (§4); may be empty |
+| `settable` | node | O | List of the settings the mapper can change (§5.9); without it none |
+| `regions` | node | O | The channel plans the node knows; M when `region` is in `settable` |
 | `data_rates` | node | O | The data rates of uplinks, slowest first; M with the ability `data_rate` |
 | `power_min_dbm`, `power_max_dbm` | node | O | Range for `power_dbm`; M with the ability `power` |
 | `program`, `stack`, `radio` | node | O | Names and versions, at most 40 characters each |
@@ -151,34 +187,70 @@ soon as its receive windows are closed.
 | `join` | M | `joined`, `joining` or `not_joined` |
 | `busy` | M | `true` from the start of an uplink or join until its receive windows are closed |
 | `dev_addr` | O | Device address of the present session, 8 digits; M when joined |
-| `fcnt` | O | Frame counter of the last uplink |
+| `fcnt`, `fcnt_down` | O | Frame counter of the last uplink and of the last downlink |
+| `adr` | O | `true` when the network may change data rate and power |
+| `data_rate`, `power_dbm` | O | What the next uplink uses when *send* names nothing else |
+| `duty_cycle` | O | `false` while the duty cycle limit is switched off (§5.12) |
 | `wait_ms` | O | Time until the region's rules allow the next uplink; 0 = now |
 | `airtime_ms`, `downlinks`, `over_s` | O | Airtime sent and downlinks received in the last `over_s` seconds, joins included; `over_s` is at most 86 400, and less when the node has not counted that long |
+| `supply_mv`, `temperature_c` | O | Supply voltage and temperature of the node |
+| `position` | O | Last position of the node's own GNSS receiver: `lat` and `lon` (degrees, WGS 84), optionally `alt` (m), `hdop`, `satellites`, and `age_ms`, the age of the fix. Left out without a valid fix |
+
+**The state at an event.** Every *sent* and *received* has an object `state`
+with these members: the state of the radio at the moment of that uplink or
+downlink, not at the moment of writing. In it every member is optional; the
+node gives what its stack and its sensors tell it.
 
 *State* closes an uplink: when it reports `busy` as `false` and no
 *received* came since *sent*, there was no answer.
 
-The node joins by itself, with the keys it holds and the waiting times its
-stack prescribes. There is no message to make it join.
+A node that has keys joins by itself, with the waiting times its stack
+prescribes, and stores its session. *Join* (§5.10) is only for a new session
+on demand.
 
 ### 5.3 `send` — mapper
 
 | Member | | Content |
 |---|---|---|
-| `id` | M | Number of the request, from 1, higher with each request on this connection |
-| `data_rate` | O | One of `data_rates`; without it the node decides (its setting, or ADR) |
+| `id` | M | Number of the request, from 1, higher with each request of any type on this connection |
+| `payload` | O | The content of the uplink; `""` for an empty one |
+| `own_position` | O | `true`: the node sends the position of its own GNSS receiver as the payload |
+| `port` | O | LoRaWAN port, 1 to 223; M with `payload`. With `own_position` the node takes its own port when none is named |
+| `data_rate` | O | One of `data_rates`; without it the setting of the node applies, or ADR |
 | `power_dbm` | O | Within the range of *hello*; the node takes the nearest lower step it has |
 | `confirmed` | O | `true`: ask the network for an acknowledgement; default `false` |
 | `link_check` | O | `true`: ask the network for a link check; default `false` |
-| `position` | O | Object with `lat` and `lon` (degrees, WGS 84), and optionally `alt` (m) and `hdop` |
 
-The payload is **one byte** of any value unless the message has a
-`position`. The mapper knows the place itself, so a position in the payload
-would only cost airtime: with the nine bytes of the present test program 57
-ms instead of 46 ms at SF7, and 1.5 s instead of 1.2 s at SF12 (calculated,
-125 kHz). The mapper therefore sends `position` only when the user has asked
-for it, for another receiver of the data. How the node codes it is up to the
-node; its documentation gives the payload formatter.
+Exactly one of `payload` and `own_position` is present. **What the payload
+holds is up to the mapper**; the node sends it as it is and adds nothing.
+The mapper has three choices:
+
+| Choice | Payload | Airtime at SF7 and SF12 |
+|---|---|---|
+| Nothing but coverage (the default) | one byte of any value: the mapper knows the place itself | 46 ms, 1.16 s |
+| The mapper's position, when the user has switched that on for another receiver of the data | Cayenne LPP, 11 bytes: channel 1, type GPS (`0188`), then latitude and longitude in steps of 0.0001° and altitude in steps of 0.01 m, 3 bytes each | 62 ms, 1.48 s |
+| The node's own position, with the ability `own_position` | composed by the node, which names the format in its documentation; Cayenne LPP is recommended | depends on the format |
+
+The airtimes are calculated for 125 kHz. The Things Stack and ChirpStack
+decode Cayenne LPP without a script, and the mapper knows the result (FDS
+§3.2.3). Its steps of 0.0001° are about 11 m from north to south: enough for
+another receiver, while the mapper keeps the exact place.
+
+**ADR** lets the network choose data rate and power. It is a setting of the
+node (§5.9), and which one is right depends on the way of measuring. The
+mapper is made for drive tests, so its default is **off**: when a node
+reports ADR on and the user has not chosen that, the mapper switches it off
+before a session starts.
+
+| Way of measuring | `adr` | What *send* names |
+|---|---|---|
+| Moving, a drive test (the default) | `false` | `data_rate`, and `power_dbm` when the user wants that: every point is measured in the same way |
+| At a fixed place | `true`, when the user chooses so | neither: the network chooses, as it would for a device installed there, so the result stands for that use |
+
+An uplink that names `data_rate` or `power_dbm` is sent with ADR off,
+whatever the setting is. The header of arduino-lmic gives the same advice:
+*if mobile turn off* (`LMIC_setAdrMode`, `lmic.h` at `v6.1.0`). What applied
+to an uplink is in its `state` (§5.2).
 
 The node sends **at once or not at all**. The mapper asks because of a
 place, and a later uplink would belong to another one. There is no queue.
@@ -196,8 +268,10 @@ place, and a later uplink would belong to another one. There is no queue.
 |---|---|
 | `busy` | An uplink or join is under way |
 | `not_joined` | There is no session |
+| `no_keys` | The node has no keys to join with |
+| `no_position` | `own_position` was asked, but the receiver has no valid fix |
 | `limit` | The region's rules forbid it now (duty cycle, dwell time, listen before talk) |
-| `not_possible` | An option, data rate or power the node does not have, or a payload too long for the data rate |
+| `not_possible` | An option, setting, data rate or power the node does not have, or a payload too long for the data rate |
 | `radio` | The radio does not answer or reports an error |
 | `unreadable` | The line is no JSON object, or a member that is always present is missing |
 
@@ -214,31 +288,38 @@ One message per frame counter, also for uplinks the node sent by itself.
 | `age_ms` | M | Time since the **end** of the transmission (§7) |
 | `dev_addr`, `fcnt` | O | Session and frame counter, all 32 bits; M for `data` |
 | `data_rate` | M | As in §5.1 |
-| `airtime_ms` | M | Of all transmissions of this frame together |
+| `airtime_ms` | M | Of all transmissions of this frame together; calculated from length and data rate when the stack does not tell it |
 | `frequency_hz` | O | |
 | `power_dbm` | O | As the stack counts it. Stacks differ in whether they include the antenna, so the value compares uplinks of one node, not of two |
 | `confirmed` | O | Default `false` |
-| `port`, `size` | O | LoRaWAN port and payload length in bytes |
+| `port`, `payload` | O | What was sent; M for `data`, unless the frame carried only MAC commands |
 | `transmissions` | O | How often the frame was sent, default 1. When it is more, `age_ms` counts from the last one |
+| `state` | M | The state of the radio at this uplink (§5.2) |
 
 ### 5.6 `received` — node
 
-One message per downlink meant for this node.
+One message per downlink meant for this node, with its content.
 
 | Member | | Content |
 |---|---|---|
 | `kind` | M | `data` or `join` (the network accepted a join) |
 | `age_ms` | M | Time since the end of the reception (§7) |
-| `window` | M | 1 or 2 |
-| `rssi_dbm` | M | |
-| `snr_db` | O | M with the ability `snr` |
-| `dev_addr` | O | M for `join`: the address of the new session |
+| `port`, `payload` | O | The content, decrypted by the node. Left out when the downlink carries no application data, such as an acknowledgement |
+| `fcnt` | O | Frame counter of the downlink |
 | `fcnt_up` | O | Frame counter of the uplink whose window it came in; M for `data` |
+| `window` | O | 1 or 2 |
+| `rssi_dbm` | O | |
+| `snr_db` | O | M with the ability `snr` |
 | `data_rate`, `frequency_hz` | O | |
 | `ack` | O | `true` when it acknowledges a confirmed uplink; default `false` |
-| `port`, `size` | O | Left out when it carries no application data |
+| `confirmed` | O | `true` when the network asks for an acknowledgement; the node's stack gives it |
+| `pending` | O | `true` when the network says that more is waiting |
+| `dev_addr` | O | M for `join`: the address of the new session |
+| `state` | M | The state of the radio at this downlink (§5.2) |
 
-The content of a downlink is not reported. The mapper has no use for it.
+Because the node decrypts the content, the mapper needs no key for it. The
+mapper shows it as it came, with its port, and keeps it with the session; it
+is never uploaded (ADR-0015 D9).
 
 ### 5.7 `link_check` — node
 
@@ -251,6 +332,76 @@ it.
 | `margin_db` | M | Margin of the best gateway above the demodulation limit |
 | `gateways` | M | Number of gateways that received the uplink |
 
+### 5.8 `commission` — mapper
+
+Gives the node its identity on the network. Only for a node with the ability
+`commission`.
+
+| Member | | Content |
+|---|---|---|
+| `id` | M | Number of the request |
+| `dev_eui` | O | Only for a node that has none or lets it be changed; else *refused* |
+| `join_eui` | M | 16 hexadecimal digits |
+| `app_key` | M | 32 hexadecimal digits |
+| `nwk_key` | O | 32 hexadecimal digits, for a network on LoRaWAN 1.1 |
+
+The node stores them, drops the session it had, answers with *settings* and
+joins. Only joining over the air (OTAA) is offered; there is no message for
+the keys of a fixed session (ABP).
+
+### 5.9 `configure` — mapper
+
+Changes settings; those that are not named stay as they are. When one of
+them is not possible, the node changes nothing and answers *refused*; else
+it answers *settings*. It keeps them, also after a loss of power, except
+`duty_cycle` (§5.12).
+
+| Member | | Content |
+|---|---|---|
+| `id` | M | Number of the request |
+| `region` | O | One of `regions`; the node drops its session and joins again |
+| `sub_band` | O | 1 to 8, in regions where a network uses a part of the channels, such as US915 |
+| `adr` | O | `true`: the network may change data rate and power |
+| `data_rate`, `power_dbm` | O | For uplinks that name nothing else |
+| `duty_cycle` | O | `false` switches the duty cycle limit off (§5.12) |
+
+### 5.10 `join` — mapper
+
+Only the member `id`. The node drops its session and joins anew; it answers
+with *sent* of the kind `join` with that `id`, or with *refused*. *Received*
+or *state* tells the outcome.
+
+### 5.11 `settings` — node
+
+Sent after *hello* and *state*, after each change, and as the answer to
+*commission* and *configure*. It has the members of *configure* with the
+values that apply, also those that cannot be changed, and in addition:
+
+| Member | | Content |
+|---|---|---|
+| `id` | O | The request it answers |
+| `join_eui` | O | |
+| `keys` | M | `true` when the node has keys. The keys themselves are never sent |
+
+### 5.12 Switching off the duty cycle limit
+
+The mapper is a tool for engineers. For a node with `duty_cycle` in
+`settable` the user can switch the limit off, for each radio separately: to
+measure faster than the limit allows on a cable or in a shielded room, or
+where the rules of the place permit it. In Europe the limit is part of the
+radio rules, and whoever switches it off answers for that.
+
+- The limit is **on** after every start of the node, and again when the
+  mapper is gone (§6). The node does not store the switch; the mapper sends
+  it again after each *hello* for as long as the user leaves it off.
+- Only the duty cycle is lifted. The channels, the highest power, the
+  longest time per transmission, listening before sending and the waiting
+  times for joins stay as they are.
+- The node keeps counting `airtime_ms`, and *state* says
+  `"duty_cycle":false`.
+- The fair use policy of The Things Network is no radio rule. The mapper
+  keeps planning by it (§9).
+
 ## 6. The course of an uplink
 
 ```mermaid
@@ -259,7 +410,7 @@ sequenceDiagram
     participant N as Node
     participant G as Network
     M->>N: hello
-    N->>M: hello, state (joined, not busy)
+    N->>M: hello, state (joined, not busy), settings
     M->>N: send, id 17
     N->>G: uplink
     G-->>N: answer in window 1 or 2, or none
@@ -278,6 +429,7 @@ is only after the receive windows; `age_ms` makes up for the delay.
 |---|---|
 | Node answers *hello* | Within 2 s; during an uplink at the latest when its windows are closed |
 | Node starts the transmission after *send* | Within 1 s, else it answers *refused* |
+| Node answers *commission* and *configure* | Within 2 s |
 | Mapper waits for *sent* or *refused* | 30 s, then the request counts as *unknown* and the mapper sends *hello*. A report that comes later still counts |
 | Mapper sends something | At least every 30 s while it is connected |
 | Node takes the mapper as gone | After 90 s without a line, or when the connection closes |
@@ -296,34 +448,44 @@ event, on the time scale of its positions (TDS-10.5), and looks up the place
 as for any other uplink (FDS-4.3). The time the line itself needs is
 neglected.
 
+When a stack does not tell the time of an event, the node estimates it as
+well as it can, for example from the start of the transmission plus the
+calculated airtime.
+
 A node may keep reports while no mapper is connected and deliver them after
 *hello* with their correct age, the oldest first.
 
 ## 8. Duties of the node
 
 1. It shall never send LoRaWAN keys or session keys over the connection, in
-   any form.
-2. It shall keep the region's radio rules by itself, whatever the mapper
-   asks, joins included.
-3. It shall store the frame counters and the join counter so that none is
-   ever used twice, also after a loss of power.
-4. With the ability `send` it shall not send data uplinks by itself while a
+   any form, not even in part.
+2. It shall take keys only from a mapper that has reached it as §2 says:
+   over the guarded socket, the cable, or a paired Bluetooth link.
+3. It shall keep the region's radio rules by itself, whatever the mapper
+   asks, joins included. The only exception is the duty cycle while the
+   mapper has switched it off (§5.12).
+4. It shall store the frame counters and the join counter so that none is
+   ever used twice, also after a loss of power. A radio that cannot store
+   them joins anew after each start.
+5. With the ability `send` it shall not send data uplinks by itself while a
    mapper is connected, apart from what the LoRaWAN protocol demands.
-5. When the mapper is gone, it may return to sending by itself. It then
-   keeps the limits of its network by its own setting: on The Things Network
-   also the fair use policy.
-6. It shall report every uplink and join it sends, also those the mapper did
-   not ask for.
-7. It shall answer every *send* with either *sent* or *refused*.
-8. It shall survive any line it receives.
-9. It names in its documentation the interface version it implements, its
-   payload format, and how it gets its keys.
+6. When the mapper is gone, it switches the duty cycle limit on and may
+   return to sending by itself. It then keeps the limits of its network by
+   its own setting: on The Things Network also the fair use policy.
+7. It shall report every uplink, join and downlink, also those the mapper
+   did not ask for, each with the state of the radio.
+8. It shall answer every request: *send* and *join* with *sent* or
+   *refused*, *commission* and *configure* with *settings* or *refused*.
+9. It shall survive any line it receives.
+10. It names in its documentation the interface version it implements, the
+    format of `own_position`, and how it is set up when not through the
+    mapper.
 
 ## 9. Duties of the mapper
 
 1. It treats every line as data from outside: it checks lengths, ranges and
    types, drops what does not fit, and counts it in Diagnostics.
-2. It has at most one *send* open.
+2. It has at most one request open.
 3. It plans within the airtime budget of the user's network (REQ-F-189). The
    mapper knows the network from the profile, the node does not. The node's
    refusal is the safety net, not the plan.
@@ -334,60 +496,107 @@ A node may keep reports while no mapper is connected and deliver them after
 5. When the connection breaks, the session goes on. The mapper tries again
    (TDS-6.4), and what was sent meanwhile is *unknown* unless the node
    reports it later.
-6. It sends `position` only when the user has switched that on, because
-   every user of the application on the network server can then read it.
+6. It sends a position, its own or the node's, only when the user has
+   switched that on, because every user of the application on the network
+   server can then read it.
 7. A *hello* it did not ask for means that the node has restarted: an open
-   request becomes *unknown*, and abilities are read again.
-8. A node whose `dev_eui` is not in the profile is shown with its DevEUI and
-   a hint; the mapper asks it for nothing.
+   request becomes *unknown*, and abilities and settings are read again.
+8. A node whose `dev_eui` is not in the profile, or that has none, is shown
+   with what it says of itself. The mapper offers to set it up or to add it
+   to the profile, and asks it for nothing else until then.
+9. **Keys pass through and are forgotten.** The user enters them for
+   *commission*; the mapper sends them to the node and then clears them. It
+   never stores, shows again, logs or exports them, and they appear in no
+   error report. When the node has keys already, the mapper asks before it
+   replaces them.
+10. It offers only what `can` and `settable` list. Before the duty cycle
+    limit is switched off it shows a brief warning, and as long as it is off
+    this is visible with the node and stored with the session.
 
 ## 10. Example
 
-A node program on the Raspberry Pi, one uplink with a link check, then a
-request that comes too early. `>` is the mapper, `<` the node; the marks are
-not part of the lines.
+`>` is the mapper, `<` the node; the marks are not part of the lines. The
+keys are examples.
+
+A node program on the Raspberry Pi: one uplink of one byte with a link
+check, answered with a downlink that also carries data; then a request that
+comes too early.
 
 ```
-> {"type":"hello","version":"0.1"}
-< {"type":"hello","version":"0.1","dev_eui":"0011223344556677","region":"EU868","can":["send","data_rate","power","confirmed","link_check","position","snr"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"],"power_min_dbm":2,"power_max_dbm":14,"program":"example-node 0.1","stack":"RadioLib 8.0.0","radio":"SX1276"}
-< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":117,"wait_ms":0,"airtime_ms":4210,"downlinks":2,"over_s":36000}
-> {"type":"send","id":17,"data_rate":"SF7BW125","power_dbm":14,"link_check":true}
-< {"type":"sent","id":17,"kind":"data","age_ms":1180,"dev_addr":"260B1A2C","fcnt":118,"data_rate":"SF7BW125","airtime_ms":46,"frequency_hz":868300000,"power_dbm":14,"port":1,"size":1}
-< {"type":"received","kind":"data","age_ms":130,"window":1,"rssi_dbm":-97,"snr_db":7.5,"fcnt_up":118,"data_rate":"SF7BW125","frequency_hz":868300000}
+> {"type":"hello","version":"0.2"}
+< {"type":"hello","version":"0.2","dev_eui":"0011223344556677","region":"EU868","can":["send","data_rate","power","confirmed","link_check","join","snr"],"settable":["adr","data_rate","power_dbm","duty_cycle"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"],"power_min_dbm":2,"power_max_dbm":14,"program":"example-node 0.2","stack":"RadioLib 8.0.0","radio":"SX1276"}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":117,"fcnt_down":41,"wait_ms":0,"airtime_ms":4210,"downlinks":2,"over_s":36000}
+< {"type":"settings","keys":true,"join_eui":"8899AABBCCDDEEFF","region":"EU868","adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true}
+> {"type":"send","id":17,"port":1,"payload":"00","data_rate":"SF7BW125","power_dbm":14,"link_check":true}
+< {"type":"sent","id":17,"kind":"data","age_ms":1180,"dev_addr":"260B1A2C","fcnt":118,"data_rate":"SF7BW125","airtime_ms":46,"frequency_hz":868300000,"power_dbm":14,"port":1,"payload":"00","state":{"fcnt":118,"fcnt_down":41,"adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true,"airtime_ms":4256,"downlinks":2,"over_s":36003,"supply_mv":5080,"temperature_c":31}}
+< {"type":"received","kind":"data","age_ms":130,"port":10,"payload":"0164","fcnt":42,"fcnt_up":118,"window":1,"rssi_dbm":-97,"snr_db":7.5,"data_rate":"SF7BW125","frequency_hz":868300000,"state":{"fcnt":118,"fcnt_down":42,"adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true,"airtime_ms":4256,"downlinks":3,"over_s":36004,"supply_mv":5080,"temperature_c":31}}
 < {"type":"link_check","fcnt_up":118,"margin_db":12,"gateways":3}
-< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":118,"wait_ms":3400,"airtime_ms":4256,"downlinks":3,"over_s":36004}
-> {"type":"send","id":18,"data_rate":"SF7BW125"}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":118,"fcnt_down":42,"wait_ms":3400,"airtime_ms":4256,"downlinks":3,"over_s":36004}
+> {"type":"send","id":18,"port":1,"payload":"00","data_rate":"SF7BW125"}
 < {"type":"refused","id":18,"reason":"limit","wait_ms":2900,"text":"duty cycle"}
+```
+
+A new node over Bluetooth LE that is set up through the mapper and joins.
+The mapper switches ADR off, its default, asks for an uplink with the
+position of the node's own receiver, and then lifts the duty cycle limit, as
+the user chose:
+
+```
+> {"type":"hello","version":"0.2"}
+< {"type":"hello","version":"0.2","dev_eui":"0011223344556688","region":"EU868","can":["send","data_rate","own_position","commission","join","snr"],"settable":["region","adr","data_rate","duty_cycle"],"regions":["EU868","US915"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"]}
+< {"type":"state","join":"not_joined","busy":false}
+< {"type":"settings","keys":false,"region":"EU868","adr":true,"duty_cycle":true}
+> {"type":"commission","id":1,"join_eui":"8899AABBCCDDEEFF","app_key":"00112233445566778899AABBCCDDEEFF"}
+< {"type":"settings","id":1,"keys":true,"join_eui":"8899AABBCCDDEEFF","region":"EU868","adr":true,"duty_cycle":true}
+< {"type":"sent","kind":"join","age_ms":15,"data_rate":"SF9BW125","airtime_ms":206,"state":{"join":"joining","duty_cycle":true}}
+< {"type":"received","kind":"join","age_ms":40,"window":1,"rssi_dbm":-88,"snr_db":9,"dev_addr":"260B77F0","state":{"join":"joined","duty_cycle":true}}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B77F0"}
+> {"type":"configure","id":2,"adr":false}
+< {"type":"settings","id":2,"keys":true,"join_eui":"8899AABBCCDDEEFF","region":"EU868","adr":false,"duty_cycle":true}
+> {"type":"send","id":3,"own_position":true,"data_rate":"SF9BW125"}
+< {"type":"sent","id":3,"kind":"data","age_ms":20,"dev_addr":"260B77F0","fcnt":0,"data_rate":"SF9BW125","airtime_ms":206,"port":2,"payload":"018807F2CB00C80E0003E8","state":{"adr":false,"supply_mv":3910,"position":{"lat":52.0907,"lon":5.1214,"alt":10,"hdop":0.9,"satellites":11,"age_ms":400}}}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B77F0","fcnt":0}
+> {"type":"configure","id":4,"duty_cycle":false}
+< {"type":"settings","id":4,"keys":true,"join_eui":"8899AABBCCDDEEFF","region":"EU868","adr":false,"duty_cycle":false}
 ```
 
 The smallest useful node only reports what it sends by itself:
 
 ```
-< {"type":"hello","version":"0.1","dev_eui":"0011223344556677","region":"EU868","can":[]}
+< {"type":"hello","version":"0.2","dev_eui":"0011223344556677","region":"EU868","can":[]}
 < {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C"}
-< {"type":"sent","kind":"data","age_ms":20,"dev_addr":"260B1A2C","fcnt":5,"data_rate":"SF9BW125","airtime_ms":165}
+< {"type":"settings","keys":true}
+< {"type":"sent","kind":"data","age_ms":20,"dev_addr":"260B1A2C","fcnt":5,"data_rate":"SF9BW125","airtime_ms":165,"port":1,"payload":"00","state":{"adr":true}}
 ```
 
 ## 11. Can the stacks deliver this?
 
-Read in the header files on 2026-12-22, not run: RadioLib at commit
+Read, not run. On 2026-12-22 in the header files: RadioLib at commit
 `e51d3af` (the one of the maintainer's test node),
 `src/protocols/LoRaWAN/LoRaWAN.h`; and arduino-lmic at tag `v6.1.0`,
-`src/lmic/lmic.h`.
+`src/lmic/lmic.h`. On 2026-12-23 in Microchip's command reference for the
+RN2483, DS40001784G, for the node program in front of a LoStik.
 
-| Needed for | RadioLib | arduino-lmic |
-|---|---|---|
-| Frame counter, data rate, frequency, power of an uplink | `LoRaWANEvent_t` | `LMIC.seqnoUp`, `freq`, `txpow`, data rate |
-| End of the transmission | Not in the event: the start set with `scheduleTransmission()` plus `getLastToA()` | `LMIC.txend` |
-| Airtime | `getLastToA()` | To be calculated by the node from data rate and length |
-| Receive window | Return value of `sendReceive()` | `TXRX_DNW1`, `TXRX_DNW2` |
-| RSSI and SNR of a downlink | `LoRaWANEvent_t.power`; the SNR from the radio driver (ADR-0015) | `LMIC.rssi`, `LMIC.snr` (four times the SNR) |
-| Link check | `sendMacCommandReq()`, `getMacLinkCheckAns()` | `LMIC_requestLinkCheck()` |
-| Time until the next uplink | `timeUntilUplink()` | `LMIC.globalDutyAvail` |
-| Device address | `getDevAddr()` | `LMIC.devaddr` |
+| Needed for | RadioLib | arduino-lmic | RN2483 (LoStik) |
+|---|---|---|---|
+| Frame counter, data rate, power of an uplink | `LoRaWANEvent_t` | `LMIC.seqnoUp`, data rate, `txpow` | `mac get upctr`, `mac get dr`, `mac get pwridx` |
+| Frequency of an uplink | `LoRaWANEvent_t` | `LMIC.freq` | No command: left out |
+| End of the transmission | Not in the event: the start set with `scheduleTransmission()` plus `getLastToA()` | `LMIC.txend` | No command: estimated from the answer `ok` plus the airtime |
+| Airtime | `getLastToA()` | To be calculated by the node from data rate and length | To be calculated by the node program |
+| Content of a downlink | `sendReceive()` | `LMIC.frame`, `dataBeg`, `dataLen` | `mac_rx <port> <data>` |
+| Receive window | Return value of `sendReceive()` | `TXRX_DNW1`, `TXRX_DNW2` | No command: left out |
+| RSSI and SNR of a downlink | `LoRaWANEvent_t.power`; the SNR from the radio driver (ADR-0015) | `LMIC.rssi`, `LMIC.snr` (four times the SNR) | `radio get rssi` (from firmware 1.0.5), `radio get snr` |
+| Link check | `sendMacCommandReq()`, `getMacLinkCheckAns()` | `LMIC_requestLinkCheck()` | `mac set linkchk`, `mac get mrgn`, `mac get gwnb`: at an interval in seconds, not per uplink |
+| Time until the next uplink | `timeUntilUplink()` | `LMIC.globalDutyAvail` | No command, only the refusal `no_free_ch` |
+| Duty cycle limit off | `setDutyCycle(false)` | `LMIC_setupChannelGroup()` with `txcap` 1 | `mac set ch dcycle <channel> 0` for each channel |
+| Keys | `beginOTAA()` | supplied by the node's own code | `mac set appkey`; there is no command to read them |
+| Device address | `getDevAddr()` | `LMIC.devaddr` | `mac get devaddr` |
 
 `sendReceive()` returns only after the receive windows. A node on RadioLib
-therefore reports *sent* late, which §6 allows.
+therefore reports *sent* late, which §6 allows. The RN2483 reports the least
+of the three; that is why the frequency, the receive window and the RSSI are
+optional. A LoStik suits the search for places without coverage, but it says
+less about the downlink than the other two.
 
 On the network's side both servers name the device address and the frame
 counter of an uplink: The Things Stack in `end_device_ids.dev_addr`
@@ -401,8 +610,8 @@ counter of an uplink: The Things Stack in `end_device_ids.dev_addr`
   message exactly (JSON Schema, draft 2020-12), and
   [node-interface.examples.txt](node-interface.examples.txt) holds the lines
   of §10 as a file. The text of this document holds where they differ.
-- **Test node.** `testing` holds a scripted node that plays both dialogues
-  of §10 and the faults of TC-LB-08 and TC-LB-09. The lines of §10 are test
+- **Test node.** `testing` holds a scripted node that plays the dialogues of
+  §10 and the faults of TC-LB-08 and TC-LB-09. The lines of §10 are test
   data: whoever changes them changes the tests.
 - **For authors of a node.** The same script, run the other way round, plays
   the mapper against a real node and checks §3 to §8. It is a tool for
@@ -416,7 +625,10 @@ counter of an uplink: The Things Stack in `end_device_ids.dev_addr`
 
 | Point | Settled with |
 |---|---|
-| How a node program on the Raspberry Pi gets its keys (OP-16) | WP-4.5 |
-| Pairing over Bluetooth LE: which method, and what the user sees | WP-4.7, first board (OP-17) |
+| The first board for USB and Bluetooth LE. It is not the LoStik, which gets a node program in front of it (§2) | WP-4.7 (OP-17) |
 | The control lines of the USB port, which restart some boards | WP-4.7, first board |
-| How long the app waits before *not heard* (OP-17) | the trial of ADR-0015 |
+| How long the app waits before *not heard* (OP-17); left open by the maintainer on 2026-12-23 | the trial of ADR-0015 |
+
+Settled by the maintainer on 2026-12-23: a node program on the Raspberry Pi
+gets its keys through the mapper or from a file of its own, as it chooses
+(§4), and pairing over Bluetooth LE uses a six-digit number (§2).

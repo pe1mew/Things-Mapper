@@ -4,7 +4,8 @@ Status: **Accepted** (maintainer decision, 2026-12-22) · Date: 2026-12-22.
 The contract is [document 11](../11-node-interface.md). Amends
 [ADR-0014](ADR-0014-interfaces-as-modules.md) D4 and
 [ADR-0015](ADR-0015-controlled-node.md) D2 and D10. Nothing of it is part of
-release 1.0.
+release 1.0. *Changed 2026-12-23* by the maintainer's review of document 11:
+D1 (keys), D5, D7 and D8.
 
 ## Context
 
@@ -56,9 +57,10 @@ mapper, and this independence is the foundation principle of the design.
   phone app starts with this node, and the kiosk on the Raspberry Pi
   supports it too; no function that works with it may come to need a
   connection to the node. The mapper contains no LoRaWAN stack, no radio
-  driver, no access to SPI or GPIO pins and no LoRaWAN keys (REQ-NF-048). On
-  the Raspberry Pi the radio is driven by a *node program*, a process of its
-  own. The module `node-rfm95` (TDS-3.21) is withdrawn.
+  driver, no access to SPI or GPIO pins, and keeps no LoRaWAN keys: it only
+  passes them on when a node is set up through it (ADR-0015 D8, REQ-NF-048).
+  On the Raspberry Pi the radio is driven by a *node program*, a process of
+  its own. The module `node-rfm95` (TDS-3.21) is withdrawn.
 - **D2 — One node interface for all connected nodes.** The connection is an
   addition: it brings what the network cannot tell, such as uplinks that
   were not heard. Every connected node, whatever its stack, radio and
@@ -90,38 +92,43 @@ works them out and is the text to build from:
   offers only that. The names of stack and radio are shown in Diagnostics,
   and nothing depends on them. Unknown fields are ignored; another major
   version is refused with a message that names both.
-- **D5 — Messages.** Enough for ADR-0015 D3 and D4, no more:
+- **D5 — Messages.** Enough for ADR-0015 D3, D4, D11 and D12, no more.
+  *Changed 2026-12-23:* content, state, set-up.
 
   | From | Message | Content |
   |---|---|---|
-  | node | *hello* | interface version, region, DevEUI, abilities, names of stack and radio |
-  | node | *state* | joined or not, when the next uplink is allowed, airtime used |
-  | mapper | *send* | request number; optional data rate, power, confirmed, link check, a position for the payload |
+  | both | *hello* | interface version; from the node also region, DevEUI, abilities, what can be set, names of stack and radio |
+  | node | *state* | joined or not, when the next uplink is allowed, airtime used, what the radio is set to |
+  | mapper | *send* | request number; the payload with its port, or the order to send the node's own position; optional data rate, power, confirmed, link check |
   | node | *refused* | request number, reason, waiting time |
-  | node | *sent* | request number, frame counter, frequency, data rate, power, airtime |
-  | node | *received* | frame counter of the uplink it answers, receive window, frequency, data rate, RSSI, SNR, port |
+  | node | *sent* | request number, content, frame counter, frequency, data rate, power, airtime, state of the radio |
+  | node | *received* | content and port, frame counters, receive window, frequency, data rate, RSSI, SNR, state of the radio |
   | node | *link check* | margin, number of gateways |
+  | mapper | *commission*, *configure*, *join* | identity and keys; settings; a new session |
+  | node | *settings* | what is set, never a key |
 
   A node program may also send by itself; it then reports *sent* without a
-  request number, and the mapper only listens.
-
-  Document 11 adds one thing: the mapper says *hello* too, because a node on
-  a cable cannot notice by itself that a mapper has been connected.
+  request number, and the mapper only listens. The mapper says *hello* too,
+  because a node on a cable cannot notice by itself that a mapper has been
+  connected.
 - **D6 — Times as an age.** A small node has no correct clock. It reports how
   many milliseconds ago something happened, and the mapper turns that into
   its own time, from which the position follows (FDS-4.3).
 - **D7 — The mapper reads the GPS receiver.** The receiver is a position
   source of the mapper (ADR-0014 D6), and a serial port has one reader; gpsd
-  is not used (maintainer, 2026-12-22). A node program that puts a position
-  in its payload gets it from the mapper with *send*. A node program that
-  runs without the mapper, as the test program does today, reads the
-  receiver itself; the two cannot run side by side in that way.
+  is not used (maintainer, 2026-12-22). The mapper composes the payload, so
+  a position in it is the mapper's. A node with a receiver of its own sends
+  its own position when the mapper asks for that, and reports it in its
+  state (2026-12-23). A node program that runs without the mapper, as the
+  test program does today, reads the receiver itself; the two cannot run
+  side by side in that way.
 - **D8 — The contract lives in this repository**, as document 11 with its
   own version, and with a scripted test node (TC-LB-08). Node programs and
   firmware live elsewhere, under the licence their stack allows, and name
   the version they implement. The order: the node program on the Pi first,
   because it exists already; then a second one on another stack, which
-  proves the independence; then the firmware over USB and Bluetooth LE.
+  proves the independence — the program in front of the LoStik (RN2483)
+  suits that; then the firmware over USB and Bluetooth LE.
 
 ## Consequences
 
@@ -136,7 +143,8 @@ works them out and is the text to build from:
 - A failing or restarting node program does not stop the mapper; the session
   goes on, and what was sent meanwhile is *unknown* (ADR-0015 D5).
 - A ready-made node with text commands can join through a small program that
-  translates its commands, without a change in the mapper.
+  translates its commands, without a change in the mapper. The first one is
+  the LoStik.
 - The trial of ADR-0015 D10 can use any of the node programs.
 - The licence of a stack does not touch the mapper, because no code is
   shared.
@@ -145,10 +153,11 @@ works them out and is the text to build from:
 
 ## Open questions
 
-How the node program gets its keys on the Raspberry Pi (OP-16). Settled
-since: D3–D8 are accepted, and an uplink carries one byte unless the user
-wants the position in it (document 11 §5.3). Smaller points that wait for
-the first board are in document 11 §13.
+None that belongs to this decision. D3–D8 are accepted; an uplink carries
+one byte unless the user wants a position in it (document 11 §5.3); a node
+program on the Raspberry Pi gets its keys through the mapper or from a file
+of its own (ADR-0015 D11). Smaller points that wait for the first board are
+in document 11 §13.
 
 ## Links
 

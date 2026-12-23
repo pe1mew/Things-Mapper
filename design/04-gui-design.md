@@ -34,6 +34,7 @@ Status: **Draft**
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | Position source: one choice *GPS receiver* for a shield or USB, no gpsd; the drawings of the onboarding, the desktop and the kiosk follow |
 | 0.29 | 2026-12-23 | R. Welling (with Claude) | SCR-31 (kiosk portrait 720×1280) withdrawn with the Touch Display 2, also from the drawing |
 | 0.30 | 2026-12-23 | R. Welling (with Claude) | SCR-30: battery symbol in the status strip while the kiosk runs on a UPS (FDS-15.4) |
+| 0.31 | 2026-12-23 | R. Welling (with Claude) | SCR-09: switch *Show all settings*; SCR-08: *More options* and *Edit topic* follow it (REQ-F-197, *Proposed*) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -426,15 +427,17 @@ and a small eye icon at its end shows the content and hides it again
 autocorrection are off in it; a key whose form differs from the known form
 is flagged below the field without blocking *Save* (FDS-1.2, REQ-F-170,
 REQ-F-171); outside the editor the secret shows only as *set* or *not set*;
-the derived topic is shown read-only with an *edit topic* expert switch;
-*Test connection* runs FDS-1.4 and shows a stepper (resolve → connect → TLS
-→ authenticate → subscribe → message) with the failing step highlighted;
-*Save* is enabled once required fields validate. The group *More options*,
-closed at first, holds the certificate authority (*Choose a file*, then its
-subject and *Remove*), the username and the topic prefix. Below the nodes
-stand *Contribute to ttnmapper.org* and, when a custom endpoint is set up,
-*Send to my server*. While a session runs, nodes and these two switches can
-be changed at once; saving another field asks to stop first (FDS-1.1).
+the derived topic is shown read-only with *Edit topic* when all settings are
+shown; *Test connection* runs FDS-1.4 and shows a stepper (resolve → connect
+→ TLS → authenticate → subscribe → message) with the failing step
+highlighted; *Save* is enabled once required fields validate. The group
+*More options*, open when all settings are shown (FDS-12.2) or one of its
+fields is filled, else closed, holds the certificate authority (*Choose a
+file*, then its subject and *Remove*), the username and the topic prefix.
+Below the nodes stand *Contribute to ttnmapper.org* and, when a custom
+endpoint is set up, *Send to my server*. While a session runs, nodes and
+these two switches can be changed at once; saving another field asks to stop
+first (FDS-1.1).
 
 **ChirpStack** (FDS-1.3) has one field more: *Network name*, directly above
 *Contribute to ttnmapper.org*, with the caption "The name of this network on
@@ -507,13 +510,16 @@ for the acknowledgement of FDS-1.2 there.
 The destination *More* of the bottom navigation: the groups of FDS-12.2,
 *Statistics* and *Diagnostics*, one row each. Every row shows its current
 state in a second line, so that most questions are answered without opening
-it. Destructive items (clear tile cache, delete all data) sit in a separate
-*Danger zone* group with confirmation dialogs stating the consequence. The
-installation id is shown read-only in the *Upload* group (and in *About*) as
-a monospace line with a *Copy* action and the caption "Marks the uploads of
-this installation"; there is no reset (FDS §3.8). *Delete all data* names
-what goes, profiles and keys included, and states that the installation id
-is kept (FDS-6.4); it is disabled while a session runs. Under the custom
+it. At the top stands the switch *Show all settings* (FDS-12.2, *Proposed*),
+with the caption "Every parameter, for engineers"; a group with hidden
+settings ends with "4 more settings" and *Show all*. Destructive items
+(clear tile cache, delete all data) sit in a separate *Danger zone* group
+with confirmation dialogs stating the consequence. The installation id is
+shown read-only in the *Upload* group (and in *About*) as a monospace line
+with a *Copy* action and the caption "Marks the uploads of this
+installation"; there is no reset (FDS §3.8). *Delete all data* names what
+goes, profiles and keys included, and states that the installation id is
+kept (FDS-6.4); it is disabled while a session runs. Under the custom
 endpoint, the switch *Send measurements that fail the upload check* is off
 by default. Switching it on opens a short dialog with the warning text of
 FDS-10.5 and the actions *Send anyway* and *Cancel*; while it is on, the

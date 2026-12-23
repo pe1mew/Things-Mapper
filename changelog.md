@@ -233,6 +233,15 @@ software. Design documents carry their own revision table in their header.
 - The messages of the node interface as a JSON schema and its example lines
   as a file; the socket of a node program has a folder of its own,
   `/run/things-mapper-node/` (document 11).
+- Node interface version 0.2 after the maintainer's review (document 11):
+  the content of uplinks and downlinks with the state of the radio, the
+  payload composed by the mapper, set-up of a node through the mapper, a
+  switch per radio for the duty cycle limit, and ADR by the way of measuring
+  (REQ-F-193…196, ADR-0015 D11 to D13).
+- Proposed: two levels of detail in the settings (REQ-F-197); the help sheet
+  says to switch ADR off on a node that moves (FDS-1.7).
+- How the app ends when the system asks for it, as when a UPS shuts the
+  Raspberry Pi down (FDS-2.5, document 12).
 
 **Changed**
 - The Raspberry Pi 3B is the primary target of the kiosk (maintainer,
