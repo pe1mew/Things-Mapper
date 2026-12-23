@@ -59,7 +59,7 @@ jobs:
           path: |
             /github/home/.gradle/caches/modules-2
             /github/home/.gradle/wrapper
-          key: gradle-desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          key: gradle-desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-desktop-${{ runner.os }}-${{ runner.arch }}-
       - name: Build the package
         run: ./gradlew -p app :desktop:debPackage --console=plain

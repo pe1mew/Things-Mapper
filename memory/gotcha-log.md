@@ -17,6 +17,8 @@ Gradle tries three times, within three seconds.
 `-Dorg.gradle.internal.network.retry.max.attempts=7`. Read the lines of the
 cache steps in the log; a warning there fails no job. Jobs that end with "not
 acquired by Runner" have another cause: GitHub had no Mac free.
+The key of a cache names single files, no `**`: `hashFiles` runs again at the
+end of the job, and then fails on folders that the packaging made unreadable.
 
 ### A build in CI fails on a commit that only changes documents (2026-12-23, R. Welling (with Claude))
 **Problem**: The `desktop` workflow failed on `efee0c8`, which touches two

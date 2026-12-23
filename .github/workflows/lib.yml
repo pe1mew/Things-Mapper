@@ -39,7 +39,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-lib-jvm-android-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          key: gradle-lib-jvm-android-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-lib-jvm-android-${{ runner.os }}-${{ runner.arch }}-
       # Without an SDK the build skips the Android target; CI must not.
       - name: Android SDK is present
@@ -68,7 +68,7 @@ jobs:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper
-          key: gradle-lib-ios-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          key: gradle-lib-ios-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-lib-ios-${{ runner.os }}-${{ runner.arch }}-
       - uses: actions/cache@v6
         with:
