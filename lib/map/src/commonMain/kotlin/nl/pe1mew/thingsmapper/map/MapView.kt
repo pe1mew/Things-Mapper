@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -37,6 +37,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log2
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -82,7 +83,8 @@ public class MapState(
     }
 
     internal fun needsDraft(): Boolean {
-        val rests = sharp?.let { it.suits(camera, layers) && it.camera.showsLike(camera) } ?: false
+        val rests =
+            sharp?.let { it.layers == layers && it.camera.showsLike(camera) && it.share(camera) == 1.0 } ?: false
         val fits = draft?.let { it.scene.version == version && it.suits(camera, layers) && it.hasRoom(camera) } ?: false
         return !rests && !fits
     }
@@ -197,10 +199,21 @@ private fun DrawScope.drawPictures(
     if (lower != null) {
         val size = upper.camera.viewport.run { Size(width.toFloat(), height.toFloat()) }
         val half = size * ((camera.scale / upper.camera.scale) / 2).toFloat()
-        val x = floor(camera.screenX(upper.camera.x, upper.camera.y) - half.width).toFloat()
-        val y = floor(camera.screenY(upper.camera.x, upper.camera.y) - half.height).toFloat()
-        val right = x + 2 * half.width
-        clipRect(x, y, right, y + 2 * half.height, ClipOp.Difference) { drawOverlay(lower, camera) }
+        val left = floor(camera.screenX(upper.camera.x, upper.camera.y) - half.width).toFloat()
+        val top = floor(camera.screenY(upper.camera.x, upper.camera.y) - half.height).toFloat()
+        val right = left + 2 * half.width
+        val bottom = top + 2 * half.height
+        // Four strips around the upper one: without a graphics chip a clip with a hole is slow
+        val strips =
+            listOf(
+                Rect(0f, 0f, this.size.width, top),
+                Rect(0f, bottom, this.size.width, this.size.height),
+                Rect(0f, max(0f, top), left, min(bottom, this.size.height)),
+                Rect(right, max(0f, top), this.size.width, min(bottom, this.size.height)),
+            )
+        strips.filter { it.width > 0 && it.height > 0 }.forEach {
+            clipRect(it.left, it.top, it.right, it.bottom) { drawOverlay(lower, camera) }
+        }
     }
     drawOverlay(upper, camera)
 }

@@ -146,7 +146,7 @@ class MapViewTest {
         repeat(140) {
             state.camera = state.camera.panned(-5.0, 0.0)
             frame()
-            waitFor { frame().let { state.covered == 1.0 } }
+            waitFor { state.keepMoving().also { frame() }.covered == 1.0 }
         }
         assertEquals(sharp, state.sharp, "the sharp picture waits for a rest")
         assertEquals(LevelClass.GREEN.rgb, Bitmap.makeFromImage(frame()).rgb(200, 150))
@@ -156,6 +156,36 @@ class MapViewTest {
         assertEquals(1, state.shown().size)
         window.close()
     }
+
+    /** The draft lies around the sharp picture without a gap and without covering it. */
+    @Test
+    fun theDraftContinuesTheSharpPicture() {
+        val gateway = scene.addGateway(lat(150), lon(700))
+        scene.addLine(point(0, 150, LevelClass.RED), gateway, LevelClass.RED)
+        val state = MapState(scene, camera)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) { MapView(state, { null }, Modifier.fillMaxSize()) }
+        var time = 0L
+
+        fun frame() = window.render(time).also { time += 16_000_000L }
+        waitFor { frame().let { state.sharp?.share(state.camera) == 1.0 } }
+        repeat(40) {
+            state.camera = state.camera.panned(-5.0, 0.0)
+            frame()
+        }
+        waitFor { state.keepMoving().also { frame() }.covered == 1.0 }
+        assertEquals(2, state.shown().size)
+        val image = Bitmap.makeFromImage(frame())
+        for (x in 0..<view.width) {
+            // A smooth line may lie half on one row of pixels and half on the next
+            val opacity = (148..152).sumOf { image.getColor(x, it) ushr 24 }
+            assertTrue(opacity in 230..280, "opacity $opacity at $x")
+        }
+        window.close()
+    }
+
+    /** Too little to see, but the map does not rest however long a slow computer needs. */
+    private fun MapState.keepMoving() = apply { camera = camera.panned(-1e-4, 0.0) }
 
     private fun waitFor(condition: () -> Boolean) {
         repeat(1000) {

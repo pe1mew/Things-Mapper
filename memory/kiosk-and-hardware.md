@@ -60,4 +60,6 @@ Read when working on the kiosk, or before planning a test on a real device.
   LAB-Pi3. A GNSS receiver on USB is not there and is bought for M3.1
   (I-16, €30–60); until then the GPS of the shield serves the Pi. The
   Pi 3B and the Pi 4 each keep their 7" 800×480 touch display: a permanent
-  installation (maintainer, 2026-12-23), do not ask to swap it.
+  installation (maintainer, 2026-12-23), do not ask to swap it. The
+  maintainer works on the Pi 3B from elsewhere too and restarts it: ask before
+  measuring there.

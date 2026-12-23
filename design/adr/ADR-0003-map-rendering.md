@@ -69,8 +69,12 @@ Looking at its screen showed what the frame rate hid: the picture in the
 background came too late, and points and lines were missing on much of a
 moving map, on the phone and on the Pi 4. The renderer now shows a quick
 draft while the map moves (TDS §7.3). With it the phone and the Pi 4 keep
-60 fps and the map is covered. The go waits for one more measurement on the
-Raspberry Pi 3B, whose earlier rates are from before the draft.
+60 fps and the map is covered. The Raspberry Pi 3B, where the first version of
+the draft was too slow, reaches 20 fps while panning and 13 while zooming.
+
+**Go, 2026-12-23:** the benchmark scene meets REQ-NF-003 on the phone and on
+both Pis, so the own renderer stays, for the Compose shells and for the car.
+MapComposeMP is not needed.
 
 ## Consequences
 

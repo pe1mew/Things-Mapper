@@ -58,6 +58,7 @@ Status: **Draft**
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | WP-2.4, first step (TDS-7.3): lines, gateways and points are one picture, drawn in the background and moved by each frame; frame rates of the Raspberry Pi 3B and 4; the Pi 4 draws with its graphics chip by default |
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | Raspberry Pi 3B primary target: frame rates on the kiosk with shared memory, now part of the design (TDS-7.3, 9.3); one kiosk layout; TDS-R-1 updated |
 | 0.54 | 2026-12-23 | R. Welling (with Claude) | New `tools/map-trial` (TDS-3.32), which measures the map on a phone; `compileSdk` 37.2 (TDS-9.1, TDS-OP-2); TDS-7.3: a draft picture while the map moves, because points and lines were missing on much of a moving map; frame rates measured again on the phone and the Pi 4 |
+| 0.55 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the draft picture leaves out lines above 5 000 and is drawn in strips; the Pi 4 and the Raspberry Pi 3B measured again, both within REQ-NF-003 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -939,8 +940,10 @@ points. There are two such pictures (`Overlay`):
 - the **draft**, 1.5 to 3 times as wide and high as the map, with one pixel per
   dp and lines of one pixel that are not smoothed. It is drawn while the map
   moves, and only when the last one has less than half of its room left, is
-  more than half a zoom level off, or misses a change. It shows around the
-  sharp picture, and alone where the zoom differs too much for that one.
+  more than half a zoom level off, or misses a change. Of more than 5 000
+  lines it leaves some out, evenly. It shows around the sharp picture, in up
+  to four strips because a clip with a hole is slow without a graphics chip,
+  and alone where the zoom differs too much for that one.
 
 One sharp picture alone is not enough: it takes up to some seconds on a phone,
 and a map that kept moving showed points and lines on 33 % of its area there
@@ -990,31 +993,28 @@ missed, `MapComposeMP` takes over for the Compose shells while
 the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
 
 **Frame rates** (2026-12-23, 20 000 points and lines, 200 gateways, tiles made
-up in the program; panning at 360 dp a second). Points and lines cover 99 to
-100 % of the map on average in every moving phase:
-
-| | Pan | Zoom | Pan, 5 uplinks/s | Covered at least | Peak memory |
-|---|---|---|---|---|---|
-| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 100 % | 304 MB |
-| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 59 fps | 79 % | 366 MB |
-| Pi 4, `SOFTWARE`, 800×444 | 32 fps | 20 fps | 22 fps | 77 % | 314 MB |
-
-60 fps is the limit of the displays. The least cover is that of the moment
-before the first draft. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of
-its desktop above the window. The phone and the Pi 4 meet REQ-NF-003.
-
-**The Raspberry Pi 3B is still to be measured with the draft.** Before, with
-the sharp picture only and a shorter way per second, it had these rates at
-800×480 with `SOFTWARE`; the draft needs more memory (on the Pi 4 314 instead
-of 181 MB), and the limit here is 400 MB:
+up in the program; panning at 360 dp a second). Points and lines cover the
+whole map, but for a moment with 89 % on the Pi 3B:
 
 | | Pan | Zoom | Pan, 5 uplinks/s | Peak memory |
 |---|---|---|---|---|
-| X server of the kiosk with shared memory (`Xwayland -shm`) | 27 fps | 15 fps | 15 fps | 163 MB |
-| Without shared memory | 13 fps | 9 fps | 9 fps | 169 MB |
+| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`), 800×480 | 20 fps | 13 fps | 16 fps | 327 MB |
+| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 60 fps | 320 MB |
+| Pi 4, `SOFTWARE`, 800×444 | 43 fps | 23 fps | 30 fps | 241 MB |
+| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 304 MB |
 
-On the Pi 3B nothing was swapped, and 5 000 points give the same rates.
-Without shared memory even an empty window reaches 15 fps only: most of a frame is
+60 fps is the limit of the displays. The phone was measured while a draft
+still had all lines. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of its
+desktop above the window. All three meet REQ-NF-003. The Java heap stays below
+20 MB; much of the rest is probably pictures that wait for the garbage
+collector (not measured). It comes near the 400 MB of the Pi 3B (REQ-NF-004)
+before tiles are cached, so the pictures are to be used again instead.
+
+On the Pi 3B a draft with all 20 000 lines took about a second, and zooming
+was at 8.5 fps with it; the sharp picture takes 3.5 s.
+
+On the Pi 3B nothing was swapped. Without shared memory the map was half as
+fast there, and even an empty window reaches 15 fps only: most of a frame is
 the way of the picture to the screen, through a socket to Xwayland and from
 there to the graphics chip. With shared memory that way is short. So the
 kiosk on a Pi 3B needs it: labwc starts the program named in `WLR_XWAYLAND`,
@@ -1433,7 +1433,7 @@ exact versions.
 
 | ID | Item | Mitigation |
 |---|---|---|
-| TDS-R-1 | Own map renderer underperforms on the Pi or on the phone. *2026-12-23:* the phone and the Pi 4 meet their values (§7.3); the Pi 3B is still to be measured with the draft picture | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
+| TDS-R-1 | Own map renderer underperforms on the Pi or on the phone. *2026-12-23:* the phone and both Pis meet their values (§7.3) | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |

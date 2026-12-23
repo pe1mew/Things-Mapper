@@ -15,6 +15,9 @@ internal const val VALUES_PER_LINE = 4
 /** So many lines are drawn between two looks at whether the picture is still wanted. */
 private const val LINES_AT_ONCE = 500
 
+/** Of more lines than this a draft leaves some out, evenly: 20 000 take a Raspberry Pi 3B a second. */
+private const val DRAFT_LINES = 5000
+
 /** Points in the same square of this many dp count as one: the newest covers the others. */
 private const val CELL = 2f
 
@@ -28,7 +31,8 @@ public data class MapLayers(
 /**
  * Draws lines, gateways and points into a picture, away from the frames of the screen: for 20 000 of each this
  * takes longer than a frame may take, while moving the finished picture takes 3 ms on a Raspberry Pi 3B (ADR-0003).
- * While the map moves this makes a draft: a wide picture of low resolution with lines of one pixel, not smoothed.
+ * While the map moves this makes a draft: a wide picture of low resolution with lines of one pixel, not smoothed,
+ * and of very many lines only a part.
  */
 internal class OverlayPainter(
     private val symbols: Symbols,
@@ -68,9 +72,10 @@ internal class OverlayPainter(
         val gateways = scene.data.gateways
         val segments = FloatArray(LINES_AT_ONCE * VALUES_PER_LINE)
         val width = if (draft) 0f else camera.viewport.density
+        val step = if (draft) 1 + (range.count() - 1).coerceAtLeast(0) / DRAFT_LINES else 1
         LevelClass.entries.forEach { level ->
             var n = 0
-            for (i in range) {
+            for (i in range step step) {
                 val point = lines.point[i]
                 if (lines.level[i].toInt() != level.ordinal || scene.isProvisional(point)) continue
                 if (n == LINES_AT_ONCE) {
