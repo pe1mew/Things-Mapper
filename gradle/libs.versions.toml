@@ -10,6 +10,7 @@ agp = "9.4.1"
 android-compileSdk = "36"
 android-minSdk = "26"
 compose = "1.13.0"
+coroutines = "1.11.0"
 detekt = "1.23.8"
 jdk = "21"
 kotlin = "2.5.0"
@@ -20,6 +21,7 @@ ktlint-gradle = "15.0.1"
 [libraries]
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
+coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 # Gradle plugins, for the convention plugins in build-logic/
 plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }

@@ -36,6 +36,7 @@ Status: **Draft**
 | 0.30 | 2026-12-22 | R. Welling (with Claude) | FDS-14.2: a session starts from the car while the phone is locked (REQ-F-120, maintainer); FDS-10.2: the hotspot of another phone counts as Wi-Fi |
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | Traceability: REQ-NF-048 (ADR-0016) |
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | FDS-4.1: on the desktop and the Raspberry Pi a receiver on a serial port, on a shield or on USB; no gpsd; the provisioning file, FDS-4.2 and FDS-16 follow; §2.2 shows the replay tool outside the applications |
+| 0.33 | 2026-12-23 | R. Welling (with Claude) | FDS-4.2: a fix without accuracy; FDS-5.3: *moved* from 100 m on, as in TC-RU-04 |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1041,7 +1042,8 @@ A fix is *coarser* than another when its accuracy is worse by more than a
 factor 3. A new fix becomes the *current fix* unless it is coarser than the
 best fix received in the last freshness window; a coarser fix is taken only
 when that better one has expired. So the ordinary variation from fix to fix
-— 4 m, 5 m, 4 m — never holds the position back. The rule applies within one
+— 4 m, 5 m, 4 m — never holds the position back. A fix without accuracy,
+such as a fixed position, cannot be compared and is never coarser. The rule applies within one
 source as between sources. Of two fixes with the same time the source
 priority decides: `gps`/`nmea`/`car` > `fused` > `network` > `manual`.
 *Realises* REQ-F-033.
@@ -1216,8 +1218,8 @@ black when no level is known. *Realises* REQ-F-040, REQ-F-041.
 A gateway location is valid when present, not on null island
 (`|lat| < 1 ∧ |lon| < 1`), `|lat| ≤ 90`, `|lon| ≤ 180`. The registry entry
 (key `networkId + gatewayId`) is created or updated with EUI, description,
-location (a valid location replaces an invalid or absent one; a changed valid
-location is recorded as *moved*), first/last seen, count and best level.
+location (a valid location replaces an invalid or absent one; a valid location
+more than 100 m from the known one is recorded as *moved*), first/last seen, count and best level.
 Marker and line are produced only for valid locations. *Realises*
 REQ-F-042, REQ-F-043.
 

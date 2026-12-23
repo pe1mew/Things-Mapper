@@ -98,7 +98,10 @@ disagree about current state, this index wins — then fix the topic file.
     `app/README.md`; (3) *done:* the iOS skeleton, how to build:
     `app/ios/README.md`; (4) *done:* the plugin
     and the check for interface modules (ADR-0014), how to add one:
-    `lib/README.md`; `lib/testing`, Dependabot, issue templates. Next: WP-2.2.
+    `lib/README.md`; `lib/testing`, Dependabot, issue templates.
+  - **WP-2.2 is done:** domain model, ports and rules in `lib/core`. TDS-4.2
+    names the three ports that come later. Next: WP-2.3, which needs access
+    to a The Things Stack and a ChirpStack server for the fixtures.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures

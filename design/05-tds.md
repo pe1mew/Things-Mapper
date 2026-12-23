@@ -53,6 +53,7 @@ Status: **Draft**
 | 0.47 | 2026-12-23 | R. Welling (with Claude) | WP-2.1, step 4: naming rule for interface modules, what the check of the dependency graph covers (§3), first form of `InterfaceModule` with `InterfaceKind.prefix` (TDS-4.2) |
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | First measurements on the Raspberry Pi 3B: rendering, memory, start time, and the wait for D-Bus after booting (TDS-9.3, TDS-R-20) |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | The package contains class archives of the JVM (TDS-9.3, TDS-R-20) |
+| 0.50 | 2026-12-23 | R. Welling (with Claude) | WP-2.2: ports and rules as built (TDS-4.2, TDS-4.5): `build` of an upload target gets the session, for the installation id of the recording; class archives are made at the place of installation (TDS-9.3) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -402,7 +403,8 @@ interface MeasurementStore {               // data (SQLDelight)
     // sessions, gateways, statistics queries …
 }
 interface OutboxStore {
-    suspend fun nextBatch(target: TargetId, n: Int): List<OutboxItem>; suspend fun mark(item, result)
+    suspend fun nextBatch(target: TargetId, limit: Int): List<OutboxItem>   // marks them IN_FLIGHT
+    suspend fun save(item: OutboxItem)               // after its answer, in the state the worker gives it
     suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number for the message
     suspend fun release(session: SessionId): Int     // Upload again
     suspend fun state(target: TargetId): TargetState; suspend fun save(state: TargetState)
@@ -412,13 +414,13 @@ interface UploadTargetPort {               // one per upload target module (TDS-
     val format: PayloadFormat                        // INGRESS_V4 or TTS_UPLINK
     fun accepts(type: NetworkServerType): Boolean    // can this module carry the measurement?
     fun check(m: Measurement): CheckResult           // FDS-10.5: Pass or Withheld(rule, reason, value)
-    fun build(m: Measurement, config: TargetConfig): HttpRequest
+    fun build(m: Measurement, session: Session, config: TargetConfig): HttpRequest   // session: installation id of the recording
     fun classify(answer: HttpAnswer): UploadResult   // success rule of FDS-10.2
 }
 interface HttpPort { suspend fun send(request: HttpRequest): HttpAnswer }   // implemented by net; no redirects for uploads
 interface SecretStore { suspend fun put(ref: SecretRef, value: Secret); suspend fun get(ref): Secret?; suspend fun delete(ref) }
 interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; suspend fun <T> set(key, value) }
-interface Clock { fun now(): Instant; fun monotonicNanos(): Long }
+interface Clock { fun now(): EpochNanos; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
 interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31)
@@ -432,6 +434,11 @@ interface NodeSource {                     // node-unconnected; node-socket, lat
     suspend fun start(); suspend fun stop()
 }
 ```
+
+The ports stand in `core` since WP-2.2, except three that come with the work
+package that first uses them: `fieldSpec` and `create` of `InterfaceModule`
+(WP-2.3), `observeSession` and the further queries of `MeasurementStore`
+(WP-2.5) and `NodeSource` (WP-2.7).
 
 Test doubles for every port live in `testing` (in-memory store, scripted
 link, `ReplayLink`, `ReplayPositionSource`); the app has no such
@@ -514,7 +521,11 @@ Pure functions with exhaustive tests: `Level`, `LevelClass`,
 `CodingRate.normalise`, `Freshness.isFresh(fix, at, window)`,
 `PositionAt.interpolate(before, after, t)`, `PositionAt.project(fix, t)`,
 `DeliveryDelay.isLate(delay, liveThreshold)`,
-`FixSelector.choose(candidates)`. `IngressCheck.evaluate(payload)`, in the
+`FixSelector.choose(candidates, now, window)`; `Placement.onTrack`, the rule
+table of FDS-4.3, and `Placement.byNode` (FDS-4.6), which `GeoTagger` calls;
+`NodeMode.after`, the choice of the mode in FDS-4.6; `Gateway.updatedBy`
+(FDS-5.3); and `Measurement.of`, which joins a `ParsedUplink`, its placement
+and the session. `IngressCheck.evaluate(payload)`, in the
 building block `format-ingress-v4` (TDS-3.15), is the upload check of
 FDS-10.5, returning `Pass` or `Withheld(rule, reason, value)`. It works on
 the output of `IngressPayloadBuilder`, so it judges exactly the values that
@@ -1022,7 +1033,7 @@ rendering for the Compose shells while the car keeps the own renderer
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5) |
 | Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, `Environment=SKIKO_RENDER_API=SOFTWARE`. A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
-| Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage puts files only in the application's own directory; a Gradle task after `packageDeb` (`debPackage`, `app/desktop/packaging/complete-deb.sh`) therefore unpacks the package, adds the command `/usr/bin/thingsmapper`, the menu entry with its icon and, with WP-3.1, the systemd unit and `/usr/share/thingsmapper/kiosk/`, and packs it again (`dpkg-deb`). Before that, `make-class-archive.sh` makes two class archives of the JVM (CDS): one of Java's own classes, which jpackage leaves out, and one of the classes that the first window loads, for which it opens the window once in Xvfb. They nearly halve the start time and make the package 8 MB larger, 41 MB when installed. An archive that does not fit the jar files or the JVM is ignored without harm, so the install test checks that they are used. Not yet checked: a kernel with memory pages of 16 KB, the default on a Raspberry Pi 5. The menu entry is a file of the package. jpackage's own is taken out: its install scripts call `xdg-desktop-menu`, which fails, and the installation with it, on a system without a desktop. The icon is drawn from the master (04 §2.5) during the build. jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names, and a library that is absent on the build host is silently left out of `Depends:`. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
+| Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage puts files only in the application's own directory; a Gradle task after `packageDeb` (`debPackage`, `app/desktop/packaging/complete-deb.sh`) therefore unpacks the package, adds the command `/usr/bin/thingsmapper`, the menu entry with its icon and, with WP-3.1, the systemd unit and `/usr/share/thingsmapper/kiosk/`, and packs it again (`dpkg-deb`). Before that, `make-class-archive.sh` makes two class archives of the JVM (CDS): one of Java's own classes, which jpackage leaves out, and one of the classes that the first window loads, for which it opens the window once in Xvfb. Java finds the jar files again by path, size and time, so both are made in a copy at `/opt/thingsmapper`, the place of installation; a build without the right to write there leaves them out with a warning. They nearly halve the start time and make the package 8 MB larger, 41 MB when installed. An archive that does not fit the jar files or the JVM is ignored without harm, so the install test checks that they are used. Not yet checked: a kernel with memory pages of 16 KB, the default on a Raspberry Pi 5. The menu entry is a file of the package. jpackage's own is taken out: its install scripts call `xdg-desktop-menu`, which fails, and the installation with it, on a system without a desktop. The icon is drawn from the master (04 §2.5) during the build. jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names, and a library that is absent on the build host is silently left out of `Depends:`. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
 | Exit and Shut down | In the settings sheet of the kiosk (FDS-15.1), each with a confirmation. Both run *Stop* first. *Exit* ends the process with code 0, which `Restart=on-failure` does not restart. *Shut down* then runs `systemctl poweroff`; logind allows that to the user of the active local session by default, and when it refuses, the kiosk shows the reason |
 | Export folder | The folder of the settings, else the first writable volume mounted under `/media` or `/run/media` (from `/proc/mounts`); written with a temporary file, `fsync` and rename, then the kiosk says that the stick can be removed |
 | Screen | Desktop: `org.freedesktop.ScreenSaver.Inhibit` over D-Bus while a session runs; kiosk: the guide switches the compositor's idle blanking off |

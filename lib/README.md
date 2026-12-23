@@ -1,8 +1,8 @@
 # lib/
 
-Shared Kotlin Multiplatform libraries of Things Mapper. Work package WP-2.1
-has started: `core` exists with its first functions, `testing` with the first
-contract suite, and `interfaces/node-unconnected`; the other modules follow.
+Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
+model, the ports and the rules (WP-2.2), `testing` the first contract suite,
+and `interfaces/` the first interface module; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells

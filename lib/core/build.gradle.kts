@@ -11,6 +11,11 @@ kotlin {
     compilerOptions {
         allWarningsAsErrors = true
     }
+
+    sourceSets.commonMain.dependencies {
+        // Flow and StateFlow are part of the ports (TDS-4.2)
+        api(libs.coroutines.core)
+    }
 }
 
 // REQ-NF-041: line coverage of the core at least 80 %

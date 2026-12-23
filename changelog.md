@@ -200,6 +200,10 @@ software. Design documents carry their own revision table in their header.
 - `AI-DECLARATION.md`: how far AI is involved in design, implementation,
   testing, documentation, review and deployment, in the format of
   ai-declaration.md, version 0.1.1.
+- WP-2.2: the domain model, the ports and the rules in `lib/core`: level and
+  colour, gateway locations and registry, choice of the fix, position at the
+  reception time, position mode per node, normalisation (TC-RU-01…07, 09;
+  TC-PO-01…03, 10, 13).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
