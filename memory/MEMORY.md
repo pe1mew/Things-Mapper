@@ -17,16 +17,14 @@ disagree about current state, this index wins — then fix the topic file.
 
 ## Current state (2026-12-23)
 
-- Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
-  the MacBook**, all 4 steps are done except one decision for the
-  maintainer (below). `lib/core` builds and is tested
-  on the JVM, Android and the iOS simulator; `app/desktop` is a bare window,
-  `app/ios` a skeleton app of both editions. The design documents are
-  still marked *Draft*; the design review of 01–07 is done and worked in.
-  `scripts/check-docs.py` passes. It checks only the Markdown files git
-  would commit, so folders git ignores (`scratch/`, `secrets/`, a clone
-  excluded in `.git/info/exclude`) are skipped; without git it walks the
-  tree.
+- Phase 1 (design) has reached its goal and **phase 2 is under way on the
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running** (below). In the
+  code so far: `lib/core`, `lib/testing`, `lib/format-tts`,
+  `lib/format-chirpstack`, `lib/map`, `lib/interfaces/node-unconnected` and
+  `tools/map-trial`; `app/desktop` is a bare window, `app/ios` a skeleton
+  app of both editions; there is no Android app yet. The design documents
+  are still marked *Draft*; the design review of 01–07 is done and worked
+  in.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.
@@ -55,6 +53,20 @@ disagree about current state, this index wins — then fix the topic file.
 - **The Raspberry Pi kiosk is developed in a repository of its own**
   (maintainer, 2026-12-22), `pe1mew/Things-Mapper-rpi3b-draginoshield`. Its
   state, and all test hardware: `memory/kiosk-and-hardware.md`.
+- **Two contracts with devices around the mapper** are reviewed and accepted
+  by the maintainer (2026-12-23). The mapper speaks neither yet, and nothing
+  of them is part of release 1.0 (ADR-0014 D7: every kind of device behind a
+  port and a contract).
+  - *Node* (`design/11-node-interface.md`, interface version 0.2): set-up
+    through the mapper, content and radio state with every uplink and
+    downlink, ADR off by default. Whoever changes a message changes the text,
+    `design/node-interface.schema.json` and
+    `design/node-interface.examples.txt` together; the examples are the lines
+    of §10. Mapper side: WP-4.5 and WP-4.7. Node programs in the kiosk
+    repository: RadioLib (exists, does not speak it yet), LoStik (planned).
+  - *UPS* (`design/12-power-status.md`): the battery monitor of the kiosk
+    repository already writes the file. Mapper side: WP-4.8, once the UPS has
+    run on its battery.
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
   priority). Do not continue it unless the maintainer asks.
   - It lives in `pe1mew/Things-Mapper-proxy`: AGPL-3.0-only, identifiers
@@ -73,53 +85,50 @@ disagree about current state, this index wins — then fix the topic file.
     depends on its result. Firmware stack: RadioLib first, arduino-lmic
     second. The RadioLib node in the kiosk repository joins and sends, but the
     trial itself has not started; start it only when the maintainer asks.
-  - OP-16, the RFM95 on the Pi: open are only its keys, its registration and
-    the regions. The maintainer's study of LoRaWAN stacks is the input, and
-    since 2026-12-22 the results in the kiosk repository; read both before
-    researching stacks or the receive-window timing. WP-4.5 waits for the
-    result of the trial. LoRaMac-node, the study's first choice, is archived
-    since 2026-11-02; alternatives are compared in ADR-0015.
-- Phase 2, now in WP-2.1 (two Gradle builds, CI, packaging
-  check, iOS skeleton) — `design/07-implementation-plan.md`.
-  - **Entry criteria** (07 §8): all met since 2026-12-22. The app icon is
-    chosen (04 §2.5) and stands in the README: make every icon from
-    `design/gui/app-icon-master.svg`, never draw it again. The ruleset on
-    `main` refuses force pushes and deletion for everybody, so a pushed commit
-    is never amended.
+  - OP-17, besides the trial: the first board for USB and Bluetooth LE (not
+    the LoStik), the regions that come first, and how long the app waits
+    before *not heard*.
+  - OP-16, the RFM95 on the Pi: open are only the regions. The maintainer's
+    study of LoRaWAN stacks is the input, and since 2026-12-22 the results in
+    the kiosk repository; read both before researching stacks or the
+    receive-window timing. WP-4.5 waits for the result of the trial.
+    LoRaMac-node, the study's first choice, is archived since 2026-11-02;
+    alternatives are compared in ADR-0015.
+  - Whether the ruleset on `main` shall require the CI checks (WP-2.1): that
+    also blocks a direct push of a commit that CI has not checked. Today it
+    refuses only deletion and force pushes.
+  - Two pull requests of Dependabot: `actions/checkout` 7, whose install tests
+    of the desktop packages fail (not looked into), and the Gradle wrapper
+    9.9.4.
+- Phase 2, now in WP-2.4 — `design/07-implementation-plan.md`.
+  - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
+    from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
+    pushed commit on `main` is never amended.
   - **Where:** Android and iOS are developed on the maintainer's MacBook Air
-    (maintainer, 2026-12-22), with WP-2.1; tools: `app/ios/README.md`. The
-    kiosk is developed in its own repository (above), on the Windows PC and
-    the Pi. In this repository the Windows PC is used for the design only:
-    install no build tools for the apps and start no app code there.
-  - Order, one commit each: (1) *done:* `lib/` with one tested function and
-    `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) *done:* the
-    bare desktop window and its `.deb` packages in CI, how to build:
-    `app/README.md`; (3) *done:* the iOS skeleton, how to build:
-    `app/ios/README.md`; (4) *done:* the plugin
-    and the check for interface modules (ADR-0014), how to add one:
-    `lib/README.md`; `lib/testing`, Dependabot, issue templates.
-  - **WP-2.2 is done:** domain model, ports and rules in `lib/core`. TDS-4.2
-    names the three ports that come later.
-  - **WP-2.3 is done:** adapters in `lib/format-tts` and
-    `lib/format-chirpstack`, tested on made-up messages and on anonymised
-    recordings of real nodes (12 and 10).
+    (maintainer, 2026-12-22); tools: `app/ios/README.md`. The kiosk is
+    developed in its own repository (above), on the Windows PC and the Pi. In
+    this repository the Windows PC is used for the design only: install no
+    build tools for the apps and start no app code there. Both computers push
+    to `main`: fetch before the first edit.
+  - **Done:** WP-2.1 (two Gradle builds with CI, desktop packages, iOS
+    skeleton, check for interface modules; how to build and how to add a
+    module: `lib/README.md`, `app/README.md`, `app/ios/README.md`), WP-2.2
+    (domain model, ports, rules; TDS-4.2 names the three ports that come
+    later) and WP-2.3 (adapters, tested on made-up messages and on anonymised
+    recordings of real nodes, 12 and 10).
   - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
     measured on a Galaxy S9, the Pi 4 and the Pi 3B (the primary target): all
     meet REQ-NF-003 (TDS §7.3), so the own renderer stays (ADR-0003). To do:
-    loading
-    and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap, and
-    labels (TC-MA-12, 13); follow mode; the slide of a settling point.
+    loading and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap,
+    and labels (TC-MA-12, 13); follow mode; the slide of a settling point.
+  - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
+    (REQ-F-197, FDS-12.2). Every setting and profile field needs a
+    `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
-  - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures
-    in TDS §9.3, method in `memory/kiosk-and-hardware.md`. Since
-    then the package contains class archives, which nearly halve the start
-    time (`app/desktop/packaging/make-class-archive.sh`). The first
-    start after booting waits 25 s for the desktop portal: gotcha log, to be
-    solved in the kiosk (WP-3.1).
-  - **For the maintainer:** decide whether the ruleset on `main` shall require
-    the CI checks (WP-2.1): that also blocks a direct push of a commit that CI
-    has not checked.
+  - For WP-3.1: the first start after booting waits 25 s for the desktop
+    portal (TDS §9.3, gotcha log), and the kiosk repository lacks a setting of
+    its X server (`memory/kiosk-and-hardware.md`).
 
 ## Key paths
 
@@ -131,7 +140,8 @@ disagree about current state, this index wins — then fix the topic file.
 | `design/05-tds.md` | Technical design: how it is built |
 | `design/06-test-plan.md` | Test cases traced to requirements |
 | `design/09-ttnmapper-v4-contract.md` | Upload contract, pinned to a server commit (`ttnmapper-services`) |
-| `design/11-node-interface.md` | Contract with a connected node: messages, times, duties of both sides |
+| `design/11-node-interface.md` | Contract with a connected node: messages, times, duties of both sides; with a schema and example lines beside it |
+| `design/12-power-status.md` | Contract with the power service of a UPS: the status file |
 | `design/adr/README.md` | Decision records index |
 | `license.md` | GPL-3.0-only, additional permission, the author's permission |
 | `scripts/check-docs.py` | Document consistency checks (also run in CI) |

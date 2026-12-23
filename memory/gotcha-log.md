@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Two services share a folder in `/run`, and one takes it away (2026-12-23, R. Welling (with Claude))
+**Problem**: The contract of the node interface put the socket of the node
+program into `/run/things-mapper/`, where the battery monitor of the kiosk
+already wrote its file. Found while reading, before anything was built.
+**Root cause**: The folder is the `RuntimeDirectory=` of the monitor's
+service. According to the manual of systemd (`systemd.exec`) it is removed,
+with everything in it, whenever that service stops or restarts.
+**Fix**: Every program has a folder of its own in `/run` (document 11 §2).
+Before a contract names a path, look at who creates it.
+
 ### Pictures that nobody uses any more fill the memory (2026-12-23, R. Welling (with Claude))
 **Problem**: The memory of the map rose in every phase of the trial, to
 278 MB on the Pi 3B, while the Java heap stayed below 20 MB.
