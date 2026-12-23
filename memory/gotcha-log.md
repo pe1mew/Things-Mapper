@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A build in CI fails on a commit that only changes documents (2026-12-23, R. Welling (with Claude))
+**Problem**: The `desktop` workflow failed on `efee0c8`, which touches two
+Markdown files: *Error resolving plugin [id: 'thingsmapper.library']*. The
+first run of `lib` for the Dependabot update of `actions/checkout` had
+failed in the same way.
+**Root cause**: Far down in the log: *Received status code 429 from server:
+Too Many Requests*, from Maven Central. The runner was refused, the build is
+in order. The package job for amd64 finds no Gradle cache, in good runs
+either, so it downloads everything on every push; why was not looked into.
+`lib` does find its cache.
+**Fix**: Run the failed job again. Search a failed log for `status code`
+before looking at the code.
+
 ### Two services share a folder in `/run`, and one takes it away (2026-12-23, R. Welling (with Claude))
 **Problem**: The contract of the node interface put the socket of the node
 program into `/run/things-mapper/`, where the battery monitor of the kiosk

@@ -22,9 +22,10 @@ disagree about current state, this index wins — then fix the topic file.
   code so far: `lib/core`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/map`, `lib/interfaces/node-unconnected` and
   `tools/map-trial`; `app/desktop` is a bare window, `app/ios` a skeleton
-  app of both editions; there is no Android app yet. The design documents
-  are still marked *Draft*; the design review of 01–07 is done and worked
-  in.
+  app of both editions; there is no Android app yet. The maintainer has
+  reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
+  2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
+  the TTN Mapper maintainer (OP-1).
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.
@@ -59,7 +60,8 @@ disagree about current state, this index wins — then fix the topic file.
   port and a contract).
   - *Node* (`design/11-node-interface.md`, interface version 0.2): set-up
     through the mapper, content and radio state with every uplink and
-    downlink, ADR off by default. Whoever changes a message changes the text,
+    downlink, ADR off by default, powers in dBm at the radio without antenna
+    and cable (REQ-F-198). Whoever changes a message changes the text,
     `design/node-interface.schema.json` and
     `design/node-interface.examples.txt` together; the examples are the lines
     of §10. Mapper side: WP-4.5 and WP-4.7. Node programs in the kiosk
@@ -97,10 +99,10 @@ disagree about current state, this index wins — then fix the topic file.
   - Whether the ruleset on `main` shall require the CI checks (WP-2.1): that
     also blocks a direct push of a commit that CI has not checked. Today it
     refuses only deletion and force pushes.
-  - Two pull requests of Dependabot: the Gradle wrapper 9.9.4, and
-    `actions/checkout` 7 for `docs.yml`. The failed install tests of the
-    second have nothing to do with it: its branch starts at `402f98d`,
-    before the fix of the class archives (`6f60551`). Update the branch,
+  - Two pull requests of Dependabot. The Gradle wrapper 9.9.4 has no failed
+    check. `actions/checkout` 7 for `.github/workflows/docs.yml` failed its
+    install tests only because its branch starts at `402f98d`, before the
+    fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
 - Phase 2, now in WP-2.4 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
@@ -125,12 +127,19 @@ disagree about current state, this index wins — then fix the topic file.
     and labels (TC-MA-12, 13); follow mode; the slide of a settling point.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
-    `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet.
+    `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The
+    theme is *Light*, *Dark* or *Auto*, with `isNight` in `core` (REQ-NF-031,
+    FDS-12.3).
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
-  - For WP-3.1: the first start after booting waits 25 s for the desktop
-    portal (TDS §9.3, gotcha log), and the kiosk repository lacks a setting of
-    its X server (`memory/kiosk-and-hardware.md`).
+  - For WP-3.1: the kiosk turns dark by sunset and sunrise and needs no
+    desktop portal for its theme. That portal makes the first start after
+    booting wait 25 s (TDS §9.3, gotcha log): leave it out of the session. The
+    kiosk repository lacks a setting of its X server
+    (`memory/kiosk-and-hardware.md`).
+  - For WP-4.9, dimming the kiosk's display at night (REQ-F-199, optional):
+    the way of TDS §9.3 works on the Pi 3B, tried with the maintainer on
+    2026-12-23.
 
 ## Key paths
 

@@ -6,7 +6,7 @@ Read when working on the kiosk, or before planning a test on a real device.
 
 - **The Raspberry Pi kiosk is developed in a repository of its own**
   (maintainer, 2026-12-22): `pe1mew/Things-Mapper-rpi3b-draginoshield`,
-  public. State at its commit `e5e23a2`, the same day:
+  public. State at its commit `31daab9` (2026-12-23):
   - Hardware: Raspberry Pi 3 Model B Rev 1.2, 800×480 DSI touch display,
     Dragino LoRa/GPS HAT (RFM95, Quectel L80), Raspberry Pi OS on Debian 13,
     64-bit. The GPS is on `/dev/ttyAMA0`; the LoRa pins are in its README.
@@ -42,6 +42,12 @@ Read when working on the kiosk, or before planning a test on a real device.
     program of its own there. It reports no frequency, airtime or receive
     window, and RSSI only from firmware 1.0.5 (document 11 §11, from
     Microchip's manual DS40001784G).
+  - **The RadioLib node sets no transmit power**
+    (`preliminary/lorawan-node/`), so RadioLib starts at 16 dBm at the radio
+    on EU868. That is the LoRaWAN limit for *radiated* power: with an antenna
+    that gains more than the cable loses, set a lower one (document 11 §11).
+    Told to the maintainer on 2026-12-23; antenna and cable are up to the
+    maintainer (REQ-F-198).
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.
@@ -61,14 +67,14 @@ Read when working on the kiosk, or before planning a test on a real device.
 
 ## Test hardware
 
-- **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate
-  20 Lite, both Android 10, for daily tests; the Galaxy S23 is for
-  acceptance only, do not plan daily work on it (maintainer). Newer
-  Android versions: emulators (R-17). Raspberry Pi 4 (4 GB), Pi 500, two Dragino
-  LoRa/GPS HATs as GNSS receiver. The Pi 3B of the kiosk repository is
-  LAB-Pi3. A GNSS receiver on USB is not there and is bought for M3.1
-  (I-16, €30–60); until then the GPS of the shield serves the Pi. The
-  Pi 3B and the Pi 4 each keep their 7" 800×480 touch display: a permanent
-  installation (maintainer, 2026-12-23), do not ask to swap it. The
-  maintainer works on the Pi 3B from elsewhere too and restarts it: ask before
-  measuring there.
+- **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate 20
+  Lite, both Android 10, for daily tests; the Galaxy S23 is for acceptance
+  only, do not plan daily work on it (maintainer). Newer Android versions:
+  emulators (R-17). Raspberry Pi 4 (4 GB), Pi 500, two Dragino LoRa/GPS HATs
+  as GNSS receiver. A PiUPS+ and a LoStik (I-17, I-18), owned. The Pi 3B of
+  the kiosk repository is LAB-Pi3. A GNSS receiver on USB is not there and
+  is bought for M3.1 (I-16, €30–60); until then the GPS of the shield serves
+  the Pi. The Pi 3B and the Pi 4 each keep their 7" 800×480 touch display: a
+  permanent installation (maintainer, 2026-12-23), do not ask to swap it.
+  The maintainer works on the Pi 3B from elsewhere too and restarts it: ask
+  before measuring there.
