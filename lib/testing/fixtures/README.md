@@ -11,5 +11,8 @@ tests cannot read files of the repository.
   v4.20.2.
 
 A file whose name starts with `recorded-` is a real message in which every
-identifier, place, time and payload was replaced. Real recordings never go into
-the repository unchanged: it is public, and they show where somebody was.
+identifier, place, time and payload was replaced; `uplink_token`,
+`correlation_ids` and `locations` of The Things Stack are left out. The signal
+values, the radio settings and the time between receptions are real. Real
+recordings never go into the repository unchanged: it is public, and they show
+where somebody was.

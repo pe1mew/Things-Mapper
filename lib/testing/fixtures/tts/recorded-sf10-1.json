@@ -1,0 +1,216 @@
+{
+  "end_device_ids": {
+    "device_id": "node-1",
+    "application_ids": {
+      "application_id": "application-1"
+    },
+    "dev_eui": "70B3D57ED0000001",
+    "dev_addr": "00000001"
+  },
+  "received_at": "2026-12-01T10:00:00.257057376Z",
+  "uplink_message": {
+    "f_port": 1,
+    "f_cnt": 1000,
+    "frm_payload": "AAAAAAAAAAAAAA==",
+    "decoded_payload": {
+      "accuracy": 1,
+      "altitude": 1,
+      "ant": 1,
+      "lat": 52.0901,
+      "latitude": 52.0901,
+      "lon": 5.1214,
+      "longitude": 5.1214,
+      "position_num": 1
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-1"
+        },
+        "time": "2026-12-01T10:00:00.048399107Z",
+        "timestamp": 4000000000,
+        "rssi": -114,
+        "channel_rssi": -114,
+        "snr": -2.75,
+        "location": {
+          "latitude": 52.11,
+          "longitude": 5.11,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "received_at": "2026-12-01T10:00:00.047616074Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-2",
+          "eui": "00000000000000A1"
+        },
+        "time": "2026-12-01T10:00:00.043349886Z",
+        "timestamp": 4000000000,
+        "rssi": -109,
+        "channel_rssi": -109,
+        "snr": -4.5,
+        "location": {
+          "latitude": 52.12,
+          "longitude": 5.12,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "received_at": "2026-12-01T10:00:00.049913621Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-3",
+          "eui": "00000000000000A2"
+        },
+        "time": "2026-12-01T10:00:00.031740800Z",
+        "timestamp": 4000000000,
+        "rssi": -47,
+        "channel_rssi": -47,
+        "snr": 13.5,
+        "location": {
+          "latitude": 52.13,
+          "longitude": 5.13,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "received_at": "2026-12-01T10:00:00.053698119Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-4"
+        },
+        "time": "2026-12-01T10:00:00.036676091Z",
+        "timestamp": 4000000000,
+        "rssi": -29,
+        "channel_rssi": -29,
+        "snr": 7.5,
+        "received_at": "2026-12-01T10:00:00.062310345Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "x",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "other",
+          "forwarder_cluster_id": "other",
+          "forwarder_gateway_eui": "00000000000000A3",
+          "forwarder_gateway_id": "gateway-5",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "eu1.cloud.thethings.network"
+        },
+        "time": "2026-12-01T10:00:00.036541769Z",
+        "rssi": -29,
+        "channel_rssi": -29,
+        "snr": 7.5,
+        "location": {
+          "latitude": 52.14,
+          "longitude": 5.14,
+          "altitude": 10
+        },
+        "received_at": "2026-12-01T10:00:00.061797928Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-6",
+          "eui": "00000000000000A4"
+        },
+        "timestamp": 4000000000,
+        "rssi": -108,
+        "channel_rssi": -108,
+        "snr": 0.8,
+        "location": {
+          "latitude": 52.15,
+          "longitude": 5.15,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 7,
+        "received_at": "2026-12-01T10:00:00.033688795Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-7",
+          "eui": "00000000000000A5"
+        },
+        "time": "2026-12-01T10:00:00.026477Z",
+        "timestamp": 4000000000,
+        "rssi": -110,
+        "channel_rssi": -110,
+        "snr": 1.5,
+        "location": {
+          "latitude": 52.16,
+          "longitude": 5.16,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 4,
+        "received_at": "2026-12-01T10:00:00.078374846Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-8",
+          "eui": "00000000000000A6"
+        },
+        "time": "2026-12-01T10:00:00.024213930Z",
+        "timestamp": 4000000000,
+        "rssi": -28,
+        "channel_rssi": -28,
+        "snr": 11.25,
+        "received_at": "2026-12-01T10:00:00.052613198Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-9",
+          "eui": "00000000000000A7"
+        },
+        "time": "2026-12-01T10:00:00.032591959Z",
+        "timestamp": 4000000000,
+        "rssi": -127,
+        "channel_rssi": -127,
+        "snr": 3.5,
+        "received_at": "2026-12-01T10:00:00.065683960Z"
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-10"
+        },
+        "time": "2026-12-01T09:59:59Z",
+        "timestamp": 4000000000,
+        "rssi": -75,
+        "channel_rssi": -75,
+        "snr": 11.75,
+        "location": {
+          "latitude": 52.17,
+          "longitude": 5.17,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        },
+        "received_at": "2026-12-01T10:00:00.235403132Z"
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 10,
+          "coding_rate": "4/5"
+        }
+      },
+      "frequency": "867900000",
+      "timestamp": 4000000000
+    },
+    "received_at": "2026-12-01T10:00:00.049500080Z",
+    "consumed_airtime": "0.370688s",
+    "network_ids": {
+      "net_id": "000013",
+      "ns_id": "EC656E0000000181",
+      "tenant_id": "ttn",
+      "cluster_id": "eu1",
+      "cluster_address": "eu1.cloud.thethings.network"
+    }
+  }
+}

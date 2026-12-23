@@ -112,6 +112,24 @@ class TtsV3AdapterTest {
         }
     }
 
+    /** TC-IN-01, TC-IN-03, TC-PO-11: messages of a real node, on every spreading factor. */
+    @Test
+    fun readsTheRecordedMessages() {
+        val names = Fixtures.tts.keys.filter { it.startsWith("recorded-") }
+        assertTrue(names.size >= 12)
+        assertEquals((7..12).toSet(), names.map { uplink(it).radio.spreadingFactor }.toSet())
+        names.forEach { name ->
+            val uplink = uplink(name)
+            assertEquals(message(name).split("\"gateway_ids\"").size - 1, uplink.receptions.size, name)
+            assertEquals(1, uplink.receptions.count { it.viaPacketBroker }, name)
+            assertTrue(uplink.receptions.all { it.gatewayId.startsWith("gateway-") }, name)
+            // The last one in the message is that of the uplink, after those of the gateways
+            val received = Regex("\"received_at\": \"([^\"]+)\"").findAll(message(name)).last().groupValues[1]
+            assertEquals(time(received), uplink.receptionTime, name)
+            assertIs<NodePosition.Found>(uplink.nodePosition, name)
+        }
+    }
+
     @Test
     fun readsEveryModulation() {
         assertEquals("4/6", uplink("lora-sf9-coding-rate-in-settings").radio.codingRate)

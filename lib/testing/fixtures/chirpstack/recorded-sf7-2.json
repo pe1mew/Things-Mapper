@@ -1,0 +1,75 @@
+{
+  "deduplicationId": "00000000-0000-4000-8000-000000000001",
+  "time": "2026-12-01T10:00:00.932011365+00:00",
+  "deviceInfo": {
+    "tenantId": "00000000-0000-4000-8000-000000000002",
+    "tenantName": "Tenant",
+    "applicationId": "00000000-0000-4000-8000-000000000003",
+    "applicationName": "Application",
+    "deviceProfileId": "00000000-0000-4000-8000-000000000004",
+    "deviceProfileName": "Node",
+    "deviceName": "Node",
+    "devEui": "70b3d57ed0000001",
+    "deviceClassEnabled": "CLASS_C",
+    "tags": {}
+  },
+  "devAddr": "00000001",
+  "adr": true,
+  "dr": 5,
+  "fCnt": 1000,
+  "fPort": 15,
+  "confirmed": false,
+  "data": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "rxInfo": [
+    {
+      "gatewayId": "00000000000000a1",
+      "uplinkId": 4000000001,
+      "nsTime": "2026-12-01T10:00:00.711624718+00:00",
+      "rssi": -66,
+      "snr": 13.75,
+      "channel": 3,
+      "location": {},
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a2",
+      "uplinkId": 4000000002,
+      "nsTime": "2026-12-01T10:00:00.701406935+00:00",
+      "rssi": -76,
+      "snr": 8.25,
+      "channel": 3,
+      "location": {
+        "latitude": 52.11,
+        "longitude": 5.11
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a3",
+      "uplinkId": 4000000003,
+      "nsTime": "2026-12-01T10:00:00.713270096+00:00",
+      "rssi": -90,
+      "snr": 13.25,
+      "channel": 3,
+      "location": {
+        "latitude": 52.12,
+        "longitude": 5.12
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    }
+  ],
+  "txInfo": {
+    "frequency": 867100000,
+    "modulation": {
+      "lora": {
+        "bandwidth": 125000,
+        "spreadingFactor": 7,
+        "codeRate": "CR_4_5"
+      }
+    }
+  },
+  "regionConfigId": "eu868"
+}

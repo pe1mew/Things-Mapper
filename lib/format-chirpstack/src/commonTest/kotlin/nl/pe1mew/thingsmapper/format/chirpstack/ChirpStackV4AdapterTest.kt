@@ -99,6 +99,20 @@ class ChirpStackV4AdapterTest {
         assertEquals(expected, uplink("lora-sf7"))
     }
 
+    /** TC-IN-02, TC-PO-11: messages of real nodes; the event time of the first is before the reception. */
+    @Test
+    fun readsTheRecordedMessages() {
+        val names = Fixtures.chirpstack.keys.filter { it.startsWith("recorded-") }
+        assertTrue(names.size >= 2)
+        names.forEach { name ->
+            val uplink = uplink(name)
+            val json = Fixtures.chirpstack.getValue(name)
+            val received = Regex("\"nsTime\": \"([^\"]+)\"").findAll(json).map { time(it.groupValues[1]) }.toList()
+            assertEquals(received.size, uplink.receptions.size, name)
+            assertEquals(received.min(), uplink.receptionTime, name)
+        }
+    }
+
     /** TC-IN-02. */
     @Test
     fun readsEveryUplinkOfTheFixtures() {

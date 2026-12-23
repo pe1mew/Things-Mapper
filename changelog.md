@@ -210,6 +210,8 @@ software. Design documents carry their own revision table in their header.
   messages (TC-IN-01…08, TC-PO-11, TC-PO-15, TC-PR-01…03, 13).
 - Reception time of ChirpStack messages: when the network server received
   them, no longer the event time, which may be the clock of any gateway.
+- Anonymised recordings of real nodes as test messages: 12 of The Things Stack
+  (SF7 to SF12) and 2 of ChirpStack v4.
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes
