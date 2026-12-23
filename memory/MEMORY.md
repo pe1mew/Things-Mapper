@@ -48,8 +48,7 @@ disagree about current state, this index wins — then fix the topic file.
     permission also covers the additional permission in `license.md`.
     REQ-C-009 (no upstream code in `lib/` or `app/`) stays in force until
     then; nothing else waits for it.
-  - Early in phase 2: OP-6 Pi 3B and Pi 4 performance (WP-2.1, WP-2.4),
-    OP-5 The Things Stack endpoints.
+  - Early in phase 2: OP-5 The Things Stack endpoints.
   - Before release 1.0 (WP-2.18, M2.4): OP-9 F-Droid.
     Before store publishing of the editions (WP-3.7, release 1.2 at
     M3.2): OP-10 / GUI-OP-5 edition names.
@@ -105,9 +104,9 @@ disagree about current state, this index wins — then fix the topic file.
     `lib/format-chirpstack`, tested on made-up messages and on anonymised
     recordings of real nodes (12 and 10).
   - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
-    measured on the Pi 3B and on the Pi 4 at 800×480, which reaches the target
-    (TDS §7.3). To do: measure on the Pi 4 with the Touch Display 2 and on the
-    phone, which decides go or no-go (ADR-0003); loading
+    measured on the Pi 3B (the primary target) and the Pi 4, which both meet
+    REQ-NF-003 (TDS §7.3). To do: measure on the phone, which decides go or
+    no-go (ADR-0003); loading
     and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap, and
     labels (TC-MA-12, 13); follow mode; the slide of a settling point.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);

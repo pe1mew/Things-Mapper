@@ -220,6 +220,13 @@ software. Design documents carry their own revision table in their header.
   (TC-MA-01, TC-MA-02, parts of TC-MA-11, 12, 15 and TC-P-03).
 
 **Changed**
+- The Raspberry Pi 3B is the primary target of the kiosk (maintainer,
+  2026-12-23), with values of its own: start in 12 s, 15 fps while panning and
+  10 fps while zooming (REQ-NF-001, REQ-NF-003; OP-6 decided). It meets the
+  frame rates when the X server of the kiosk uses shared memory, which is now
+  part of the design (TDS-7.3, 9.3).
+- The Touch Display 2 (720×1280) is no longer supported: SCR-31 and the key
+  `orientation` of the provisioning file are withdrawn.
 - Consistency review of the nodes-of-an-application and proxy changes
   (2026-12-22):
   - Three connections closed without an answer end a session only while the

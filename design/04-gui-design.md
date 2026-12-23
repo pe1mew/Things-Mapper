@@ -32,6 +32,7 @@ Status: **Draft**
 | 0.26 | 2026-12-22 | R. Welling (with Claude) | App icon (§2.5, GUI-OP-1 settled): new drawings `app-icon.svg` and `app-icon-master.svg`; About (SCR-11, `phone-screens-3.svg`) shows it |
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | §2.5: `app-icon-rounded.svg` for the README and other documents |
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | Position source: one choice *GPS receiver* for a shield or USB, no gpsd; the drawings of the onboarding, the desktop and the kiosk follow |
+| 0.29 | 2026-12-23 | R. Welling (with Claude) | SCR-31 (kiosk portrait 720×1280) withdrawn with the Touch Display 2, also from the drawing |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -103,8 +104,8 @@ figures for all numerals.
 |---|---|---|
 | Display | 56–96 sp | drive-view numerals (RSSI, SNR, age) |
 | Drive bar | 24 sp | link, GNSS, session and queue in the drive view (REQ-NF-030) |
-| Kiosk tile | 46–50 px (SCR-30), 84 px (SCR-31) | the four figures of the kiosk |
-| Kiosk row | 20 px (SCR-30), 28 px (SCR-31) | link, GNSS and session of the kiosk |
+| Kiosk tile | 46–50 px (SCR-30) | the four figures of the kiosk |
+| Kiosk row | 20 px (SCR-30) | link, GNSS and session of the kiosk |
 | Headline | 28 sp | section titles |
 | Title | 20 sp | screen titles, card titles |
 | Body | 16 sp (min 14) | text |
@@ -218,7 +219,7 @@ flowchart TB
   persistent side panel with indicators and statistics on the right
   (`SCR-20`).
 - **Raspberry Pi kiosk:** no navigation bar; the map plus an indicator
-  column with the primary control (`SCR-30` landscape, `SCR-31` portrait);
+  column with the primary control (`SCR-30`);
   a settings gear opens the settings as a full-screen sheet, which also holds
   *Sessions*, *Exit* and *Shut down*.
 - **Android Auto:** templates only (`SCR-40`, `SCR-41`); navigation is the
@@ -238,8 +239,8 @@ duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
 | ID | Screen | Purpose | Functions | Phone | Desktop/tablet | Kiosk | Car |
 |---|---|---|---|---|---|---|---|
 | SCR-01 | Onboarding | First run: purpose, data, consent, permissions or position source, first profile | FDS-12.1 | ✔ | ✔ | ✔ (skipped by config file) | — |
-| SCR-02 | Map | Home: map, chips, primary control, layer and re-centre controls | FDS-8, 9.1, 2.1 | ✔ | part of SCR-20 | part of SCR-30/31 | SCR-40 |
-| SCR-03 | Drive view | Large indicators, primary control | FDS-9.3 | ✔ | ✔ | tiles in SCR-30/31 | pane in SCR-40 |
+| SCR-02 | Map | Home: map, chips, primary control, layer and re-centre controls | FDS-8, 9.1, 2.1 | ✔ | part of SCR-20 | part of SCR-30 | SCR-40 |
+| SCR-03 | Drive view | Large indicators, primary control | FDS-9.3 | ✔ | ✔ | tiles in SCR-30 | pane in SCR-40 |
 | SCR-04 | Statistics | Session statistics, per-gateway table | FDS-9.2 | ✔ | side panel tab | sheet | — |
 | SCR-05 | Sessions | List, export, delete, upload again, select for map | FDS-6.2, 7 | ✔ | ✔ | sheet, from the settings | — |
 | SCR-06 | Session detail | Stats + map of one session + export | FDS-6.2, 7, 9.2 | ✔ | ✔ | sheet | — |
@@ -256,7 +257,7 @@ duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
 | SCR-17 | Support Things Mapper | Supporter subscription, tips, or GitHub Sponsors link | FDS-18.5 | ✔ | ✔ | sheet | — |
 | SCR-20 | Desktop main | Map + rail + side panel | FDS-8, 9 | — | ✔ | — | — |
 | SCR-30 | Kiosk landscape 800×480 | Map + indicator column + control | FDS-15.1 | — | — | ✔ | — |
-| SCR-31 | Kiosk portrait 720×1280 | Tiles + map + control | FDS-15.1 | — | — | ✔ | — |
+| SCR-31 | *Withdrawn 2026-12-23* (maintainer). Was: kiosk portrait 720×1280 | — | — | — | — | — | — |
 | SCR-40 | Car map (Paid edition only) | MapWithContentTemplate: app-drawn map + indicator pane + actions | FDS-14 | — | — | — | ✔ |
 | SCR-41 | Car fallback (Paid edition only) | GridTemplate indicators + ListTemplate packets | FDS-14 | — | — | — | ✔ |
 
@@ -267,7 +268,7 @@ sheet, SCR-11), [gui/node-position.svg](gui/node-position.svg) (SCR-08,
 SCR-02 with a node that has GPS), [gui/onboarding.svg](gui/onboarding.svg)
 (SCR-01), [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
-[gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30, 31),
+[gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30),
 [gui/android-auto.svg](gui/android-auto.svg) (SCR-40, 41),
 [gui/free-edition-ads.svg](gui/free-edition-ads.svg) (Free edition ad slots
 and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
@@ -652,7 +653,7 @@ bar at the bottom shows profile, database size, tile cache and version; the
 attribution stays on the map. Keyboard: `Space` toggles start/stop (with
 confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
 
-### SCR-30 / SCR-31 Raspberry Pi kiosk
+### SCR-30 Raspberry Pi kiosk
 
 ![kiosk wireframes](gui/pi-kiosk.svg)
 
@@ -663,9 +664,7 @@ and a session row in the style *Kiosk row*, and the primary control (full
 width, 84 px). A 24 px status strip at the top shows profile, upload queue
 and clock; it has no controls, because it is too low for a finger. The gear
 is a round control of 64 px at the lower left of the map (opens the settings
-sheet), the layers control one at the lower right. Portrait 720×1280: tiles
-in two rows at the top, map in the middle, Link/GNSS rows and the primary
-control at the bottom. All targets ≥ 64 px; tiles and rows are displays, not
+sheet), the layers control one at the lower right. All targets ≥ 64 px; tiles and rows are displays, not
 controls. Night theme automatically between sunset and sunrise (computed
 from the fix) or by setting.
 

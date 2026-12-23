@@ -58,9 +58,13 @@ moves that. The frame rate no longer depends on the number of points, and
 reaches 15 to 27 fps on this slowest model when the X server uses shared
 memory. The rest of a frame is the way to the screen, which MapComposeMP
 would have to go as well. A Raspberry Pi 4 reaches 60 fps with its graphics
-chip and 18 to 31 fps without it, at 800×480: more than the 15 fps asked. The
-decision between the two renderers still waits for the Touch Display 2 and
-the reference phone.
+chip and 18 to 31 fps without it, at 800×480: more than the 15 fps asked.
+
+*Changed 2026-12-23 (maintainer):* the Raspberry Pi 3B is the primary target
+and has values of its own, ≥ 15 fps while panning and ≥ 10 fps while zooming
+(REQ-NF-003); the Touch Display 2 is no longer supported. Both Pis meet their
+values, so the decision between the two renderers waits for the reference
+phone only.
 
 ## Consequences
 

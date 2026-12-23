@@ -52,7 +52,8 @@ compiled for `iosArm64` in CI where possible (REQ-P-005).
   supported kiosk as well. The estimate of 150–250 MB above has not been
   measured on it. That happens with the first package of WP-2.1 and with the
   map in WP-2.4 (OP-6, TDS-R-20); the choice of technology stands until
-  then.
+  then. *2026-12-23:* measured, and the values are set (REQ-NF-001, 003); the
+  choice stands.
 - Versions of Kotlin, Compose Multiplatform and AGP are pinned per milestone.
 
 ## Links

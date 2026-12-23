@@ -34,6 +34,11 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   - The network name of a ChirpStack profile has no default from the broker's
     address.
 
+- **The Raspberry Pi 3B is the primary target of the kiosk** (maintainer,
+  2026-12-23; REQ-P-004, OP-6): it decides whether something is fast enough,
+  with values of its own (REQ-NF-001, 003, 004). Measure new work there first.
+  The Touch Display 2 (720×1280) and its layout SCR-31 are withdrawn.
+
 ## Uploads and servers
 
 - **ADR-0012 (Accepted 2026-12-20): a standalone survey tool.** Uploads

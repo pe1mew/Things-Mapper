@@ -39,6 +39,7 @@ Status: **Draft**
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | FDS-4.2: a fix without accuracy; FDS-5.3: *moved* from 100 m on, as in TC-RU-04 |
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: Packet Broker rules in the order TTN Mapper applies them (§3.3): the forwarder's gateway first, then `packetbroker` is dropped; members that are 0 are left out by both servers (§3.2), so the first uplink after a join has frame counter 0 |
 | 0.35 | 2026-12-23 | R. Welling (with Claude) | Reception time of ChirpStack (§3.2.2, FDS-4.3): the earliest `nsTime`, unless a gateway has GPS time; found in recorded messages |
+| 0.36 | 2026-12-23 | R. Welling (with Claude) | FDS-15.1 and the provisioning file: one kiosk layout, 800×480; the key `orientation` is dropped (REQ-P-004) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -559,7 +560,6 @@ theme = "auto"           # light | dark | auto
 locale = "nl"
 
 [display]
-orientation = "landscape" # landscape | portrait
 keep_screen_on = true
 
 [gnss]
@@ -1872,7 +1872,7 @@ for example because the location permission is missing, the car screen says
 ### FDS-15 Kiosk mode (Raspberry Pi and desktop)
 
 #### FDS-15.1 Shell
-Full-screen window without decorations, layouts `SCR-30`/`SCR-31`. The gear
+Full-screen window without decorations, layout `SCR-30`. The gear
 opens the settings as a full-screen sheet; besides the groups of FDS-12.2 it
 holds *Sessions* (list, detail and export of FDS-6.2 and FDS-7), *Exit*
 (closes the app and leaves the desktop) and *Shut down* (switches the

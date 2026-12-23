@@ -54,6 +54,7 @@ Status: **Draft**
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | TC-PO-11: the reception time of ChirpStack |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | FIX-TTS has its recorded messages (12, SF7 to SF12); FIX-CS4 has 2 of the 10 |
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | FIX-CS4 has its 10 recorded messages |
+| 0.51 | 2026-12-23 | R. Welling (with Claude) | Raspberry Pi 3B primary target with values of its own (TC-P-01, TC-P-03); Touch Display 2 out of LAB-Pi4, LAB-Pi5, TC-KI-01 and TC-P-03 |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -143,9 +144,9 @@ contract behaviour.
 | LAB-Phone-B | Huawei Mate 20 Lite, Android 10 with EMUI: the second phone of the field test (TTN Mapper v3), and a check of a maker with strict battery management. A mid-range phone of 2018, so a speed reached here should also be reached on the 2022-class phone of REQ-NF-001; one missed here is measured again on LAB-Phone-A and C. Android 8 is covered by the emulator with API 26 | S, F, performance |
 | LAB-Phone-C | Samsung Galaxy S23, Android 16 or newer: acceptance only, at the end of M2.3 and before each release, not for daily tests. Until then, what exists only since Android 13 or 14 (notification permission, foreground-service types, limits on starts from the background) is tested on emulators with API 34 and 36 | S, F, A |
 | LAB-Tablet | 10" tablet (expanded layout) | S |
-| LAB-Pi3 | Raspberry Pi 3 Model B Rev 1.2 (1 GB), the smallest supported model; Raspberry Pi OS 64-bit on Debian 13, 800×480 touch display on the DSI connector, GPS of a Dragino LoRa/GPS HAT on `/dev/serial0` (the Pi of the kiosk repository); for TC-PO-19 also a GNSS receiver on USB, which is not there yet (doc 08 I-16) | S, F, performance |
-| LAB-Pi4 | Raspberry Pi 4 (2 GB), Raspberry Pi OS 64-bit, Touch Display 2 (720×1280, connected) and the 7" display 800×480, one at a time, GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
-| LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for the Touch Display 2, so SCR-31 (720×1280) is shown in a window of that size here, and with touch on LAB-Pi4 | S, performance |
+| LAB-Pi3 | Raspberry Pi 3 Model B Rev 1.2 (1 GB), the primary target of the kiosk and the smallest supported model; Raspberry Pi OS 64-bit on Debian 13, 7" 800×480 touch display on the DSI connector (permanent installation), GPS of a Dragino LoRa/GPS HAT on `/dev/serial0` (the Pi of the kiosk repository); for TC-PO-19 also a GNSS receiver on USB, which is not there yet (doc 08 I-16) | S, F, performance |
+| LAB-Pi4 | Raspberry Pi 4 (4 GB), Raspberry Pi OS 64-bit on Debian 12, 7" 800×480 touch display on the DSI connector (permanent installation), GPS of a Dragino LoRa/GPS HAT on the serial port (`/dev/serial0`, NMEA at 9600 baud) internet over the Wi-Fi hotspot of an Android phone | S, F, performance |
+| LAB-Pi5 | Raspberry Pi 500 with a screen: the processor of the Raspberry Pi 5 in a keyboard. It has no connector for a touch display, so SCR-30 is shown in a window of 800×480 here | S, performance |
 | LAB-Mac | MacBook Air with Apple silicon (doc 08 I-11, available since 2026-12-20), Xcode, JDK 21, XcodeGen; iPhone XR (I-12), iOS 18 at most — newer iOS versions in the simulator; team of the Apple Developer Program (I-13) | X (TC-IO-03), S (phase 4) |
 | LAB-Desktop | Ubuntu 24.04 x86_64 (X11 and Wayland/XWayland) | S |
 | LAB-Car | Desktop Head Unit (DHU) on the developer machine; one real Android Auto head unit (wired), in the car or on a 12 V bench supply (doc 08 I-5, I-6); Paid edition | S, F |
@@ -155,7 +156,7 @@ contract behaviour.
 | TOOLS | replay tool (never part of an app package, REQ-C-015), stub ingress server, also as the server of a custom endpoint for the field test, `adb`, Perfetto, `dumpsys batterystats`, Battery Historian, `mitmproxy` (negative TLS tests), `tcpdump` | performance, security |
 
 All environments are available (maintainer, 2026-12-22): phones, tablet,
-Raspberry Pis with both displays, Linux desktop, car, both network servers,
+Raspberry Pis with their displays, Linux desktop, car, both network servers,
 the node and the tracker. A GNSS receiver on USB is still missing (doc 08
 I-16, needed at M3.1); until then a desktop uses a fixed position or the
 replay tool.
@@ -430,7 +431,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-KI-01 | Full-screen kiosk on 800×480 and 720×1280 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi4 with each display, on LAB-Pi3 (800×480) and on LAB-Pi5 | layouts SCR-30/31; targets ≥ 64 px |
+| TC-KI-01 | Full-screen kiosk on 800×480 | S (Pi) | REQ-F-130, P-004 | start with `kiosk=true` on LAB-Pi3, LAB-Pi4 and LAB-Pi5 | layout SCR-30; targets ≥ 64 px |
 | TC-KI-02 | Touch keyboard | S (Pi) | REQ-F-130 | edit a profile, a number field and a secret, with and without a system keyboard installed and a USB keyboard connected | the app's own keyboard appears for every field; all symbols of keys, hosts and topics can be entered; the USB keyboard works too |
 | TC-KI-03 | Provisioning file | S | REQ-F-131, F-085, NF-007 | valid file; file with error; secret file 0644; secret file 0600 owned by another user (e.g. root); secret file 0400 owned by the kiosk user; relative `api_key_file`; `[upload.custom]` with a `secret_file` of mode 0644; `[upload.custom]` with `send_failing_check = true` | applied; error screen with line; refused with diagnostic naming path, owner, mode and the expected ones (both cases); accepted; resolved against the provisioning file's directory; custom endpoint stays off with the same diagnostic, ttnmapper.org uploads continue; override on without a dialog, its switch read-only with the warning icon and *Set by the provisioning file*, one diagnostic per start with the warning text |
 | TC-KI-04 | systemd restart | S (Pi) | REQ-NF-012 | kill the process; in another run let its window hang (`SIGSTOP`) | restarted in ≤ 10 s, the hanging one after the watchdog's 2 min; a new session starts (TC-SE-06) |
@@ -460,9 +461,9 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4); on LAB-Pi3 the value of OP-6 |
+| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B) |
 | TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
-| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi4 once with each display (800×480 and 720×1280); on LAB-Pi3 with 20 k and with 5 k points; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4 on each display; on LAB-Pi3 the value of OP-6 |
+| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi3 with 20 k and with 5 k points, on LAB-Pi4 with 20 k; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4; on LAB-Pi3 ≥ 15 fps while panning and ≥ 10 fps while zooming |
 | TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
 
@@ -685,7 +686,7 @@ and coverage.
 | Milestone | Must pass |
 |---|---|
 | M2.1 Foundation | all U/I tests of TC-IN (TC-IN-17…19 with WP-4.6), TC-RU, TC-PO (non-hardware), TC-SE-01, TC-SE-11, TC-ST-01, 02, 12, TC-UP-01…08, TC-UP-14…21, TC-UP-23…26, TC-N-07, TC-P-05, TC-RT-01, 02; TC-LB-01…07; TC-PK-01, 02 (bare desktop window, its memory and start time also measured on LAB-Pi3); TC-IO-01, 02 (iOS skeleton); coverage gate |
-| M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi4 (go/no-go of WP-2.4) and on LAB-Pi3 (values for OP-6), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04, 06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
+| M2.2 Desktop MVP | TC-MA-01…07, 11…17, TC-N-06, TC-P-02, 03 on desktop, TC-P-03 on LAB-Pi3, LAB-Pi4 and a phone (go/no-go of WP-2.4), TC-PR-21, 22, TC-IS-01, 02, 05…07, TC-PO-04, 06, 18, TC-SE-12, 13 and TC-UP-27, 29 on desktop, TC-SO-04…06, TC-KI-09, TC-DS-08, TC-PK-01 |
 | M2.3 Android MVP | TC-SE-02…05, TC-SE-08…10, 12, 13, TC-PR-* (TC-PR-17 at M2.4, with the session statistics of WP-2.13; TC-PR-18 with WP-4.6), TC-PO-07, 08, TC-SO-01, 02, 07, 08, 10, 11, TC-UP-09, 10, 13, 27…29, TC-DS-*, TC-P-01…03 on phone, TC-ED-13 (TC-ED-01/02 from M3.2, ADR-0012); TC-SE-02, 03, 08, 10, 12 and TC-SO-07 also on LAB-Phone-C |
 | M2.4 Release 1.0 (Android, Free build; ADR-0012) | TC-PR-17, TC-ST-03…07, 09…11, TC-IS-03, 04, TC-MA-08…10, TC-AL-*, TC-SE-07, TC-SO-03, TC-SO-09, TC-P-04, TC-F-01, TC-F-02, TC-F-05…09, TC-UP-11 (while ttnmapper.org is offered), TC-UP-18, TC-UP-19, TC-UP-22, TC-CX-* on Android, full regression of the Free build, TC-F-01 and TC-CX also on LAB-Phone-C, TGT-01 (Android) and TGT-03 review, TGT-06 |
 | M3.1 Kiosk (release 1.1) | TC-KI-*, TC-SE-06, TC-ST-08, TC-PK-02, TC-F-03, TC-PO-19, TC-P-01/03 on Pi, TC-P-04 on LAB-Pi3, TGT-01 for the desktop, regression of the desktop and Pi builds |

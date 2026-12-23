@@ -56,6 +56,7 @@ Status: **Draft**
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | WP-2.2: ports and rules as built (TDS-4.2, TDS-4.5): `build` of an upload target gets the session, for the installation id of the recording; class archives are made at the place of installation (TDS-9.3) |
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: adapters as built (TDS-4.4): `JsonFields` instead of generated classes, `ProfileFieldSpec`; `fieldSpec` and `create` of `InterfaceModule` come with WP-2.7 |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | WP-2.4, first step (TDS-7.3): lines, gateways and points are one picture, drawn in the background and moved by each frame; frame rates of the Raspberry Pi 3B and 4; the Pi 4 draws with its graphics chip by default |
+| 0.53 | 2026-12-23 | R. Welling (with Claude) | Raspberry Pi 3B primary target: frame rates on the kiosk with shared memory, now part of the design (TDS-7.3, 9.3); one kiosk layout; TDS-R-1 updated |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -968,7 +969,7 @@ Gestures (`MapView`
 composable): drag, pinch, wheel, double-tap, fling with decay; follow mode
 per FDS-8.4. Performance is validated
 by the spike in WP-2.4 (`app/desktop`, task `mapTrial`); if the targets are
-missed on the Pi 4, `MapComposeMP` takes over for the Compose shells while
+missed, `MapComposeMP` takes over for the Compose shells while
 the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
 
 **Frame rates on the Raspberry Pi** (2026-12-23, 800×480, 20 000 points and
@@ -978,22 +979,19 @@ lines, 200 gateways, tiles made up in the program):
 |---|---|---|---|---|---|
 | Pi 4, graphics chip (`OPENGL`) | 60 fps | 60 fps | 60 fps | 60 fps | 259 MB |
 | Pi 4, `SOFTWARE` | 30 fps | 31 fps | 18 fps | 23 fps | 181 MB |
-| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`) | 26 fps | 27 fps | 15 fps | 17 fps | 166 MB |
-| Pi 3B, `SOFTWARE`, kiosk as it is | 13 fps | 13 fps | 9 fps | 9 fps | 169 MB |
+| Pi 3B, `SOFTWARE`, X server of the kiosk with shared memory (`Xwayland -shm`) | 24 fps | 27 fps | 15 fps | 15 fps | 163 MB |
+| Pi 3B, `SOFTWARE`, without shared memory | 13 fps | 13 fps | 9 fps | 9 fps | 169 MB |
 
-The Pi 4 (4 GB, Debian 12, Wayfire) meets the 15 fps of REQ-NF-003 at
-800×480 either way. Its 60 fps are the limit of the display; without that
-limit the graphics chip reaches 73 to 132 fps in the moving phases, so with
-the 2.4 times as many pixels of the Touch Display 2 about 30 fps are to be
-expected. That display is still to be measured: a window larger than the
-screen is no substitute, as only its visible part is drawn.
+Both meet REQ-NF-003 (Pi 3B: 15 fps while panning, 10 while zooming; Pi 4:
+15 fps), the Pi 3B only with shared memory. The 60 fps of the Pi 4 (4 GB,
+Debian 12, Wayfire) are the limit of its display.
 
-On the Pi 3B nothing was swapped, and 5 000 points give the same rates. With
-the kiosk as it is, even an empty window reaches 15 fps only: most of a frame is
+On the Pi 3B nothing was swapped, and 5 000 points give the same rates.
+Without shared memory even an empty window reaches 15 fps only: most of a frame is
 the way of the picture to the screen, through a socket to Xwayland and from
-there to the graphics chip. With shared memory that way is short. This was
-measured there with a second Xwayland in a window; the start of the kiosk's own one
-belongs to the kiosk repository.
+there to the graphics chip. With shared memory that way is short. So the
+kiosk on a Pi 3B needs it: labwc starts the program named in `WLR_XWAYLAND`,
+a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 
 ## 8. UI (TDS-8)
 
@@ -1006,7 +1004,7 @@ belongs to the kiosk repository.
   back as sealed `UiEvent`s. The car screens reuse `DriveViewModel`.
 - **Adaptive layout:** `WindowSizeClass` selects phone (bottom navigation),
   expanded (rail + side panel) or kiosk (`AppMode.KIOSK` from config) scaffolds;
-  the kiosk scaffold picks landscape/portrait by window aspect.
+  the kiosk scaffold has one layout, 800×480.
 - **Theme:** tokens of GUI design §2.1 as `ColorScheme`s; `LevelColors`
   constant object; typography scale; `LocalDensity` overrides for the kiosk
   (touch targets ≥ 64 px).
@@ -1079,7 +1077,7 @@ belongs to the kiosk repository.
 | Start time on the Raspberry Pi 3B | Same measurement, from the start of the program to the first picture: 12.0–12.2 s with the files of the application read from the SD card, 8.5 s when they are still in memory; the window itself appears after 9.5 s and 6.3 s. With the class archives that the package contains since then (*Packaging*, below) 6.7–7.1 s and 3.7 s, and 103 MB. **The first start after booting took 37–41 s**, with either rendering: for 25 s the application waits for D-Bus. Skiko asks for the light or dark theme (`SystemThemeHelper.getCurrentSystemTheme`), which starts `xdg-desktop-portal`; under labwc that starts its wlroots part, which fails because the kiosk's session has stopped PipeWire. Without access to the session bus the application starts in 12.2 s in the same state. WP-3.1 therefore sees to it that the kiosk starts without this wait: no portal in its session, or the unit without the session bus, which then also excludes the Secret Service (TDS-5.4) |
 | Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. After an error it tries the same port again every 5 s. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone |
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5) |
-| Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, on the Pi 3B `SKIKO_RENDER_API=SOFTWARE` (row *Rendering*). A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
+| Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, on the Pi 3B `SKIKO_RENDER_API=SOFTWARE` (row *Rendering*) and, in the environment of labwc, `WLR_XWAYLAND` for an X server with shared memory (§7.3). A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; touch works through the toolkit's pointer events; screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
 | Packaging | `compose.desktop { nativeDistributions { targetFormats(Deb) } }` with a bundled JRE (jlink). jpackage puts files only in the application's own directory; a Gradle task after `packageDeb` (`debPackage`, `app/desktop/packaging/complete-deb.sh`) therefore unpacks the package, adds the command `/usr/bin/thingsmapper`, the menu entry with its icon and, with WP-3.1, the systemd unit and `/usr/share/thingsmapper/kiosk/`, and packs it again (`dpkg-deb`). Before that, `make-class-archive.sh` makes two class archives of the JVM (CDS): one of Java's own classes, which jpackage leaves out, and one of the classes that the first window loads, for which it opens the window once in Xvfb. Java finds the jar files again by path, size and time, so both are made in a copy at `/opt/thingsmapper`, the place of installation; a build without the right to write there leaves them out with a warning. They nearly halve the start time and make the package 8 MB larger, 41 MB when installed. An archive that does not fit the jar files or the JVM is ignored without harm, so the install test checks that they are used. Not yet checked: a kernel with memory pages of 16 KB, the default on a Raspberry Pi 5. The menu entry is a file of the package. jpackage's own is taken out: its install scripts call `xdg-desktop-menu`, which fails, and the installation with it, on a system without a desktop. The icon is drawn from the master (04 §2.5) during the build. jpackage derives the package's `Depends:` from the packages of the build host that own the libraries the bundled runtime links against, so a package only installs on releases that use the same package names, and a library that is absent on the build host is silently left out of `Depends:`. Ubuntu 24.04 and Debian 13 renamed several libraries in the 64-bit `time_t` transition (`libasound2` → `libasound2t64`); the new packages declare `Provides:` for the old names but not the other way round. Rule: **build on the oldest supported release** — in a `debian:12` container (the base of Raspberry Pi OS Bookworm, with names that also exist on Ubuntu 22.04), natively per architecture: x86_64 on `ubuntu-24.04` runners, aarch64 on `ubuntu-24.04-arm` runners (jpackage cannot cross-build). The container also decouples the build from GitHub's runner-image retirements; when the oldest supported release changes, the container image changes with it. Every package passes the install test TC-PK-01/02. AppImage may follow |
 | Exit and Shut down | In the settings sheet of the kiosk (FDS-15.1), each with a confirmation. Both run *Stop* first. *Exit* ends the process with code 0, which `Restart=on-failure` does not restart. *Shut down* then runs `systemctl poweroff`; logind allows that to the user of the active local session by default, and when it refuses, the kiosk shows the reason |
@@ -1395,9 +1393,9 @@ exact versions.
 
 | Budget | Mechanism | Verified by |
 |---|---|---|
-| Start ≤ 3 s phone / ≤ 8 s Pi (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
+| Start ≤ 3 s phone / ≤ 8 s Pi 4 / ≤ 12 s Pi 3B (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
 | Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message (a second when a provisional position settles, drawn as an in-place update), incremental layer append, no full redraw | TC-P-02 |
-| ≥ 30 fps phone / 15 fps Pi 4 on both displays, with 20 k points + 20 k lines (REQ-NF-003) | World-coordinate buffers, batched draws per class, LOD binning, no allocation in the frame | TC-P-03, spike WP-2.4 |
+| ≥ 30 fps phone / Pi 3B 15 fps panning, 10 fps zooming / 15 fps Pi 4, with 20 k points + 20 k lines (REQ-NF-003) | Points and lines as one picture, drawn in the background and moved by each frame (§7.3); on the Pi 3B an X server with shared memory | TC-P-03, spike WP-2.4 |
 | Raspberry Pi 3B: 1 GB, 800×480 (REQ-P-004, REQ-NF-004) | Application ≤ 400 MB, no swapping; bounded caches; fewer frames before fewer functions | TC-P-01, 03, 04 on LAB-Pi3; bare window in WP-2.1, map in WP-2.4 (OP-6) |
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
@@ -1408,7 +1406,7 @@ exact versions.
 
 | ID | Item | Mitigation |
 |---|---|---|
-| TDS-R-1 | Own map renderer underperforms on Pi 4, most likely on the Touch Display 2 with 2.4 times the pixels of 800×480 | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
+| TDS-R-1 | Own map renderer underperforms on the Pi or on the phone. *2026-12-23:* both Pis meet their values (§7.3); the phone is still to be measured | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |

@@ -42,17 +42,22 @@ Read when working on the kiosk, or before planning a test on a real device.
   the launcher come from the arm64 package of CI, with the class path in
   `thingsmapper.cfg` changed. Start a second `Xwayland :7 -shm -geometry
   800x480` as a client of labwc to compare without touching the kiosk's setup.
-  Open for the kiosk repository: start labwc's own Xwayland with `-shm`.
+- **The Pi 3B kiosk runs its X server with shared memory** (2026-12-23, by hand
+  on the maintainer's Pi): `/etc/things-mapper/labwc/environment` names
+  `/usr/local/bin/things-mapper-xwayland` in `WLR_XWAYLAND`; that script adds
+  `-shm`. The map pans at 27 instead of 13 fps. Back to the old setting: copy
+  `/etc/things-mapper/environment.before-shm` over that file and restart
+  `lightdm`. **Open:** the same change in the kiosk repository, or a new
+  installation from it loses it.
 
 ## Test hardware
 
 - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate
   20 Lite, both Android 10, for daily tests; the Galaxy S23 is for
   acceptance only, do not plan daily work on it (maintainer). Newer
-  Android versions: emulators (R-17). Raspberry Pi 4 with the Touch
-  Display 2 connected and a 7" 800×480 display, Pi 500, two Dragino
+  Android versions: emulators (R-17). Raspberry Pi 4 (4 GB), Pi 500, two Dragino
   LoRa/GPS HATs as GNSS receiver. The Pi 3B of the kiosk repository is
   LAB-Pi3. A GNSS receiver on USB is not there and is bought for M3.1
-  (I-16, €30–60); until then the GPS of the shield serves the Pi. The map
-  must reach 15 fps on the Pi 4 on both displays (REQ-NF-003), measured in
-  WP-2.4.
+  (I-16, €30–60); until then the GPS of the shield serves the Pi. The
+  Pi 3B and the Pi 4 each keep their 7" 800×480 touch display: a permanent
+  installation (maintainer, 2026-12-23), do not ask to swap it.
