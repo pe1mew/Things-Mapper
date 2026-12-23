@@ -102,8 +102,9 @@ disagree about current state, this index wins — then fix the topic file.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures
-    in TDS §9.3, method in `memory/kiosk-and-hardware.md`. Proposed: a class
-    archive in the package, which nearly halves the start time. The first
+    in TDS §9.3, method in `memory/kiosk-and-hardware.md`. Since
+    then the package contains class archives, which nearly halve the start
+    time (`app/desktop/packaging/make-class-archive.sh`). The first
     start after booting waits 25 s for the desktop portal: gotcha log, to be
     solved in the kiosk (WP-3.1).
   - **For the maintainer:** decide whether the ruleset on `main` shall require

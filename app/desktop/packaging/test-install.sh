@@ -39,7 +39,7 @@ export DISPLAY=:99
 Xvfb :99 -screen 0 800x480x24 >/dev/null 2>&1 &
 for _ in $(seq 20); do xwininfo -root >/dev/null 2>&1 && break; sleep 0.5; done
 started=$(date +%s%N)
-SKIKO_RENDER_API=SOFTWARE thingsmapper &
+SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS="-Xlog:class+load:file=/tmp/classes.log" thingsmapper &
 app=$!
 for _ in $(seq 120); do
     window=$(xwininfo -root -tree | grep '"Things Mapper"' || true)
@@ -54,4 +54,9 @@ sleep 3
 kill -0 "$app"
 awk '/^Name:/ { name = $2 } /^VmRSS:/ && name == "thingsmapper" && $2 > most { most = $2 }
     END { print "resident memory: " int(most / 1024) " MB" }' /proc/[0-9]*/status 2>/dev/null || true
+
+echo "--- class archives: the JVM ignores one that does not fit, and starts slower"
+awk '/ source: / { all++ } / source: shared objects file/ { shared++ } / source: shared objects file \(top\)/ { top++ }
+    END { print shared + 0 " of " all + 0 " classes from the archives, " top + 0 " of them from that of the application"
+          exit !(top > 0 && shared >= 0.9 * all) }' /tmp/classes.log
 echo "--- passed"

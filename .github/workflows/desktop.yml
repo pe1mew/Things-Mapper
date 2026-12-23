@@ -32,11 +32,12 @@ jobs:
     timeout-minutes: 30
     steps:
       # binutils and fakeroot for jlink and jpackage; the libraries because
-      # jpackage only names a dependency that is installed here
+      # jpackage only names a dependency that is installed here; xvfb for the
+      # window that fills the class archive
       - name: Install the packaging tools
         run: >
           apt-get update -qq && apt-get install -y -qq --no-install-recommends
-          ca-certificates curl binutils fakeroot xz-utils
+          ca-certificates curl binutils fakeroot xz-utils xvfb
           libasound2 libegl1 libfontconfig1 libfreetype6 libgl1 libx11-6
           libxext6 libxi6 libxrender1 libxtst6 zlib1g
       - uses: actions/checkout@v7

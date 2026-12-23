@@ -48,6 +48,7 @@ Status: **Draft**
 | 0.42 | 2026-12-22 | R. Welling (with Claude) | New TC-LB-09: the node interface line by line, against document 11 |
 | 0.43 | 2026-12-22 | R. Welling (with Claude) | TC-PK-01/02: also the libraries and the window; the kiosk files from WP-3.1 |
 | 0.44 | 2026-12-23 | R. Welling (with Claude) | TC-LB-06: also the sources, and a LoRaWAN stack or radio driver (REQ-NF-048) |
+| 0.45 | 2026-12-23 | R. Welling (with Claude) | TC-PK-01: the class archives of the package are used |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -523,7 +524,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-PK-01 | x86_64 `.deb` installs on every supported release | S (CI) | REQ-P-003, C-008 | in clean `debian:12`, `debian:13`, `ubuntu:22.04` and newest-Ubuntu-LTS containers: `apt-get update && apt-get install -y ./thingsmapper_*_amd64.deb`, then `thingsmapper --version`; look up the libraries of every binary in the package (`ldd`); start the application on a virtual display (`app/desktop/packaging/test-install.sh`) | installs without unmet dependencies on every release; prints the version and git SHA, exit code 0; no library missing; the window opens and the application keeps running |
+| TC-PK-01 | x86_64 `.deb` installs on every supported release | S (CI) | REQ-P-003, C-008 | in clean `debian:12`, `debian:13`, `ubuntu:22.04` and newest-Ubuntu-LTS containers: `apt-get update && apt-get install -y ./thingsmapper_*_amd64.deb`, then `thingsmapper --version`; look up the libraries of every binary in the package (`ldd`); start the application on a virtual display (`app/desktop/packaging/test-install.sh`) | installs without unmet dependencies on every release; prints the version and git SHA, exit code 0; no library missing; the window opens and the application keeps running; at least 90 % of the loaded classes come from the class archives of the package |
 | TC-PK-02 | arm64 `.deb` installs on Raspberry Pi OS bases | S (CI) | REQ-P-004, C-008 | as TC-PK-01 in clean arm64 `debian:12` and `debian:13` containers (bases of Raspberry Pi OS Bookworm and Trixie); once per milestone also on LAB-Pi4 with Raspberry Pi OS Bookworm and on LAB-Pi3 with Trixie | as TC-PK-01; from WP-3.1 the kiosk unit and `/usr/share/thingsmapper/kiosk/autostart` are installed, the unit is not enabled |
 
 ### 6.23 Libraries (TC-LB)

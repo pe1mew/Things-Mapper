@@ -3,8 +3,9 @@
 # Additional permission: see license.md (GPLv3 section 7)
 #
 # Adds to the package of jpackage what lies outside /opt/thingsmapper (TDS-9.3):
-# the command "thingsmapper", the menu entry and its icon. The kiosk unit follows
-# with WP-3.1. Usage: complete-deb.sh <folder with one .deb> <output folder>
+# the command "thingsmapper", the menu entry and its icon; and in it the class
+# archives of the JVM. The kiosk unit follows with WP-3.1.
+# Usage: complete-deb.sh <folder with one .deb> <output folder>
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
@@ -39,6 +40,9 @@ ln -s /opt/thingsmapper/bin/thingsmapper "$root/usr/bin/thingsmapper"
 install -D -m 644 "$here/thingsmapper.desktop" "$root/usr/share/applications/thingsmapper.desktop"
 install -D -m 644 "$root/opt/thingsmapper/lib/thingsmapper.png" \
     "$root/usr/share/icons/hicolor/512x512/apps/thingsmapper.png"
+
+# Last, because the archives only fit the files as they are now
+"$here/make-class-archive.sh" "$root/opt/thingsmapper"
 
 rm -rf "$output"
 mkdir -p "$output"
