@@ -65,6 +65,7 @@ Status: **Draft**
 | 0.59 | 2026-12-23 | R. Welling (with Claude) | TC-P-03: tiles from the disk, and no shorter phases |
 | 0.60 | 2026-12-23 | R. Welling (with Claude) | TC-MA-11: light edge along blue and black lines at night |
 | 0.61 | 2026-12-23 | R. Welling (with Claude) | TC-MA-12: many gateways at every zoom |
+| 0.62 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-14: zooming on the kiosk |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -455,6 +456,7 @@ verifies that the Free edition has no car service.
 | TC-KI-11 | Power supply of the kiosk | I, S (Pi) | REQ-F-192, F-082, F-013 | I: a script writes the status file of [document 12](12-power-status.md): its four examples, unknown members, half a file, 5 kB, wrong types, no new `time` for 30 s, a jump of the system clock, the file removed. S, with a UPS: pull the supply during a session with waiting uploads and let the UPS shut the Pi down; connect the supply again; once more without a UPS, and once with *Shut down* in the kiosk while the UPS feeds the Pi | nothing shown on the supply and without a UPS; on battery the symbol with the time; the banner before the shutdown; what does not fit is dropped, an old or missing status is *unknown* and shown in Diagnostics only; the mapper ends in order within 10 s, not by being killed (journal); the session is closed as *interrupted*, nothing waiting is discarded, and mapping goes on after the start; after *Shut down* the UPS cuts the power as well |
 | TC-KI-12 | Day and night on the kiosk | U, S (Pi) | REQ-NF-031, F-130 | U: `isNight` around sunrise and sunset in Utrecht in June and in December, in a place south of the equator, and in Tromsø in June and in December; with a fix, with a fixed position, with only a stored measurement, with none; with a clock that is not known to be right. S, on LAB-Pi3: start by day and after sunset; choose *Light*, *Dark* and *Auto* during a session; start after sunset without a receiver and without a network | U: within 5 minutes of an almanac; no sunset in Tromsø in June and no sunrise in December; without place or time the last theme, the first time the light one. S: layout SCR-30 readable in both colours, the *Standard* map in the night rendering with the dark theme; no uplink lost and no restart; the last theme without fix and network |
 | TC-KI-13 | Dimming at night | U, S (Pi) | REQ-F-199 | U: day, night and unknown, with the setting on and off; 10, 30 and 100 % of a range of 255 and of 31. S, on LAB-Pi3 with its 7-inch display: setting on after sunset and by day; move the slider; *Exit*; end the process with `kill -9`; start without a fix and without a network; the same on a Pi with a monitor on HDMI | U: full brightness when unknown; never below 10 %; nothing written when the setting is off or nothing changed. S: dimmed at night only, readable at 10 %; full brightness after *Exit* and without place or time; the right brightness after the restart; no setting with the monitor; no root rights needed |
+| TC-KI-14 | Zooming on the kiosk | U, S (Pi) | REQ-F-060, F-130 | U: events of the kernel for one, two and lifted fingers, a finger at the height of the one before it, lost events, no display; a pinch with one finger as a mouse, on the map, beside it and on what lies over it; *plus* and *minus*, also tapped quickly and at the largest zoom. S, on LAB-Pi3 with its 7-inch display: spread and pinch two fingers on the map; *plus*, *minus*; the same as a user without the group `input` | U: what lies under two fingers stays under them; lifting one does not move the map; no gateway opens; the buttons go to whole levels. S: the map follows the fingers; without the group the buttons work and nothing fails |
 
 ### 6.15 Replay tool (TC-RT)
 
@@ -635,7 +637,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-191 | TC-SE-10, TC-SE-13, TC-MA-17, TC-F-09 |
 | REQ-F-040…047 | TC-RU-01…09, TC-UP-01, TC-SE-13 (REQ-F-046) |
 | REQ-F-050…056 | TC-ST-01…12, TC-SO-10 (REQ-F-051) |
-| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-N-06 |
+| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-KI-14, TC-N-06 |
 | REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
 | REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |
@@ -646,7 +648,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-198 | TC-IN-01, TC-IN-02, TC-LB-09 |
 | REQ-F-110…112 | TC-DS-01…03, TC-IN-06 |
 | REQ-F-120…124 | TC-CA-01…07, TC-F-04 (Paid edition) |
-| REQ-F-130…135 | TC-KI-01…10, TC-F-03 |
+| REQ-F-130…135 | TC-KI-01…10, TC-KI-14, TC-F-03 |
 | REQ-F-192 | TC-KI-11 |
 | REQ-F-199 | TC-KI-13 |
 | REQ-F-140 | TC-RT-01, 02 |

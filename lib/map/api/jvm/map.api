@@ -64,6 +64,22 @@ public final class nl/pe1mew/thingsmapper/map/CameraKt {
 	public static final field TILE_SIZE I
 }
 
+public final class nl/pe1mew/thingsmapper/map/Finger {
+	public static final field $stable I
+	public fun <init> (IFF)V
+	public final fun component1 ()I
+	public final fun component2 ()F
+	public final fun component3 ()F
+	public final fun copy (IFF)Lnl/pe1mew/thingsmapper/map/Finger;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/Finger;IFFILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/Finger;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()I
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class nl/pe1mew/thingsmapper/map/MapColours : java/lang/Enum {
 	public static final field DAY Lnl/pe1mew/thingsmapper/map/MapColours;
 	public static final field NIGHT Lnl/pe1mew/thingsmapper/map/MapColours;
@@ -131,6 +147,10 @@ public final class nl/pe1mew/thingsmapper/map/MapStyle : java/lang/Enum {
 
 public final class nl/pe1mew/thingsmapper/map/MapViewKt {
 	public static final fun MapView (Lnl/pe1mew/thingsmapper/map/MapState;Lnl/pe1mew/thingsmapper/map/TileImages;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class nl/pe1mew/thingsmapper/map/PinchKt {
+	public static final fun touched (Lnl/pe1mew/thingsmapper/map/MapState;Ljava/util/List;)V
 }
 
 public final class nl/pe1mew/thingsmapper/map/PointLook : java/lang/Enum {
@@ -210,6 +230,11 @@ public final class nl/pe1mew/thingsmapper/map/TilesKt {
 	public static synthetic fun visibleTiles$default (Lnl/pe1mew/thingsmapper/map/Camera;IIILjava/lang/Object;)Ljava/util/List;
 }
 
+public final class nl/pe1mew/thingsmapper/map/TouchScreen {
+	public static final field $stable I
+	public final fun fingers ()Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class nl/pe1mew/thingsmapper/map/Viewport {
 	public static final field $stable I
 	public fun <init> (IIF)V
@@ -248,5 +273,9 @@ public final class nl/pe1mew/thingsmapper/map/WebMercator {
 	public final fun lon (D)D
 	public final fun x (D)D
 	public final fun y (D)D
+}
+
+public final class nl/pe1mew/thingsmapper/map/ZoomButtonsKt {
+	public static final fun ZoomButtons-FJfuzF0 (Lnl/pe1mew/thingsmapper/map/MapState;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
 }
 

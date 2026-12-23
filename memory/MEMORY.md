@@ -129,8 +129,10 @@ disagree about current state, this index wins — then fix the topic file.
     night styles and the attribution, tried on the S9 and both
     Pis, are built. Compare two versions on the Pi 3B from the same temperature.
     Gateways
-    that overlap are spread or counted, with their ids (TC-MA-12, 13). To
-    do: zooming on the kiosk; follow mode; the slide of a settling point.
+    that overlap are spread or counted, with their ids (TC-MA-12, 13). Zoom
+    buttons and two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also
+    tried by the maintainer; WP-3.1 puts them on its screen. To do: follow mode;
+    the slide of a settling point.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

@@ -39,6 +39,7 @@ Status: **Draft**
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | SCR-30 and §7: day and night on the kiosk refer to FDS-12.3 |
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | SCR-30: dimming at night in the settings sheet (FDS-15.5) |
 | 0.35 | 2026-12-23 | R. Welling (with Claude) | §2.1: a light edge along blue and black lines on the night map |
+| 0.36 | 2026-12-23 | R. Welling (with Claude) | SCR-30: *plus* and *minus* on the map, and zooming with two fingers |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -677,7 +678,9 @@ width, 84 px). A 24 px status strip at the top shows profile, upload queue
 and clock, and on the battery of a UPS a battery symbol with the time
 (FDS-15.4, after release 1.1); it has no controls, because it is too low for
 a finger. The gear is a round control of 64 px at the lower left of the map
-(opens the settings sheet), the layers control one at the lower right. All
+(opens the settings sheet), the layers control one at the lower right. Above
+that stand *plus* and *minus*, also of 64 px, which go to the next whole zoom
+level; two fingers zoom the map too (TDS-7.3). All
 targets ≥ 64 px; tiles and rows are displays, not controls. Night theme
 automatically between sunset and sunrise or by setting (FDS-12.3); by day the
 same layout in the light colours. After release 1.1 the group *Display* of

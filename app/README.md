@@ -31,6 +31,8 @@ under the tag `MapTrial`. Both trials make up their tiles, or take them from
 `tools/map-trial/tile-server.py` on your computer (`-DtilePort`, `-DtileFolder`
 or the extra `tilePort`), in another style with `-Dstyle=GREY` or `NIGHT` or the
 extra `style`: never let a trial load a public tile server.
+With `-DbyHand=60` the desktop trial measures nothing and lets you try the map,
+full-screen, for a minute.
 
 ## Build and test
 

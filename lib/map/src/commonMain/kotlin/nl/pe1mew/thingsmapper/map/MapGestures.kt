@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import kotlinx.coroutines.launch
 import kotlin.math.log2
@@ -25,6 +26,7 @@ internal fun Modifier.mapGestures(state: MapState): Modifier =
     this
         .pointerInput(state) {
             detectTransformGestures { centre, pan, zoom, _ ->
+                if (state.pinch.isActive) return@detectTransformGestures
                 val at = state.camera.panned(pan.x.toDouble(), pan.y.toDouble())
                 state.camera = at.zoomed(at.zoom + log2(zoom), centre.x.toDouble(), centre.y.toDouble())
             }
@@ -32,14 +34,19 @@ internal fun Modifier.mapGestures(state: MapState): Modifier =
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent()
-                    if (event.type != PointerEventType.Scroll) continue
-                    val change = event.changes.first()
-                    val zoom = state.camera.zoom - change.scrollDelta.y * ZOOM_PER_WHEEL_STEP
-                    val at = change.position
-                    state.camera = state.camera.zoomed(zoom, at.x.toDouble(), at.y.toDouble())
+                    when (event.type) {
+                        PointerEventType.Scroll -> state.turned(event.changes.first())
+                        PointerEventType.Press -> state.pinch.press()
+                        PointerEventType.Release -> state.pinch.release()
+                    }
                 }
             }
         }
+
+private fun MapState.turned(wheel: PointerInputChange) {
+    val zoom = camera.zoom - wheel.scrollDelta.y * ZOOM_PER_WHEEL_STEP
+    camera = camera.zoomed(zoom, wheel.position.x.toDouble(), wheel.position.y.toDouble())
+}
 
 /** A tap on the symbol of a gateway, or of a group, which the map then zooms in on (REQ-F-169). */
 internal fun Modifier.gatewayTaps(
@@ -51,7 +58,7 @@ internal fun Modifier.gatewayTaps(
         val open = rememberUpdatedState(onGateway)
         pointerInput(state) {
             detectTapGestures { place ->
-                val marker = state.markerAt(place)
+                val marker = if (state.pinch.isActive) null else state.markerAt(place)
                 if (marker == null) return@detectTapGestures
                 if (marker.isGroup) scope.launch { state.zoomInOn(marker) } else open.value(marker.gateways.first())
             }

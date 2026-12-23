@@ -3,21 +3,34 @@
 
 package nl.pe1mew.thingsmapper.maptrial
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.conflate
+import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.MapView
 import nl.pe1mew.thingsmapper.map.TileImages
+import nl.pe1mew.thingsmapper.map.TouchScreen
+import nl.pe1mew.thingsmapper.map.ZoomButtons
+import nl.pe1mew.thingsmapper.map.touched
 import java.awt.Dimension
 import kotlin.concurrent.thread
+import kotlin.time.Duration.Companion.seconds
 
 private const val POINTS = 20_000
 private const val WIDTH = 800
@@ -33,14 +46,16 @@ fun main(args: Array<String>) {
     val height = next(HEIGHT)
     val trial = Trial(points, next(SECONDS), ::println)
     // For comparing: -Dwithout=tiles,overlay,moving; -DtilePort and -DtileFolder take tiles from tile-server.py,
-    // -Dstyle=GREY or NIGHT changes them
+    // -Dstyle=GREY or NIGHT changes them; -DbyHand=60 measures nothing and lets you try the map for a minute
     val without = System.getProperty("without").orEmpty().split(',')
     val style = MapStyle.valueOf(System.getProperty("style") ?: "STANDARD")
     val sampler = if (System.getProperty("sample") != null) Sampler() else null
+    val seconds = Integer.getInteger("byHand")
+    val placement = if (seconds == null) WindowPlacement.Floating else WindowPlacement.Fullscreen
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            state = rememberWindowState(size = DpSize(width.dp, height.dp)),
+            state = rememberWindowState(placement, size = DpSize(width.dp, height.dp)),
             undecorated = true,
             title = "Map trial",
         ) {
@@ -49,8 +64,13 @@ fun main(args: Array<String>) {
             val port = Integer.getInteger("tilePort")
             val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder"), style) } }
             val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
-            MapView(trial.state, tiles, Modifier.fillMaxSize())
+            MapView(trial.state, tiles, Modifier.fillMaxSize(), onGateway = { println("gateway $it") })
+            if (seconds != null) ByHand(trial.state)
             LaunchedEffect(Unit) {
+                if (seconds != null) {
+                    delay(seconds.seconds)
+                    exitApplication()
+                }
                 // A window manager may make it fit the screen, and then fewer pixels are measured
                 window.minimumSize = Dimension(width, height)
                 trial.run("${width}x$height, ${System.getProperty("os.arch")}", without)
@@ -58,6 +78,21 @@ fun main(args: Array<String>) {
                 exitApplication()
             }
         }
+    }
+}
+
+/** Zoom buttons as on the kiosk, and two fingers on its touch display; says where the map went. */
+@Composable
+private fun ByHand(state: MapState) {
+    LaunchedEffect(Unit) { TouchScreen().fingers().collect(state::touched) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { state.camera }.conflate().collect {
+            println("zoom %.2f at %.6f, %.6f".format(it.zoom, it.x, it.y))
+            delay(1.seconds)
+        }
+    }
+    Box(Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp), Alignment.BottomEnd) {
+        ZoomButtons(state, "Zoom in", "Zoom out", size = 64.dp)
     }
 }
 

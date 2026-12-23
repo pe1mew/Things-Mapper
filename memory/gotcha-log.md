@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Two fingers do not zoom the map on the Raspberry Pi (2026-12-23, R. Welling (with Claude))
+**Problem**: On the touch display of the Pi, pinching the map does nothing
+(reported by the maintainer).
+**Root cause**: Compose for desktop (1.13) listens to the mouse events of AWT
+only, and AWT of Java 21 has no events for touches, so at most one finger
+arrives, as a mouse. The display and Xwayland do report up to 20
+touches (`xinput list --long`).
+**Fix**: `TouchScreen` reads the fingers from `/dev/input`, and the map has
+*plus* and *minus* (TDS §7.3). The kernel leaves out a coordinate that is the
+same as that of the finger before it in the same slot, so keep it; a first
+version lost that finger. Try gestures on the display: made-up touches can be
+written to its `/dev/input/event*`, at another height in each run.
+
 ### CI downloads all libraries in every run, until the server refuses (2026-12-23, R. Welling (with Claude))
 **Problem**: `desktop.yml` and `app.yml` failed now and then with status 429
 (Too Many Requests) from Maven Central, whatever the commit had changed.

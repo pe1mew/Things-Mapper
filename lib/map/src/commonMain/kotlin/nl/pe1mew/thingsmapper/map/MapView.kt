@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalLocaleList
@@ -117,6 +119,8 @@ public class MapState(
         return !rests && !fits
     }
 
+    internal val pinch = Pinch()
+
     /** What was drawn on top of the pictures in the latest frame. */
     internal var news: News? = null
 
@@ -201,7 +205,10 @@ public fun MapView(
     Box(
         modifier
             .onSizeChanged { state.camera = state.camera.copy(viewport = Viewport(it.width, it.height, density)) }
-            .mapGestures(state)
+            .onGloballyPositioned {
+                state.pinch.origin = it.positionOnScreen()
+                state.pinch.end = state.pinch.origin + Offset(it.size.width.toFloat(), it.size.height.toFloat())
+            }.mapGestures(state)
             .gatewayTaps(state, onGateway),
     ) {
         Canvas(Modifier.matchParentSize()) {
