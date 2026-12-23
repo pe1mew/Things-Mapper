@@ -97,9 +97,11 @@ disagree about current state, this index wins — then fix the topic file.
   - Whether the ruleset on `main` shall require the CI checks (WP-2.1): that
     also blocks a direct push of a commit that CI has not checked. Today it
     refuses only deletion and force pushes.
-  - Two pull requests of Dependabot: `actions/checkout` 7, whose install tests
-    of the desktop packages fail (not looked into), and the Gradle wrapper
-    9.9.4.
+  - Two pull requests of Dependabot: the Gradle wrapper 9.9.4, and
+    `actions/checkout` 7 for `docs.yml`. The failed install tests of the
+    second have nothing to do with it: its branch starts at `402f98d`,
+    before the fix of the class archives (`6f60551`). Update the branch,
+    then merge.
 - Phase 2, now in WP-2.4 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
