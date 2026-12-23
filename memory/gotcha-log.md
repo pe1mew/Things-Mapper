@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### CI downloads all libraries in every run, until the server refuses (2026-12-23, R. Welling (with Claude))
+**Problem**: `desktop.yml` and `app.yml` failed now and then with status 429
+(Too Many Requests) from Maven Central, whatever the commit had changed.
+**Root cause**: In a job with `container:` the action looks for the cache in
+`$HOME` (`/github/home`), and Gradle in the home directory of the user
+(`/root`), so nothing was ever kept: "gradle cache is not found". `lib.yml`
+and `app.yml` shared one key, and only the first to finish may write it. And
+Gradle tries three times, within three seconds.
+**Fix**: `GRADLE_USER_HOME` in the container, a cache per job, and
+`-Dorg.gradle.internal.network.retry.max.attempts=7`. Read the lines of the
+cache steps in the log; a warning there fails no job. Jobs that end with "not
+acquired by Runner" have another cause: GitHub had no Mac free.
+
 ### A build in CI fails on a commit that only changes documents (2026-12-23, R. Welling (with Claude))
 **Problem**: The `desktop` workflow failed on `efee0c8`, which touches two
 Markdown files: *Error resolving plugin [id: 'thingsmapper.library']*. The
@@ -13,7 +26,7 @@ failed in the same way.
 **Root cause**: Far down in the log: *Received status code 429 from server:
 Too Many Requests*, from Maven Central. The runner was refused, the build is
 in order. The package job for amd64 finds no Gradle cache, in good runs
-either, so it downloads everything on every push; why was not looked into.
+either, so it downloads everything on every push; the entry above says why.
 `lib` does find its cache.
 **Fix**: Run the failed job again. Search a failed log for `status code`
 before looking at the code.

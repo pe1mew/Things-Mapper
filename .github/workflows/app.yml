@@ -8,10 +8,16 @@ name: app
 on:
   push:
     branches: [main]
+    # Texts change nothing here; a pull request always runs
+    paths-ignore: ['**.md']
   pull_request:
 
 permissions:
   contents: read
+
+env:
+  # Maven Central answers 429 when it is asked too much: try for a minute instead of three seconds
+  GRADLE_OPTS: -Dorg.gradle.internal.network.retry.max.attempts=7
 
 concurrency:
   group: app-${{ github.ref }}
@@ -28,7 +34,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-app-shells-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-app-shells-${{ runner.os }}-${{ runner.arch }}-
       # Skia draws the application icon during the build
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libfontconfig1
       - name: Lint and tests
@@ -53,7 +65,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-app-ios-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-app-ios-${{ runner.os }}-${{ runner.arch }}-
       - uses: actions/cache@v6
         with:
           path: ~/.konan
@@ -67,6 +85,8 @@ jobs:
       - name: Generate the Xcode project
         working-directory: app/ios
         run: xcodegen generate
+      - name: Start the simulator, and wait until it is ready
+        run: xcrun simctl bootstatus 'iPhone 17' -b
       # One after the other: both editions build the same framework folder
       - name: Build and test the Free edition
         working-directory: app/ios

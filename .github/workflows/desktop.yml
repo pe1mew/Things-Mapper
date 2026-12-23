@@ -10,10 +10,16 @@ name: desktop
 on:
   push:
     branches: [main]
+    # Texts change nothing here; a pull request always runs
+    paths-ignore: ['**.md']
   pull_request:
 
 permissions:
   contents: read
+
+env:
+  # Maven Central answers 429 when it is asked too much: try for a minute instead of three seconds
+  GRADLE_OPTS: -Dorg.gradle.internal.network.retry.max.attempts=7
 
 concurrency:
   group: desktop-${{ github.ref }}
@@ -29,6 +35,9 @@ jobs:
           - { arch: arm64, runner: ubuntu-24.04-arm }
     runs-on: ${{ matrix.runner }}
     container: debian:12
+    env:
+      # In a container Java and the cache action take different folders for the home directory
+      GRADLE_USER_HOME: /github/home/.gradle
     timeout-minutes: 30
     steps:
       # binutils and fakeroot for jlink and jpackage; the libraries because
@@ -45,7 +54,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: |
+            /github/home/.gradle/caches/modules-2
+            /github/home/.gradle/wrapper
+          key: gradle-desktop-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-desktop-${{ runner.os }}-${{ runner.arch }}-
       - name: Build the package
         run: ./gradlew -p app :desktop:debPackage --console=plain
       - uses: actions/upload-artifact@v7

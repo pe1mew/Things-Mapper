@@ -8,10 +8,16 @@ name: lib
 on:
   push:
     branches: [main]
+    # Texts change nothing here; a pull request always runs
+    paths-ignore: ['**.md']
   pull_request:
 
 permissions:
   contents: read
+
+env:
+  # Maven Central answers 429 when it is asked too much: try for a minute instead of three seconds
+  GRADLE_OPTS: -Dorg.gradle.internal.network.retry.max.attempts=7
 
 concurrency:
   group: lib-${{ github.ref }}
@@ -28,7 +34,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-lib-jvm-android-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-lib-jvm-android-${{ runner.os }}-${{ runner.arch }}-
       # Without an SDK the build skips the Android target; CI must not.
       - name: Android SDK is present
         run: test -d "$ANDROID_HOME/platforms"
@@ -51,7 +63,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-lib-ios-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/**', '**/*.gradle.kts') }}
+          restore-keys: gradle-lib-ios-${{ runner.os }}-${{ runner.arch }}-
       - uses: actions/cache@v6
         with:
           path: ~/.konan
