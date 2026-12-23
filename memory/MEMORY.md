@@ -128,11 +128,14 @@ disagree about current state, this index wins — then fix the topic file.
     tile server, use `tools/map-trial/tile-server.py`. The grey and
     night styles and the attribution, tried on the S9 and both
     Pis, are built. Compare two versions on the Pi 3B from the same temperature.
-    Gateways
-    that overlap are spread or counted, with their ids (TC-MA-12, 13). Zoom
-    buttons and two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also
-    tried by the maintainer; WP-3.1 puts them on its screen. To do: follow mode;
-    the slide of a settling point.
+    Gateways that overlap are spread or counted, with their ids (TC-MA-12, 13);
+    taps on them were tried with made-up clicks only. Zoom buttons and
+    two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also tried by the
+    maintainer; WP-3.1 puts them on its screen. TC-KI-14 without the group
+    `input` is still to be done on a Pi.
+    To do: the own position and follow mode (suggested as the next step;
+    maintainer, 2026-12-23: not now); fling and double-tap (TDS §7.3); the slide
+    of a settling point; golden images (TC-MA-11).
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

@@ -93,6 +93,8 @@ again before handing over, because work is done on more than one computer.
 - **Style:** plain English, present tense, one requirement per row, RFC 2119
   words (*shall*, *should*, *may*). Diagrams as Mermaid or SVG, never binary.
 - **Line endings:** LF everywhere (`.gitattributes`), also on Windows.
+- **Shell on macOS (zsh):** quote patterns (`--include='*.md'`) and write
+  `"${HOST}:path"`, with braces, before a colon.
 - **Commits:** Conventional Commits (`docs:`, `feat:`, `fix:` …). The
   maintainer commits directly on `main`; contributors fork and open a pull
   request with the template in `.github/`.

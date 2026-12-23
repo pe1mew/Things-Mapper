@@ -5,7 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
-### Two fingers do not zoom the map on the Raspberry Pi (2026-12-23, R. Welling (with Claude))
+### A copy to the Pi went into a local folder, without an error (2026-12-23, R. Welling (with Claude))
+**Problem**: `rsync … "$H:tm-maptrial/"` ended well, but nothing was on the Pi.
+A folder `…m-maptrial` had appeared in the current folder of the Mac.
+**Root cause**: zsh reads `$H:t` as a modifier (the last part of a path), also
+between double quotes. So the colon and the `t` were gone, and what was left
+named a local folder. `$H:/tmp/…` works, because `:/` is no modifier.
+**Fix**: Write `"${H}:tm-maptrial/"`, and look on the Pi after copying.
+
+### Two fingers do not zoom the map on the Raspberry Pi (2026-12-23, R. Welling (with Claude)) [RESOLVED]
 **Problem**: On the touch display of the Pi, pinching the map does nothing
 (reported by the maintainer).
 **Root cause**: Compose for desktop (1.13) listens to the mouse events of AWT
@@ -29,7 +37,8 @@ Gradle tries three times, within three seconds.
 **Fix**: `GRADLE_USER_HOME` in the container, a cache per job, and
 `-Dorg.gradle.internal.network.retry.max.attempts=7`. Read the lines of the
 cache steps in the log; a warning there fails no job. Jobs that end with "not
-acquired by Runner" have another cause: GitHub had no Mac free.
+acquired by Runner" have another cause: GitHub had no Mac free (twice on
+2026-12-23, for the iOS job of `app.yml`); no commit can fix that.
 The key of a cache names single files, no `**`: `hashFiles` runs again at the
 end of the job, and then fails on folders that the packaging made unreadable.
 
@@ -365,11 +374,12 @@ GitHub (PR #3).
 one inside backticks.
 **Fix**: Write `\|`. `scripts/check-docs.py` counts the cells in every row.
 
-### zsh stops on an unquoted grep `--include` glob (2026-12-19, R. Welling)
+### zsh stops on an unquoted grep `--include` glob (2026-12-19, R. Welling) [x2]
 **Problem**: `grep -rn --include=*.md …` failed with "zsh: no matches found".
 **Root cause**: In zsh, which is the default shell on macOS, a glob that
 matches nothing is an error instead of being passed through as text.
-**Fix**: Quote the pattern: `--include='*.md'`.
+**Fix**: Quote the pattern: `--include='*.md'`. Again on 2026-12-23, with
+`--include=*`.
 
 ## Promoted
 
@@ -379,3 +389,4 @@ matches nothing is an error instead of being passed through as text.
 | Identifier clash between parallel branches | 2 (2026-12-19, 2026-12-22 with a revision number) | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"; since 2026-12-22 also for revision numbers, with `git fetch` first); `scripts/check-docs.py` |
 | A 200 from a catch-all server proves nothing | 1 | REQ-F-174 and FDS-10.2 success rule (unexpected answers) |
 | The design gains things the app does not need | 5 cases in one entry (2026-12-22) | `AGENTS.md` § Hard constraints, rule 10 |
+| zsh changes an unquoted pattern, or `$VAR:` before a path | 3 (2026-12-19, 2026-12-23 twice) | `AGENTS.md` § Conventions |
