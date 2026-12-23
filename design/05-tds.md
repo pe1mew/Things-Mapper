@@ -62,6 +62,7 @@ Status: **Draft**
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | New module `power-status` (TDS-3.33) and port `PowerSource` for the UPS of a kiosk (ADR-0014 D7, document 12) |
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: replaced pictures give their memory back at once (155 MB instead of 278 on the Raspberry Pi 3B), changed gateways are drawn on top, the sharp picture is drawn less often, a draft again when zooming ends; measured on the phone and both Pis |
 | 0.58 | 2026-12-23 | R. Welling (with Claude) | TDS-6.4: set-up of a node, how a key passes through, content and state, node program for the LoStik (document 11, interface version 0.2); TDS-9.3: ending on `SIGTERM`; TDS-5.3: `DetailLevel` of settings and profile fields (REQ-F-197, *Proposed*) |
+| 0.59 | 2026-12-23 | R. Welling (with Claude) | TDS-5.3: `DetailLevel` accepted (REQ-F-197) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -738,7 +739,7 @@ defaults and migration of keys:
   is `~/.java/.userPrefs` and cannot follow the XDG paths without a custom
   `PreferencesFactory`.
 
-**Two levels of detail** (REQ-F-197, *Proposed*). Each `SettingKey` and each
+**Two levels of detail** (REQ-F-197). Each `SettingKey` and each
 `ProfileFieldRule` carries a `DetailLevel`, `BASIC` or `ALL` (`Level` in
 `core` is the signal level). One pure function in `core` decides what is
 shown: the level is `BASIC`, or *Show all settings* is on, or the value

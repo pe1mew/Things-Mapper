@@ -35,6 +35,7 @@ Status: **Draft**
 | 0.29 | 2026-12-23 | R. Welling (with Claude) | SCR-31 (kiosk portrait 720×1280) withdrawn with the Touch Display 2, also from the drawing |
 | 0.30 | 2026-12-23 | R. Welling (with Claude) | SCR-30: battery symbol in the status strip while the kiosk runs on a UPS (FDS-15.4) |
 | 0.31 | 2026-12-23 | R. Welling (with Claude) | SCR-09: switch *Show all settings*; SCR-08: *More options* and *Edit topic* follow it (REQ-F-197, *Proposed*) |
+| 0.32 | 2026-12-23 | R. Welling (with Claude) | SCR-09: *Show all settings* accepted (REQ-F-197) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -510,21 +511,20 @@ for the acknowledgement of FDS-1.2 there.
 The destination *More* of the bottom navigation: the groups of FDS-12.2,
 *Statistics* and *Diagnostics*, one row each. Every row shows its current
 state in a second line, so that most questions are answered without opening
-it. At the top stands the switch *Show all settings* (FDS-12.2, *Proposed*),
-with the caption "Every parameter, for engineers"; a group with hidden
-settings ends with "4 more settings" and *Show all*. Destructive items
-(clear tile cache, delete all data) sit in a separate *Danger zone* group
-with confirmation dialogs stating the consequence. The installation id is
-shown read-only in the *Upload* group (and in *About*) as a monospace line
-with a *Copy* action and the caption "Marks the uploads of this
-installation"; there is no reset (FDS §3.8). *Delete all data* names what
-goes, profiles and keys included, and states that the installation id is
-kept (FDS-6.4); it is disabled while a session runs. Under the custom
-endpoint, the switch *Send measurements that fail the upload check* is off
-by default. Switching it on opens a short dialog with the warning text of
-FDS-10.5 and the actions *Send anyway* and *Cancel*; while it is on, the
-switch row carries a warning icon and the caption "Sends measurements that
-ttnmapper.org would reject" (REQ-NF-007).
+it. At the top stands the switch *Show all settings* (FDS-12.2), with the
+caption "Every parameter, for engineers"; a group with hidden settings ends
+with "4 more settings" and *Show all*. Destructive items (clear tile cache,
+delete all data) sit in a separate *Danger zone* group with confirmation
+dialogs stating the consequence. The installation id is shown read-only in
+the *Upload* group (and in *About*) as a monospace line with a *Copy* action
+and the caption "Marks the uploads of this installation"; there is no reset
+(FDS §3.8). *Delete all data* names what goes, profiles and keys included,
+and states that the installation id is kept (FDS-6.4); it is disabled while
+a session runs. Under the custom endpoint, the switch *Send measurements
+that fail the upload check* is off by default. Switching it on opens a short
+dialog with the warning text of FDS-10.5 and the actions *Send anyway* and
+*Cancel*; while it is on, the switch row carries a warning icon and the
+caption "Sends measurements that ttnmapper.org would reject" (REQ-NF-007).
 
 The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
 

@@ -185,6 +185,11 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
 
 ## Screens
 
+- **Two levels of detail** (maintainer, 2026-12-23, REQ-F-197, FDS-12.2):
+  the app shows the settings most users need, and every parameter with *Show
+  all settings*. The switch only shows and hides; a setting that is not at
+  its default is always shown. New settings get a `DetailLevel` from the
+  start.
 - The GUI of TTN Mapper 2024.10.25 evaluated hands-on on a phone
   (01 §9, EVAL-33…42). From the maintainer's verdicts: compact gateway
   markers below the points (REQ-F-168/169, a diamond, GUI-OP-8) and

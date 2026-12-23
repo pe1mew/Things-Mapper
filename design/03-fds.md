@@ -42,6 +42,7 @@ Status: **Draft**
 | 0.36 | 2026-12-23 | R. Welling (with Claude) | FDS-15.1 and the provisioning file: one kiosk layout, 800×480; the key `orientation` is dropped (REQ-P-004) |
 | 0.37 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.4: the kiosk shows that it runs on the battery of a UPS and that it is being shut down (REQ-F-192) |
 | 0.38 | 2026-12-23 | R. Welling (with Claude) | FDS-2.5: how the app ends when the system asks for it; FDS-15.4: the UPS ends the mapper in order, *Shut down* is the user's way; FDS-1.7: step 6 of the help sheet, ADR off on a node that moves; FDS-12.2: two levels of detail (REQ-F-197, *Proposed*) |
+| 0.39 | 2026-12-23 | R. Welling (with Claude) | FDS-12.2: two levels of detail accepted (REQ-F-197) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1824,9 +1825,9 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 | Edition | Free: *Get the ad-free edition with Android Auto*; Paid: *Import from Things Mapper (Free)* (FDS-17.5); both editions: *Become a sponsor* and *About sponsor banners* in About |
 | Support | *Support Things Mapper* (FDS-18.5), *What Things Mapper costs* (FDS-18.2), supporter status, *Restore purchases* and *Manage subscription* (store builds), *What's new* with *Why this update* (FDS-18.3) |
 
-**Two levels of detail** (*Proposed*, REQ-F-197). At the top of Settings
-stands the switch *Show all settings*, off by default; the provisioning file
-has `show_all_settings`. It works for the whole app at once.
+**Two levels of detail** (REQ-F-197). At the top of Settings stands the
+switch *Show all settings*, off by default; the provisioning file has
+`show_all_settings`. It works for the whole app at once.
 
 | Where | Always shown | Only with *Show all settings* |
 |---|---|---|

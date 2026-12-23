@@ -53,6 +53,7 @@ Status: **Draft**
 | 0.47 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-192, the power supply of the kiosk; REQ-NF-046 names the power supply (ADR-0014 D7) |
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | OP-6: memory of the map on the Raspberry Pi 3B measured again, 155 MB |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | The maintainer's review of documents 11 and 12: new REQ-F-193 (set-up of a connected node), REQ-F-194 (duty cycle switched off) and REQ-F-195 (payload); REQ-F-186, REQ-F-188 and REQ-NF-048 follow; keys in OP-16 and OP-17 settled; REQ-F-134, REQ-F-192; new REQ-F-196 (ADR by the way of measuring) and, *Proposed*, REQ-F-197 (two levels of detail); REQ-F-183: ADR off on a node that moves |
+| 0.50 | 2026-12-23 | R. Welling (with Claude) | REQ-F-197 (two levels of detail) accepted by the maintainer |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -376,7 +377,7 @@ pre-release until then.
 | REQ-F-101 | Settings shall cover: profiles; position source (REQ-F-030); mapping (freshness window, accuracy warning threshold, experiment); map (base map, custom source, layers, legend); upload (consent, custom endpoint with its format and headers, Wi-Fi only); storage (size limit, export folder of the kiosk, *Delete all data*); alerts and sounds; display (theme light/dark/auto, keep screen on, units); diagnostics; about (version, licence, third-party notices, installation id). | M | |
 | REQ-F-102 | All user-visible strings shall be externalised; English is the baseline and a Dutch translation should be provided. | M (infrastructure) / S (nl) | EVAL-25 |
 | REQ-F-103 | Metric units by default; imperial distance/speed may be offered. | C | |
-| REQ-F-197 | **Two levels of detail** (*Proposed*): the app shall show by default only the settings most users need, and with one switch, *Show all settings*, every parameter it has. The switch changes what is shown, never a value or what the app does. A setting that differs from its default is always shown, and warnings are the same at both levels. | S | Maintainer 2026-12-23: the mapper is a tool for engineers, but not only for them (§2) |
+| REQ-F-197 | **Two levels of detail:** the app shall show by default only the settings most users need, and with one switch, *Show all settings*, every parameter it has. The switch changes what is shown, never a value or what the app does. A setting that differs from its default is always shown, and warnings are the same at both levels. | S | Maintainer 2026-12-23: the mapper is a tool for engineers, but not only for them (§2) |
 
 ### 6.12 Diagnostics and support
 
