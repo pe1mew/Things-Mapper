@@ -7,12 +7,13 @@ Status: **Draft** — interface version **0.2**, not yet built on either side
 | 0.1 | 2026-12-22 | R. Welling (with Claude) | First version, from ADR-0016 D3–D8 (accepted 2026-12-22) |
 | 0.2 | 2026-12-23 | R. Welling (with Claude) | §2: the socket has a folder of its own, `/run/things-mapper-node/`, with its permissions; §12: the messages as a JSON schema and the example lines as a file. The lines do not change, so the interface version stays 0.1 |
 | 0.3 | 2026-12-23 | R. Welling (with Claude) | Interface version **0.2**, after the maintainer's review: the content of uplinks and downlinks and the state of the radio with each of them (§5.2, §5.5, §5.6); the mapper composes the payload or asks for the node's own position (§5.3); set-up through the mapper with *commission*, *configure*, *join* and *settings* (§5.8–§5.11); duty cycle limit can be switched off per radio (§5.12); pairing with a number, ready-made nodes behind a node program (§2); longer lines (§3); RN2483 (§11). Frequency, receive window and RSSI can be left out; ADR by the way of measuring (§5.3) |
+| 0.4 | 2026-12-23 | R. Welling (with Claude) | Powers are those of the radio, in dBm, without antenna gain and cable loss (REQ-F-198; §3, §5.1, §5.3, §5.5, §5.6, §8, §11). The lines do not change, so the interface version stays 0.2 |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);
 [02 Requirements](02-requirements.md) REQ-NF-048, REQ-F-177, REQ-F-186…189,
-REQ-F-193…195, OP-16, OP-17; [05 TDS](05-tds.md) TDS-3.27, TDS-3.28, §6.4;
-[06 Test plan](06-test-plan.md) TC-LB-08, TC-LB-09;
+REQ-F-193…196, REQ-F-198, OP-16, OP-17; [05 TDS](05-tds.md) TDS-3.27,
+TDS-3.28, §6.4; [06 Test plan](06-test-plan.md) TC-LB-08, TC-LB-09;
 [07 Implementation plan](07-implementation-plan.md) WP-4.5, WP-4.7.
 
 ---
@@ -107,6 +108,12 @@ For a try-out by hand, a terminal is enough, for example
   are strings of upper case hexadecimal digits, most significant byte first;
   a payload is written the same way, two digits per byte in the order of
   sending.
+- **Powers are those of the radio** (REQ-F-198). A transmit power is the
+  output power of the radio, an RSSI the strength at its input, both in dBm
+  as the radio reports them. Antenna gain and the loss in cables and
+  connectors are in neither: they are up to the engineer who set up the
+  node, and the mapper neither asks for them nor corrects for them. Where a
+  stack counts the antenna in, the node converts to the output power.
 - **A value that is not known is left out.** It is never guessed and never
   replaced by 0.
 - Unknown types, members and list entries are ignored. Names that begin with
@@ -169,7 +176,7 @@ to the mapper (§4).
 | `settable` | node | O | List of the settings the mapper can change (§5.9); without it none |
 | `regions` | node | O | The channel plans the node knows; M when `region` is in `settable` |
 | `data_rates` | node | O | The data rates of uplinks, slowest first; M with the ability `data_rate` |
-| `power_min_dbm`, `power_max_dbm` | node | O | Range for `power_dbm`; M with the ability `power` |
+| `power_min_dbm`, `power_max_dbm` | node | O | Range for `power_dbm`, the output power of the radio (§3); M with the ability `power` |
 | `program`, `stack`, `radio` | node | O | Names and versions, at most 40 characters each |
 
 A data rate is written as spreading factor and bandwidth in kHz, `SF7BW125`,
@@ -217,7 +224,7 @@ on demand.
 | `own_position` | O | `true`: the node sends the position of its own GNSS receiver as the payload |
 | `port` | O | LoRaWAN port, 1 to 223; M with `payload`. With `own_position` the node takes its own port when none is named |
 | `data_rate` | O | One of `data_rates`; without it the setting of the node applies, or ADR |
-| `power_dbm` | O | Within the range of *hello*; the node takes the nearest lower step it has |
+| `power_dbm` | O | Output power of the radio (§3), within the range of *hello*; the node takes the nearest lower step it has |
 | `confirmed` | O | `true`: ask the network for an acknowledgement; default `false` |
 | `link_check` | O | `true`: ask the network for a link check; default `false` |
 
@@ -290,7 +297,7 @@ One message per frame counter, also for uplinks the node sent by itself.
 | `data_rate` | M | As in §5.1 |
 | `airtime_ms` | M | Of all transmissions of this frame together; calculated from length and data rate when the stack does not tell it |
 | `frequency_hz` | O | |
-| `power_dbm` | O | As the stack counts it. Stacks differ in whether they include the antenna, so the value compares uplinks of one node, not of two |
+| `power_dbm` | O | Output power of the radio at this uplink (§3) |
 | `confirmed` | O | Default `false` |
 | `port`, `payload` | O | What was sent; M for `data`, unless the frame carried only MAC commands |
 | `transmissions` | O | How often the frame was sent, default 1. When it is more, `age_ms` counts from the last one |
@@ -308,7 +315,7 @@ One message per downlink meant for this node, with its content.
 | `fcnt` | O | Frame counter of the downlink |
 | `fcnt_up` | O | Frame counter of the uplink whose window it came in; M for `data` |
 | `window` | O | 1 or 2 |
-| `rssi_dbm` | O | |
+| `rssi_dbm` | O | As the radio reports it (§3) |
 | `snr_db` | O | M with the ability `snr` |
 | `data_rate`, `frequency_hz` | O | |
 | `ack` | O | `true` when it acknowledges a confirmed uplink; default `false` |
@@ -463,7 +470,9 @@ A node may keep reports while no mapper is connected and deliver them after
    over the guarded socket, the cable, or a paired Bluetooth link.
 3. It shall keep the region's radio rules by itself, whatever the mapper
    asks, joins included. The only exception is the duty cycle while the
-   mapper has switched it off (§5.12).
+   mapper has switched it off (§5.12). A region limits the *radiated* power,
+   which the node cannot know. It keeps its *output* power at or below that
+   figure; whoever connects an antenna with gain sets a lower one.
 4. It shall store the frame counters and the join counter so that none is
    ever used twice, also after a loss of power. A radio that cannot store
    them joins anew after each start.
@@ -597,6 +606,16 @@ therefore reports *sent* late, which §6 allows. The RN2483 reports the least
 of the three; that is why the frequency, the receive window and the RSSI are
 optional. A LoStik suits the search for places without coverage, but it says
 less about the downlink than the other two.
+
+**Power.** RadioLib hands its value to the radio, limited only to what the
+radio can do (`setPhyProperties()` in `LoRaWAN.cpp`): it is the output
+power. For EU868 its highest value is 16 dBm (`powerMax` in
+`LoRaWANBands.cpp`), which is the LoRaWAN limit for *radiated* power, and it
+uses that until the program or the network sets less. An antenna with more
+gain than the cable loses then goes over the limit. The header of
+arduino-lmic says of `LMIC.radio.txpow` that it is the radio's idea of
+power, to be lowered by the gain of the antenna. The RN2483 takes an index,
+for example 1 for 14 dBm; its node program translates.
 
 On the network's side both servers name the device address and the frame
 counter of an uplink: The Things Stack in `end_device_ids.dev_addr`

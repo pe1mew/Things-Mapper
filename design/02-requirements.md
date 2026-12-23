@@ -54,6 +54,7 @@ Status: **Draft**
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | OP-6: memory of the map on the Raspberry Pi 3B measured again, 155 MB |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | The maintainer's review of documents 11 and 12: new REQ-F-193 (set-up of a connected node), REQ-F-194 (duty cycle switched off) and REQ-F-195 (payload); REQ-F-186, REQ-F-188 and REQ-NF-048 follow; keys in OP-16 and OP-17 settled; REQ-F-134, REQ-F-192; new REQ-F-196 (ADR by the way of measuring) and, *Proposed*, REQ-F-197 (two levels of detail); REQ-F-183: ADR off on a node that moves |
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | REQ-F-197 (two levels of detail) accepted by the maintainer |
+| 0.51 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-198: powers in dBm as the gateway or radio reports them; antenna gain and cable loss are up to the engineer |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -302,6 +303,7 @@ pre-release until then.
 | REQ-F-045 | Processing shall be **ordered and lossless**: messages are processed in arrival order through a bounded queue; bursts of at least 10 messages/s for 60 s shall not lose messages; queue depth is a diagnostic metric. | M | EVAL-04 |
 | REQ-F-046 | **Experiment** mode is a per-session setting (flag and name, default `experiment_<installation-id>`) applied to stored and uploaded data. It is set before a session, applies to that session only and is off again after it; in a provisioning file (REQ-F-131) it applies to every session. | M | EVAL-17 |
 | REQ-F-047 | Units and formats: frequency and bandwidth in Hz, times in UTC nanoseconds since epoch, EUIs as 16 upper-case hex characters, gateway ids as delivered (lower-case `eui-…` form kept), coding rate as delivered (`4/5`, `CR_4_5` normalised to `4/5`). | M | EVAL-24 |
+| REQ-F-198 | **Power as reported:** the app shall show, store, export and upload every signal strength and every transmit power in dBm, as the gateway or the node's radio reports it. A transmit power, also one the user sets, is the output power of the radio. Antenna gain and the loss in cables and connectors are the responsibility of the engineer who set up the equipment: the app shall not ask for them, not correct for them, and not present a value as radiated power. The level of REQ-F-040 adds the SNR and nothing else. | M | Maintainer 2026-12-23: the mapper is a tool for engineers |
 
 ### 6.6 Storage, sessions, export and import
 
@@ -656,8 +658,8 @@ keep the maintainer's live-view use case of the RF engineer (2026-12-20);
 REQ-F-183 follows from the maintainer's note on resource economy with whole
 applications (2026-12-21). REQ-F-186…189 and OP-17 follow from the
 maintainer's question about a node controlled from the app (2026-12-22,
-ADR-0015), REQ-F-193…197 from the maintainer's review of document 11
-(2026-12-23); REQ-F-190 and REQ-F-191 from the maintainer's two position modes,
-by what the node can do (2026-12-22); REQ-C-015 from the maintainer's
+ADR-0015), REQ-F-193…198 from the maintainer's review of document 11
+(2026-12-23); REQ-F-190 and REQ-F-191 from the maintainer's two position
+modes, by what the node can do (2026-12-22); REQ-C-015 from the maintainer's
 answers to the design review of 2026-12-22
 ([review](reviews/2026-12-22-design-review.md)).

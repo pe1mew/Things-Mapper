@@ -154,6 +154,11 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   down* in the mapper, the only way the kiosk offers. Not expected: a
   shutdown by the UPS is no *Stop*, because *Stop* discards the upload
   queue.
+- **Power is what the radio reports** (maintainer, 2026-12-23, REQ-F-198):
+  transmit power and RSSI in dBm, on every screen, in every export and in
+  the node interface. Antenna gain and cable loss are the engineer's
+  responsibility, not the mapper's: do not propose fields, corrections or
+  radiated power (EIRP, ERP) for them.
 - **Two position modes per node** (maintainer 2026-12-22, REQ-F-190/191,
   FDS-4.6): a node without GPS takes the app's position; a node with GPS
   sends its own in the decoded payload (FDS §3.2.3) and the app's position

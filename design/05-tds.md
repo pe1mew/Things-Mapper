@@ -63,6 +63,7 @@ Status: **Draft**
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: replaced pictures give their memory back at once (155 MB instead of 278 on the Raspberry Pi 3B), changed gateways are drawn on top, the sharp picture is drawn less often, a draft again when zooming ends; measured on the phone and both Pis |
 | 0.58 | 2026-12-23 | R. Welling (with Claude) | TDS-6.4: set-up of a node, how a key passes through, content and state, node program for the LoStik (document 11, interface version 0.2); TDS-9.3: ending on `SIGTERM`; TDS-5.3: `DetailLevel` of settings and profile fields (REQ-F-197, *Proposed*) |
 | 0.59 | 2026-12-23 | R. Welling (with Claude) | TDS-5.3: `DetailLevel` accepted (REQ-F-197) |
+| 0.60 | 2026-12-23 | R. Welling (with Claude) | TDS-4.1: `Dbm` is the power as reported (REQ-F-198) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -399,7 +400,9 @@ data class Measurement(
 
 `Level.of(rssi, snr)` and `LevelClass.of(level)` implement REQ-F-040
 (`LevelClass` = RED, ORANGE, YELLOW, GREEN, CYAN, BLUE, UNKNOWN with the
-legend colours as constants).
+legend colours as constants). `Dbm` holds a power as the gateway or the
+node's radio reports it (REQ-F-198); `core` has no type and no setting for
+antenna gain or cable loss.
 
 ### 4.2 Ports (TDS-4.2)
 
@@ -1511,7 +1514,7 @@ exact versions.
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
 | REQ-F-184, 185 | TDS-3.18, 3.19, TDS-3.26 `proxy-client`, TDS-4.4 (adapters, `accepts` on each item), TDS-4.3 `GeoTagger` |
-| REQ-F-040…047 | TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
+| REQ-F-040…047, REQ-F-198 | TDS-4.1, TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer`, `StorageMonitor` (055) |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |

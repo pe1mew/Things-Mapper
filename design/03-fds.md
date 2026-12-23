@@ -43,6 +43,7 @@ Status: **Draft**
 | 0.37 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.4: the kiosk shows that it runs on the battery of a UPS and that it is being shut down (REQ-F-192) |
 | 0.38 | 2026-12-23 | R. Welling (with Claude) | FDS-2.5: how the app ends when the system asks for it; FDS-15.4: the UPS ends the mapper in order, *Shut down* is the user's way; FDS-1.7: step 6 of the help sheet, ADR off on a node that moves; FDS-12.2: two levels of detail (REQ-F-197, *Proposed*) |
 | 0.39 | 2026-12-23 | R. Welling (with Claude) | FDS-12.2: two levels of detail accepted (REQ-F-197) |
+| 0.40 | 2026-12-23 | R. Welling (with Claude) | FDS-5.5: powers stay as reported (REQ-F-198) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1260,7 +1261,10 @@ never the bare `experiment_` (EVAL-32). *Realises* REQ-F-046.
 
 #### FDS-5.5 Normalisation
 Units and formats of REQ-F-047. Coding rate forms `CR_4_5` → `4/5`;
-`4/5LI` kept as delivered. *Realises* REQ-F-047.
+`4/5LI` kept as delivered. Signal strengths and transmit powers stay as the
+gateway or the node's radio reports them, in dBm: nothing is added or taken
+off for antennas and cables, and no screen asks for these. *Realises*
+REQ-F-047, REQ-F-198.
 
 ### FDS-6 Storage and sessions
 
@@ -2354,7 +2358,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | FDS-2.1–2.5 | REQ-F-010…015, REQ-F-082, REQ-F-092, REQ-F-191, REQ-NF-010, REQ-NF-012, REQ-NF-060 |
 | FDS-3.1–3.6 | REQ-F-020…027, REQ-F-112, 184, 185, REQ-NF-011, REQ-NF-020 |
 | FDS-4.1–4.6 | REQ-F-030…034, REQ-F-044, REQ-F-091, REQ-F-179, REQ-F-181, REQ-F-182, REQ-F-190, REQ-F-191, REQ-NF-007, REQ-NF-062 |
-| FDS-5.1–5.5 | REQ-F-040…047, REQ-NF-002, REQ-NF-010 |
+| FDS-5.1–5.5 | REQ-F-040…047, REQ-F-198, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.4 | REQ-F-050, 051, 055, 056, 065, 082, 180, REQ-NF-010, REQ-NF-013, REQ-NF-023, REQ-NF-062, REQ-C-012 |
 | FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
 | FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, 191, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |

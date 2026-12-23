@@ -241,6 +241,9 @@ software. Design documents carry their own revision table in their header.
 - Two levels of detail in the settings, with the switch *Show all settings*
   (REQ-F-197); the help sheet says to switch ADR off on a node that moves
   (FDS-1.7).
+- Powers are shown, kept and passed on in dBm as the gateway or the node's
+  radio reports them; antenna gain and cable loss are up to the engineer
+  (REQ-F-198, document 11).
 - How the app ends when the system asks for it, as when a UPS shuts the
   Raspberry Pi down (FDS-2.5, document 12).
 
