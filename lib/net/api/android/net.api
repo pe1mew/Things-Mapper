@@ -1,0 +1,5 @@
+public final class nl/pe1mew/thingsmapper/net/HttpTiles : nl/pe1mew/thingsmapper/core/TilePort {
+	public fun <init> (Ljava/lang/String;)V
+	public fun get (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/TileValidators;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

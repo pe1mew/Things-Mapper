@@ -31,6 +31,7 @@ dependencies {
     testImplementation(kotlin("test"))
     "iconImplementation"(libs.compose.ui)
     "mapTrialImplementation"("nl.pe1mew.thingsmapper:map")
+    "mapTrialImplementation"("nl.pe1mew.thingsmapper:net")
     "mapTrialImplementation"(libs.compose.foundation)
     "mapTrialImplementation"(libs.compose.ui)
 }
@@ -92,6 +93,8 @@ tasks.processResources {
 
 compose.desktop.application {
     mainClass = "nl.pe1mew.thingsmapper.desktop.MainKt"
+    // The quick compiler only: the thorough one takes up to a processor core for minutes on a Pi 3B (TDS 9.3)
+    jvmArgs += "-XX:TieredStopAtLevel=1"
     // jpackage and the bundled runtime come from the toolchain, not from the JDK that runs Gradle
     javaHome =
         javaToolchains

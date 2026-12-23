@@ -18,8 +18,10 @@ detekt = "1.23.8"
 jdk = "21"
 kotlin = "2.5.0"
 kover = "0.9.11"
+ktor = "3.6.3"
 ktlint = "1.8.0"
 ktlint-gradle = "15.0.1"
+okio = "3.19.0"
 serialization = "1.13.0"
 
 [libraries]
@@ -27,6 +29,12 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 # Gradle plugins, for the convention plugins in build-logic/

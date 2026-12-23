@@ -20,8 +20,9 @@ disagree about current state, this index wins — then fix the topic file.
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
   MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running** (below). In the
   code so far: `lib/core`, `lib/testing`, `lib/format-tts`,
-  `lib/format-chirpstack`, `lib/map`, `lib/interfaces/node-unconnected` and
-  `tools/map-trial`; `app/desktop` is a bare window, `app/ios` a skeleton
+  `lib/format-chirpstack`, `lib/map`, `lib/net` (tiles only),
+  `lib/interfaces/node-unconnected` and `tools/map-trial`; `app/desktop` is a
+  bare window, `app/ios` a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
@@ -122,9 +123,12 @@ disagree about current state, this index wins — then fix the topic file.
     recordings of real nodes, 12 and 10).
   - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
     measured on a Galaxy S9, the Pi 4 and the Pi 3B (the primary target): all
-    meet REQ-NF-003 (TDS §7.3), so the own renderer stays (ADR-0003). To do:
-    loading and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap,
-    and labels (TC-MA-12, 13); follow mode; the slide of a settling point.
+    meet REQ-NF-003 (TDS §7.3), so the own renderer stays (ADR-0003). Map
+    tiles are downloaded and kept (TDS §7.2); never let a trial load a public
+    tile server, use `tools/map-trial/tile-server.py`. To do:
+    greyscale and night; the attribution on the screen (TC-MA-04);
+    gateways that overlap, and labels (TC-MA-12, 13); follow mode; the slide
+    of a settling point.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

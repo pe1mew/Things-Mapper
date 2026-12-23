@@ -24,6 +24,7 @@ android {
 
 dependencies {
     implementation("nl.pe1mew.thingsmapper:map")
+    implementation("nl.pe1mew.thingsmapper:net")
     implementation(libs.activity.compose)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)

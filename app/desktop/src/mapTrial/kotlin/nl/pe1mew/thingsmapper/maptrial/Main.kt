@@ -31,7 +31,7 @@ fun main(args: Array<String>) {
     val width = next(WIDTH)
     val height = next(HEIGHT)
     val trial = Trial(points, next(SECONDS), ::println)
-    // For comparing: -Dwithout=tiles,overlay,moving
+    // For comparing: -Dwithout=tiles,overlay,moving; -DtilePort and -DtileFolder take tiles from tile-server.py
     val without = System.getProperty("without").orEmpty().split(',')
     val sampler = if (System.getProperty("sample") != null) Sampler() else null
     application {
@@ -43,7 +43,9 @@ fun main(args: Array<String>) {
         ) {
             // As the loader does: a picture that may still change is copied for every frame
             val synthetic = remember { SyntheticTiles { it.asSkiaBitmap().setImmutable() } }
-            val tiles = if ("tiles" in without) TileImages { null } else synthetic
+            val port = Integer.getInteger("tilePort")
+            val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder")) } }
+            val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
             MapView(trial.state, tiles, Modifier.fillMaxSize())
             LaunchedEffect(Unit) {
                 // A window manager may make it fit the screen, and then fewer pixels are measured

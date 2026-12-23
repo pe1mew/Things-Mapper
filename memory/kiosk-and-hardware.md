@@ -77,4 +77,6 @@ Read when working on the kiosk, or before planning a test on a real device.
   the Pi. The Pi 3B and the Pi 4 each keep their 7" 800×480 touch display: a
   permanent installation (maintainer, 2026-12-23), do not ask to swap it.
   The maintainer works on the Pi 3B from elsewhere too and restarts it: ask
-  before measuring there.
+  before measuring there. After some ten minutes of the map trial it was at 76 °C and
+  had lowered its clock (`vcgencmd get_throttled` gave `0x20000`), so let it
+  cool between runs.

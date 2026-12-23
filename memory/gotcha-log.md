@@ -31,6 +31,24 @@ either, so it downloads everything on every push; the entry above says why.
 **Fix**: Run the failed job again. Search a failed log for `status code`
 before looking at the code.
 
+### A measurement of the start, taken for one of the map (2026-12-23, R. Welling (with Claude))
+**Problem**: With phases of 5 s the frame rate on the Pi 3B differed from run
+to run, and each time another phase fell below its target.
+**Root cause**: The compilers of the JVM took up to 125 % of a core all the
+while. Whatever ran for the first time in a phase, such as the first download,
+slowed that phase.
+**Fix**: 30 s per phase, as TC-P-03 says, and `-XX:TieredStopAtLevel=1`. Time
+per thread (`/proc/<pid>/task/*/stat`) shows what a sample of one thread hides.
+
+### The second run did not use the cache at all (2026-12-23, R. Welling (with Claude))
+**Problem**: Four "second" runs of the map trial looked right, and every tile
+had been downloaded again.
+**Root cause**: The script took a new port for each run, and the tile store
+has a folder per address. The server is new in each run too, so its count of
+tiles given twice stayed 0.
+**Fix**: The same port in every run. Compare the downloads of the second run
+with those of the first; a count that cannot go wrong proves nothing.
+
 ### Two services share a folder in `/run`, and one takes it away (2026-12-23, R. Welling (with Claude))
 **Problem**: The contract of the node interface put the socket of the node
 program into `/run/things-mapper/`, where the battery monitor of the kiosk

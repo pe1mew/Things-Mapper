@@ -4,7 +4,8 @@
 Type=Application
 Name=Things Mapper
 Comment=Maps LoRaWAN coverage from received uplinks and a position
-Exec=thingsmapper
+# Large pictures that are freed go back to the system at once; the C library would keep them (TDS 9.3)
+Exec=env MALLOC_MMAP_THRESHOLD_=131072 thingsmapper
 Icon=thingsmapper
 Categories=Utility;Maps;
 Terminal=false

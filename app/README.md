@@ -27,7 +27,9 @@ Tools for developers are no applications and stand outside this folder: the
 replay tool in `tools/replay/`, and the map trial for a phone in
 `tools/map-trial/`. The latter is built from here, where an Android SDK is
 configured; it runs once after the start, shows the frame rates and logs them
-under the tag `MapTrial`.
+under the tag `MapTrial`. Both trials make up their tiles, or take them from
+`tools/map-trial/tile-server.py` on your computer (`-DtilePort`, `-DtileFolder`
+or the extra `tilePort`): never let a trial load a public tile server.
 
 ## Build and test
 

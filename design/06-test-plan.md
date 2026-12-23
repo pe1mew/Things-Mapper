@@ -62,6 +62,7 @@ Status: **Draft**
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | TC-IN-01, TC-IN-02, TC-LB-09: powers as reported (REQ-F-198) |
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-12 day and night on the kiosk; TC-SO-05 during a session (REQ-NF-031) |
 | 0.58 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-13: dimming at night (REQ-F-199) |
+| 0.59 | 2026-12-23 | R. Welling (with Claude) | TC-P-03: tiles from the disk, and no shorter phases |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -474,7 +475,7 @@ verifies that the Free edition has no car service.
 |---|---|---|---|---|---|
 | TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B) |
 | TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
-| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi3 with 20 k and with 5 k points, on LAB-Pi4 with 20 k; with the map trial (task `mapTrial` of `app/desktop`, `tools/map-trial` on a phone), panning at 360 dp a second; pan/zoom 30 s; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4; on LAB-Pi3 ≥ 15 fps while panning and ≥ 10 fps while zooming; points and lines on ≥ 95 % of the map on average in every moving phase |
+| TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi3 with 20 k and with 5 k points, on LAB-Pi4 with 20 k; with the map trial (task `mapTrial` of `app/desktop`, `tools/map-trial` on a phone), panning at 360 dp a second, tiles from the store on the disk (`tools/map-trial/tile-server.py`, second run at the same port); pan/zoom 30 s, because shorter phases measure the start of the JVM; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4; on LAB-Pi3 ≥ 15 fps while panning and ≥ 10 fps while zooming; points and lines on ≥ 95 % of the map on average in every moving phase |
 | TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
 

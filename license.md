@@ -129,6 +129,7 @@ legal advice; it should be reviewed before the first App Store submission.
 | Compose Multiplatform, Skiko | JetBrains | Apache-2.0 | UI toolkit on Android, Linux desktop and Raspberry Pi |
 | AndroidX (incl. Car App Library) | The Android Open Source Project | Apache-2.0 | Android shell, foreground service, Android Auto |
 | Ktor | JetBrains | Apache-2.0 | HTTP client (uploads, tiles) |
+| OkHttp, Okio | Square and contributors | Apache-2.0 | HTTP engine of Ktor on Android and Linux; files of the tile store |
 | SQLDelight | Cash App | Apache-2.0 | Local measurement database |
 | HiveMQ MQTT Client | HiveMQ / dc-square | Apache-2.0 | MQTT 3.1.1/5 client on JVM/Android (candidate, see TDS) |
 | Google Play services location (`play-services-location`) | Google | proprietary (Google terms) | `play` build variants only, under additional permission (a); absent from the `foss` variants |

@@ -28,6 +28,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +51,9 @@ import kotlin.time.measureTimedValue
 
 private const val ZOOM_PER_WHEEL_STEP = 0.5
 private const val SAME_SCALE = 1e-6
+
+/** A tile covers four of the next zoom level. */
+private const val QUARTERS = 4
 
 /** The map rests when it has not moved for so long. */
 private const val REST_MS = 100L
@@ -90,7 +94,9 @@ public class MapState(
 
     /** The pictures for this frame, the upper one first. */
     internal fun shown(): List<Overlay> {
-        val upper = sharp?.takeIf { it.suits(camera, layers) }
+        // A draft at the zoom of the map is moved; a sharp picture of about that zoom would be scaled in every frame
+        val exact = draft?.takeIf { it.layers == layers && it.isExact(camera) }
+        val upper = sharp?.takeIf { it.suits(camera, layers) && (exact == null || it.isAtZoomOf(camera)) }
         val whole = upper != null && upper.share(camera) == 1.0
         return listOfNotNull(upper, draft?.takeIf { !whole && it.layers == layers }).ifEmpty { listOfNotNull(sharp) }
     }
@@ -116,7 +122,7 @@ public class MapState(
     internal fun misses(): Boolean = sharp?.scene?.version != version || needsSharp()
 
     /** Whether the sharp picture cannot be used, not even with something drawn on top. */
-    internal fun needsSharp(): Boolean = sharp?.let { isFresh(it) && it.isSharp(camera) } != true
+    internal fun needsSharp(): Boolean = sharp?.let { isFresh(it) && it.isExact(camera) } != true
 
     /** Reads the version, so that a flow of it notices a change to the scene. */
     internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), layers)
@@ -168,6 +174,8 @@ public fun MapView(
         }
     }
 
+    LoadTiles(state, tiles)
+
     Canvas(
         modifier
             .onSizeChanged { state.camera = state.camera.copy(viewport = Viewport(it.width, it.height, density)) }
@@ -194,6 +202,14 @@ public fun MapView(
         drawPictures(state.shown(), state.camera)
         drawNewer(state, symbols)
     }
+}
+
+@Composable
+private fun LoadTiles(
+    state: MapState,
+    tiles: TileImages,
+) = LaunchedEffect(state, tiles) {
+    tiles.load(snapshotFlow { state.camera.wantedTiles(tiles) })
 }
 
 /** A frame on its way to the screen may still need the picture. */
@@ -224,24 +240,49 @@ private fun DrawScope.drawTiles(
     tiles: TileImages,
     quality: FilterQuality,
 ) {
-    val visible = camera.visibleTiles()
+    val visible = camera.visibleTiles(tiles)
     val z = visible.firstOrNull()?.id?.z ?: return
     val side = camera.scale / (1 shl z)
     withTransform({ rotate(camera.rotationDeg.toFloat()) }) {
         visible.forEach { tile ->
-            val image = tiles.image(tile.id) ?: return@forEach
             // The edges of neighbours are rounded alike, so no gap shows between them
             val left = floor(size.width / 2 + tile.column * side - camera.x * camera.scale).toInt()
             val top = floor(size.height / 2 + tile.id.y * side - camera.y * camera.scale).toInt()
             val right = floor(size.width / 2 + (tile.column + 1) * side - camera.x * camera.scale).toInt()
             val bottom = floor(size.height / 2 + (tile.id.y + 1) * side - camera.y * camera.scale).toInt()
-            drawImage(
-                image,
-                dstOffset = IntOffset(left, top),
-                dstSize = IntSize(right - left, bottom - top),
-                filterQuality = quality,
-            )
+            drawTile(tiles, tile.id, IntRect(left, top, right, bottom), quality)
         }
+    }
+}
+
+/** The tile, or what there is of its place at other zoom levels. */
+private fun DrawScope.drawTile(
+    tiles: TileImages,
+    id: TileId,
+    to: IntRect,
+    quality: FilterQuality,
+) {
+    val image = tiles.image(id)
+    val part = image?.let { Part(it, 0, 0, it.width) } ?: tiles.coarser(id)
+    if (part != null) {
+        val side = IntSize(part.side, part.side)
+        drawImage(part.image, IntOffset(part.left, part.top), side, to.topLeft, to.size, filterQuality = quality)
+    }
+    if (image != null || id.z >= tiles.zooms.last) return
+    for (i in 0..<QUARTERS) {
+        val column = i % 2
+        val row = i / 2
+        val quarter = tiles.image(TileId(id.z + 1, 2 * id.x + column, 2 * id.y + row)) ?: continue
+        val left = to.left + column * to.width / 2
+        val top = to.top + row * to.height / 2
+        val right = to.left + (column + 1) * to.width / 2
+        val bottom = to.top + (row + 1) * to.height / 2
+        drawImage(
+            quarter,
+            dstOffset = IntOffset(left, top),
+            dstSize = IntSize(right - left, bottom - top),
+            filterQuality = quality,
+        )
     }
 }
 

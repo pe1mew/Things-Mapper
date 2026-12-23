@@ -68,6 +68,7 @@ Status: **Draft**
 | 0.62 | 2026-12-23 | R. Welling (with Claude) | TDS-9.3: dimming the display of the kiosk through logind (REQ-F-199) |
 | 0.63 | 2026-12-23 | R. Welling (with Claude) | TDS-9.3: dimming tried on the Raspberry Pi 3B, it works (REQ-F-199) |
 | 0.64 | 2026-12-23 | R. Welling (with Claude) | TDS-11: caches, retries and triggers of CI |
+| 0.65 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 as built: loading and keeping map tiles, new port `TilePort` (TDS-4.2) and library `net` with `HttpTiles` (TDS-3.3, 6.2); the draft alone while the map moves at another zoom (TDS-7.3); measured with tiles from the disk; `TieredStopAtLevel` and `MALLOC_MMAP_THRESHOLD_` on the desktop (TDS-9.3); Okio |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -262,13 +263,13 @@ both, so every pull request covers every target.
 |---|---|---|---|---|
 | `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports (including `InterfaceModule`, `NodeSource` and `UploadTargetPort`), use cases, adapter registry and `GenericJsonAdapter`, rules, statistics, exporters (CSV/GeoJSON) |
 | `data` (TDS-3.2) | lib | KMP library | android, jvm, iOS | SQLDelight schema and repositories, settings, secret store expect/actual |
-| `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor |
+| `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor. So far it holds the tile client `HttpTiles` only (WP-2.4) |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
 | `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
 | `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
 | `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
 | `tools/replay` (TDS-3.8) | tools | JVM application | jvm | Record, publish and track modes; a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
-| `tools/map-trial` (TDS-3.32) | tools | Android application | android | Measures the map renderer on a phone (WP-2.4, TC-P-03): the same scene and movements as the task `mapTrial` of `desktop`, which uses its folder `src/common`; no permissions, tiles made up; a developer tool, outside the applications (REQ-C-015). Built and checked with `app/`, where an Android SDK is configured |
+| `tools/map-trial` (TDS-3.32) | tools | Android application | android | Measures the map renderer on a phone (WP-2.4, TC-P-03): the same scene and movements as the task `mapTrial` of `desktop`, which uses its folder `src/common`; tiles made up, or from `tile-server.py` on the computer at the cable, for which it has the network permission; a developer tool, outside the applications (REQ-C-015). Built and checked with `app/`, where an Android SDK is configured |
 | `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
@@ -445,6 +446,7 @@ interface UploadTargetPort {               // one per upload target module (TDS-
     fun build(m: Measurement, session: Session, config: TargetConfig): HttpRequest   // session: installation id of the recording
     fun classify(answer: HttpAnswer): UploadResult   // success rule of FDS-10.2
 }
+interface TilePort { suspend fun get(url: String, validators: TileValidators): TileAnswer }   // implemented by net (TDS-7.2)
 interface HttpPort { suspend fun send(request: HttpRequest): HttpAnswer }   // implemented by net; no redirects for uploads
 interface SecretStore { suspend fun put(ref: SecretRef, value: Secret); suspend fun get(ref): Secret?; suspend fun delete(ref) }
 interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; suspend fun <T> set(key, value) }
@@ -850,10 +852,11 @@ pipeline as byte arrays without copying into strings until parsing.
 
 Ktor client 3.x with the OkHttp engine on Android/JVM (Darwin later),
 `HttpTimeout` (connect 10 s, request 30 s), `UserAgent` plugin with
-`ThingsMapper/<version> (<platform>; <os>)`, `ContentNegotiation` with
+`ThingsMapper/<version> (<platform>; <os>)`, for tiles the text of FDS-8.2, `ContentNegotiation` with
 `kotlinx.serialization`. Used by `UploadWorker` (POST JSON), the tile
 fetcher (GET with `If-None-Match`/`If-Modified-Since`, `Cache-Control`
-honoured, ≤ 2 concurrent per host through a per-host semaphore), the
+honoured, ≤ 2 concurrent per host through a per-host semaphore, no cookies,
+redirects within the same host only, at most 1 MB per tile), the
 optional gateway-details lookup and `proxy-client`. The latter sets its own
 request and socket timeout of 45 s per request, because the proxy holds a
 request for up to 30 s (FDS-3.6): with the default an idle stream would end
@@ -953,14 +956,38 @@ rotate) is applied — cheap enough for 20 k points (REQ-NF-003).
 
 ### 7.2 Tiles (TDS-7.2)
 
-`TileSource(urlTemplate, subdomains, minZoom, maxZoom, attribution,
-tileSize=256, headers)`; presets OSM standard/greyscale/night (greyscale and
-night are colour filters applied at draw time) and custom XYZ. `TileCache`:
-memory LRU (≈ 64 tiles per source) + disk LRU (configurable, default 200 MB
-phone / 1 GB desktop) keyed by source id + z/x/y with the HTTP validators;
-`TileLoader` deduplicates in-flight requests, retries once, and produces
-placeholder parent/child tiles while loading (scaled from cached
-neighbours) so the map never flashes white.
+`TileSource` holds the address template, the zoom range and the attribution of
+a source. It takes `https`, and `http` only where the user has accepted it.
+Presets: OSM standard, greyscale and night (the last two are colour filters
+applied at draw time, still to be built) and custom XYZ.
+
+`TileLoader` gets the tiles through `TilePort`, which `net` implements
+(`HttpTiles`, TDS-6.2). The map tells it which tiles it shows, those of the
+centre first. For each of them:
+
+1. **Memory:** the pictures in view and those used last, 64 or twice as many
+   as the map shows if that is more.
+2. **Disk:** `TileStore`, one file per tile with its validators and the time
+   until which it is good, in a folder per address template. An old tile is
+   shown at once and then asked for again.
+3. **Server:** at most two at a time, with `If-None-Match` or
+   `If-Modified-Since`. A tile is good for as long as `Cache-Control` or
+   `Expires` says, 7 days when the server says nothing, and 5 minutes at least.
+
+What spares the server and the data volume (REQ-NF-006, REQ-NF-007): a tile
+that is in view for less than 150 ms, while the map zooms or is thrown, is not
+downloaded; nothing is downloaded that is not in view; after a failure all
+downloads pause for 1 s, then four times as long each time up to 5 minutes, or
+as long as `Retry-After` says; a tile that the server does not have is asked
+for again after a day.
+
+The disk store has a limit (200 MB on a phone, 1 GB on desktop and Pi). When it
+is full it deletes files down to 90 %, the oldest first, and those used since
+the program started last. The time of the last use is not written down for
+every tile, because each write wears the memory card of a Pi.
+
+While a tile is missing, the map shows the part of a coarser tile (up to five
+levels) or the four finer ones that are in memory, so it does not flash white.
 
 ### 7.3 Renderer (TDS-7.3)
 
@@ -978,7 +1005,9 @@ There are two such pictures (`Overlay`):
   map has rested for 0.1 s; its drawing ends early when the map moves again.
   For new uplinks it is drawn again after ten times as long as it took to draw,
   so that it takes a tenth of one processor core at most, or at once when more
-  than 30 points or lines are missing, or a settled point was moved;
+  than 30 points or lines are missing, or a settled point was moved.
+  While the map moves at another zoom than that of this picture, only the draft
+  shows, because scaling costs time in every frame;
 - the **draft**, 1.5 to 3 times as wide and high as the map, with one pixel per
   dp and lines of one pixel that are not smoothed. It is drawn while the map
   moves, and only when the last one has less than half of its room left, is
@@ -1039,20 +1068,29 @@ by the spike in WP-2.4 (`app/desktop`, task `mapTrial`, and `tools/map-trial` on
 missed, `MapComposeMP` takes over for the Compose shells while
 the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
 
-**Frame rates** (2026-12-23, 20 000 points and lines, 200 gateways, tiles made
-up in the program; panning at 360 dp a second). Points and lines cover the
-whole map, but for a moment with 99 % on the Pi 3B:
+**Frame rates** (2026-12-23, 20 000 points and lines, 200 gateways; panning at
+360 dp a second, 30 s per phase). The tiles came from `tile-server.py`, on the
+Pi 3B all of them from its memory card:
 
 | | Pan | Zoom | Pan, 5 uplinks/s | Peak memory |
 |---|---|---|---|---|
-| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`), 800×480 | 20 fps | 13 fps | 19 fps | 155 MB |
-| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 60 fps | 264 MB |
-| Pi 4, `SOFTWARE`, 800×444 | 46 fps | 24 fps | 34 fps | 159 MB |
-| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 276 MB |
+| Pi 3B, `SOFTWARE`, X server with shared memory (`Xwayland -shm`), 800×480 | 28 fps | 14 fps | 20 fps | 166 MB |
+| The same with the JVM's usual compilers | 25 fps | 12 fps | 20 fps | 206 MB |
+| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 60 fps | 256 MB |
+| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 408 MB (276 with tiles made up) |
+
+Points and lines cover the whole map on average. On the Pi 3B a draft can come
+late: while zooming they covered 63 % at the worst moment.
+
+**Warming up.** On the Pi 3B the usual compilers of the JVM take 60 to 125 % of
+a core for the first minutes. With phases of 5 s, and tiles from the card, the
+map then ran at 13 to 18 fps while panning and 8 to 10 while zooming, below
+REQ-NF-003. With the quick compiler alone (row *Java* in §9.3) it is 25 and
+14 fps from the start.
 
 60 fps is the limit of the displays. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of its
 desktop above the window. All three meet REQ-NF-003. The Java heap stays below
-20 MB. Before replaced pictures gave their memory back at once, the peaks in the
+30 MB. Before replaced pictures gave their memory back at once, the peaks in the
 same run were 278 MB on the Pi 3B and 271 and 349 MB on the Pi 4 (software and
 graphics chip), rising all the time.
 
@@ -1153,6 +1191,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 |---|---|
 | Entry | `main()` parses `--config`, `--kiosk`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlkt`, precedence of FDS §3.7); starts Koin; `application { Window(...) }` with `undecorated`/`fullscreen` in kiosk mode |
 | Rendering | Skiko default (OpenGL) with automatic fallback to software (`skiko.renderApi=SOFTWARE`) when GL is unavailable; the default on the Pi follows from WP-2.4 (§7.3): the graphics chip on the Pi 4, where it is two to three times as fast, and `SKIKO_RENDER_API=SOFTWARE` on the Pi 3B, set by the systemd unit on that model only. On the Pi 3B under labwc the default fails with *Cannot create surface* (Skiko 0.156.1); the window still appears, but takes about 60 MB more than with `SOFTWARE` |
+| Java | `-XX:TieredStopAtLevel=1`: only the quick compiler of the JVM, because the application draws mostly in native code; on the Pi 3B that is faster in every phase and takes 40 MB less (§7.3). `MALLOC_MMAP_THRESHOLD_=131072` in the menu entry, and with WP-3.1 in the unit of the kiosk: the memory of large pictures goes back to the system at once. Without it the C library keeps it: 253 to 288 MB instead of 201 to 217 on the Pi 4 with `SOFTWARE` |
 | Memory on the Raspberry Pi 3B | 1 GB for everything; the kiosk's system with its test screen used about 217 MB (maintainer's measurement, 2026-12-22, kiosk repository at `e5e23a2`). Budget for the application: 400 MB of resident memory (REQ-NF-004). The heap limit in the launcher and the size of the tile cache in memory follow from the measurements of WP-2.1 and WP-2.4. Measured with the bare window of `9369fab` and `SOFTWARE` (2026-12-23): 112 MB, and 84 MB for Xwayland, which starts with the first X11 window; no swapping |
 | Start time on the Raspberry Pi 3B | Same measurement, from the start of the program to the first picture: 12.0–12.2 s with the files of the application read from the SD card, 8.5 s when they are still in memory; the window itself appears after 9.5 s and 6.3 s. With the class archives that the package contains since then (*Packaging*, below) 6.7–7.1 s and 3.7 s, and 103 MB. **The first start after booting took 37–41 s**, with either rendering: for 25 s the application waits for D-Bus. Skiko asks for the light or dark theme (`SystemThemeHelper.getCurrentSystemTheme`), which starts `xdg-desktop-portal`; under labwc that starts its wlroots part, which fails because the kiosk's session has stopped PipeWire. Without access to the session bus the application starts in 12.2 s in the same state. WP-3.1 therefore sees to it that the kiosk starts without this wait: no portal in its session, or the unit without the session bus, which then also excludes the Secret Service (TDS-5.4) |
 | Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. After an error it tries the same port again every 5 s. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone |
@@ -1449,7 +1488,8 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | SQLDelight + drivers, sqlite-jdbc | data | Apache-2.0 | aarch64 native lib bundled in sqlite-jdbc |
 | multiplatform-settings | data | Apache-2.0 | |
 | HiveMQ MQTT Client | net | Apache-2.0 | Netty transitively |
-| Ktor client (OkHttp engine), Ktor server CIO (status page) | net, desktop | Apache-2.0 | |
+| Ktor client (OkHttp engine), Ktor server CIO (status page) | net, desktop | Apache-2.0 | OkHttp is Apache-2.0 as well |
+| Okio | map | Apache-2.0 | files of the tile store; OkHttp needs it too |
 | Koin | ui, shells | Apache-2.0 | `core` and the other libraries do not depend on it (TDS-10.1) |
 | Kermit | shells | Apache-2.0 | behind the `Log` port |
 | tomlkt | desktop | Apache-2.0 | |

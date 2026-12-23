@@ -31,7 +31,8 @@ private const val SECONDS = 10
 
 /**
  * Runs the trial once and then shows the result, which is also in the log under the tag `MapTrial`.
- * The extras `points`, `seconds` and `without` (`overlay,moving`) change it.
+ * The extras `points`, `seconds` and `without` (`overlay,moving`) change it. With `tilePort` the tiles come from
+ * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`.
  */
 class TrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +49,11 @@ class TrialActivity : ComponentActivity() {
         val device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
         setContent {
             var result by remember { mutableStateOf("") }
-            val tiles = remember { SyntheticTiles { it.prepareToDraw() } }
+            val port = intent.getIntExtra("tilePort", 0)
+            val tiles =
+                remember {
+                    if (port > 0) httpTiles(port, "$cacheDir/tiles") else SyntheticTiles { it.prepareToDraw() }
+                }
             Box(Modifier.fillMaxSize()) {
                 MapView(trial.state, tiles, Modifier.fillMaxSize())
                 if (result.isNotEmpty()) {

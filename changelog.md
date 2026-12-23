@@ -219,6 +219,13 @@ software. Design documents carry their own revision table in their header.
   at 60 fps on a Raspberry Pi 4 with its graphics chip: the own renderer stays
   (ADR-0003)
   (TC-MA-01, TC-MA-02, parts of TC-MA-11, 12, 15 and TC-P-03).
+- Map tiles: `lib/net` downloads them, two at a time at most and under the name
+  of the app, and `lib/map` keeps them on the disk up to a limit, shows them
+  without a network and asks for an old one again only if the server has a
+  newer one (TC-MA-03, TC-N-06, the User-Agent of TC-MA-04; TDS-7.2). Tried
+  with a tile server of our own, `tools/map-trial/tile-server.py`.
+- The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
+  zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B
   with 20 000 points and lines, and less processor time while it rests: a new
   uplink is drawn on top of the finished picture.

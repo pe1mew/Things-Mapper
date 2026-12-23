@@ -97,8 +97,9 @@ class Trial(
 }
 
 private fun memory(): String {
-    val heap = Runtime.getRuntime().run { totalMemory() - freeMemory() } / MEGA
-    return "heap %.0f MB, at most %.0f MB resident".format(heap, status("VmHWM"))
+    val room = Runtime.getRuntime().totalMemory() / MEGA
+    val heap = room - Runtime.getRuntime().freeMemory() / MEGA
+    return "heap %.0f of %.0f MB, at most %.0f MB resident".format(heap, room, status("VmHWM"))
 }
 
 private fun residentMb() = status("VmRSS")

@@ -42,7 +42,7 @@ internal class Overlay(
         now.data.lines.count - scene.data.lines.count <= MOST_MISSING
 
     /** Whether it is as good as a new one for this camera. */
-    fun isSharp(now: Camera) = suits(now, layers) && isAtZoomOf(now) && share(now) == 1.0
+    fun isExact(now: Camera) = suits(now, layers) && isAtZoomOf(now) && share(now) == 1.0
 
     fun isAtZoomOf(now: Camera) = abs(camera.zoom - now.zoom) < SAME_ZOOM
 

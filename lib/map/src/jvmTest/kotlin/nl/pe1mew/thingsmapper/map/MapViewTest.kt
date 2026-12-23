@@ -4,17 +4,27 @@
 package nl.pe1mew.thingsmapper.map
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.remember
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LevelClass
+import nl.pe1mew.thingsmapper.core.TileAnswer
+import nl.pe1mew.thingsmapper.core.TilePort
+import nl.pe1mew.thingsmapper.core.TileValidators
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
@@ -24,6 +34,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** TC-MA-11, TC-MA-12, TC-MA-15: the drawn map, by the colour of its pixels. */
@@ -192,6 +203,7 @@ class MapViewTest {
                 .draft
                 ?.isAtZoomOf(state.camera) == true
         }
+        assertEquals(listOf(state.draft), state.shown(), "the scaled sharp picture is not drawn as well")
         window.close()
     }
 
@@ -293,6 +305,116 @@ class MapViewTest {
         val new = picture()
         scene.settle(first, lat(100), lon(100))
         assertFalse(new.isFresh(scene.current(), MapLayers()), "a settled point moved")
+    }
+
+    private fun plainTile(argb: Int): ImageBitmap =
+        ImageBitmap(
+            256,
+            256,
+        ).also { Canvas(it).drawRect(Rect(0f, 0f, 256f, 256f), Paint().apply { color = Color(argb) }) }
+
+    private fun drawTiles(tiles: TileImages): Bitmap {
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) {
+                MapView(MapState(scene, camera), tiles, Modifier.fillMaxSize())
+            }
+        return Bitmap.makeFromImage(window.render()).also { window.close() }
+    }
+
+    /** TC-MA-04: a tile that is not there yet shows what other zoom levels have of its place. */
+    @Test
+    fun aMissingTileIsShownFromOtherZoomLevels() {
+        val centre = camera.wantedTiles { null }.first()
+        val blue = plainTile(0xFF0000FF.toInt())
+        val green = plainTile(0xFF00FF00.toInt())
+        // The place of this tile on the map
+        val side = camera.scale / (1 shl centre.z)
+        val left = (view.width / 2 + centre.x * side - camera.x * camera.scale).toInt()
+        val top = (view.height / 2 + centre.y * side - camera.y * camera.scale).toInt()
+
+        fun inTile(
+            image: Bitmap,
+            x: Int,
+            y: Int,
+        ) = image.getColor((left + x).coerceIn(1, view.width - 2), (top + y).coerceIn(1, view.height - 2))
+        val coarse = TileId(centre.z - 2, centre.x shr 2, centre.y shr 2)
+        // Red only where the coarse tile has the place of this one
+        Canvas(blue).drawRect(
+            Rect(Offset((centre.x and 3) * 64f, (centre.y and 3) * 64f), Size(64f, 64f)),
+            Paint().apply { color = Color.Red },
+        )
+        assertEquals(0xFFFF0000.toInt(), inTile(drawTiles { if (it == coarse) blue else null }, 128, 128))
+        val fine = TileId(centre.z + 1, 2 * centre.x + 1, 2 * centre.y + 1)
+        val both =
+            drawTiles {
+                if (it == coarse) {
+                    blue
+                } else if (it == fine) {
+                    green
+                } else {
+                    null
+                }
+            }
+        assertEquals(0xFF00FF00.toInt(), inTile(both, 140, 140))
+        assertEquals(0xFFFF0000.toInt(), inTile(both, 110, 110))
+        assertEquals(0, drawTiles { null }.getColor(200, 150))
+    }
+
+    /** From the answer of the server to the pixels on the screen. */
+    @Test
+    fun aDownloadedTileIsOnTheMap() {
+        val png = checkNotNull(Image.makeFromBitmap(plainTile(0xFFFF0000.toInt()).asSkiaBitmap()).encodeToData()).bytes
+        assertEquals(0xFFFF0000.toInt(), checkNotNull(decodeTile(png)).asSkiaBitmap().getColor(100, 100))
+        val port =
+            object : TilePort {
+                override suspend fun get(
+                    url: String,
+                    validators: TileValidators,
+                ) = TileAnswer.Tile(png, validators, null)
+            }
+        val clock =
+            object : Clock {
+                override fun now() = EpochNanos(System.currentTimeMillis() * 1_000_000)
+
+                override fun monotonicNanos() = System.nanoTime()
+            }
+        val tiles = TileLoader(TileSource.OPEN_STREET_MAP, port, null, clock)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) {
+                MapView(remember { MapState(scene, camera) }, tiles, Modifier.fillMaxSize())
+            }
+        var time = 0L
+        waitFor {
+            time += 16_000_000L
+            Bitmap.makeFromImage(window.render(time)).getColor(200, 150) == 0xFFFF0000.toInt()
+        }
+        window.close()
+    }
+
+    @Test
+    fun theTilesOfTheCentreComeFirst() {
+        val tiles = camera.wantedTiles { null }
+        assertEquals(camera.visibleTiles().map { it.id }.toSet(), tiles.toSet())
+        val n = 1 shl tiles.first().z
+        assertEquals(TileId(13, (camera.x * n).toInt(), (camera.y * n).toInt()), tiles.first())
+        val fromFive =
+            object : TileImages {
+                override val zooms = 9..12
+
+                override fun image(id: TileId) = null
+            }
+        assertEquals(setOf(12), camera.wantedTiles(fromFive).map { it.z }.toSet())
+        assertEquals(emptyList(), camera.copy(zoom = 2.0).wantedTiles(fromFive), "hundreds of tiles for one look")
+    }
+
+    @Test
+    fun onlyAPictureOfTheSizeOfATileIsDecoded() {
+        fun png(side: Int) =
+            checkNotNull(Image.makeFromBitmap(ImageBitmap(side, side).asSkiaBitmap()).encodeToData()).bytes
+        assertEquals(256, decodeTile(png(256))?.width)
+        assertNull(decodeTile(png(MOST_TILE_SIDE + 1)))
+        assertNull(decodeTile("<html>log in".encodeToByteArray()))
+        assertNull(decodeTile(byteArrayOf()))
     }
 
     /** A picture is large, and the garbage collector does not see that. */

@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Additional permission: see license.md (GPLv3 section 7) -->
-<!-- No permissions: the trial makes up its tiles and points itself -->
+<!-- The network and http only for tile-server.py on the computer at the cable -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
         android:label="Map trial"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:usesCleartextTraffic="true">
         <!-- Turning the phone must not start the measurement again -->
         <activity
             android:name=".TrialActivity"

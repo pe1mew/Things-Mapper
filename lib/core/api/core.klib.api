@@ -389,6 +389,10 @@ abstract interface nl.pe1mew.thingsmapper.core/SettingsStore { // nl.pe1mew.thin
     abstract suspend fun <#A1: kotlin/Any?> set(nl.pe1mew.thingsmapper.core/SettingKey<#A1>, #A1) // nl.pe1mew.thingsmapper.core/SettingsStore.set|set(nl.pe1mew.thingsmapper.core.SettingKey<0:0>;0:0){0§<kotlin.Any?>}[0]
 }
 
+abstract interface nl.pe1mew.thingsmapper.core/TilePort { // nl.pe1mew.thingsmapper.core/TilePort|null[0]
+    abstract suspend fun get(kotlin/String, nl.pe1mew.thingsmapper.core/TileValidators = ...): nl.pe1mew.thingsmapper.core/TileAnswer // nl.pe1mew.thingsmapper.core/TilePort.get|get(kotlin.String;nl.pe1mew.thingsmapper.core.TileValidators){}[0]
+}
+
 abstract interface nl.pe1mew.thingsmapper.core/UplinkAdapter { // nl.pe1mew.thingsmapper.core/UplinkAdapter|null[0]
     abstract val type // nl.pe1mew.thingsmapper.core/UplinkAdapter.type|{}type[0]
         abstract fun <get-type>(): nl.pe1mew.thingsmapper.core/NetworkServerType // nl.pe1mew.thingsmapper.core/UplinkAdapter.type.<get-type>|<get-type>(){}[0]
@@ -712,6 +716,63 @@ sealed interface nl.pe1mew.thingsmapper.core/SourceStatus { // nl.pe1mew.thingsm
         final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SourceStatus.Stopped.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SourceStatus.Stopped.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SourceStatus.Stopped.toString|toString(){}[0]
+    }
+}
+
+sealed interface nl.pe1mew.thingsmapper.core/TileAnswer { // nl.pe1mew.thingsmapper.core/TileAnswer|null[0]
+    final class NoAnswer : nl.pe1mew.thingsmapper.core/TileAnswer { // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer|null[0]
+        constructor <init>(kotlin/String) // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.<init>|<init>(kotlin.String){}[0]
+
+        final val error // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.error|{}error[0]
+            final fun <get-error>(): kotlin/String // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): kotlin/String // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/TileAnswer.NoAnswer.toString|toString(){}[0]
+    }
+
+    final class NotModified : nl.pe1mew.thingsmapper.core/TileAnswer { // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified|null[0]
+        constructor <init>(kotlin.time/Duration?) // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.<init>|<init>(kotlin.time.Duration?){}[0]
+
+        final val freshFor // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.freshFor|{}freshFor[0]
+            final fun <get-freshFor>(): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.freshFor.<get-freshFor>|<get-freshFor>(){}[0]
+
+        final fun component1(): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.component1|component1(){}[0]
+        final fun copy(kotlin.time/Duration? = ...): nl.pe1mew.thingsmapper.core/TileAnswer.NotModified // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.copy|copy(kotlin.time.Duration?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/TileAnswer.NotModified.toString|toString(){}[0]
+    }
+
+    final class Refused : nl.pe1mew.thingsmapper.core/TileAnswer { // nl.pe1mew.thingsmapper.core/TileAnswer.Refused|null[0]
+        constructor <init>(kotlin/Int, kotlin.time/Duration? = ...) // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.<init>|<init>(kotlin.Int;kotlin.time.Duration?){}[0]
+
+        final val retryAfter // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.retryAfter|{}retryAfter[0]
+            final fun <get-retryAfter>(): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.retryAfter.<get-retryAfter>|<get-retryAfter>(){}[0]
+        final val status // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.status|{}status[0]
+            final fun <get-status>(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.status.<get-status>|<get-status>(){}[0]
+
+        final fun component1(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.component1|component1(){}[0]
+        final fun component2(): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.component2|component2(){}[0]
+        final fun copy(kotlin/Int = ..., kotlin.time/Duration? = ...): nl.pe1mew.thingsmapper.core/TileAnswer.Refused // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.copy|copy(kotlin.Int;kotlin.time.Duration?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/TileAnswer.Refused.toString|toString(){}[0]
+    }
+
+    final class Tile : nl.pe1mew.thingsmapper.core/TileAnswer { // nl.pe1mew.thingsmapper.core/TileAnswer.Tile|null[0]
+        constructor <init>(kotlin/ByteArray, nl.pe1mew.thingsmapper.core/TileValidators, kotlin.time/Duration?, kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.<init>|<init>(kotlin.ByteArray;nl.pe1mew.thingsmapper.core.TileValidators;kotlin.time.Duration?;kotlin.Boolean){}[0]
+
+        final val bytes // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.bytes|{}bytes[0]
+            final fun <get-bytes>(): kotlin/ByteArray // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.bytes.<get-bytes>|<get-bytes>(){}[0]
+        final val freshFor // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.freshFor|{}freshFor[0]
+            final fun <get-freshFor>(): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.freshFor.<get-freshFor>|<get-freshFor>(){}[0]
+        final val mayStore // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.mayStore|{}mayStore[0]
+            final fun <get-mayStore>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.mayStore.<get-mayStore>|<get-mayStore>(){}[0]
+        final val validators // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.validators|{}validators[0]
+            final fun <get-validators>(): nl.pe1mew.thingsmapper.core/TileValidators // nl.pe1mew.thingsmapper.core/TileAnswer.Tile.validators.<get-validators>|<get-validators>(){}[0]
     }
 }
 
@@ -1655,6 +1716,22 @@ final class nl.pe1mew.thingsmapper.core/TargetState { // nl.pe1mew.thingsmapper.
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TargetState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/TargetState.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/TargetState.toString|toString(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/TileValidators { // nl.pe1mew.thingsmapper.core/TileValidators|null[0]
+    constructor <init>(kotlin/String? = ..., kotlin/String? = ...) // nl.pe1mew.thingsmapper.core/TileValidators.<init>|<init>(kotlin.String?;kotlin.String?){}[0]
+
+    final val etag // nl.pe1mew.thingsmapper.core/TileValidators.etag|{}etag[0]
+        final fun <get-etag>(): kotlin/String? // nl.pe1mew.thingsmapper.core/TileValidators.etag.<get-etag>|<get-etag>(){}[0]
+    final val lastModified // nl.pe1mew.thingsmapper.core/TileValidators.lastModified|{}lastModified[0]
+        final fun <get-lastModified>(): kotlin/String? // nl.pe1mew.thingsmapper.core/TileValidators.lastModified.<get-lastModified>|<get-lastModified>(){}[0]
+
+    final fun component1(): kotlin/String? // nl.pe1mew.thingsmapper.core/TileValidators.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // nl.pe1mew.thingsmapper.core/TileValidators.component2|component2(){}[0]
+    final fun copy(kotlin/String? = ..., kotlin/String? = ...): nl.pe1mew.thingsmapper.core/TileValidators // nl.pe1mew.thingsmapper.core/TileValidators.copy|copy(kotlin.String?;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/TileValidators.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/TileValidators.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/TileValidators.toString|toString(){}[0]
 }
 
 final value class nl.pe1mew.thingsmapper.core/BindingId { // nl.pe1mew.thingsmapper.core/BindingId|null[0]
