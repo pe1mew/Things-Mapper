@@ -27,7 +27,8 @@ internal fun DrawScope.drawNewer(
     val scene = state.scene.current()
     val data = scene.data
     val first = max(0, data.points.count - MOST_ON_TOP)
-    val newer = (first..<data.points.count).filter { state.overlay?.has(it) != true }
+    val pictures = state.shown()
+    val newer = (first..<data.points.count).filter { i -> pictures.isEmpty() || pictures.any { !it.has(i) } }
     if (newer.isNotEmpty() && state.layers.lines) {
         var line = data.lines.count
         while (line > 0 && data.lines.point[line - 1] >= newer.first()) line--

@@ -6,9 +6,12 @@
 # 8.14 to 9.8.1 and AGP 8.8.2 to 9.4.1. Raise them together.
 
 [versions]
+activity = "1.13.1"
 agp = "9.4.1"
-android-compileSdk = "36"
+# Compose 1.13.0 needs 37.1 or later to build; targetSdk sets how Android treats the app
+android-compileSdk = "37.2"
 android-minSdk = "26"
+android-targetSdk = "36"
 compose = "1.13.0"
 coroutines = "1.11.0"
 detekt = "1.23.8"
@@ -20,6 +23,7 @@ ktlint-gradle = "15.0.1"
 serialization = "1.13.0"
 
 [libraries]
+activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

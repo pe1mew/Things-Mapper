@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 
 /** Where the layers are drawn (ADR-0003): many shapes per call, because each call into the drawing library costs. */
 internal interface DrawTarget {
-    /** Lines as x1, y1, x2, y2; only the first [count] of them. */
+    /** Lines as x1, y1, x2, y2; only the first [count]. With a width of 0 they are one pixel wide and not smoothed. */
     fun drawLines(
         segments: FloatArray,
         count: Int,

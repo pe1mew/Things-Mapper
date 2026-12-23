@@ -118,12 +118,16 @@ final class nl.pe1mew.thingsmapper.map/MapScene { // nl.pe1mew.thingsmapper.map/
 final class nl.pe1mew.thingsmapper.map/MapState { // nl.pe1mew.thingsmapper.map/MapState|null[0]
     constructor <init>(nl.pe1mew.thingsmapper.map/MapScene, nl.pe1mew.thingsmapper.map/Camera) // nl.pe1mew.thingsmapper.map/MapState.<init>|<init>(nl.pe1mew.thingsmapper.map.MapScene;nl.pe1mew.thingsmapper.map.Camera){}[0]
 
+    final val covered // nl.pe1mew.thingsmapper.map/MapState.covered|{}covered[0]
+        final fun <get-covered>(): kotlin/Double // nl.pe1mew.thingsmapper.map/MapState.covered.<get-covered>|<get-covered>(){}[0]
     final val scene // nl.pe1mew.thingsmapper.map/MapState.scene|{}scene[0]
         final fun <get-scene>(): nl.pe1mew.thingsmapper.map/MapScene // nl.pe1mew.thingsmapper.map/MapState.scene.<get-scene>|<get-scene>(){}[0]
 
     final var camera // nl.pe1mew.thingsmapper.map/MapState.camera|{}camera[0]
         final fun <get-camera>(): nl.pe1mew.thingsmapper.map/Camera // nl.pe1mew.thingsmapper.map/MapState.camera.<get-camera>|<get-camera>(){}[0]
         final fun <set-camera>(nl.pe1mew.thingsmapper.map/Camera) // nl.pe1mew.thingsmapper.map/MapState.camera.<set-camera>|<set-camera>(nl.pe1mew.thingsmapper.map.Camera){}[0]
+    final var drawings // nl.pe1mew.thingsmapper.map/MapState.drawings|{}drawings[0]
+        final fun <get-drawings>(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapState.drawings.<get-drawings>|<get-drawings>(){}[0]
     final var layers // nl.pe1mew.thingsmapper.map/MapState.layers|{}layers[0]
         final fun <get-layers>(): nl.pe1mew.thingsmapper.map/MapLayers // nl.pe1mew.thingsmapper.map/MapState.layers.<get-layers>|<get-layers>(){}[0]
         final fun <set-layers>(nl.pe1mew.thingsmapper.map/MapLayers) // nl.pe1mew.thingsmapper.map/MapState.layers.<set-layers>|<set-layers>(nl.pe1mew.thingsmapper.map.MapLayers){}[0]

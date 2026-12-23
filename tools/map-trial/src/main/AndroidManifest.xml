@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Additional permission: see license.md (GPLv3 section 7) -->
+<!-- No permissions: the trial makes up its tiles and points itself -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:label="Map trial"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- Turning the phone must not start the measurement again -->
+        <activity
+            android:name=".TrialActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

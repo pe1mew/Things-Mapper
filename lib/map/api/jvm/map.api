@@ -84,6 +84,8 @@ public final class nl/pe1mew/thingsmapper/map/MapState {
 	public fun <init> (Lnl/pe1mew/thingsmapper/map/MapScene;Lnl/pe1mew/thingsmapper/map/Camera;)V
 	public final fun changed ()V
 	public final fun getCamera ()Lnl/pe1mew/thingsmapper/map/Camera;
+	public final fun getCovered ()D
+	public final fun getDrawings ()I
 	public final fun getLayers ()Lnl/pe1mew/thingsmapper/map/MapLayers;
 	public final fun getScene ()Lnl/pe1mew/thingsmapper/map/MapScene;
 	public final fun setCamera (Lnl/pe1mew/thingsmapper/map/Camera;)V

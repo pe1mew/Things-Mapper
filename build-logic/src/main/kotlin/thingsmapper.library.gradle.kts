@@ -50,7 +50,7 @@ kotlin {
 
     targets.withType<KotlinMultiplatformAndroidLibraryTarget>().configureEach {
         namespace = "nl.pe1mew.thingsmapper.${project.name.replace('-', '.')}"
-        compileSdk = catalogueVersion("android-compileSdk").toInt()
+        compileSdk { release(catalogueVersion("android-compileSdk")) }
         minSdk = catalogueVersion("android-minSdk").toInt()
         withHostTest {}
         compilerOptions.jvmTarget.set(JvmTarget.JVM_17)

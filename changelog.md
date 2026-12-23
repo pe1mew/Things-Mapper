@@ -215,16 +215,21 @@ software. Design documents carry their own revision table in their header.
 - WP-2.4, first step: the library `lib/map` with projection, tiles in view and
   the renderer for points, lines and gateways, and a program that measures the
   frame rate (`:desktop:mapTrial`). 20 000 points and lines run at 15 to
-  27 fps on a Raspberry Pi 3B with an X server that uses shared memory, and
-  at 60 fps on a Raspberry Pi 4 with its graphics chip
+  27 fps on a Raspberry Pi 3B with an X server that uses shared memory (to be
+  measured again), and at 60 fps on a Raspberry Pi 4 with its graphics chip
   (TC-MA-01, TC-MA-02, parts of TC-MA-11, 12, 15 and TC-P-03).
+- The map shows a quick draft of points and lines while it moves; before, they
+  were missing on much of a moving map (TDS-7.3).
+- The map trial for a phone (`tools/map-trial`), with the same scene as on the
+  Raspberry Pi: 60 fps on a Galaxy S9. The build uses the Android platform 37.2, as Compose 1.13
+  requires; the supported Android versions stay the same.
 
 **Changed**
 - The Raspberry Pi 3B is the primary target of the kiosk (maintainer,
   2026-12-23), with values of its own: start in 12 s, 15 fps while panning and
-  10 fps while zooming (REQ-NF-001, REQ-NF-003; OP-6 decided). It meets the
-  frame rates when the X server of the kiosk uses shared memory, which is now
-  part of the design (TDS-7.3, 9.3).
+  10 fps while zooming (REQ-NF-001, REQ-NF-003; OP-6 decided). The
+  X server of the kiosk uses shared memory, which doubles its frame rate
+  (TDS-7.3, 9.3).
 - The Touch Display 2 (720×1280) is no longer supported: SCR-31 and the key
   `orientation` of the provisioning file are withdrawn.
 - Consistency review of the nodes-of-an-application and proxy changes

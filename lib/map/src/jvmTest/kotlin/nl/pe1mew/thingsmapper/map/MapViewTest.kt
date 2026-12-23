@@ -15,6 +15,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /** TC-MA-11, TC-MA-12, TC-MA-15: the drawn map, by the colour of its pixels. */
 class MapViewTest {
@@ -48,7 +49,7 @@ class MapViewTest {
         fun settled(): Image {
             var image = window.render()
             repeat(200) {
-                if (state.overlay?.scene?.version == scene.version && it > 2) return image
+                if (state.sharp?.scene?.version == scene.version && it > 2) return image
                 Thread.sleep(5)
                 image = window.render(it * 16_000_000L)
             }
@@ -126,6 +127,42 @@ class MapViewTest {
         val image = draw("provisional")
         assertNotEquals(255, image.getColor(200, 150) ushr 24)
         assertEquals(0x1B1F23, image.rgb(200, 140))
+    }
+
+    /** TC-P-03: a map that keeps moving shows its points everywhere, not only where the sharp picture reaches. */
+    @Test
+    fun aMovingMapIsCoveredByADraft() {
+        point(900, 150, LevelClass.GREEN)
+        val state = MapState(scene, camera)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) { MapView(state, { null }, Modifier.fillMaxSize()) }
+        var time = 0L
+
+        fun frame() = window.render(time).also { time += 16_000_000L }
+        waitFor { frame().let { state.sharp != null } }
+        val sharp = state.sharp
+        val drawings = state.drawings
+        // 700 px to the right, without a rest
+        repeat(140) {
+            state.camera = state.camera.panned(-5.0, 0.0)
+            frame()
+            waitFor { frame().let { state.covered == 1.0 } }
+        }
+        assertEquals(sharp, state.sharp, "the sharp picture waits for a rest")
+        assertEquals(LevelClass.GREEN.rgb, Bitmap.makeFromImage(frame()).rgb(200, 150))
+        assertTrue(state.drawings - drawings in 1..9, "${state.drawings - drawings} drafts for 700 px")
+        // Then the sharp one comes
+        waitFor { frame().let { state.sharp != sharp } }
+        assertEquals(1, state.shown().size)
+        window.close()
+    }
+
+    private fun waitFor(condition: () -> Boolean) {
+        repeat(1000) {
+            if (condition()) return
+            Thread.sleep(2)
+        }
+        error("did not happen")
     }
 
     @Test

@@ -24,7 +24,8 @@ private class AndroidDrawTarget(
         widthPx: Float,
     ) {
         val paint =
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            Paint().apply {
+                isAntiAlias = widthPx > 0
                 color = argb
                 strokeWidth = widthPx
             }

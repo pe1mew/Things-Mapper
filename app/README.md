@@ -23,8 +23,11 @@ app/
 └── ios/                  Xcode side of the iOS app (XcodeGen project; not a Gradle module)
 ```
 
-The replay tool for developers is no application and stands outside this
-folder, in `tools/replay/`.
+Tools for developers are no applications and stand outside this folder: the
+replay tool in `tools/replay/`, and the map trial for a phone in
+`tools/map-trial/`. The latter is built from here, where an Android SDK is
+configured; it runs once after the start, shows the frame rates and logs them
+under the tag `MapTrial`.
 
 ## Build and test
 
@@ -34,6 +37,7 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app check                 # lint and tests of the shells
 ./gradlew -p app :desktop:run          # the desktop application, on Linux or a Mac
 ./gradlew -p app :desktop:mapTrial     # measures the frame rate of the map
+./gradlew -p app :map-trial:installRelease   # the same on a connected Android phone
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 

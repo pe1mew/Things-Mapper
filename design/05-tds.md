@@ -57,6 +57,7 @@ Status: **Draft**
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: adapters as built (TDS-4.4): `JsonFields` instead of generated classes, `ProfileFieldSpec`; `fieldSpec` and `create` of `InterfaceModule` come with WP-2.7 |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | WP-2.4, first step (TDS-7.3): lines, gateways and points are one picture, drawn in the background and moved by each frame; frame rates of the Raspberry Pi 3B and 4; the Pi 4 draws with its graphics chip by default |
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | Raspberry Pi 3B primary target: frame rates on the kiosk with shared memory, now part of the design (TDS-7.3, 9.3); one kiosk layout; TDS-R-1 updated |
+| 0.54 | 2026-12-23 | R. Welling (with Claude) | New `tools/map-trial` (TDS-3.32), which measures the map on a phone; `compileSdk` 37.2 (TDS-9.1, TDS-OP-2); TDS-7.3: a draft picture while the map moves, because points and lines were missing on much of a moving map; frame rates measured again on the phone and the Pi 4 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -239,7 +240,8 @@ Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
 TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
 TDS-3.13…3.31 (ADR-0014) — and **`app/`** holds the shells TDS-3.6, 3.7 and
 3.12. The replay tool (TDS-3.8) is no shell and has a small build of its
-own, **`tools/replay/`**, that includes `lib/` in the same way. The Xcode
+own, **`tools/replay/`**, that includes `lib/` in the same way; the map trial
+(TDS-3.32) stands in `tools/` too and is built with `app/`. The Xcode
 project of the iOS shell, `app/ios/`, is not a Gradle module (TDS-9.7).
 Every library builds for `jvm` (Linux desktop and Pi), `android`,
 `iosArm64` and `iosSimulatorArm64`. Apple targets build on macOS hosts only;
@@ -256,6 +258,7 @@ both, so every pull request covers every target.
 | `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
 | `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
 | `tools/replay` (TDS-3.8) | tools | JVM application | jvm | Record, publish and track modes; a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
+| `tools/map-trial` (TDS-3.32) | tools | Android application | android | Measures the map renderer on a phone (WP-2.4, TC-P-03): the same scene and movements as the task `mapTrial` of `desktop`, which uses its folder `src/common`; no permissions, tiles made up; a developer tool, outside the applications (REQ-C-015). Built and checked with `app/`, where an Android SDK is configured |
 | `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
@@ -923,14 +926,28 @@ neighbours) so the map never flashes white.
 ### 7.3 Renderer (TDS-7.3)
 
 **A frame does not draw the points and lines; it moves a picture of them.**
-`OverlayPainter` draws lines, gateways and points into one picture, a fifth
-larger than the map on each side, in the background and only after a change.
-A frame draws the tiles, puts that picture where its content is now (also
-while zooming, then scaled without smoothing), and draws on top what the
-picture does not have yet: provisional points, new points with their lines,
-and the ring of the newest one. So a new uplink shows on the next frame, and
-the frame rate does not depend on the number of points. Measured on the
-Raspberry Pi 3B, drawing by software, 800×480, 20 000 of each:
+`OverlayPainter` draws lines, gateways and points into a picture in the
+background. A frame draws the tiles, puts that picture where its content is
+now, and draws on top what the picture does not have yet: provisional points,
+new points with their lines, and the ring of the newest one. So a new uplink
+shows on the next frame, and the frame rate does not depend on the number of
+points. There are two such pictures (`Overlay`):
+
+- the **sharp** one, a fifth larger than the map on each side, drawn once the
+  map has rested for 0.1 s and after a change to the scene; its drawing ends
+  early when the map moves again;
+- the **draft**, 1.5 to 3 times as wide and high as the map, with one pixel per
+  dp and lines of one pixel that are not smoothed. It is drawn while the map
+  moves, and only when the last one has less than half of its room left, is
+  more than half a zoom level off, or misses a change. It shows around the
+  sharp picture, and alone where the zoom differs too much for that one.
+
+One sharp picture alone is not enough: it takes up to some seconds on a phone,
+and a map that kept moving showed points and lines on 33 % of its area there
+and on 64 % on the Pi 4, at 60 fps. So a frame rate says nothing without that
+share (`MapState.covered`, TC-P-03).
+
+Measured on the Raspberry Pi 3B, drawing by software, 800×480, 20 000 of each:
 
 | What | Time |
 |---|---|
@@ -968,23 +985,33 @@ Incremental updates: `MeasurementEvent`s append to the arrays (O(1)).
 Gestures (`MapView`
 composable): drag, pinch, wheel, double-tap, fling with decay; follow mode
 per FDS-8.4. Performance is validated
-by the spike in WP-2.4 (`app/desktop`, task `mapTrial`); if the targets are
+by the spike in WP-2.4 (`app/desktop`, task `mapTrial`, and `tools/map-trial` on a phone); if the targets are
 missed, `MapComposeMP` takes over for the Compose shells while
 the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
 
-**Frame rates on the Raspberry Pi** (2026-12-23, 800×480, 20 000 points and
-lines, 200 gateways, tiles made up in the program):
+**Frame rates** (2026-12-23, 20 000 points and lines, 200 gateways, tiles made
+up in the program; panning at 360 dp a second). Points and lines cover 99 to
+100 % of the map on average in every moving phase:
 
-| | Still | Pan | Zoom | Pan, 5 uplinks/s | Memory |
+| | Pan | Zoom | Pan, 5 uplinks/s | Covered at least | Peak memory |
 |---|---|---|---|---|---|
-| Pi 4, graphics chip (`OPENGL`) | 60 fps | 60 fps | 60 fps | 60 fps | 259 MB |
-| Pi 4, `SOFTWARE` | 30 fps | 31 fps | 18 fps | 23 fps | 181 MB |
-| Pi 3B, `SOFTWARE`, X server of the kiosk with shared memory (`Xwayland -shm`) | 24 fps | 27 fps | 15 fps | 15 fps | 163 MB |
-| Pi 3B, `SOFTWARE`, without shared memory | 13 fps | 13 fps | 9 fps | 9 fps | 169 MB |
+| Galaxy S9, Android 10, 1080×2220 | 60 fps | 60 fps | 60 fps | 100 % | 304 MB |
+| Pi 4, graphics chip (`OPENGL`), 800×444 | 60 fps | 60 fps | 59 fps | 79 % | 366 MB |
+| Pi 4, `SOFTWARE`, 800×444 | 32 fps | 20 fps | 22 fps | 77 % | 314 MB |
 
-Both meet REQ-NF-003 (Pi 3B: 15 fps while panning, 10 while zooming; Pi 4:
-15 fps), the Pi 3B only with shared memory. The 60 fps of the Pi 4 (4 GB,
-Debian 12, Wayfire) are the limit of its display.
+60 fps is the limit of the displays. The least cover is that of the moment
+before the first draft. The Pi 4 (4 GB, Debian 12, Wayfire) shows a panel of
+its desktop above the window. The phone and the Pi 4 meet REQ-NF-003.
+
+**The Raspberry Pi 3B is still to be measured with the draft.** Before, with
+the sharp picture only and a shorter way per second, it had these rates at
+800×480 with `SOFTWARE`; the draft needs more memory (on the Pi 4 314 instead
+of 181 MB), and the limit here is 400 MB:
+
+| | Pan | Zoom | Pan, 5 uplinks/s | Peak memory |
+|---|---|---|---|---|
+| X server of the kiosk with shared memory (`Xwayland -shm`) | 27 fps | 15 fps | 15 fps | 163 MB |
+| Without shared memory | 13 fps | 9 fps | 9 fps | 169 MB |
 
 On the Pi 3B nothing was swapped, and 5 000 points give the same rates.
 Without shared memory even an empty window reaches 15 fps only: most of a frame is
@@ -1051,7 +1078,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | Screen | `FLAG_KEEP_SCREEN_ON` on the activity's window while a session runs and the setting is on (FDS-2.3) |
 | Export | `ActivityResultContracts.CreateDocument("text/csv")` and share sheet via `FileProvider` |
 | Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds the module `position-fused` with `play-services-location`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
-| `minSdk` 26, `targetSdk` 36, `compileSdk` 36, and 37.1 from the first Compose library for Android (WP-2.10), because Compose Multiplatform 1.13.0 requires it; that changes neither the supported nor the targeted Android version; R8 enabled with keep rules for `kotlinx.serialization` and HiveMQ/Netty | |
+| `minSdk` 26, `targetSdk` 36, `compileSdk` 37.2, because Compose Multiplatform 1.13.0 requires 37.1 or later to build an application; that changes neither the supported nor the targeted Android version; R8 enabled with keep rules for `kotlinx.serialization` and HiveMQ/Netty | |
 
 ### 9.2 Android Auto (TDS-9.2)
 
@@ -1395,7 +1422,7 @@ exact versions.
 |---|---|---|
 | Start ≤ 3 s phone / ≤ 8 s Pi 4 / ≤ 12 s Pi 3B (REQ-NF-001) | Lazy DI, no network on the critical path, database opened asynchronously, map shows cached tiles first | TC-P-01 |
 | Message → point ≤ 500 ms phone / 1 s Pi (REQ-NF-002) | Single pipeline hop, one transaction per message (a second when a provisional position settles, drawn as an in-place update), incremental layer append, no full redraw | TC-P-02 |
-| ≥ 30 fps phone / Pi 3B 15 fps panning, 10 fps zooming / 15 fps Pi 4, with 20 k points + 20 k lines (REQ-NF-003) | Points and lines as one picture, drawn in the background and moved by each frame (§7.3); on the Pi 3B an X server with shared memory | TC-P-03, spike WP-2.4 |
+| ≥ 30 fps phone / Pi 3B 15 fps panning, 10 fps zooming / 15 fps Pi 4, with 20 k points + 20 k lines (REQ-NF-003) | Points and lines as a picture, drawn in the background and moved by each frame, with a draft while the map moves (§7.3); on the Pi 3B an X server with shared memory | TC-P-03, spike WP-2.4 |
 | Raspberry Pi 3B: 1 GB, 800×480 (REQ-P-004, REQ-NF-004) | Application ≤ 400 MB, no swapping; bounded caches; fewer frames before fewer functions | TC-P-01, 03, 04 on LAB-Pi3; bare window in WP-2.1, map in WP-2.4 (OP-6) |
 | 50 k measurements, heap ≤ 256 MB (REQ-NF-004) | Streaming queries for export, layer buffers as primitive arrays (≈ 24 B/point, 32 B/segment), tile memory cache bounded | TC-P-04 |
 | Battery ≤ 8 %/h (REQ-NF-005) | One socket, keep-alive 30 s, GPS at 1 Hz only while running, no wakeful polling, batched DB writes | TC-F-05 (field) |
@@ -1406,14 +1433,14 @@ exact versions.
 
 | ID | Item | Mitigation |
 |---|---|---|
-| TDS-R-1 | Own map renderer underperforms on the Pi or on the phone. *2026-12-23:* both Pis meet their values (§7.3); the phone is still to be measured | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
+| TDS-R-1 | Own map renderer underperforms on the Pi or on the phone. *2026-12-23:* the phone and the Pi 4 meet their values (§7.3); the Pi 3B is still to be measured with the draft picture | Spike WP-2.4 with go/no-go; fallback MapComposeMP (ADR-0003) |
 | TDS-R-2 | HiveMQ/Netty size and Android battery behaviour | Measure in TC-F-05; alternative Paho Java (EPL-2.0) behind the same port |
 | TDS-R-3 | Compose for Desktop on Wayland-only Pi sessions | Require X11/XWayland (REQ-C-008); document `labwc` XWayland setup |
 | TDS-R-4 | Google Play POI category refusal | Build flag for IoT fallback (TDS-9.2), decision at WP-3.3 |
 | TDS-R-5 | ttnmapper.org contract changes or rate limits | OP-1 coordination; contract written down and pinned to a server commit (doc 09 §11), re-checked before each release; on-device upload check mirrors the pinned validation rules (FDS-10.5), so a server rejection signals drift; conformance test against the ingress API (TC-UP-15); payload builder isolated and versioned; server messages surfaced |
 | TDS-R-6 | Secret Service absent on kiosk images | 0600 file fallback with warning; documented |
 | TDS-OP-1 | *Closed 2026-10-24:* package root and Free application id `nl.pe1mew.thingsmapper` confirmed | — |
-| TDS-OP-2 | *Closed 2026-12-22:* Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.8.1; `compileSdk` rises to 37.1 with the first Compose library for Android (TDS-9.1) | — |
+| TDS-OP-2 | *Closed 2026-12-22:* Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.8.1; `compileSdk` rises to 37.1 or later with the first Compose library for Android (TDS-9.1; *done 2026-12-23:* 37.2) | — |
 | TDS-OP-3 | Whether to ship `armeabi-v7a` (older phones) | Maintainer, WP-2.12 |
 | TDS-R-7 | Sponsor income stays low | The Paid edition carries the cost coverage; no ad-network fallback by design (ADR-0007 D4) |
 | TDS-R-8 | Two near-identical apps drift apart | One code base, edition only as build constant, CI builds and tests both editions on every PR (TC-ED-01) |

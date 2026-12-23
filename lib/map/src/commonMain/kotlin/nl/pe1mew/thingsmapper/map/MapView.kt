@@ -15,9 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -26,15 +29,22 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.log2
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val ZOOM_PER_WHEEL_STEP = 0.5
 private const val SAME_SCALE = 1e-6
+
+/** The map rests when it has not moved for so long. */
+private const val REST_MS = 100L
 
 /** What the map shows; the screen around it changes the scene and calls [changed]. */
 public class MapState(
@@ -46,17 +56,41 @@ public class MapState(
 
     internal var version by mutableIntStateOf(scene.version)
 
-    internal var overlay by mutableStateOf<Overlay?>(null)
+    /** The sharp picture of lines, gateways and points, drawn when the map rests. */
+    internal var sharp by mutableStateOf<Overlay?>(null)
+
+    /** What stands in for it where it does not reach, or does not suit any more. */
+    internal var draft by mutableStateOf<Overlay?>(null)
+
+    /** How often lines, gateways and points were drawn in the background; for measuring. */
+    public var drawings: Int = 0
+        internal set
+
+    /** The share of the map, 0…1, on which lines, gateways and points are drawn; for measuring. */
+    public val covered: Double get() = shown().maxOfOrNull { it.share(camera) } ?: 0.0
 
     /** Shows the changes to the scene. */
     public fun changed() {
         version = scene.version
     }
+
+    /** The pictures for this frame, the upper one first. */
+    internal fun shown(): List<Overlay> {
+        val upper = sharp?.takeIf { it.suits(camera, layers) }
+        val whole = upper != null && upper.share(camera) == 1.0
+        return listOfNotNull(upper, draft?.takeIf { !whole && it.layers == layers }).ifEmpty { listOfNotNull(sharp) }
+    }
+
+    internal fun needsDraft(): Boolean {
+        val rests = sharp?.let { it.suits(camera, layers) && it.camera.showsLike(camera) } ?: false
+        val fits = draft?.let { it.scene.version == version && it.suits(camera, layers) && it.hasRoom(camera) } ?: false
+        return !rests && !fits
+    }
 }
 
 /**
- * The map (TDS-7.3). A frame draws the tiles and moves one finished picture of lines, gateways and points over
- * them; that picture is drawn anew in the background after a change. What is newer than it is drawn on top.
+ * The map (TDS-7.3). A frame draws the tiles and moves a finished picture of lines, gateways and points over
+ * them; that picture is drawn in the background. What is newer than it is drawn on top.
  */
 @Composable
 public fun MapView(
@@ -67,11 +101,20 @@ public fun MapView(
 ) {
     val density = LocalDensity.current.density
     val symbols = remember(colours, density) { Symbols(colours, density) }
+    val small = remember(colours, density) { Symbols(colours, min(1f, density)) }
 
+    LaunchedEffect(state, small) {
+        snapshotFlow { state.camera to state.layers }.conflate().collect {
+            if (state.needsDraft()) state.draft = state.paint(small, draft = true)
+        }
+    }
     LaunchedEffect(state, symbols) {
-        snapshotFlow { Triple(state.camera, state.version, state.layers) }.conflate().collect { (camera, _, layers) ->
-            val scene = state.scene.snapshot()
-            state.overlay = withContext(Dispatchers.Default) { OverlayPainter(symbols, layers).paint(scene, camera) }
+        // A map that moves again needs another picture; new points do not, or many of them would never let one finish
+        snapshotFlow { state.camera }.collectLatest {
+            if (state.sharp != null) delay(REST_MS)
+            snapshotFlow { state.version to state.layers }.conflate().collect {
+                state.sharp = state.paint(symbols, draft = false)
+            }
         }
     }
 
@@ -96,12 +139,26 @@ public fun MapView(
                 }
             },
     ) {
-        // While the finished picture lags behind the camera, speed counts more than smooth edges
-        val moving = state.overlay?.camera?.showsLike(state.camera) != true
+        // While the sharp picture lags behind the camera, speed counts more than smooth edges
+        val moving = state.sharp?.camera?.showsLike(state.camera) != true
         drawTiles(state.camera, tiles, if (moving) FilterQuality.None else FilterQuality.Low)
-        state.overlay?.let { drawOverlay(it, state.camera) }
+        drawPictures(state.shown(), state.camera)
         drawNewer(state, symbols)
     }
+}
+
+private suspend fun MapState.paint(
+    symbols: Symbols,
+    draft: Boolean,
+): Overlay {
+    val scene = scene.snapshot()
+    val (camera, layers) = camera to layers
+    val picture =
+        withContext(
+            Dispatchers.Default,
+        ) { OverlayPainter(symbols, layers, draft) { ensureActive() }.paint(scene, camera) }
+    drawings++
+    return picture
 }
 
 private fun DrawScope.drawTiles(
@@ -130,6 +187,24 @@ private fun DrawScope.drawTiles(
     }
 }
 
+/** The upper picture, and the lower one around it. */
+private fun DrawScope.drawPictures(
+    pictures: List<Overlay>,
+    camera: Camera,
+) {
+    val upper = pictures.firstOrNull() ?: return
+    val lower = pictures.getOrNull(1)
+    if (lower != null) {
+        val size = upper.camera.viewport.run { Size(width.toFloat(), height.toFloat()) }
+        val half = size * ((camera.scale / upper.camera.scale) / 2).toFloat()
+        val x = floor(camera.screenX(upper.camera.x, upper.camera.y) - half.width).toFloat()
+        val y = floor(camera.screenY(upper.camera.x, upper.camera.y) - half.height).toFloat()
+        val right = x + 2 * half.width
+        clipRect(x, y, right, y + 2 * half.height, ClipOp.Difference) { drawOverlay(lower, camera) }
+    }
+    drawOverlay(upper, camera)
+}
+
 /** Puts the finished picture where its content is now, also when the camera has moved, zoomed or turned since. */
 private fun DrawScope.drawOverlay(
     overlay: Overlay,
@@ -143,25 +218,28 @@ private fun DrawScope.drawOverlay(
     val corner = Offset(-from.viewport.width / 2f, -from.viewport.height / 2f)
     if (abs(scale - 1) < SAME_SCALE && turn == 0f) {
         val at = Offset(floor(x + corner.x), floor(y + corner.y))
-        drawPicture(overlay.image, at)
+        drawPicture(overlay.image, at, FilterQuality.None)
         return
     }
+    // A draft on a screen with many pixels is enlarged a lot; the graphics chip smooths it at no cost
+    val quality = if (from.viewport.density < camera.viewport.density) FilterQuality.Low else FilterQuality.None
     withTransform({
         translate(x, y)
         rotate(turn, Offset.Zero)
         scale(scale, scale, Offset.Zero)
-    }) { drawPicture(overlay.image, corner) }
+    }) { drawPicture(overlay.image, corner, quality) }
 }
 
 private fun DrawScope.drawPicture(
     image: ImageBitmap,
     at: Offset,
+    quality: FilterQuality,
 ) {
     val corner = IntOffset(at.x.roundToInt(), at.y.roundToInt())
     drawImage(
         image,
         dstOffset = corner,
         dstSize = IntSize(image.width, image.height),
-        filterQuality = FilterQuality.None,
+        filterQuality = quality,
     )
 }

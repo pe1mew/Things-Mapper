@@ -28,3 +28,12 @@ includeBuild("../lib")
 
 include(":desktop")
 include(":ios-kit")
+
+// A tool for developers, built and checked here; only where an Android SDK is configured, as in lib/
+val hasAndroidSdk =
+    listOf("ANDROID_HOME", "ANDROID_SDK_ROOT").any { !providers.environmentVariable(it).orNull.isNullOrBlank() } ||
+        file("local.properties").let { it.isFile && "sdk.dir=" in it.readText() }
+if (hasAndroidSdk) {
+    include(":map-trial")
+    project(":map-trial").projectDir = file("../tools/map-trial")
+}

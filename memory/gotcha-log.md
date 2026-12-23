@@ -5,6 +5,26 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### 60 fps, and most of the points were not there (2026-12-23, R. Welling (with Claude))
+**Problem**: The map trial gave 60 fps on the phone and the Pi 4, and was
+recorded as passed for the Pi. A screenshot while panning showed points and
+lines on a third of the map only.
+**Root cause**: The frames only move a picture that is drawn in the
+background, and that took seconds. The trial measured the frames, not what
+was on them.
+**Fix**: A draft picture while the map moves, and a trial that also reports
+the share of the map that is covered. When work leaves the frame, measure how
+late it arrives, and look at the screen before believing a number.
+
+### A library for Android passes its check with a `compileSdk` that is too low (2026-12-23, R. Welling (with Claude))
+**Problem**: `lib/map` with Compose 1.13 passed `./gradlew -p lib check` with
+`compileSdk` 36, and only the first Android application failed: Compose asks
+for 37.1.
+**Root cause**: The tasks `check…AarMetadata` compare the versions, and they
+run when an application is put together, not when a library is tested.
+**Fix**: `compileSdk` 37.2 for all; `./gradlew -p app check` builds
+`tools/map-trial`, so the comparison now runs in CI too.
+
 ### An empty window reaches only 15 fps on the Pi 3B (2026-12-23, R. Welling (with Claude))
 **Problem**: The map ran at 12 fps on the Pi 3B although the drawing itself
 took a few milliseconds; with 10 points it was as slow as with 20 000.

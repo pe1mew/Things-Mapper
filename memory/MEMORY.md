@@ -104,9 +104,9 @@ disagree about current state, this index wins — then fix the topic file.
     `lib/format-chirpstack`, tested on made-up messages and on anonymised
     recordings of real nodes (12 and 10).
   - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
-    measured on the Pi 3B (the primary target) and the Pi 4, which both meet
-    REQ-NF-003 (TDS §7.3). To do: measure on the phone, which decides go or
-    no-go (ADR-0003); loading
+    measured on a Galaxy S9 and the Pi 4, which meet REQ-NF-003 (TDS §7.3). To
+    do: measure once more on the Pi 3B (the primary target), now with the
+    draft picture, which decides go or no-go (ADR-0003); loading
     and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap, and
     labels (TC-MA-12, 13); follow mode; the slide of a settling point.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
@@ -120,8 +120,6 @@ disagree about current state, this index wins — then fix the topic file.
   - **For the maintainer:** decide whether the ruleset on `main` shall require
     the CI checks (WP-2.1): that also blocks a direct push of a commit that CI
     has not checked.
-  - `compileSdk` rises to 37.1 with the first Compose library for Android,
-    WP-2.10 (TDS-9.1); that needs the SDK platform 37.1 on the MacBook.
 
 ## Key paths
 

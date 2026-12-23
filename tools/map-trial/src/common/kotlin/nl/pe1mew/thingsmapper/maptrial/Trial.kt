@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+// The numbers below only make up a scene and move it
+@file:Suppress("MagicNumber")
+
+package nl.pe1mew.thingsmapper.maptrial
+
+import androidx.compose.runtime.withFrameNanos
+import nl.pe1mew.thingsmapper.map.Camera
+import nl.pe1mew.thingsmapper.map.MapLayers
+import nl.pe1mew.thingsmapper.map.MapState
+import nl.pe1mew.thingsmapper.map.Viewport
+import java.io.File
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.random.Random
+
+private const val ZOOM = 13.0
+private const val NANOS = 1e9
+private const val MEGA = 1e6
+
+/** Moves the map through fixed phases and reports the frame rate of each: the same on every device (TC-P-03). */
+class Trial(
+    private val points: Int,
+    private val seconds: Int,
+    private val report: (String) -> Unit,
+) {
+    val state = MapState(syntheticScene(points), Camera.at(LAT, LON, ZOOM, Viewport(1, 1)))
+    private val random = Random(2)
+
+    /** Runs around the circle once in 5 s. */
+    private var turn = 0.0
+
+    /** How far a drag of 360 dp a second moves the map until the next frame: as far on every device. */
+    private var step = 0.0
+
+    /** For comparing, [without] leaves out `overlay` or `moving`. */
+    suspend fun run(
+        device: String,
+        without: List<String> = emptyList(),
+    ) {
+        // The first frame has a time of its own when the graphics chip draws
+        repeat(2) { withFrameNanos { } }
+        report("$points points and lines, $device")
+        if ("overlay" in without) state.layers = MapLayers(points = false, lines = false, gateways = false)
+        phase("first seconds, still") { it }
+        phase("still, every frame drawn") { it.copy(x = it.x + 1e-12) }
+        if ("moving" !in without) {
+            phase("pan") { it.panned(-step * cos(turn), step * sin(turn)) }
+            phase("zoom") { it.zoomed(ZOOM + 1.5 * sin(turn)) }
+            phase("pan, 5 uplinks a second", uplinks = true) { it.panned(-step * cos(turn), 0.0) }
+        }
+        report("drawn: ${state.camera.viewport.run { "$width x $height at $density" }}; ${memory()}")
+    }
+
+    private suspend fun phase(
+        name: String,
+        uplinks: Boolean = false,
+        move: (Camera) -> Camera,
+    ) {
+        val times = ArrayList<Long>()
+        val covered = ArrayList<Double>()
+        val drawings = state.drawings
+        val start = withFrameNanos { it }
+        var last = start
+        var uplink = start
+        while (last - start < seconds * NANOS) {
+            turn = (last - start) / NANOS * 2 * PI / 5
+            state.camera = move(state.camera)
+            if (uplinks && last - uplink > NANOS / 5) {
+                uplink = last
+                state.scene.addMeasurement(random, state.camera)
+                state.changed()
+            }
+            val now = withFrameNanos { it }
+            covered += state.covered
+            times += now - last
+            step = 360.0 * state.camera.viewport.density * (now - last) / NANOS
+            last = now
+        }
+        times.sort()
+        val fps = times.size / ((last - start) / NANOS)
+        val p95 = times[times.size * 95 / 100] / MEGA
+        val result =
+            "%-24s %5.1f fps, 95 %% within %4.0f ms, longest %4.0f ms; points and lines on %3.0f %% of the map, " +
+                "at least %3.0f %%, drawn %4.1f times a second"
+        val drawn = (state.drawings - drawings) / ((last - start) / NANOS)
+        val share = covered.map { it * 100 }
+        report(result.format(name, fps, p95, times.last() / MEGA, share.average(), share.min(), drawn))
+    }
+}
+
+private fun memory(): String {
+    val heap = Runtime.getRuntime().run { totalMemory() - freeMemory() } / MEGA
+    val status = File("/proc/self/status").takeIf { it.exists() }?.readLines().orEmpty()
+    return "heap %.0f MB; %s".format(
+        heap,
+        status
+            .filter {
+                it.startsWith("VmRSS") || it.startsWith("VmHWM")
+            }.joinToString("; "),
+    )
+}

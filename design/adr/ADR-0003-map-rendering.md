@@ -62,9 +62,15 @@ chip and 18 to 31 fps without it, at 800×480: more than the 15 fps asked.
 
 *Changed 2026-12-23 (maintainer):* the Raspberry Pi 3B is the primary target
 and has values of its own, ≥ 15 fps while panning and ≥ 10 fps while zooming
-(REQ-NF-003); the Touch Display 2 is no longer supported. Both Pis meet their
-values, so the decision between the two renderers waits for the reference
-phone only.
+(REQ-NF-003); the Touch Display 2 is no longer supported.
+
+*Results 2026-12-23, phone:* a Galaxy S9 runs the benchmark scene at 60 fps.
+Looking at its screen showed what the frame rate hid: the picture in the
+background came too late, and points and lines were missing on much of a
+moving map, on the phone and on the Pi 4. The renderer now shows a quick
+draft while the map moves (TDS §7.3). With it the phone and the Pi 4 keep
+60 fps and the map is covered. The go waits for one more measurement on the
+Raspberry Pi 3B, whose earlier rates are from before the draft.
 
 ## Consequences
 

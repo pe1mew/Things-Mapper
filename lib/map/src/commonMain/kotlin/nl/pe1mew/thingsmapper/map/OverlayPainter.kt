@@ -12,8 +12,8 @@ import kotlin.math.min
 
 internal const val VALUES_PER_LINE = 4
 
-/** Part of the width and height that is drawn beyond each edge, so that a drag shows no empty border at once. */
-private const val MARGIN = 0.2
+/** So many lines are drawn between two looks at whether the picture is still wanted. */
+private const val LINES_AT_ONCE = 500
 
 /** Points in the same square of this many dp count as one: the newest covers the others. */
 private const val CELL = 2f
@@ -25,37 +25,26 @@ public data class MapLayers(
     val gateways: Boolean = true,
 )
 
-/** Lines, gateways and points as one picture, with the camera it was drawn for. */
-internal class Overlay(
-    val image: ImageBitmap,
-    val camera: Camera,
-    val scene: SceneSnapshot,
-) {
-    fun has(point: Int) = point < scene.data.points.count && !scene.isProvisional(point)
-}
-
 /**
- * Draws lines, gateways and points into a picture, away from the frames of the screen: for 20 000 of each a
- * Raspberry Pi 3B needs longer than a frame may take, while moving the finished picture takes 3 ms (ADR-0003).
+ * Draws lines, gateways and points into a picture, away from the frames of the screen: for 20 000 of each this
+ * takes longer than a frame may take, while moving the finished picture takes 3 ms on a Raspberry Pi 3B (ADR-0003).
+ * While the map moves this makes a draft: a wide picture of low resolution with lines of one pixel, not smoothed.
  */
 internal class OverlayPainter(
     private val symbols: Symbols,
     private val layers: MapLayers = MapLayers(),
+    private val draft: Boolean = false,
+    /** Throws when the picture is no longer wanted. */
+    private val stillWanted: () -> Unit = {},
 ) {
     fun paint(
         scene: SceneSnapshot,
         camera: Camera,
     ): Overlay {
-        val view = camera.viewport
-        val wide =
-            view.copy(
-                width = (view.width * (1 + 2 * MARGIN)).toInt(),
-                height = (view.height * (1 + 2 * MARGIN)).toInt(),
-            )
-        val wider = camera.copy(viewport = wide)
-        val image = ImageBitmap(wide.width, wide.height)
+        val wider = if (draft) camera.forDraft() else camera.forSharp()
+        val image = ImageBitmap(wider.viewport.width, wider.viewport.height)
         draw(scene, wider, drawTarget(Canvas(image)))
-        return Overlay(image.finished(), wider, scene)
+        return Overlay(image.finished(), wider, scene, layers)
     }
 
     fun draw(
@@ -77,12 +66,18 @@ internal class OverlayPainter(
         val lines = scene.data.lines
         val points = scene.data.points
         val gateways = scene.data.gateways
-        val segments = FloatArray(range.count() * VALUES_PER_LINE)
+        val segments = FloatArray(LINES_AT_ONCE * VALUES_PER_LINE)
+        val width = if (draft) 0f else camera.viewport.density
         LevelClass.entries.forEach { level ->
             var n = 0
             for (i in range) {
                 val point = lines.point[i]
                 if (lines.level[i].toInt() != level.ordinal || scene.isProvisional(point)) continue
+                if (n == LINES_AT_ONCE) {
+                    stillWanted()
+                    target.drawLines(segments, n, level.colour().toArgb(), width)
+                    n = 0
+                }
                 val x1 = points.x[point]
                 val y1 = points.y[point]
                 val x2 = gateways.x[lines.gateway[i]]
@@ -94,7 +89,7 @@ internal class OverlayPainter(
                 segments[at + VALUES_PER_LINE - 1] = camera.screenY(x2, y2).toFloat()
                 if (camera.viewport.touches(segments, at)) n++
             }
-            target.drawLines(segments, n, level.colour().toArgb(), camera.viewport.density)
+            target.drawLines(segments, n, level.colour().toArgb(), width)
         }
     }
 

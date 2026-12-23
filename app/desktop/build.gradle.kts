@@ -20,8 +20,9 @@ thingsmapper {
 // Draws the icons from the master drawing (04 GUI design, section 2.5)
 val icon = sourceSets.create("icon")
 
-// Measures the map renderer (WP-2.4); not part of the application
+// Measures the map renderer (WP-2.4); not part of the application. The phone runs the same scene
 val mapTrial = sourceSets.create("mapTrial")
+kotlin.sourceSets.named("mapTrial") { kotlin.srcDir("../../tools/map-trial/src/common/kotlin") }
 
 dependencies {
     implementation("nl.pe1mew.thingsmapper:core")
@@ -37,7 +38,7 @@ dependencies {
 tasks.register<JavaExec>("mapTrial") {
     description = "Measures the frame rate of the map with 20 000 points and lines (TC-P-03)."
     classpath = mapTrial.runtimeClasspath
-    mainClass = "MapTrialKt"
+    mainClass = "nl.pe1mew.thingsmapper.maptrial.MainKt"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(jdk) }
 }
 
@@ -46,7 +47,8 @@ tasks.register<Sync>("mapTrialFiles") {
     description = "Collects the files of the map trial in build/map-trial."
     from(mapTrial.runtimeClasspath)
     // Some files of androidx and org.jetbrains have the same name
-    eachFile { path = "${file.parentFile.name}/${file.name}" }
+    eachFile { path = if (name.endsWith(".jar")) "${file.parentFile.name}/$name" else "classes/$path" }
+    includeEmptyDirs = false
     into(layout.buildDirectory.dir("map-trial"))
 }
 

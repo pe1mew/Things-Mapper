@@ -29,7 +29,7 @@ private class SkiaDrawTarget(
             Paint().apply {
                 color = argb
                 strokeWidth = widthPx
-                isAntiAlias = true
+                isAntiAlias = widthPx > 0
             }
         canvas.drawLines(segments.copyOf(count * VALUES_PER_LINE), paint)
     }
