@@ -5,7 +5,8 @@ Amends [ADR-0009](ADR-0009-shared-libraries.md) D1: the interface modules
 and their building blocks are further libraries in `lib/`.
 *Amended 2026-12-22* by [ADR-0016](ADR-0016-node-interface.md): the app does
 not drive the RFM95 itself (D4); a node program does, behind the node
-interface. The same day the maintainer added D6: the position sources.
+interface. The same day the maintainer added D6, the position sources, and
+on 2026-12-23 D7, the power supply and further devices.
 
 ## Context
 
@@ -109,6 +110,34 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   the car screens and stays with them. A position source belongs to the
   installation, not to a binding (D3). The replay tool is outside the
   applications; to them it looks like a receiver on a serial port.
+- **D7 — Power supplies and further kinds of device** (maintainer,
+  2026-12-23). Several nodes, GNSS receivers, UPS boards and so on are
+  welcome, because the modules carry them. Each kind of device follows the
+  same pattern:
+
+  | Kind | What the mapper knows | What is behind it |
+  |---|---|---|
+  | Node | the node interface ([document 11](../11-node-interface.md)), modules `node-…` | any LoRaWAN stack and radio, in a node program or a node of its own |
+  | Position | NMEA on a serial port, or the phone's own positions, modules `position-…` | any receiver |
+  | Power | the status file ([document 12](../12-power-status.md)), module `power-status` (TDS-3.33) | any UPS board, with a power service that knows it |
+
+  What knows the hardware, such as a driver for SPI, I²C or GPIO, stays in a
+  program outside the mapper; between them is a published standard or a short
+  contract. Another device of a known kind then needs no change in the mapper,
+  or one new module. A new kind needs a port in `core`, a contract, and a
+  function of the mapper that uses it: a device that helps neither to collect,
+  show, keep nor upload measurements gets no module (`AGENTS.md`, hard
+  constraint 10).
+
+  The same libraries serve every platform; the platform decides which devices
+  can be reached:
+
+  | | Android | iOS (phase 4) | Desktop, Raspberry Pi |
+  |---|---|---|---|
+  | Unconnected node | yes | yes | yes |
+  | Connected node | USB, Bluetooth LE | Bluetooth LE; not USB, which Apple opens to apps only through its MFi programme ([ADR-0015](ADR-0015-controlled-node.md)) | local socket, USB, Bluetooth LE |
+  | Position | the phone's own GNSS | the phone's own GNSS | receiver on a shield or on USB |
+  | Power | none: the phone shows its own battery | none | `power-status` |
 
 ## Consequences
 
@@ -129,6 +158,10 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   REQ-NF-046; 03 FDS-4.1; 05 TDS-3.29…3.31, §9.1, §9.3; 06 TC-PO-05
   withdrawn, new TC-PO-19; 07 WP-2.11 and WP-2.12. The shells keep no
   position source of their own except the car's.
+- D7: 02 new REQ-F-192, REQ-NF-046; 03 FDS-15.4; 04 SCR-30; 05 TDS-3.33 and
+  the port `PowerSource`; 06 TC-KI-11; 07 WP-4.8; new document 12. Nothing
+  of it is part of release 1.0 or 1.1. The contract in document 12 and what
+  the mapper shows are proposals of this change.
 - ADR-0009 D1 is amended: the library list grows by the interface modules
   and their building blocks.
 

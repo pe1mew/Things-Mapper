@@ -1,0 +1,14 @@
+> {"type":"hello","version":"0.1"}
+< {"type":"hello","version":"0.1","dev_eui":"0011223344556677","region":"EU868","can":["send","data_rate","power","confirmed","link_check","position","snr"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"],"power_min_dbm":2,"power_max_dbm":14,"program":"example-node 0.1","stack":"RadioLib 8.0.0","radio":"SX1276"}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":117,"wait_ms":0,"airtime_ms":4210,"downlinks":2,"over_s":36000}
+> {"type":"send","id":17,"data_rate":"SF7BW125","power_dbm":14,"link_check":true}
+< {"type":"sent","id":17,"kind":"data","age_ms":1180,"dev_addr":"260B1A2C","fcnt":118,"data_rate":"SF7BW125","airtime_ms":46,"frequency_hz":868300000,"power_dbm":14,"port":1,"size":1}
+< {"type":"received","kind":"data","age_ms":130,"window":1,"rssi_dbm":-97,"snr_db":7.5,"fcnt_up":118,"data_rate":"SF7BW125","frequency_hz":868300000}
+< {"type":"link_check","fcnt_up":118,"margin_db":12,"gateways":3}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":118,"wait_ms":3400,"airtime_ms":4256,"downlinks":3,"over_s":36004}
+> {"type":"send","id":18,"data_rate":"SF7BW125"}
+< {"type":"refused","id":18,"reason":"limit","wait_ms":2900,"text":"duty cycle"}
+
+< {"type":"hello","version":"0.1","dev_eui":"0011223344556677","region":"EU868","can":[]}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C"}
+< {"type":"sent","kind":"data","age_ms":20,"dev_addr":"260B1A2C","fcnt":5,"data_rate":"SF9BW125","airtime_ms":165}

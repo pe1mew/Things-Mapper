@@ -33,6 +33,7 @@ Status: **Draft**
 | 0.27 | 2026-12-22 | R. Welling (with Claude) | §2.5: `app-icon-rounded.svg` for the README and other documents |
 | 0.28 | 2026-12-22 | R. Welling (with Claude) | Position source: one choice *GPS receiver* for a shield or USB, no gpsd; the drawings of the onboarding, the desktop and the kiosk follow |
 | 0.29 | 2026-12-23 | R. Welling (with Claude) | SCR-31 (kiosk portrait 720×1280) withdrawn with the Touch Display 2, also from the drawing |
+| 0.30 | 2026-12-23 | R. Welling (with Claude) | SCR-30: battery symbol in the status strip while the kiosk runs on a UPS (FDS-15.4) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -662,11 +663,13 @@ with four tiles (RSSI with the level as a colour bar, SNR, gateways, packet
 age) in the style *Kiosk tile*, a Link row and a GNSS row with state colour
 and a session row in the style *Kiosk row*, and the primary control (full
 width, 84 px). A 24 px status strip at the top shows profile, upload queue
-and clock; it has no controls, because it is too low for a finger. The gear
-is a round control of 64 px at the lower left of the map (opens the settings
-sheet), the layers control one at the lower right. All targets ≥ 64 px; tiles and rows are displays, not
-controls. Night theme automatically between sunset and sunrise (computed
-from the fix) or by setting.
+and clock, and on the battery of a UPS a battery symbol with the time
+(FDS-15.4, after release 1.1); it has no controls, because it is too low for
+a finger. The gear is a round control of 64 px at the lower left of the map
+(opens the settings sheet), the layers control one at the lower right. All
+targets ≥ 64 px; tiles and rows are displays, not controls. Night theme
+automatically between sunset and sunrise (computed from the fix) or by
+setting.
 
 *Settings sheet* (FDS-15.1), full screen with a large *Back to the map* at
 the top left: the groups of FDS-12.2 as rows of 64 px, *Sessions* first —

@@ -18,16 +18,17 @@ designs of its multi-platform remake.
 | 08 | [Costs and funding](08-costs-and-funding.md) | Investments, recurring costs, income per sale, break-even, published funding data | Draft |
 | 09 | [Interface contract: ttnmapper.org `/android/v4`](09-ttnmapper-v4-contract.md) | The upload endpoint as the server implements it: members and types, validation rules, responses, network ids, client obligations | Draft |
 | 10 | Interface contract: Things Mapper proxy (not yet written) | Pins a released version of the contract that the proxy repository ([`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy)) owns — endpoint, header, answers, cursor and retention (ADR-0013 D9); written in WP-4.6 | Planned |
-| 11 | [Interface contract: node interface](11-node-interface.md) | The one interface between the mapper and a connected node, whatever its LoRaWAN stack, radio and connection: lines, messages, times, duties of both sides, example (ADR-0016). Also for authors of a node | Draft |
+| 11 | [Interface contract: node interface](11-node-interface.md) | The one interface between the mapper and a connected node, whatever its LoRaWAN stack, radio and connection: lines, messages, times, duties of both sides, example (ADR-0016); with a [schema](node-interface.schema.json) and the [example lines](node-interface.examples.txt) as files. Also for authors of a node | Draft |
+| 12 | [Interface contract: power status](12-power-status.md) | How a UPS, whatever its board, tells the kiosk that it runs on battery or shuts down (ADR-0014 D7) | Draft |
 | — | [Design reviews](reviews/) | One file per review: findings, the maintainer's decisions and where each was worked in; the first is [2026-12-22](reviews/2026-12-22-design-review.md) | — |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
 
 Each document's current revision is in the revision table in its header.
 
 Reading order for a newcomer: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; 09 is a
-reference for the upload interface, read with FDS §3.4, and 11 the one for
-whoever builds a connected node. The ADRs are referenced from the TDS where
-a decision matters.
+reference for the upload interface, read with FDS §3.4, 11 the one for
+whoever builds a connected node, and 12 the one for whoever connects a UPS.
+The ADRs are referenced from the TDS where a decision matters.
 
 ## Conventions
 

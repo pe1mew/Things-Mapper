@@ -59,6 +59,7 @@ Status: **Draft**
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | Raspberry Pi 3B primary target: frame rates on the kiosk with shared memory, now part of the design (TDS-7.3, 9.3); one kiosk layout; TDS-R-1 updated |
 | 0.54 | 2026-12-23 | R. Welling (with Claude) | New `tools/map-trial` (TDS-3.32), which measures the map on a phone; `compileSdk` 37.2 (TDS-9.1, TDS-OP-2); TDS-7.3: a draft picture while the map moves, because points and lines were missing on much of a moving map; frame rates measured again on the phone and the Pi 4 |
 | 0.55 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the draft picture leaves out lines above 5 000 and is drawn in strips; the Pi 4 and the Raspberry Pi 3B measured again, both within REQ-NF-003 |
+| 0.56 | 2026-12-23 | R. Welling (with Claude) | New module `power-status` (TDS-3.33) and port `PowerSource` for the UPS of a kiosk (ADR-0014 D7, document 12) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -283,26 +284,29 @@ both, so every pull request covers every target.
 | `position-android` (TDS-3.29) | lib | interface: position source | android | The phone's own GNSS receiver through Android (`gps`, and `network` for display only) (FDS-4.1, TDS-9.1) |
 | `position-fused` (TDS-3.30) | lib | interface: position source | android | Google's fused position (`fused`); only in the build variants `play` |
 | `position-serial` (TDS-3.31) | lib | interface: position source | jvm (Linux) | A receiver that sends NMEA on a serial port, on a shield or on USB (`nmea`) (FDS-4.1, TDS-9.3) |
+| `power-status` (TDS-3.33) | lib | interface: power source | jvm (Linux) | Reads the status file of a power service ([document 12](12-power-status.md)) and offers it as `PowerSource`; no access to a bus or a pin; with WP-4.8 |
 
 #### Interface modules (ADR-0014)
 
-- **One module per interface.** Network sources, nodes, upload targets and
-  position sources are the modules TDS-3.16…3.25 and TDS-3.28…3.31 in
-  `lib/interfaces/`; code that several of them share sits in the building
-  blocks TDS-3.13…3.15, TDS-3.26 (`proxy-client`, ADR-0013) and TDS-3.27
-  (`node-link`, ADR-0016), which lie beside `core` in `lib/`. An interface module depends on `core`, `net`,
-  `data` ports and building blocks only. The fixed position is no interface
-  to a device and stays in `core`; the position from the car exists only
-  with the car screens and stays with them.
+- **One module per interface.** Network sources, nodes, upload targets,
+  position sources and the power supply are the modules TDS-3.16…3.25,
+  TDS-3.28…3.31 and TDS-3.33 in `lib/interfaces/`; code that several of them
+  share sits in the building blocks TDS-3.13…3.15, TDS-3.26 (`proxy-client`,
+  ADR-0013) and TDS-3.27 (`node-link`, ADR-0016), which lie beside `core` in
+  `lib/`. An interface module depends on `core`, `net`, `data` ports and
+  building blocks only. The fixed position is no interface to a device and
+  stays in `core`; the position from the car exists only with the car
+  screens and stays with them.
 - **Registration.** Each interface module exports one object implementing
   `InterfaceModule` (TDS-4.2): its id, kind (network source, node, upload
-  target, position source), field spec and a factory for instances.
+  target, position source, power source), field spec and a factory for
+  instances.
 - **Selection by the build.** A shell's build lists its interface modules in
   the convention plugin's block, for example `thingsmapper {
   interfaces("source-tts-mqtt", "node-unconnected", "target-custom-v3",
   "position-serial") }`. A module can be listed for one build variant only,
   as `position-fused` for `play`. A module's name starts with its
-  kind (`source`, `node`, `target` or `position`); `source-tts-mqtt` exports
+  kind (`source`, `node`, `target`, `position` or `power`); `source-tts-mqtt` exports
   the object `SourceTtsMqttModule` from the package
   `nl.pe1mew.thingsmapper.source.tts.mqtt`. The plugin (`build-logic/`) adds the
   dependencies and generates `InstalledInterfaces`, the list of their
@@ -343,6 +347,10 @@ open at the upload gate of 07 §3):
 | Desktop and Pi, release 1.1 | as Android | as Android; `node-socket` when WP-4.5 is done | `position-serial` | as Android |
 | Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — | — |
 | iOS (phase 4) | with WP-4.1 | `node-unconnected` | a module for the iPhone's own GNSS | with WP-4.1 |
+| Any build, from WP-4.7 (ADR-0015) | — | adds `node-ble`; `node-usb` not on iOS, where apps reach wired accessories only through Apple's MFi programme | — | — |
+
+The kiosk also gets `power-status` with WP-4.8. A phone needs no such module:
+it shows its own battery.
 
 Package root: `nl.pe1mew.thingsmapper` (confirmed by the maintainer on
 2026-10-24, TDS-OP-1 closed). Android `applicationId` = package root for the Free
@@ -403,6 +411,9 @@ interface PositionSource {                 // position-android, position-fused, 
     val fixes: Flow<Fix>; val status: StateFlow<SourceStatus>
     suspend fun start(); suspend fun stop()
 }
+interface PowerSource {                    // power-status, with WP-4.8 (document 12)
+    val status: StateFlow<PowerStatus>               // supply, battery since and charge, shutting down with its reason, unknown
+}
 interface MeasurementStore {               // data (SQLDelight)
     suspend fun storeUplink(tx: StoredUplink)      // measurement + receptions + gateway upserts + outbox rows, one transaction
     fun observeSession(id: SessionId): Flow<SessionSnapshot>
@@ -430,8 +441,8 @@ interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; sus
 interface Clock { fun now(): EpochNanos; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
-interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31)
-    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE; its prefix starts the id
+interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31, 3.33)
+    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE, with WP-4.8 POWER_SOURCE; its prefix starts the id
     val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
     fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
 }
@@ -1482,6 +1493,7 @@ exact versions.
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-F-120…124 | TDS-9.2 |
 | REQ-F-130…135 | TDS-9.3, TDS-8 (touch keyboard, `LinkCard`), TDS-10.5 (132) |
+| REQ-F-192 | TDS-3.33 `power-status`, TDS-4.2 (`PowerSource`), document 12 |
 | REQ-F-140, REQ-C-015 | TDS-4.6, TDS-3.9 (`testing`), TDS-9.4 |
 | REQ-F-150…162 | TDS-9.5, TDS-9.6 (start screen), TDS-3.10 (`ads`), TDS-9.1 build variants, TDS-9.2 (car Paid-only), TDS-10.4 |
 | REQ-F-163…167 | TDS-9.6, TDS-3.11 (`support`), TDS-11 (release notes) |

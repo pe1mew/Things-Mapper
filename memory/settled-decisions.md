@@ -130,6 +130,12 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
   a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
   is outside the applications, in `tools/replay/` (not built yet).
+- **ADR-0014 D7 (maintainer, 2026-12-23): various nodes, GNSS receivers, UPS
+  boards and so on are welcome**, each kind behind a port and a contract,
+  with the hardware side in a program outside the mapper. The contract with
+  a UPS is `design/12-power-status.md` (a proposal). Not expected: the kiosk
+  does not press *Stop* when the UPS shuts the Pi down, because *Stop*
+  discards the upload queue and an interruption keeps it.
 - **Two position modes per node** (maintainer 2026-12-22, REQ-F-190/191,
   FDS-4.6): a node without GPS takes the app's position; a node with GPS
   sends its own in the decoded payload (FDS §3.2.3) and the app's position

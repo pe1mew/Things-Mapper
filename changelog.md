@@ -224,6 +224,12 @@ software. Design documents carry their own revision table in their header.
 - The map trial for a phone (`tools/map-trial`), with the same scene as on the
   Raspberry Pi: 60 fps on a Galaxy S9. The build uses the Android platform 37.2, as Compose 1.13
   requires; the supported Android versions stay the same.
+- Power supply and further devices as modules (ADR-0014 D7):
+  `design/12-power-status.md`, the contract with the power service of a UPS,
+  for REQ-F-192 after release 1.1.
+- The messages of the node interface as a JSON schema and its example lines
+  as a file; the socket of a node program has a folder of its own,
+  `/run/things-mapper-node/` (document 11).
 
 **Changed**
 - The Raspberry Pi 3B is the primary target of the kiosk (maintainer,

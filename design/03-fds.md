@@ -40,6 +40,7 @@ Status: **Draft**
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: Packet Broker rules in the order TTN Mapper applies them (§3.3): the forwarder's gateway first, then `packetbroker` is dropped; members that are 0 are left out by both servers (§3.2), so the first uplink after a join has frame counter 0 |
 | 0.35 | 2026-12-23 | R. Welling (with Claude) | Reception time of ChirpStack (§3.2.2, FDS-4.3): the earliest `nsTime`, unless a gateway has GPS time; found in recorded messages |
 | 0.36 | 2026-12-23 | R. Welling (with Claude) | FDS-15.1 and the provisioning file: one kiosk layout, 800×480; the key `orientation` is dropped (REQ-P-004) |
+| 0.37 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.4: the kiosk shows that it runs on the battery of a UPS and that it is being shut down (REQ-F-192) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1909,6 +1910,23 @@ differs from the GNSS time by more than 5 s, measurements get the flag
 `TIME_UNSYNCED`, and the diagnostics say so; positions do not depend on it
 (FDS-4.3). *Realises* REQ-F-132, REQ-F-133, REQ-F-135, REQ-NF-012.
 
+#### FDS-15.4 Power supply
+With a UPS whose power service writes the status file ([document
+12](12-power-status.md)), the kiosk shows where the power comes from.
+Running on the supply it shows nothing. On battery the status strip shows a
+battery symbol with the time on battery, and the charge when the UPS
+measures it. When the power service shuts the computer down, a banner over
+the whole width says so with the reason from the file: "The UPS is shutting
+this Raspberry Pi down: battery low (3390 mV). Mapping goes on after the
+next start." (The second sentence only with `auto_start_mapping`.)
+
+The app does not stop the session for it. *Stop* would discard what waits
+for upload (FDS-2.1); the shutdown is an interruption (FDS-2.5), so that
+this is sent and mapping goes on after the next start (FDS-2.4). A status
+that is *unknown*, for example without contact with the UPS, is shown in
+Diagnostics only. Nothing of the status is stored with the measurements or
+sent. *After release 1.1.* *Realises* REQ-F-192.
+
 ### FDS-16 Replay tool
 Command-line tool `thingsmapper-replay` with: a *recording* mode that
 subscribes to a profile's topics and writes messages with receipt timestamps
@@ -2302,7 +2320,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |
 | FDS-13.1–13.2 | REQ-F-110…112, REQ-NF-021, REQ-NF-050 |
 | FDS-14.1–14.2 | REQ-F-120…123, REQ-F-160, REQ-NF-032 |
-| FDS-15.1–15.3 | REQ-F-130…135, REQ-NF-012 |
+| FDS-15.1–15.4 | REQ-F-130…135, REQ-F-192, REQ-NF-012 |
 | FDS-16 | REQ-F-140, REQ-C-015 |
 | FDS-17.1–17.6 | REQ-F-150…162, REQ-NF-022, REQ-NF-060, REQ-NF-063, REQ-NF-064 |
 | FDS-18.1–18.5 | REQ-F-163…167, REQ-C-011, REQ-NF-060 |

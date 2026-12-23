@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Things Mapper node interface, version 0.1",
+  "$comment": "SPDX-License-Identifier: GPL-3.0-only. Additional permission: see license.md (GPLv3 section 7). The contract is 11-node-interface.md; where the two differ, the contract holds. One line is one object. Check a line from the mapper against #/$defs/from_mapper and one from the node against #/$defs/from_node. Unknown members are allowed; a line with an unknown type is ignored before it is checked.",
+  "anyOf": [{"$ref": "#/$defs/from_mapper"}, {"$ref": "#/$defs/from_node"}],
+  "$defs": {
+    "from_mapper": {"oneOf": [{"$ref": "#/$defs/mapper_hello"}, {"$ref": "#/$defs/send"}]},
+    "from_node": {
+      "oneOf": [
+        {"$ref": "#/$defs/node_hello"},
+        {"$ref": "#/$defs/state"},
+        {"$ref": "#/$defs/refused"},
+        {"$ref": "#/$defs/sent"},
+        {"$ref": "#/$defs/received"},
+        {"$ref": "#/$defs/link_check"}
+      ]
+    },
+    "mapper_hello": {
+      "description": "§5.1",
+      "type": "object",
+      "required": ["type", "version"],
+      "properties": {"type": {"const": "hello"}, "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"}}
+    },
+    "send": {
+      "description": "§5.3",
+      "type": "object",
+      "required": ["type", "id"],
+      "properties": {
+        "type": {"const": "send"},
+        "id": {"type": "integer", "minimum": 1},
+        "data_rate": {"type": "string", "pattern": "^(SF[0-9]{1,2}BW[0-9]{2,4}|FSK[0-9]+)$"},
+        "power_dbm": {"type": "number"},
+        "confirmed": {"type": "boolean"},
+        "link_check": {"type": "boolean"},
+        "position": {
+          "type": "object",
+          "required": ["lat", "lon"],
+          "properties": {
+            "lat": {"type": "number", "minimum": -90, "maximum": 90},
+            "lon": {"type": "number", "minimum": -180, "maximum": 180},
+            "alt": {"type": "number"},
+            "hdop": {"type": "number", "minimum": 0}
+          }
+        }
+      }
+    },
+    "node_hello": {
+      "description": "§5.1",
+      "type": "object",
+      "required": ["type", "version", "dev_eui", "region", "can"],
+      "properties": {
+        "type": {"const": "hello"},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+        "dev_eui": {"type": "string", "pattern": "^[0-9A-F]{16}$"},
+        "region": {"type": "string"},
+        "can": {"type": "array", "items": {"type": "string"}},
+        "data_rates": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^(SF[0-9]{1,2}BW[0-9]{2,4}|FSK[0-9]+)$"}
+        },
+        "power_min_dbm": {"type": "number"},
+        "power_max_dbm": {"type": "number"},
+        "program": {"type": "string", "maxLength": 40},
+        "stack": {"type": "string", "maxLength": 40},
+        "radio": {"type": "string", "maxLength": 40}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"can": {"contains": {"const": "data_rate"}}}, "required": ["can"]},
+          "then": {"required": ["data_rates"]}
+        },
+        {
+          "if": {"properties": {"can": {"contains": {"const": "power"}}}, "required": ["can"]},
+          "then": {"required": ["power_min_dbm", "power_max_dbm"]}
+        }
+      ]
+    },
+    "state": {
+      "description": "§5.2",
+      "type": "object",
+      "required": ["type", "join", "busy"],
+      "properties": {
+        "type": {"const": "state"},
+        "join": {"enum": ["joined", "joining", "not_joined"]},
+        "busy": {"type": "boolean"},
+        "dev_addr": {"type": "string", "pattern": "^[0-9A-F]{8}$"},
+        "fcnt": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "wait_ms": {"type": "integer", "minimum": 0},
+        "airtime_ms": {"type": "integer", "minimum": 0},
+        "downlinks": {"type": "integer", "minimum": 0},
+        "over_s": {"type": "integer", "minimum": 0, "maximum": 86400}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"join": {"const": "joined"}}, "required": ["join"]},
+          "then": {"required": ["dev_addr"]}
+        }
+      ]
+    },
+    "refused": {
+      "description": "§5.4",
+      "type": "object",
+      "required": ["type", "reason"],
+      "properties": {
+        "type": {"const": "refused"},
+        "id": {"type": "integer", "minimum": 1},
+        "reason": {"enum": ["busy", "not_joined", "limit", "not_possible", "radio", "unreadable"]},
+        "wait_ms": {"type": "integer", "minimum": 0},
+        "text": {"type": "string", "maxLength": 100}
+      }
+    },
+    "sent": {
+      "description": "§5.5",
+      "type": "object",
+      "required": ["type", "kind", "age_ms", "data_rate", "airtime_ms"],
+      "properties": {
+        "type": {"const": "sent"},
+        "id": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["data", "join"]},
+        "age_ms": {"type": "integer", "minimum": 0},
+        "dev_addr": {"type": "string", "pattern": "^[0-9A-F]{8}$"},
+        "fcnt": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "data_rate": {"type": "string", "pattern": "^(SF[0-9]{1,2}BW[0-9]{2,4}|FSK[0-9]+)$"},
+        "airtime_ms": {"type": "integer", "minimum": 0},
+        "frequency_hz": {"type": "integer", "minimum": 1},
+        "power_dbm": {"type": "number"},
+        "confirmed": {"type": "boolean"},
+        "port": {"type": "integer", "minimum": 0, "maximum": 255},
+        "size": {"type": "integer", "minimum": 0},
+        "transmissions": {"type": "integer", "minimum": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "data"}}, "required": ["kind"]},
+          "then": {"required": ["dev_addr", "fcnt"]}
+        }
+      ]
+    },
+    "received": {
+      "description": "§5.6",
+      "type": "object",
+      "required": ["type", "kind", "age_ms", "window", "rssi_dbm"],
+      "properties": {
+        "type": {"const": "received"},
+        "kind": {"enum": ["data", "join"]},
+        "age_ms": {"type": "integer", "minimum": 0},
+        "window": {"enum": [1, 2]},
+        "rssi_dbm": {"type": "number"},
+        "snr_db": {"type": "number"},
+        "dev_addr": {"type": "string", "pattern": "^[0-9A-F]{8}$"},
+        "fcnt_up": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "data_rate": {"type": "string", "pattern": "^(SF[0-9]{1,2}BW[0-9]{2,4}|FSK[0-9]+)$"},
+        "frequency_hz": {"type": "integer", "minimum": 1},
+        "ack": {"type": "boolean"},
+        "port": {"type": "integer", "minimum": 0, "maximum": 255},
+        "size": {"type": "integer", "minimum": 0}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "data"}}, "required": ["kind"]},
+          "then": {"required": ["fcnt_up"]}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "join"}}, "required": ["kind"]},
+          "then": {"required": ["dev_addr"]}
+        }
+      ]
+    },
+    "link_check": {
+      "description": "§5.7",
+      "type": "object",
+      "required": ["type", "fcnt_up", "margin_db", "gateways"],
+      "properties": {
+        "type": {"const": "link_check"},
+        "fcnt_up": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+        "margin_db": {"type": "integer", "minimum": 0},
+        "gateways": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

@@ -33,6 +33,11 @@ Read when working on the kiosk, or before planning a test on a real device.
     `posix_fadvise`, which needs no root. That is not the same as a start
     after booting: also reboot and measure the first start, or first stop
     the user services `xdg-desktop-portal*`.
+  - **A UPS (PiUPS+)** has a battery monitor there since 2026-12-23
+    (`pi/ups/`, commit `31daab9`), which writes `/run/things-mapper/ups.json`
+    (`design/12-power-status.md`) and shuts the Pi down. Running on the
+    battery is not tested yet; work on the board is paused, according to its
+    README.
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.

@@ -51,6 +51,7 @@ Status: **Draft**
 | 0.45 | 2026-12-23 | R. Welling (with Claude) | WP-2.3 names TC-PR-01…03 and TC-PR-13; TC-IN-06 through the pipeline comes with WP-2.6 |
 | 0.46 | 2026-12-23 | R. Welling (with Claude) | WP-2.4 measured on both Raspberry Pis; WP-3.1 without the layout for 720×1280; R-1 and R-18 updated |
 | 0.47 | 2026-12-23 | R. Welling (with Claude) | WP-2.4 measured on the phone and both Raspberry Pis: go for the own renderer (ADR-0003), R-1 closed |
+| 0.48 | 2026-12-23 | R. Welling (with Claude) | New WP-4.8: the power supply of the kiosk (REQ-F-192) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -176,6 +177,7 @@ Mapper is not tested yet; that needs its operator's agreement (OP-14).
 | WP-4.5 | Radio node on the Pi | After the trial of WP-4.7 (ADR-0015 D10). Settle the rest of OP-16; `node-socket` (TDS-3.28) and a node program on the Pi behind the node interface ([document 11](11-node-interface.md), TDS-6.4). The program lives outside this repository and chooses its stack; a second program on another stack proves the independence. FDS, GUI and test cases; REQ-F-177 |
 | WP-4.6 | Proxy profile and link (app side) | ADR-0013: `proxy-client` (TDS-3.26), `source-tts-proxy` and `source-chirpstack-proxy` (TDS-3.18/3.19), the proxy profile and its connection test (FDS-1.8), long polling and catch-up (FDS-3.6), doc 10 pinning the proxy's contract version 1; TC-PR-18, TC-IN-17…19, TC-F-08 over a proxy; REQ-F-184, 185. Starts when the proxy repository has released its contract version 1, after release 1.0. *On hold (maintainer, 2026-12-22):* the proxy has lower priority; not continued until the maintainer asks |
 | WP-4.7 | Controlled node | [ADR-0015](adr/ADR-0015-controlled-node.md) (OP-17), REQ-F-186…189. (1) Trial without app code: a node program on the Pi logs what it sends, compared with what the network heard; go/no-go. (2) `node-link` with a scripted test node against the contract of the node interface ([document 11](11-node-interface.md), version 0.1; TC-LB-08, TC-LB-09, REQ-NF-048), which becomes version 1.0 when two node programs on different stacks have passed; then WP-4.5, or firmware in a repository of its own with `node-usb`. (3) `node-ble` on the phones. FDS, GUI, TDS and test cases before step 2 |
+| WP-4.8 | Power supply of the kiosk | `power-status` (TDS-3.33) and the port `PowerSource`, battery symbol and banner (FDS-15.4), against [document 12](12-power-status.md); TC-KI-11; REQ-F-192. Starts when the UPS of the kiosk repository has run on its battery |
 
 ## 4. Sequencing
 

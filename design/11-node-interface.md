@@ -5,6 +5,7 @@ Status: **Draft** — interface version **0.1**, not yet built on either side
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-22 | R. Welling (with Claude) | First version, from ADR-0016 D3–D8 (accepted 2026-12-22) |
+| 0.2 | 2026-12-23 | R. Welling (with Claude) | §2: the socket has a folder of its own, `/run/things-mapper-node/`, with its permissions; §12: the messages as a JSON schema and the example lines as a file. The lines do not change, so the interface version stays 0.1 |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);
@@ -47,9 +48,19 @@ meaning. The messages are the same on each.
 
 | Connection | For | How |
 |---|---|---|
-| Local socket | A node program on the same computer (Raspberry Pi, desktop) | Unix domain socket, type stream. The node program creates it and listens; the mapper connects. Default path `/run/things-mapper/node.sock`; each further node has a name of its own in the same folder. Access is given by the file permissions: owner and group only. No network port |
+| Local socket | A node program on the same computer (Raspberry Pi, desktop) | Unix domain socket, type stream. The node program creates it and listens; the mapper connects. Default path `/run/things-mapper-node/node.sock` (below). No network port |
 | USB | A node with its own controller | Serial port, 115 200 baud, 8 data bits, no parity, 1 stop bit, no flow control |
 | Bluetooth LE | A node with its own controller | The Nordic UART service: service `6e400001-b5a3-f393-e0a9-e50e24dcca9e`, the mapper writes to `6e400002-…`, the node notifies on `6e400003-…`. Both characteristics require an encrypted link with a paired device. A line may be split over any number of packets |
+
+The folder of the socket belongs to the node program alone; under systemd
+its service creates it with `RuntimeDirectory=things-mapper-node`. No two
+programs share a folder in `/run`, because systemd removes the runtime
+folder of a service, with everything in it, when that service stops. A
+second node program therefore has a folder of its own, such as
+`/run/things-mapper-node-2/`, and the path is part of the node's settings in
+the mapper. Access is given by the file permissions: the folder has mode
+0750 and the socket 0660, with a group that the user of the mapper belongs
+to.
 
 One mapper is connected at a time; a node program closes a second connection
 at once.
@@ -58,7 +69,7 @@ Opening a USB port can restart a node, and a node can restart by itself.
 Both sides cope with that: a node says *hello* after every start (§5.1).
 
 For a try-out by hand, a terminal is enough, for example
-`socat - UNIX-CONNECT:/run/things-mapper/node.sock`.
+`socat - UNIX-CONNECT:/run/things-mapper-node/node.sock`.
 
 ## 3. Lines
 
@@ -385,6 +396,11 @@ counter of an uplink: The Things Stack in `end_device_ids.dev_addr`
 
 ## 12. Tests and change control
 
+- **Files for both sides.**
+  [node-interface.schema.json](node-interface.schema.json) describes every
+  message exactly (JSON Schema, draft 2020-12), and
+  [node-interface.examples.txt](node-interface.examples.txt) holds the lines
+  of §10 as a file. The text of this document holds where they differ.
 - **Test node.** `testing` holds a scripted node that plays both dialogues
   of §10 and the faults of TC-LB-08 and TC-LB-09. The lines of §10 are test
   data: whoever changes them changes the tests.
