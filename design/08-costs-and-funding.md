@@ -13,6 +13,7 @@ Status: **Draft**
 | 0.7 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B (I-15, owned) and a GNSS receiver on USB (I-16, €30–60 at M3.1); one-time costs ≈ €53–185, total ≈ €855–985 |
 | 0.8 | 2026-12-23 | R. Welling (with Claude) | I-8 Touch Display 2 not used any more; I-9 has 4 GB |
 | 0.9 | 2026-12-23 | R. Welling (with Claude) | Reviewed and accepted by the maintainer; §1: a surplus is a reserve for hardware, no longer an assumption |
+| 0.10 | 2026-12-23 | R. Welling (with Claude) | New I-17 PiUPS+ and I-18 LoStik, already owned (€0); the totals do not change |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -59,10 +60,12 @@ October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
 | I-14 | LoRaWAN tracker with GPS | field test of a node that sends its own position (TC-F-09, REQ-F-190) | €0 (already owned) | M2.4; available (recorded 2026-12-22) |
 | I-15 | Raspberry Pi 3 Model B (1 GB) with an 800×480 display | the smallest supported model (REQ-P-004): memory and speed from WP-2.1 on, kiosk | €0 (already owned) | available (recorded 2026-12-22) |
 | I-16 | GNSS receiver on USB | position source on the Raspberry Pi and the desktop without a shield (TC-PO-19) | €30–60 | M3.1 |
+| I-17 | PiUPS+, a UPS with battery for the Raspberry Pi | power supply of the kiosk (REQ-F-192, TC-KI-11) | €0 (already owned) | WP-4.8, after release 1.1; available (recorded 2026-12-23) |
+| I-18 | LoStik, a LoRaWAN radio on USB (RN2483) | second node program behind the node interface (document 11, WP-4.5) | €0 (already owned) | WP-4.5, after release 1.0; available (recorded 2026-12-23) |
 
 | Subtotal | Range |
 |---|---|
-| Android, Android Auto and Raspberry Pi (I-1…I-10, I-14…I-16) | ≈ €53–185, of which €23 spent; without the hardware already owned it would be ≈ €850–1,450 |
+| Android, Android Auto and Raspberry Pi (I-1…I-10, I-14…I-18) | ≈ €53–185, of which €23 spent; without the hardware already owned it would be ≈ €850–1,450 (I-17 and I-18 not counted) |
 | Starting on iOS (I-11…I-13) | ≈ €800, spent |
 | **Total** | **≈ €855–985** |
 

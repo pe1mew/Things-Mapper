@@ -57,6 +57,7 @@ Status: **Draft**
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | WP-2.3 covers REQ-F-198 (powers as reported); the adapters already do so |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | WP-2.10 and WP-3.1: day and night, on the kiosk by the sun (REQ-NF-031, TC-KI-12) |
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | New WP-4.9: dimming of the kiosk at night (REQ-F-199) |
+| 0.54 | 2026-12-23 | R. Welling (with Claude) | §9: PiUPS+ (I-17) and LoStik (I-18) are available |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per
@@ -348,6 +349,7 @@ are in [08 Costs and funding](08-costs-and-funding.md).
 | M3.2 | I-6 12 V supply and cables, only when the head unit is run on the desk and not in the car | €0–100 |
 | Bought (recorded 2026-12-20) | I-11 MacBook Air and I-12 iPhone XR, both second-hand; I-13 first year of the Apple Developer Program | ≈ €800 spent |
 | Available (recorded 2026-12-22) | I-1 Google Play registration (paid); already owned: I-2 and I-3 three Android phones, I-4 node, I-5 Android Auto, I-7 Raspberry Pi 500, I-8 Touch Display 2, I-9 Raspberry Pi 4 with its display, I-10 GPS HAT, I-14 tracker with GPS, I-15 Raspberry Pi 3B with its display | ≈ €23 spent |
+| Available (recorded 2026-12-23) | already owned: I-17 PiUPS+, I-18 LoStik | €0 |
 | Every year | R-1…R-8: Android only ≈ €95–155; with iOS ≈ €340–565 | — |
 
 Hardware that is already owned enters the funding data at €0. The funding
