@@ -197,6 +197,9 @@ software. Design documents carry their own revision table in their header.
   waits 25 s longer, for the desktop portal (TDS-9.3).
 - The desktop packages contain class archives of the JVM: on the Raspberry
   Pi 3B the first picture comes after 7 s instead of 12 s.
+- `AI-DECLARATION.md`: how far AI is involved in design, implementation,
+  testing, documentation, review and deployment, in the format of
+  ai-declaration.md, version 0.1.1.
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

@@ -61,6 +61,8 @@ AI coding agents are welcome; you remain responsible for what you submit.
   name, when something went wrong in a non-obvious way. Personal preferences
   stay in your own agent's private memory.
 - In a revision table, credit the agent: `Your Name (with <agent>)`.
+- `AI-DECLARATION.md` states how far AI is involved in each process. Change it
+  when your contribution makes it untrue.
 
 ## Working on code (phase 2 onwards)
 

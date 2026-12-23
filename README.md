@@ -143,6 +143,7 @@ Design goals of the remake:
 | `documentation/` | End-user documentation — written alongside the implementation |
 | `AGENTS.md`, `CLAUDE.md` | Project file for AI coding agents: constraints and where to read before a task (`CLAUDE.md` imports `AGENTS.md`) |
 | `memory/` | What was learned working on the project: current state, topic notes, gotcha log — shared by all contributors and their agents |
+| `AI-DECLARATION.md` | What AI does in this project, per process, in the format of [ai-declaration.md](https://ai-declaration.md/en/0.1.1/) |
 | `scripts/` | `check-docs.py`: consistency checks of the documents, also run by CI (`.github/workflows/docs.yml`) |
 | `ttnmapper-android-v3/` | Git submodule: the original TTN Mapper Android app, the study reference and the origin of the GPL-3.0 licence of this repository |
 
@@ -207,6 +208,9 @@ not always transparent or verifiable. The results and information presented
 here have not been exhaustively validated. **Do not rely on this project or
 its output for critical applications without independent verification.** The
 disclaimer below applies in full.
+
+What Claude does and what I do is declared per process in
+[AI-DECLARATION.md](AI-DECLARATION.md).
 
 ## Disclaimer
 
