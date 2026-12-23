@@ -40,7 +40,9 @@ A package names its dependencies after the system it is built on, so one that
 is to be given to others is built in a `debian:12` container, as CI does
 (`.github/workflows/desktop.yml`). The build opens the window once, on your
 display or else in Xvfb, to make the class archives that shorten the start
-(`desktop/packaging/make-class-archive.sh`). CI keeps the packages for amd64 and arm64
+(`desktop/packaging/make-class-archive.sh`). It does so in
+`/opt/thingsmapper`; without the right to write there, or with the package
+installed there, it says so. CI keeps the packages for amd64 and arm64
 of every run for 14 days as artifacts, and installs and starts them on every
 supported release with `desktop/packaging/test-install.sh`.
 

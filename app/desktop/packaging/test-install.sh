@@ -42,7 +42,8 @@ started=$(date +%s%N)
 SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS="-Xlog:class+load:file=/tmp/classes.log" thingsmapper &
 app=$!
 for _ in $(seq 120); do
-    window=$(xwininfo -root -tree | grep '"Things Mapper"' || true)
+    # A window gets its class, the text between the brackets, a moment after its title
+    window=$(xwininfo -root -tree | grep '"Things Mapper": ("' || true)
     [ -n "$window" ] && break
     kill -0 "$app"
     sleep 0.25

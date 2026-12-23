@@ -5,6 +5,17 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A test on the Pi passed because an old folder was still there (2026-12-23, R. Welling (with Claude))
+**Problem**: The class archive of the application worked in a second folder
+on the Raspberry Pi, but in none of the six install jobs in CI: *"Required
+classpath entry does not exist: /tmp/…"*.
+**Root cause**: The JVM looks for the jar files at the path where the archive
+was made. On the Pi that folder still existed beside the second one, so the
+test could not fail.
+**Fix**: The archive is made at `/opt/thingsmapper`. When a test is about
+something that was moved, remove the original first, and add a control that
+must fail.
+
 ### The first start after booting took 40 s on the Pi 3B (2026-12-23, R. Welling (with Claude))
 **Problem**: The bare window needed 38 s once and 12 s ever after. Caches of
 fonts and graphics, and libraries still on the SD card, were tested and were

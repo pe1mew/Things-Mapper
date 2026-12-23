@@ -3,40 +3,54 @@
 # Additional permission: see license.md (GPLv3 section 7)
 #
 # Makes the class archives of the JVM (CDS) in an unpacked application, so that it
-# starts in about half the time on a Raspberry Pi 3B (TDS-9.3). Java checks the jar
-# files by name, size and time: change none of them afterwards. An archive that does
-# not fit is ignored, and the application only starts slower.
+# starts in about half the time on a Raspberry Pi 3B (TDS-9.3). Java finds the jar
+# files again by path, size and time. So the archives are made in a copy at the place
+# where the package installs the application, and no jar file may change afterwards.
+# An archive that does not fit is ignored: the application only starts slower.
 # Opens the window once, on $DISPLAY or else in Xvfb.
-# Usage: make-class-archive.sh <application folder> [seconds the window stays open]
+# Usage: make-class-archive.sh <application folder> [place of installation]
 set -euo pipefail
 
 app=$(realpath "$1")
-seconds=${2:-15}
-base=$app/lib/runtime/lib/server/classes.jsa
-archive=$app/lib/app/thingsmapper.jsa
-config=$app/lib/app/thingsmapper.cfg
+installed=${2:-/opt/thingsmapper}
+base=lib/runtime/lib/server/classes.jsa
+archive=lib/app/thingsmapper.jsa
+
+if [ -e "$installed" ]; then
+    echo "$installed exists: remove the installed application first" >&2
+    exit 1
+fi
+if ! mkdir -p "$installed" 2>/dev/null; then
+    echo "warning: no right to write $installed, so the package starts slower, without class archives" >&2
+    exit 0
+fi
+xvfb=
+trap 'rm -rf "$installed"; [ -z "$xvfb" ] || kill "$xvfb"' EXIT
+cp -a "$app/." "$installed"
 
 # The JVM's own classes; jpackage leaves this archive out. G1 is named because only it
 # can store objects as well, whatever the size of the build host.
-JAVA_TOOL_OPTIONS="-Xshare:dump -XX:+UseG1GC" "$app/bin/thingsmapper"
-test -s "$base"
+JAVA_TOOL_OPTIONS="-Xshare:dump -XX:+UseG1GC" "$installed/bin/thingsmapper"
+test -s "$installed/$base"
 
 if [ -z "${DISPLAY:-}" ]; then
     export DISPLAY=:98
     Xvfb "$DISPLAY" -screen 0 800x480x24 >/dev/null 2>&1 &
-    trap 'kill %1' EXIT
+    xvfb=$!
     for _ in $(seq 20); do [ -S /tmp/.X11-unix/X98 ] && break; sleep 0.5; done
 fi
 
 # The classes of the application and its libraries, as far as the first window loads them
-SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS="-XX:ArchiveClassesAtExit=$archive" "$app/bin/thingsmapper" &
+SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS="-XX:ArchiveClassesAtExit=$installed/$archive" \
+    "$installed/bin/thingsmapper" &
 window=$!
-sleep "$seconds"
+sleep 25
 kill -TERM "$window"
 wait "$window" || true
-test -s "$archive"
+test -s "$installed/$archive"
 
+install -m 644 "$installed/$base" "$app/$base"
+install -m 644 "$installed/$archive" "$app/$archive"
 # shellcheck disable=SC2016 # the launcher fills in $APPDIR
-echo 'java-options=-XX:SharedArchiveFile=$APPDIR/thingsmapper.jsa' >>"$config"
-chmod 644 "$base" "$archive"
-ls -l "$base" "$archive"
+echo 'java-options=-XX:SharedArchiveFile=$APPDIR/thingsmapper.jsa' >>"$app/lib/app/thingsmapper.cfg"
+ls -l "$app/$base" "$app/$archive"
