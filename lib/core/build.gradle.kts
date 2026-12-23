@@ -15,6 +15,8 @@ kotlin {
     sourceSets.commonMain.dependencies {
         // Flow and StateFlow are part of the ports (TDS-4.2)
         api(libs.coroutines.core)
+        // The adapters hand the payload that the network server decoded to PayloadPosition (TDS-4.4)
+        api(libs.serialization.json)
     }
 }
 

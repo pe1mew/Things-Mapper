@@ -1,0 +1,71 @@
+{
+  "@type": "type.googleapis.com/ttn.lorawan.v3.ApplicationUp",
+  "end_device_ids": {
+    "device_id": "jfmateos-geocaching-05",
+    "application_ids": {
+      "application_id": "jfmateos-ttnmapper"
+    },
+    "dev_eui": "00D45D10573B2B53",
+    "dev_addr": "26013A0E"
+  },
+  "received_at": "2021-12-17T15:04:33.411001490Z",
+  "uplink_message": {
+    "f_port": 8,
+    "f_cnt": 1,
+    "frm_payload": "AQIBFg==",
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "jfmateos-rak831",
+          "eui": "B827EBFFFE8D9794"
+        },
+        "timestamp": 2837542516,
+        "rssi": -111,
+        "channel_rssi": -111,
+        "snr": 3.8,
+        "location": {
+          "latitude": 40.373927371497,
+          "longitude": -3.7317764124003943,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 7
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "ttnmad-carabanchel",
+          "eui": "3436323839001B00"
+        },
+        "time": "2021-12-17T15:04:31.562493Z",
+        "timestamp": 1179076218,
+        "rssi": -109,
+        "channel_rssi": -109,
+        "snr": -4.25,
+        "location": {
+          "latitude": 40.370456495585564,
+          "longitude": -3.748582029605026,
+          "altitude": 687,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 7
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 7
+        }
+      },
+      "coding_rate": "4/5",
+      "frequency": "867900000",
+      "timestamp": 2837542516
+    },
+    "received_at": "2021-12-17T15:04:33.198494410Z",
+    "consumed_airtime": "0.051456s",
+    "network_ids": {
+      "net_id": "000013",
+      "tenant_id": "ttn",
+      "cluster_id": "ttn-eu1"
+    }
+  }
+}

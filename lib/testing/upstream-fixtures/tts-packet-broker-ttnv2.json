@@ -1,0 +1,57 @@
+{
+  "end_device_ids": {
+    "device_id": "eui-000db5360a6b366c",
+    "application_ids": {
+      "application_id": "izinto-globalsat-lt100"
+    },
+    "dev_eui": "000DB5360A6B366C",
+    "join_eui": "0000000000010203",
+    "dev_addr": "260B7FD2"
+  },
+  "received_at": "2021-07-02T07:10:29.127370414Z",
+  "uplink_message": {
+    "f_port": 2,
+    "f_cnt": 1,
+    "frm_payload": "AAYF/fnkMQFWUpk=",
+    "decoded_payload": {
+      "battery": 5,
+      "gps_status": 0,
+      "gps_valid": 0,
+      "latitude": -33.954767,
+      "longitude": 22.434457,
+      "message_type": 6
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01F9K0VXH37W7AATGT8G1RQC3S",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttnv2",
+          "forwarder_cluster_id": "ttn-v2-eu-3",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-07-02T07:10:17.188226Z",
+        "rssi": -47,
+        "channel_rssi": -47,
+        "snr": 11
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 12
+        }
+      },
+      "coding_rate": "4/5",
+      "frequency": "867300000"
+    },
+    "received_at": "2021-07-02T07:10:28.910738416Z",
+    "consumed_airtime": "1.482752s"
+  }
+}

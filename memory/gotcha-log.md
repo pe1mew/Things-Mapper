@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### What is 0 is missing from the messages of network servers (2026-12-23, R. Welling (with Claude))
+**Problem**: The Things Stack sends no `f_cnt` with the first uplink after a
+join, and ChirpStack no `antenna` for antenna 0 and an empty `location` for a
+gateway without one, while it does send `fPort: 0`.
+**Root cause**: JSON made from protobuf leaves out default values. ChirpStack
+switches that off for the event itself, not for what lies in `rxInfo`
+(`api/rust/build.rs` at v4.20.2).
+**Fix**: Decide per member what its absence means, and look in the definition
+of the server, not only in the examples of its documentation.
+
 ### A test on the Pi passed because an old folder was still there (2026-12-23, R. Welling (with Claude))
 **Problem**: The class archive of the application worked in a second folder
 on the Raspberry Pi, but in none of the six install jobs in CI: *"Required

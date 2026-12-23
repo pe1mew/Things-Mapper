@@ -1,0 +1,20 @@
+{
+  "deduplicationId": "3ac7e3c4-0000-4000-8000-a5c902f9202d",
+  "time": "2026-12-01T10:00:00.500123456+00:00",
+  "deviceInfo": {
+    "tenantId": "52f14cd4-0000-4000-8000-4be3d025add0",
+    "tenantName": "Test",
+    "applicationId": "17c82e96-0000-4000-8000-d5e6e0a1c7b1",
+    "applicationName": "Coverage test",
+    "deviceProfileId": "14855bf7-0000-4000-8000-c0f1a4b3a7a0",
+    "deviceProfileName": "Mapper",
+    "deviceName": "Mapper 1",
+    "devEui": "70b3d57ed0000001",
+    "deviceClassEnabled": "CLASS_A",
+    "tags": {}
+  },
+  "devAddr": "00189440",
+  "regionConfigId": "eu868",
+  "margin": 10,
+  "batteryLevel": 80.0
+}

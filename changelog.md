@@ -204,6 +204,10 @@ software. Design documents carry their own revision table in their header.
   colour, gateway locations and registry, choice of the fix, position at the
   reception time, position mode per node, normalisation (TC-RU-01…07, 09;
   TC-PO-01…03, 10, 13).
+- WP-2.3: the adapters for The Things Stack v3 (`lib/format-tts`) and
+  ChirpStack v4 (`lib/format-chirpstack`), the position a node sends in its
+  payload, the checks of the profile fields, masking of secrets, and test
+  messages (TC-IN-01…08, TC-PO-11, TC-PO-15, TC-PR-01…03, 13).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

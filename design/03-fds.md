@@ -37,6 +37,7 @@ Status: **Draft**
 | 0.31 | 2026-12-22 | R. Welling (with Claude) | Traceability: REQ-NF-048 (ADR-0016) |
 | 0.32 | 2026-12-22 | R. Welling (with Claude) | FDS-4.1: on the desktop and the Raspberry Pi a receiver on a serial port, on a shield or on USB; no gpsd; the provisioning file, FDS-4.2 and FDS-16 follow; §2.2 shows the replay tool outside the applications |
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | FDS-4.2: a fix without accuracy; FDS-5.3: *moved* from 100 m on, as in TC-RU-04 |
+| 0.34 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: Packet Broker rules in the order TTN Mapper applies them (§3.3): the forwarder's gateway first, then `packetbroker` is dropped; members that are 0 are left out by both servers (§3.2), so the first uplink after a join has frame counter 0 |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -238,7 +239,10 @@ characters.
 Rules for both adapters: unknown members are ignored; members may be absent;
 numbers may arrive as JSON numbers or as decimal strings (protobuf JSON
 mapping emits 64-bit integers as strings); timestamps are RFC 3339 with up
-to nanosecond precision. A message without any usable reception (empty
+to nanosecond precision. Both servers leave out members that are 0: of a
+gateway location one missing coordinate is 0, and it is absent when both are
+missing. A message of a node that is no uplink, such as a join, is ignored. A
+message without any usable reception (empty
 `rx_metadata`/`rxInfo`, or only the Packet Broker pseudo-gateway) is still a
 measurement, with zero receptions: the network has received it. It is
 stored, drawn in black (level unknown) and uploaded like any other
@@ -254,16 +258,16 @@ stored, drawn in black (level unknown) and uploaded like any other
 | time | `received_at` | top level: when the Application Server received the message → ns. This is the `time` of uploads and exports, as in TTN Mapper v3 (`ObjectCopy.kt` line 185 at `be325ba`) |
 | receptionTime | `uplink_message.received_at` | when the Network Server received it → ns; decides the position (FDS-4.3) |
 | fPort | `uplink_message.f_port` | absent for MAC-only uplinks → null (not 0) |
-| fCnt | `uplink_message.f_cnt` | |
+| fCnt | `uplink_message.f_cnt` | absent for the first uplink after a join → 0 |
 | frequencyHz | `uplink_message.settings.frequency` | string of Hz |
 | modulation, bandwidthHz, spreadingFactor | `uplink_message.settings.data_rate.lora.{bandwidth, spreading_factor}` → `LORA` | |
 | modulation, bitRate | `uplink_message.settings.data_rate.fsk.bit_rate` → `FSK` | |
 | modulation, bandwidthHz, codingRate | `uplink_message.settings.data_rate.lrfhss.{operating_channel_width, coding_rate}` → `LR_FHSS` | |
 | codingRate | `uplink_message.settings.data_rate.lora.coding_rate`, else `uplink_message.settings.coding_rate` | newer stacks moved it into `lora` |
-| networkId | `NS_TTS_V3://{network_ids.tenant_id}@{network_ids.net_id}` | net_id 6 hex chars upper-case, zero-padded |
+| networkId | `NS_TTS_V3://{tenant_id}@{net_id}` from `uplink_message.network_ids` | net_id 6 hex chars upper-case, zero-padded; without it there is no network id |
 | simulated | `simulated` | if true the message is counted but **not** stored as a measurement |
 | **per reception** (`uplink_message.rx_metadata[]`) | | |
-| gatewayId | `gateway_ids.gateway_id` | `packetbroker` → see §3.3 |
+| gatewayId | `gateway_ids.gateway_id` | see §3.3 for `packetbroker` |
 | gatewayEui | `gateway_ids.eui` | else derived from `eui-xxxxxxxxxxxxxxxx` id |
 | antennaIndex | `antenna_index` | default 0 |
 | time | `time` | ns; if absent, the measurement time is used and flagged |
@@ -300,7 +304,7 @@ stored, drawn in black (level unknown) and uploaded like any other
 | rssi, snr | `rssi`, `snr` | |
 | gwLocation | `location.{latitude, longitude, altitude, accuracy, source}` | source enum passed through (`GPS`, `CONFIG`, …) |
 | description | not available | null |
-| crcStatus | `crcStatus` | receptions with a CRC status other than `CRC_OK` are dropped |
+| crcStatus | `crcStatus` | receptions with a CRC status other than `CRC_OK` are dropped; one without a status, as older versions send, is kept |
 
 ChirpStack v3 JSON (`applicationName`, `devEUI`, `gatewayID`, `loRaSNR`)
 is recognised by the presence of `devEUI` at the top level and rejected with
@@ -352,9 +356,7 @@ Cayenne LPP codec (`chirpstack` commit `fbdd5bf`,
 
 ### 3.3 Network id and Packet Broker rules
 
-1. A reception whose `gateway_ids.gateway_id` equals `packetbroker` is
-   discarded (it is the hub, not a gateway).
-2. A reception with `packet_broker` metadata is *forwarded*:
+1. A reception with `packet_broker` metadata is *forwarded*:
    - `gatewayId` = `packet_broker.forwarder_gateway_id` when present, else the
      original id; `gatewayEui` = `packet_broker.forwarder_gateway_eui` when
      present, else derived from the id;
@@ -362,6 +364,10 @@ Cayenne LPP codec (`chirpstack` commit `fbdd5bf`,
      `forwarder_tenant_id == "ttnv2"`, otherwise
      `NS_TTS_V3://{forwarder_tenant_id}@{forwarder_net_id}`;
    - `viaPacketBroker = true`.
+2. A reception whose gateway id is then still `packetbroker` is discarded: it
+   is the hub, not a gateway. The Things Stack writes this name for every
+   forwarded reception, so this comes after rule 1, as in TTN Mapper v3
+   (`ObjectCopy.kt` lines 214–244 at `be325ba`).
 3. A reception without `packet_broker` metadata inherits the measurement's
    `networkId`.
 4. A measurement is **PB-only** when it has at least one reception and all

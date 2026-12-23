@@ -50,6 +50,7 @@ Status: **Draft**
 | 0.44 | 2026-12-23 | R. Welling (with Claude) | TC-LB-06: also the sources, and a LoRaWAN stack or radio driver (REQ-NF-048) |
 | 0.45 | 2026-12-23 | R. Welling (with Claude) | TC-PK-01: the class archives of the package are used |
 | 0.46 | 2026-12-23 | R. Welling (with Claude) | TC-PO-11 names its work package, WP-2.3, because it needs the fixtures |
+| 0.47 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: where the fixtures are and what they are made from; TC-IN-03 checks the order of the Packet Broker rules; FIX-CS3 is one event |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -160,9 +161,9 @@ replay tool.
 
 | Data set | Content | Source |
 |---|---|---|
-| FIX-TTS | ≥ 12 recorded TTS v3 `ApplicationUp` messages: LoRa SF7…SF12, FSK, LR-FHSS, with/without `dev_eui`, with Packet Broker receptions (forwarder ids present/absent, `ttnv2`), gateway location present/absent/null-island, `simulated:true`, missing `f_port`, `coding_rate` in both places, timestamps with 9 fractional digits | upstream `TestJsonParsing.kt` (GPL, attributed; kept in the test-only directory `testing/upstream-fixtures/`, REQ-C-009) + new recordings from NS-TTS |
-| FIX-CS4 | ≥ 10 ChirpStack v4 events: LoRa, FSK, LR-FHSS, multiple `rxInfo`, `crcStatus` ≠ OK, location sources, 64-bit fields as strings, missing `time` | recordings from NS-CS4 + ChirpStack documentation examples |
-| FIX-CS3 | 2 ChirpStack v3 events (legacy detection) | upstream fixture |
+| FIX-TTS | ≥ 12 recorded TTS v3 `ApplicationUp` messages: LoRa SF7…SF12, FSK, LR-FHSS, with/without `dev_eui`, with Packet Broker receptions (forwarder ids present/absent, `ttnv2`), gateway location present/absent/null-island, `simulated:true`, missing `f_port`, `coding_rate` in both places, timestamps with 9 fractional digits | `lib/testing/fixtures/tts/`: made up from the definitions of lorawan-stack v3.37.0, + recordings from NS-TTS, anonymised (`recorded-…`); upstream `TestJsonParsing.kt` (GPL, attributed; kept in the test-only directory `testing/upstream-fixtures/`, REQ-C-009) |
+| FIX-CS4 | ≥ 10 ChirpStack v4 events: LoRa, FSK, LR-FHSS, multiple `rxInfo`, `crcStatus` ≠ OK, location sources, 64-bit fields as strings, missing `time` | `lib/testing/fixtures/chirpstack/`: made up from the definitions of ChirpStack v4.20.2, + recordings from NS-CS4, anonymised |
+| FIX-CS3 | 1 ChirpStack v3 event (legacy detection) | upstream fixture |
 | FIX-BAD | Malformed JSON, empty payload, 100 kB payload, wrong topic, binary protobuf payload | synthetic |
 | FIX-POS | Decoded payloads for TTS and ChirpStack, one per case: each name of FDS §3.2.3, values as numbers and as strings, nested `location`, `gps`, `value`, Cayenne LPP `gps_1` and `gpsLocation.1`; without a decoded payload; without position fields; latitude and longitude 0, null, out of range, a fallback point of doc 09 §6; `fixFailed` true, `gnss_fix` false | synthetic, from the sources cited in FDS §3.2.3, + recordings of a tracker on NS-TTS and NS-CS4 |
 | GOLD-INGRESS | Expected `/android/v4` JSON for each FIX-TTS/FIX-CS4 message with a fixed position (golden files) | derived; reviewed against TTN Mapper v3 output for the upstream fixtures |
@@ -230,7 +231,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 |---|---|---|---|---|---|
 | TC-IN-01 | TTS v3 field extraction | U | REQ-F-021 | parse every FIX-TTS | fields per FDS §3.2.1 (golden) |
 | TC-IN-02 | ChirpStack v4 field extraction | U | REQ-F-021 | parse every FIX-CS4 | fields per FDS §3.2.2 |
-| TC-IN-03 | Packet Broker rules | U | REQ-F-023 | PB fixtures | pseudo-gateway skipped; forwarder ids/network id; pb_only flag |
+| TC-IN-03 | Packet Broker rules | U | REQ-F-023 | PB fixtures, all with the gateway id `packetbroker`, with and without `forwarder_gateway_id` | the forwarder's gateway takes the place of `packetbroker`; without one the reception is skipped; forwarder ids/network id; pb_only flag |
 | TC-IN-04 | Network id formats | U | REQ-F-024 | TTS `net_id` variants; ChirpStack with and without a network name | `NS_TTS_V3://ttn@000013` etc.; `NS_CHIRP://my-net`; absent without a name |
 | TC-IN-05 | Lenient parsing | U | REQ-F-022 | FIX-TTS with extra members, string numbers, missing optionals | parsed; nulls where absent |
 | TC-IN-06 | Malformed messages | U/I | REQ-F-022, F-112 | FIX-BAD via pipeline | counted; redacted sample; session continues |

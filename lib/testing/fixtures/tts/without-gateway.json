@@ -1,0 +1,38 @@
+{
+  "end_device_ids": {
+    "device_id": "mapper-1",
+    "application_ids": {
+      "application_id": "coverage-test"
+    },
+    "dev_eui": "70B3D57ED0000001",
+    "join_eui": "0000000000000000",
+    "dev_addr": "260B0001"
+  },
+  "received_at": "2026-12-01T10:00:00.987654321Z",
+  "uplink_message": {
+    "f_port": 1,
+    "f_cnt": 42,
+    "frm_payload": "AQ==",
+    "rx_metadata": [],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 7,
+          "coding_rate": "4/5"
+        }
+      },
+      "frequency": "868100000",
+      "timestamp": 1000000
+    },
+    "received_at": "2026-12-01T10:00:00.781234567Z",
+    "consumed_airtime": "0.056576s",
+    "network_ids": {
+      "net_id": "000013",
+      "ns_id": "EC656E0000000181",
+      "tenant_id": "ttn",
+      "cluster_id": "eu1",
+      "cluster_address": "eu1.cloud.thethings.network"
+    }
+  }
+}

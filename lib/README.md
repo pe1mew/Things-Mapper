@@ -1,8 +1,10 @@
 # lib/
 
 Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
-model, the ports and the rules (WP-2.2), `testing` the first contract suite,
-and `interfaces/` the first interface module; the other modules follow.
+model, the ports and the rules (WP-2.2), `format-tts` and `format-chirpstack`
+read the messages of the network servers (WP-2.3), `testing` holds the test
+messages and the first contract suite, and `interfaces/` the first interface
+module; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells
@@ -22,7 +24,8 @@ modules are created in the work packages of the
 ```
 lib/
 ├── settings.gradle.kts
-├── core/            domain, ports, use cases, protocol adapters, rules, exporters
+├── core/            domain, ports, use cases, rules, exporters
+├── format-*/        message formats that several interface modules share (ADR-0014)
 ├── data/            SQLDelight storage, settings, secret store (per-platform implementations)
 ├── net/             MQTT and HTTP clients, TLS, connectivity
 ├── map/             map model, projection, tile cache, renderer
@@ -30,7 +33,7 @@ lib/
 ├── ads/             sponsor ad slot and policy (Free edition)
 ├── support/         funding data, start screen and support policies
 ├── interfaces/      one module per network source, node, upload target and position source
-└── testing/         fixtures, fakes, contract test suites for the ports
+└── testing/         test messages, fakes, contract test suites for the ports
 ```
 
 The iOS app links the libraries through one framework, `ThingsMapperKit`,

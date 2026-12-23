@@ -1,0 +1,13 @@
+public final class nl/pe1mew/thingsmapper/format/chirpstack/ChirpStackProfileFieldsKt {
+	public static final fun getChirpStackV4Fields ()Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;
+}
+
+public final class nl/pe1mew/thingsmapper/format/chirpstack/ChirpStackV4Adapter : nl/pe1mew/thingsmapper/core/UplinkAdapter {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/format/chirpstack/ChirpStackV4Adapter;
+	public fun accepts (Lnl/pe1mew/thingsmapper/core/Profile;Ljava/lang/String;)Z
+	public fun deviceOf (Lnl/pe1mew/thingsmapper/core/RawMessage;)Ljava/lang/String;
+	public fun getType ()Lnl/pe1mew/thingsmapper/core/NetworkServerType;
+	public fun parse (Lnl/pe1mew/thingsmapper/core/RawMessage;Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/ParseResult;
+	public fun topics (Lnl/pe1mew/thingsmapper/core/Profile;)Ljava/util/List;
+}
+

@@ -1,0 +1,192 @@
+{
+  "end_device_ids": {
+    "device_id": "rfsee-lorawan-tester-01",
+    "application_ids": {
+      "application_id": "rfsee-lorawan-tester"
+    },
+    "dev_eui": "0018B20000021613",
+    "join_eui": "0018B24441524632",
+    "dev_addr": "260BBE8B"
+  },
+  "received_at": "2021-01-31T15:31:12.713986158Z",
+  "uplink_message": {
+    "f_port": 1,
+    "f_cnt": 2,
+    "frm_payload": "vxZSEmmQAFWQEDcBAQ7HTwc=",
+    "decoded_payload": {
+      "battery_level": 3783,
+      "dl_counter": 1,
+      "gps_quality": "Poor",
+      "hdop": 3,
+      "lat": 52.21165,
+      "lati_hemisphere": "North",
+      "latitude": 52.21165,
+      "latitude_dmm": "N 52°12.699",
+      "lon": 5.9835,
+      "long_hemisphere": "East",
+      "longitude": 5.9835,
+      "longitude_dmm": "E 005°59.01",
+      "payload": "BF1652126990005590103701010EC74F07",
+      "rssi_dl": -79,
+      "sats": 7,
+      "snr_dl": 7,
+      "temperature": 22,
+      "trigger": "pushbutton",
+      "ul_counter": 1
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "rfsee-dev-gateway-01",
+          "eui": "AF5EE01293673410"
+        },
+        "time": "2021-01-31T15:31:12.471248Z",
+        "timestamp": 3678161924,
+        "rssi": -81,
+        "channel_rssi": -81,
+        "snr": 8,
+        "channel_index": 5
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "ttn-apeldoorn-kadaster",
+          "eui": "0031552048001A06"
+        },
+        "timestamp": 2302592444,
+        "rssi": -93,
+        "channel_rssi": -93,
+        "snr": 8,
+        "location": {
+          "latitude": 52.211792995963776,
+          "longitude": 5.962387025356293,
+          "altitude": 65,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 5
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3H0RMVG6WXS3XDMKQTQ7",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-1",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-01-31T15:31:12.482182979Z",
+        "rssi": -35,
+        "channel_rssi": -35,
+        "snr": 6.75
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3H0R1P072WN3SEQE5DBD",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-4",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "rssi": -93,
+        "channel_rssi": -93,
+        "snr": 8
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3GZBR9PNXTB2AM0FDRXH",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-2",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-01-31T15:31:12.471253Z",
+        "rssi": -111,
+        "channel_rssi": -111,
+        "snr": 5.25
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3H1Y7FWSK0PKVFQMWCXK",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-2",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-01-31T15:31:12Z",
+        "rssi": -49,
+        "channel_rssi": -49,
+        "snr": 8.25
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3GZSTHT33J8NQX2D26VG",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-4",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-01-31T15:31:08.471249Z",
+        "rssi": -82,
+        "channel_rssi": -82,
+        "snr": 8.2
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "packetbroker"
+        },
+        "packet_broker": {
+          "message_id": "01EXCH3GZK58HDQ6CW6VNVGR4H",
+          "forwarder_net_id": "000013",
+          "forwarder_tenant_id": "ttn",
+          "forwarder_cluster_id": "ttn-v2-eu-2",
+          "home_network_net_id": "000013",
+          "home_network_tenant_id": "ttn",
+          "home_network_cluster_id": "ttn-eu1"
+        },
+        "time": "2021-01-31T15:31:12.471243471Z",
+        "rssi": -55,
+        "channel_rssi": -55,
+        "snr": 7.75
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 7
+        }
+      },
+      "data_rate_index": 5,
+      "coding_rate": "4/5",
+      "frequency": "867500000",
+      "timestamp": 3678161924,
+      "time": "2021-01-31T15:31:12.471248Z"
+    },
+    "received_at": "2021-01-31T15:31:12.501557886Z",
+    "confirmed": true,
+    "consumed_airtime": "0.071936s"
+  }
+}

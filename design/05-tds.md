@@ -54,6 +54,7 @@ Status: **Draft**
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | First measurements on the Raspberry Pi 3B: rendering, memory, start time, and the wait for D-Bus after booting (TDS-9.3, TDS-R-20) |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | The package contains class archives of the JVM (TDS-9.3, TDS-R-20) |
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | WP-2.2: ports and rules as built (TDS-4.2, TDS-4.5): `build` of an upload target gets the session, for the installation id of the recording; class archives are made at the place of installation (TDS-9.3) |
+| 0.51 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: adapters as built (TDS-4.4): `JsonFields` instead of generated classes, `ProfileFieldSpec`; `fieldSpec` and `create` of `InterfaceModule` come with WP-2.7 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -257,8 +258,8 @@ both, so every pull request covers every target.
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
 | `ios-kit` (TDS-3.12) | app | KMP module (Apple framework) | iOS | Kotlin side of the iOS shell: builds the one static framework `ThingsMapperKit` that the Xcode project links; exports the library API for Swift and/or provides the Compose entry `MainViewController()`; iOS wiring and iOS-only port implementations (phase 4) (TDS-9.7, ADR-0010) |
-| `format-tts` (TDS-3.13) | lib | KMP library (building block) | android, jvm, iOS | The Things Stack v3 wire models, `TtsV3Adapter`, its `ProfileFieldSpec` and paste rule, `TtsKeyLookup` on the `net` HTTP client (FDS §3.2.1, FDS-1.2) |
-| `format-chirpstack` (TDS-3.14) | lib | KMP library (building block) | android, jvm, iOS | ChirpStack v4 wire models, `ChirpStackV4Adapter`, its `ProfileFieldSpec`, v3 detection and the optional `ChirpStackV3Adapter` (FDS §3.2.2) |
+| `format-tts` (TDS-3.13) | lib | KMP library (building block) | android, jvm, iOS | `TtsV3Adapter` with the Packet Broker rules, its `ProfileFieldSpec` and paste rule, `TtsKeyLookup` on the `net` HTTP client (FDS §3.2.1, FDS-1.2) |
+| `format-chirpstack` (TDS-3.14) | lib | KMP library (building block) | android, jvm, iOS | `ChirpStackV4Adapter`, its `ProfileFieldSpec`, v3 detection and the optional `ChirpStackV3Adapter` (FDS §3.2.2) |
 | `format-ingress-v4` (TDS-3.15) | lib | KMP library (building block) | android, jvm, iOS | `IngressPayloadBuilder`, `IngressCheck` (FDS-10.3, FDS-10.5), golden files |
 | `source-tts-mqtt` (TDS-3.16) | lib | interface: network source | android, jvm (iOS from WP-4.1) | The Things Stack over MQTT: profile type `tts_v3`, topics, `MqttLink` from `net`, `format-tts` |
 | `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics, `MqttLink`, `format-chirpstack` |
@@ -283,7 +284,7 @@ both, so every pull request covers every target.
   position sources are the modules TDS-3.16…3.25 and TDS-3.28…3.31 in
   `lib/interfaces/`; code that several of them share sits in the building
   blocks TDS-3.13…3.15, TDS-3.26 (`proxy-client`, ADR-0013) and TDS-3.27
-  (`node-link`, ADR-0016). An interface module depends on `core`, `net`,
+  (`node-link`, ADR-0016), which lie beside `core` in `lib/`. An interface module depends on `core`, `net`,
   `data` ports and building blocks only. The fixed position is no interface
   to a device and stays in `core`; the position from the car exists only
   with the car screens and stays with them.
@@ -437,7 +438,7 @@ interface NodeSource {                     // node-unconnected; node-socket, lat
 
 The ports stand in `core` since WP-2.2, except three that come with the work
 package that first uses them: `fieldSpec` and `create` of `InterfaceModule`
-(WP-2.3), `observeSession` and the further queries of `MeasurementStore`
+(WP-2.7), `observeSession` and the further queries of `MeasurementStore`
 (WP-2.5) and `NodeSource` (WP-2.7).
 
 Test doubles for every port live in `testing` (in-memory store, scripted
@@ -474,18 +475,23 @@ interface UplinkAdapter {
     fun topics(profile: Profile): List<String>
     fun deviceOf(raw: RawMessage): String?                       // id or EUI: from the topic, else from the payload
     fun accepts(profile: Profile, device: String): Boolean       // device filter for wildcards and proxy streams
-    fun parse(raw: RawMessage, profile: Profile): ParseResult     // Parsed | Ignored(reason) | Error(reason, redactedSample)
+    fun parse(raw: RawMessage, profile: Profile): ParseResult     // Parsed(uplink, malformed) | Ignored(reason) | Error(reason, sample)
 }
 ```
 
 - `TtsV3Adapter` (in `format-tts`) and `ChirpStackV4Adapter` (in
-  `format-chirpstack`) implement FDS §3.2 with
-  `kotlinx.serialization` (`ignoreUnknownKeys = true`, `isLenient = true`,
-  `coerceInputValues = true`) against small hand-written wire models; 64-bit
-  integers accept numbers and strings via a custom serializer;
-  RFC 3339 timestamps with nanoseconds are parsed by a dedicated parser (no
-  platform date APIs).
-- `PacketBrokerRules` (FDS §3.3), `Normalisation` (FDS-5.5) are shared.
+  `format-chirpstack`) implement FDS §3.2. They read the JSON tree of
+  `kotlinx.serialization` through `JsonFields` (in `core`), not through
+  generated classes: one unreadable value would make those refuse the whole
+  message, while FDS-3.2 asks to leave out only that value. `JsonFields`
+  accepts numbers in strings, skips unknown members and lists the paths of
+  the values it could not read, which `Parsed` hands on for the diagnostics.
+- Timestamps are read by `kotlin.time.Instant`, which keeps nanoseconds on
+  every platform (`Rfc3339`). `Normalisation` (FDS-5.5) and `Redaction`
+  (FDS-13.2) are shared, in `core`; the Packet Broker rules (FDS §3.3) are in
+  `format-tts`, the only format that has them.
+- The sample in `Error` is masked by `Redaction` first and cut off after, so
+  that no part of a secret remains.
 - `PayloadPosition` (in `core`, shared) implements FDS §3.2.3 as a pure
   function `find(JsonElement?): NodePosition`, with `Found(lat, lon, alt?,
   accuracyM?, hdop?, satellites?)` or `Missing(NOT_DECODED | NO_FIELDS |
@@ -508,7 +514,10 @@ interface UplinkAdapter {
   format library and source module plus one entry in the shells' interface
   lists (REQ-F-008, ADR-0014); the profile form is
   described by a small schema (`ProfileFieldSpec`) that the UI renders
-  generically, so a new adapter does not need new UI code.
+  generically, so a new adapter does not need new UI code. It gives the
+  fields in their order, defaults, presets, the paste rule and per field a
+  check that returns a `FieldProblem`; the texts are in `ui`. The format
+  modules export theirs, `ttsV3Fields` and `chirpStackV4Fields`.
 - `GenericJsonAdapter` (priority C) evaluates user-supplied JSON pointers.
 - The legacy ChirpStack v3 format is *detected* (top-level `devEUI`) and
   reported, and parsed only when the optional `ChirpStackV3Adapter` is

@@ -17,11 +17,13 @@ kotlin = "2.5.0"
 kover = "0.9.11"
 ktlint = "1.8.0"
 ktlint-gradle = "15.0.1"
+serialization = "1.13.0"
 
 [libraries]
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 # Gradle plugins, for the convention plugins in build-logic/
 plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }

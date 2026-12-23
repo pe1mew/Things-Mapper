@@ -15,3 +15,12 @@ abstract class nl.pe1mew.thingsmapper.testing/InterfaceModuleContract { // nl.pe
     final fun nameStartsWithTheKind() // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.nameStartsWithTheKind|nameStartsWithTheKind(){}[0]
     final fun objectIsNamedAfterTheId() // nl.pe1mew.thingsmapper.testing/InterfaceModuleContract.objectIsNamedAfterTheId|objectIsNamedAfterTheId(){}[0]
 }
+
+final object nl.pe1mew.thingsmapper.testing/Fixtures { // nl.pe1mew.thingsmapper.testing/Fixtures|null[0]
+    final val chirpstack // nl.pe1mew.thingsmapper.testing/Fixtures.chirpstack|{}chirpstack[0]
+        final fun <get-chirpstack>(): kotlin.collections/Map<kotlin/String, kotlin/String> // nl.pe1mew.thingsmapper.testing/Fixtures.chirpstack.<get-chirpstack>|<get-chirpstack>(){}[0]
+    final val tts // nl.pe1mew.thingsmapper.testing/Fixtures.tts|{}tts[0]
+        final fun <get-tts>(): kotlin.collections/Map<kotlin/String, kotlin/String> // nl.pe1mew.thingsmapper.testing/Fixtures.tts.<get-tts>|<get-tts>(){}[0]
+    final val upstreamFixtures // nl.pe1mew.thingsmapper.testing/Fixtures.upstreamFixtures|{}upstreamFixtures[0]
+        final fun <get-upstreamFixtures>(): kotlin.collections/Map<kotlin/String, kotlin/String> // nl.pe1mew.thingsmapper.testing/Fixtures.upstreamFixtures.<get-upstreamFixtures>|<get-upstreamFixtures>(){}[0]
+}

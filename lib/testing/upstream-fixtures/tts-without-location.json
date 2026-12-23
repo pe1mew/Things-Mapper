@@ -1,0 +1,50 @@
+{
+  "end_device_ids": {
+    "device_id": "cricket-002",
+    "application_ids": {
+      "application_id": "jpm-crickets"
+    },
+    "dev_addr": "260BEAC2"
+  },
+  "received_at": "2021-12-08T13:36:24.998294048Z",
+  "uplink_message": {
+    "f_cnt": 37121,
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "eui-60c5a8fffe71a964",
+          "eui": "60C5A8FFFE71A964"
+        },
+        "timestamp": 2488393588,
+        "rssi": -64,
+        "channel_rssi": -64,
+        "snr": 9,
+        "location": {
+          "latitude": -33.936644228282525,
+          "longitude": 18.87102216482163,
+          "altitude": 190,
+          "source": "SOURCE_REGISTRY"
+        },
+        "channel_index": 6
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 7
+        }
+      },
+      "coding_rate": "4/5",
+      "frequency": "868300000",
+      "timestamp": 2488393588
+    },
+    "received_at": "2021-12-08T13:36:24.785388931Z",
+    "consumed_airtime": "0.041216s",
+    "network_ids": {
+      "net_id": "000013",
+      "tenant_id": "ttn",
+      "cluster_id": "ttn-eu1"
+    }
+  }
+}

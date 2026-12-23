@@ -1,3 +1,10 @@
+public final class nl/pe1mew/thingsmapper/testing/Fixtures {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/testing/Fixtures;
+	public final fun getChirpstack ()Ljava/util/Map;
+	public final fun getTts ()Ljava/util/Map;
+	public final fun getUpstreamFixtures ()Ljava/util/Map;
+}
+
 public abstract class nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {
 	public fun <init> ()V
 	protected abstract fun getModule ()Lnl/pe1mew/thingsmapper/core/InterfaceModule;

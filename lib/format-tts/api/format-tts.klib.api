@@ -1,0 +1,20 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:format-tts>
+final object nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter : nl.pe1mew.thingsmapper.core/UplinkAdapter { // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter|null[0]
+    final val type // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.type|{}type[0]
+        final fun <get-type>(): nl.pe1mew.thingsmapper.core/NetworkServerType // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.type.<get-type>|<get-type>(){}[0]
+
+    final fun deviceOf(nl.pe1mew.thingsmapper.core/RawMessage): kotlin/String? // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.deviceOf|deviceOf(nl.pe1mew.thingsmapper.core.RawMessage){}[0]
+    final fun parse(nl.pe1mew.thingsmapper.core/RawMessage, nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/ParseResult // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.parse|parse(nl.pe1mew.thingsmapper.core.RawMessage;nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun topics(nl.pe1mew.thingsmapper.core/Profile): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.topics|topics(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun username(nl.pe1mew.thingsmapper.core/Profile): kotlin/String // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.username|username(nl.pe1mew.thingsmapper.core.Profile){}[0]
+}
+
+final val nl.pe1mew.thingsmapper.format.tts/ttsV3Fields // nl.pe1mew.thingsmapper.format.tts/ttsV3Fields|{}ttsV3Fields[0]
+    final fun <get-ttsV3Fields>(): nl.pe1mew.thingsmapper.core/ProfileFieldSpec // nl.pe1mew.thingsmapper.format.tts/ttsV3Fields.<get-ttsV3Fields>|<get-ttsV3Fields>(){}[0]

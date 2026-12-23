@@ -1,0 +1,54 @@
+{
+  "end_device_ids": {
+    "device_id": "mapper-1",
+    "application_ids": {
+      "application_id": "coverage-test"
+    },
+    "dev_eui": "70B3D57ED0000001",
+    "join_eui": "0000000000000000",
+    "dev_addr": "260B0001"
+  },
+  "received_at": "2026-12-01T10:00:00.987654321Z",
+  "uplink_message": {
+    "f_port": 1,
+    "f_cnt": 42,
+    "frm_payload": "AQ==",
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "test-gateway-1",
+          "eui": "0000000000000001"
+        },
+        "time": "2026-12-01T10:00:00.712345678Z",
+        "timestamp": 4294967295,
+        "rssi": -97,
+        "channel_rssi": -97,
+        "location": {
+          "latitude": 52.1,
+          "longitude": 5.2,
+          "altitude": 30,
+          "source": "SOURCE_REGISTRY"
+        },
+        "received_at": "2026-12-01T10:00:00.734567890Z"
+      }
+    ],
+    "settings": {
+      "data_rate": {
+        "fsk": {
+          "bit_rate": 50000
+        }
+      },
+      "frequency": "868100000",
+      "timestamp": 1000000
+    },
+    "received_at": "2026-12-01T10:00:00.781234567Z",
+    "consumed_airtime": "0.056576s",
+    "network_ids": {
+      "net_id": "000013",
+      "ns_id": "EC656E0000000181",
+      "tenant_id": "ttn",
+      "cluster_id": "eu1",
+      "cluster_address": "eu1.cloud.thethings.network"
+    }
+  }
+}

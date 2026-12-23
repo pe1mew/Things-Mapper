@@ -81,3 +81,23 @@ public data class Gateway(
                 distanceM(old.lat, old.lon, new.lat, new.lon) > MOVED_M
     }
 }
+
+/**
+ * The member `location` of a reception; both network servers write it alike and leave out what is 0.
+ * Null when it holds no coordinates.
+ */
+public fun JsonFields.gatewayLocation(): GatewayLocation? {
+    val location = child("location")
+    val lat = location.double("latitude")
+    val lon = location.double("longitude")
+    val isAbsent = "latitude" !in location && "longitude" !in location
+    val isMalformed = (lat == null && "latitude" in location) || (lon == null && "longitude" in location)
+    if (isAbsent || isMalformed) return null
+    return GatewayLocation(
+        lat = lat ?: 0.0,
+        lon = lon ?: 0.0,
+        alt = location.double("altitude"),
+        accuracyM = location.double("accuracy"),
+        source = location.text("source"),
+    )
+}

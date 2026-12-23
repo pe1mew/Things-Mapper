@@ -1,0 +1,54 @@
+{
+  "deduplicationId": "3ac7e3c4-0000-4000-8000-a5c902f9202d",
+  "deviceInfo": {
+    "tenantId": "52f14cd4-0000-4000-8000-4be3d025add0",
+    "tenantName": "Test",
+    "applicationId": "17c82e96-0000-4000-8000-d5e6e0a1c7b1",
+    "applicationName": "Coverage test",
+    "deviceProfileId": "14855bf7-0000-4000-8000-c0f1a4b3a7a0",
+    "deviceProfileName": "Mapper",
+    "deviceName": "Mapper 1",
+    "devEui": "70b3d57ed0000001",
+    "deviceClassEnabled": "CLASS_A",
+    "tags": {}
+  },
+  "devAddr": "00189440",
+  "adr": true,
+  "dr": 5,
+  "fCnt": 42,
+  "fPort": 1,
+  "confirmed": false,
+  "data": "qg==",
+  "rxInfo": [
+    {
+      "gatewayId": "00000000000000a1",
+      "uplinkId": 4217106255,
+      "timeSinceGpsEpoch": "1480500018.412s",
+      "rssi": -97,
+      "snr": 7.5,
+      "channel": 3,
+      "location": {
+        "latitude": 52.1,
+        "longitude": 5.2,
+        "altitude": 30,
+        "source": "GPS"
+      },
+      "context": "E3OWOQ==",
+      "metadata": {
+        "region_name": "eu868"
+      },
+      "crcStatus": "CRC_OK"
+    }
+  ],
+  "txInfo": {
+    "frequency": 868300000,
+    "modulation": {
+      "lora": {
+        "bandwidth": 125000,
+        "spreadingFactor": 10,
+        "codeRate": "CR_4_5"
+      }
+    }
+  },
+  "regionConfigId": "eu868"
+}

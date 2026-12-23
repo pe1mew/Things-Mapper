@@ -8,7 +8,7 @@ import kotlin.jvm.JvmInline
 /**
  * What every interface module exports (TDS-4.2, ADR-0014): one object that a build
  * includes by its list of interface modules. The fields of its form and the factory
- * for its instances follow with the types they need (WP-2.2, WP-2.3).
+ * for its instances follow with the first network sources (WP-2.7).
  */
 public interface InterfaceModule {
     public val id: InterfaceId

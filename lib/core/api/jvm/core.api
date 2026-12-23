@@ -1,3 +1,8 @@
+public final class nl/pe1mew/thingsmapper/core/AdapterRegistry {
+	public fun <init> (Ljava/util/Collection;)V
+	public final fun get (Lnl/pe1mew/thingsmapper/core/NetworkServerType;)Lnl/pe1mew/thingsmapper/core/UplinkAdapter;
+}
+
 public final class nl/pe1mew/thingsmapper/core/BindingId {
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/BindingId;
 	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
@@ -184,6 +189,23 @@ public final class nl/pe1mew/thingsmapper/core/Eui$Companion {
 	public final fun parse-1hGP2yQ (Ljava/lang/String;)Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/FieldProblem : java/lang/Enum {
+	public static final field EMPTY Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field EUI_FORMAT Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field HOST_FORMAT Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field ID_FORMAT Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field KEY_CHARACTERS Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field KEY_DOTS Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field KEY_LENGTH Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field KEY_PREFIX Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field KEY_WITH_SPACE Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static final field UUID_FORMAT Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public final fun getBlocks ()Z
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/FieldProblem;
+}
+
 public final class nl/pe1mew/thingsmapper/core/Fix {
 	public synthetic fun <init> (JDDLnl/pe1mew/thingsmapper/core/PositionLabel;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JDDLnl/pe1mew/thingsmapper/core/PositionLabel;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Double;Ljava/lang/Integer;Ljava/lang/Double;Ljava/lang/Double;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -257,6 +279,10 @@ public final class nl/pe1mew/thingsmapper/core/Gateway {
 
 public final class nl/pe1mew/thingsmapper/core/Gateway$Companion {
 	public final fun of-z-Rb2Pg (Lnl/pe1mew/thingsmapper/core/Reception;J)Lnl/pe1mew/thingsmapper/core/Gateway;
+}
+
+public final class nl/pe1mew/thingsmapper/core/GatewayKt {
+	public static final fun gatewayLocation (Lnl/pe1mew/thingsmapper/core/JsonFields;)Lnl/pe1mew/thingsmapper/core/GatewayLocation;
 }
 
 public final class nl/pe1mew/thingsmapper/core/GatewayLocation {
@@ -369,6 +395,14 @@ public final class nl/pe1mew/thingsmapper/core/Hz$Companion {
 	public final fun parse-BOY_qKE (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/Hz;
 }
 
+public final class nl/pe1mew/thingsmapper/core/IgnoreReason : java/lang/Enum {
+	public static final field NO_UPLINK Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+	public static final field SIMULATED Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+}
+
 public final class nl/pe1mew/thingsmapper/core/InstallationId {
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/InstallationId;
 	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
@@ -411,6 +445,26 @@ public final class nl/pe1mew/thingsmapper/core/InterfaceKind : java/lang/Enum {
 public abstract interface class nl/pe1mew/thingsmapper/core/InterfaceModule {
 	public abstract fun getId-iwCC9cU ()Ljava/lang/String;
 	public abstract fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+}
+
+public final class nl/pe1mew/thingsmapper/core/JsonFields {
+	public fun <init> (Lkotlinx/serialization/json/JsonObject;)V
+	public final fun child (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/JsonFields;
+	public final fun children (Ljava/lang/String;)Ljava/util/List;
+	public final fun contains (Ljava/lang/String;)Z
+	public final fun double (Ljava/lang/String;)Ljava/lang/Double;
+	public final fun element (Ljava/lang/String;)Lkotlinx/serialization/json/JsonElement;
+	public final fun getMalformed ()Ljava/util/List;
+	public final fun int (Ljava/lang/String;)Ljava/lang/Integer;
+	public final fun isTrue (Ljava/lang/String;)Z
+	public final fun long (Ljava/lang/String;)Ljava/lang/Long;
+	public final fun text (Ljava/lang/String;)Ljava/lang/String;
+	public final fun value (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/core/JsonFieldsKt {
+	public static final fun eui (Lnl/pe1mew/thingsmapper/core/JsonFields;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun time (Lnl/pe1mew/thingsmapper/core/JsonFields;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/EpochNanos;
 }
 
 public final class nl/pe1mew/thingsmapper/core/Level {
@@ -847,6 +901,56 @@ public abstract interface class nl/pe1mew/thingsmapper/core/OutboxStore {
 	public abstract fun state (Lnl/pe1mew/thingsmapper/core/TargetId;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class nl/pe1mew/thingsmapper/core/ParseError : java/lang/Enum {
+	public static final field CHIRPSTACK_V3 Lnl/pe1mew/thingsmapper/core/ParseError;
+	public static final field NOT_JSON Lnl/pe1mew/thingsmapper/core/ParseError;
+	public static final field NO_DEVICE Lnl/pe1mew/thingsmapper/core/ParseError;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/ParseError;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/ParseError;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/core/ParseResult {
+}
+
+public final class nl/pe1mew/thingsmapper/core/ParseResult$Error : nl/pe1mew/thingsmapper/core/ParseResult {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/ParseError;Ljava/lang/String;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/ParseError;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/ParseError;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/ParseResult$Error;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ParseResult$Error;Lnl/pe1mew/thingsmapper/core/ParseError;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ParseResult$Error;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lnl/pe1mew/thingsmapper/core/ParseError;
+	public final fun getSample ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/ParseResult$Ignored : nl/pe1mew/thingsmapper/core/ParseResult {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/IgnoreReason;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/IgnoreReason;)Lnl/pe1mew/thingsmapper/core/ParseResult$Ignored;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ParseResult$Ignored;Lnl/pe1mew/thingsmapper/core/IgnoreReason;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ParseResult$Ignored;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReason ()Lnl/pe1mew/thingsmapper/core/IgnoreReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/ParseResult$Parsed : nl/pe1mew/thingsmapper/core/ParseResult {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/ParsedUplink;Ljava/util/List;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/ParsedUplink;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/ParsedUplink;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/ParsedUplink;Ljava/util/List;)Lnl/pe1mew/thingsmapper/core/ParseResult$Parsed;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ParseResult$Parsed;Lnl/pe1mew/thingsmapper/core/ParsedUplink;Ljava/util/List;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ParseResult$Parsed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMalformed ()Ljava/util/List;
+	public final fun getUplink ()Lnl/pe1mew/thingsmapper/core/ParsedUplink;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class nl/pe1mew/thingsmapper/core/ParsedUplink {
 	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/DeviceIds;JLnl/pe1mew/thingsmapper/core/EpochNanos;Lnl/pe1mew/thingsmapper/core/RadioParams;Ljava/util/List;Lnl/pe1mew/thingsmapper/core/NodePosition;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Long;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/DeviceIds;JLnl/pe1mew/thingsmapper/core/EpochNanos;Lnl/pe1mew/thingsmapper/core/RadioParams;Ljava/util/List;Lnl/pe1mew/thingsmapper/core/NodePosition;Ljava/lang/String;Ljava/lang/Integer;Ljava/lang/Long;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -893,6 +997,11 @@ public final class nl/pe1mew/thingsmapper/core/PayloadFormat : java/lang/Enum {
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/PayloadFormat;
 	public static fun values ()[Lnl/pe1mew/thingsmapper/core/PayloadFormat;
+}
+
+public final class nl/pe1mew/thingsmapper/core/PayloadPosition {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/PayloadPosition;
+	public final fun find (Lkotlinx/serialization/json/JsonElement;)Lnl/pe1mew/thingsmapper/core/NodePosition;
 }
 
 public final class nl/pe1mew/thingsmapper/core/Placement {
@@ -1067,6 +1176,61 @@ public final class nl/pe1mew/thingsmapper/core/Profile {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/ProfileField : java/lang/Enum {
+	public static final field APPLICATION_ID Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field CA_CERTIFICATE Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field DEVICE_IDS Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field HOST Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field NETWORK_NAME Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field PORT Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field SECRET Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field TENANT_ID Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field TLS Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field TOPIC_OVERRIDE Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field TOPIC_PREFIX Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static final field USERNAME Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/ProfileField;
+}
+
+public final class nl/pe1mew/thingsmapper/core/ProfileFieldRule {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lkotlin/jvm/functions/Function1;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCheck ()Lkotlin/jvm/functions/Function1;
+	public final fun getDefault ()Ljava/lang/String;
+	public final fun getField ()Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public final fun getPresets ()Ljava/util/List;
+	public final fun getRequired ()Z
+	public fun hashCode ()I
+	public final fun problem (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/FieldProblem;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/ProfileFieldSpec {
+	public static final field Companion Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec$Companion;
+	public static final field MQTT_PORT I
+	public static final field MQTT_TLS_PORT I
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/NetworkServerType;Ljava/util/List;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/NetworkServerType;Ljava/util/List;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun get (Lnl/pe1mew/thingsmapper/core/ProfileField;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
+	public final fun getFields ()Ljava/util/List;
+	public final fun getType ()Lnl/pe1mew/thingsmapper/core/NetworkServerType;
+	public final fun pasted (Lnl/pe1mew/thingsmapper/core/ProfileField;Ljava/lang/String;)Ljava/util/Map;
+}
+
+public final class nl/pe1mew/thingsmapper/core/ProfileFieldSpec$Companion {
+	public final fun checkHost (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/FieldProblem;
+}
+
 public final class nl/pe1mew/thingsmapper/core/ProfileId {
 	public static final synthetic fun box-impl (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/ProfileId;
 	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
@@ -1152,6 +1316,16 @@ public final class nl/pe1mew/thingsmapper/core/Reception {
 	public final fun getViaPacketBroker ()Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/Redaction {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/Redaction;
+	public final fun json (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/Rfc3339 {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/Rfc3339;
+	public final fun parse-lSwmZNg (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/EpochNanos;
 }
 
 public final class nl/pe1mew/thingsmapper/core/Secret {
@@ -1358,6 +1532,23 @@ public final class nl/pe1mew/thingsmapper/core/TargetState {
 	public final fun getTarget ()Lnl/pe1mew/thingsmapper/core/TargetId;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/core/UplinkAdapter {
+	public fun accepts (Lnl/pe1mew/thingsmapper/core/Profile;Ljava/lang/String;)Z
+	public abstract fun deviceOf (Lnl/pe1mew/thingsmapper/core/RawMessage;)Ljava/lang/String;
+	public abstract fun getType ()Lnl/pe1mew/thingsmapper/core/NetworkServerType;
+	public abstract fun parse (Lnl/pe1mew/thingsmapper/core/RawMessage;Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/ParseResult;
+	public abstract fun topics (Lnl/pe1mew/thingsmapper/core/Profile;)Ljava/util/List;
+}
+
+public final class nl/pe1mew/thingsmapper/core/UplinkAdapter$DefaultImpls {
+	public static fun accepts (Lnl/pe1mew/thingsmapper/core/UplinkAdapter;Lnl/pe1mew/thingsmapper/core/Profile;Ljava/lang/String;)Z
+}
+
+public final class nl/pe1mew/thingsmapper/core/UplinkAdapterKt {
+	public static final fun error (Lnl/pe1mew/thingsmapper/core/RawMessage;Lnl/pe1mew/thingsmapper/core/ParseError;)Lnl/pe1mew/thingsmapper/core/ParseResult$Error;
+	public static final fun jsonObject (Lnl/pe1mew/thingsmapper/core/RawMessage;)Lkotlinx/serialization/json/JsonObject;
 }
 
 public abstract interface class nl/pe1mew/thingsmapper/core/UploadResult {

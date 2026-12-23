@@ -1,0 +1,14 @@
+public final class nl/pe1mew/thingsmapper/format/tts/TtsProfileFieldsKt {
+	public static final fun getTtsV3Fields ()Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;
+}
+
+public final class nl/pe1mew/thingsmapper/format/tts/TtsV3Adapter : nl/pe1mew/thingsmapper/core/UplinkAdapter {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/format/tts/TtsV3Adapter;
+	public fun accepts (Lnl/pe1mew/thingsmapper/core/Profile;Ljava/lang/String;)Z
+	public fun deviceOf (Lnl/pe1mew/thingsmapper/core/RawMessage;)Ljava/lang/String;
+	public fun getType ()Lnl/pe1mew/thingsmapper/core/NetworkServerType;
+	public fun parse (Lnl/pe1mew/thingsmapper/core/RawMessage;Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/ParseResult;
+	public fun topics (Lnl/pe1mew/thingsmapper/core/Profile;)Ljava/util/List;
+	public final fun username (Lnl/pe1mew/thingsmapper/core/Profile;)Ljava/lang/String;
+}
+

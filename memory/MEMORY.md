@@ -100,8 +100,12 @@ disagree about current state, this index wins — then fix the topic file.
     and the check for interface modules (ADR-0014), how to add one:
     `lib/README.md`; `lib/testing`, Dependabot, issue templates.
   - **WP-2.2 is done:** domain model, ports and rules in `lib/core`. TDS-4.2
-    names the three ports that come later. Next: WP-2.3, which needs access
-    to a The Things Stack and a ChirpStack server for the fixtures.
+    names the three ports that come later.
+  - **WP-2.3 is built, its recordings are not complete:** the adapters pass on
+    messages made up from the servers' own definitions and on those of the
+    original app. FIX-TTS and FIX-CS4 (06 §5) also ask for recordings of real
+    nodes; there is access to The Things Stack, none yet to a ChirpStack v4
+    server. Next: WP-2.5 (storage) or WP-2.4 (map spike).
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures
