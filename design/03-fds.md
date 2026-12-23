@@ -44,6 +44,7 @@ Status: **Draft**
 | 0.38 | 2026-12-23 | R. Welling (with Claude) | FDS-2.5: how the app ends when the system asks for it; FDS-15.4: the UPS ends the mapper in order, *Shut down* is the user's way; FDS-1.7: step 6 of the help sheet, ADR off on a node that moves; FDS-12.2: two levels of detail (REQ-F-197, *Proposed*) |
 | 0.39 | 2026-12-23 | R. Welling (with Claude) | FDS-12.2: two levels of detail accepted (REQ-F-197) |
 | 0.40 | 2026-12-23 | R. Welling (with Claude) | FDS-5.5: powers stay as reported (REQ-F-198) |
+| 0.41 | 2026-12-23 | R. Welling (with Claude) | New FDS-12.3: day and night, on the kiosk by the sun, and what happens without a fix or with a wrong clock (REQ-NF-031) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1449,7 +1450,7 @@ mapped* (FDS-1.7). *Realises* REQ-F-071, REQ-F-089, REQ-F-183, REQ-F-190.
 
 #### FDS-9.3 Drive view
 The indicators of FDS-9.1 in large type with the primary control; no map
-interaction; automatically dark at night. *Realises* REQ-F-072, REQ-NF-030.
+interaction; automatically dark at night (FDS-12.3). *Realises* REQ-F-072, REQ-NF-030.
 
 ### FDS-10 Upload
 
@@ -1858,6 +1859,35 @@ The groups that are not in this table have one level. The rules:
 
 *Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-197, REQ-F-087, REQ-F-157,
 REQ-F-158, REQ-F-163…166.
+
+#### FDS-12.3 Day and night
+The setting *Theme* is *Light*, *Dark* or *Auto*, the default. It works at
+once, also during a session: the screen that is open stays open and nothing
+is interrupted. The level colours are the same in both (REQ-F-040), and the
+base map *Standard* follows the theme (FDS-8.2).
+
+| Where | What *Auto* follows |
+|---|---|
+| Android, iOS, desktop | The light or dark setting of the system; light when the system has none |
+| Android Auto | The car (FDS-14.1), whatever the setting of the app |
+| Kiosk | The sun: dark from sunset to sunrise |
+
+*The sun* is calculated on the device, without a network, from place and
+time:
+
+- The place is the current fix or the fixed position, else that of the
+  newest measurement stored. A few hundred kilometres make a difference of
+  minutes only, so an old place will do.
+- The time is that of the latest fix, else the clock of the system. A
+  Raspberry Pi without a network and without a fix may have a wrong clock
+  (FDS-15.3).
+- As long as place or time is missing, or the clock is not known to be
+  right, the kiosk keeps the theme it showed last; the very first time that
+  is the light one.
+
+The drive view is dark between sunset and sunrise on every platform,
+whatever the theme (FDS-9.3), by the same calculation. *Realises*
+REQ-NF-031, REQ-F-101.
 
 ### FDS-13 Diagnostics
 
@@ -2365,7 +2395,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, 190, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-C-014, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
-| FDS-12.1–12.2 | REQ-F-087, 100…103, REQ-NF-023 |
+| FDS-12.1–12.3 | REQ-F-087, 100…103, 197, REQ-NF-023, REQ-NF-031 |
 | §3.8 Installation id | REQ-C-012, REQ-F-087, REQ-F-046, REQ-F-158 |
 | FDS-13.1–13.2 | REQ-F-110…112, REQ-NF-021, REQ-NF-050 |
 | FDS-14.1–14.2 | REQ-F-120…123, REQ-F-160, REQ-NF-032 |

@@ -244,6 +244,8 @@ software. Design documents carry their own revision table in their header.
 - Powers are shown, kept and passed on in dBm as the gateway or the node's
   radio reports them; antenna gain and cable loss are up to the engineer
   (REQ-F-198, document 11).
+- Day and night on every platform: on the kiosk the theme changes at sunset
+  and sunrise, also without a network, or by setting (REQ-NF-031, FDS-12.3).
 - How the app ends when the system asks for it, as when a UPS shuts the
   Raspberry Pi down (FDS-2.5, document 12).
 

@@ -36,6 +36,7 @@ Status: **Draft**
 | 0.30 | 2026-12-23 | R. Welling (with Claude) | SCR-30: battery symbol in the status strip while the kiosk runs on a UPS (FDS-15.4) |
 | 0.31 | 2026-12-23 | R. Welling (with Claude) | SCR-09: switch *Show all settings*; SCR-08: *More options* and *Edit topic* follow it (REQ-F-197, *Proposed*) |
 | 0.32 | 2026-12-23 | R. Welling (with Claude) | SCR-09: *Show all settings* accepted (REQ-F-197) |
+| 0.33 | 2026-12-23 | R. Welling (with Claude) | SCR-30 and §7: day and night on the kiosk refer to FDS-12.3 |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -674,8 +675,8 @@ and clock, and on the battery of a UPS a battery symbol with the time
 a finger. The gear is a round control of 64 px at the lower left of the map
 (opens the settings sheet), the layers control one at the lower right. All
 targets ≥ 64 px; tiles and rows are displays, not controls. Night theme
-automatically between sunset and sunrise (computed from the fix) or by
-setting.
+automatically between sunset and sunrise or by setting (FDS-12.3); by day the
+same layout in the light colours.
 
 *Settings sheet* (FDS-15.1), full screen with a large *Back to the map* at
 the top left: the groups of FDS-12.2 as rows of 64 px, *Sessions* first —
@@ -881,10 +882,10 @@ screens of step 3; in steps 1 and 2 there is nothing to skip.
 ## 7. Theming
 
 Light and dark colour schemes from §2.1; *auto* follows the system on
-Android and desktop, and sunset/sunrise on the kiosk. The map has its own
-base map as chosen in *Map layers*: *Standard* is drawn in the *Night*
-rendering while the app shows its dark theme (GUI-OP-12), *Grey*, *Night*
-and *Own map* stay as chosen. Level colours never change (§2.1).
+Android and desktop, and sunset and sunrise on the kiosk (FDS-12.3). The map
+has its own base map as chosen in *Map layers*: *Standard* is drawn in the
+*Night* rendering while the app shows its dark theme (GUI-OP-12), *Grey*,
+*Night* and *Own map* stay as chosen. Level colours never change (§2.1).
 
 ## 8. Accessibility
 

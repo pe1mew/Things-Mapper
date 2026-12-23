@@ -64,6 +64,7 @@ Status: **Draft**
 | 0.58 | 2026-12-23 | R. Welling (with Claude) | TDS-6.4: set-up of a node, how a key passes through, content and state, node program for the LoStik (document 11, interface version 0.2); TDS-9.3: ending on `SIGTERM`; TDS-5.3: `DetailLevel` of settings and profile fields (REQ-F-197, *Proposed*) |
 | 0.59 | 2026-12-23 | R. Welling (with Claude) | TDS-5.3: `DetailLevel` accepted (REQ-F-197) |
 | 0.60 | 2026-12-23 | R. Welling (with Claude) | TDS-4.1: `Dbm` is the power as reported (REQ-F-198) |
+| 0.61 | 2026-12-23 | R. Welling (with Claude) | TDS-8 *Theme*: how *Auto* is resolved, `isNight` in `core` for the kiosk (FDS-12.3) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1076,7 +1077,14 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   the kiosk scaffold has one layout, 800×480.
 - **Theme:** tokens of GUI design §2.1 as `ColorScheme`s; `LevelColors`
   constant object; typography scale; `LocalDensity` overrides for the kiosk
-  (touch targets ≥ 64 px).
+  (touch targets ≥ 64 px). *Auto* (FDS-12.3) is resolved in one place, from
+  a flow the shell supplies: the system's setting, in the car
+  `CarContext.isDarkMode`, on the kiosk `isNight(position, time)`. That is a
+  pure function in `core`: the centre of the sun lower than 0.833° below the
+  horizon, the usual definition of sunset. The kiosk evaluates it once a
+  minute, on the GNSS time scale (TDS-10.5), and stores the last result. It
+  asks no desktop portal for its theme, so WP-3.1 can leave the portal out
+  of the session (TDS-9.3).
 - **Resources:** Compose Multiplatform resources for strings (`values/`,
   `values-nl/`), ICU plurals, no hard-coded user-facing strings (enforced by
   a lint rule).

@@ -60,6 +60,7 @@ Status: **Draft**
 | 0.54 | 2026-12-23 | R. Welling (with Claude) | TC-LB-09: interface version 0.2 with set-up, keys, content and the duty cycle switch; TC-KI-11: the mapper ends in order, *Shut down* with a UPS; ADR in TC-LB-09 and TC-PR-17; new TC-SO-12 two levels of detail (*Proposed*) |
 | 0.55 | 2026-12-23 | R. Welling (with Claude) | TC-SO-12: REQ-F-197 accepted |
 | 0.56 | 2026-12-23 | R. Welling (with Claude) | TC-IN-01, TC-IN-02, TC-LB-09: powers as reported (REQ-F-198) |
+| 0.57 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-12 day and night on the kiosk; TC-SO-05 during a session (REQ-NF-031) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -396,7 +397,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-SO-02 | Settings catalogue present and persisted | S | REQ-F-101 | change each setting; restart | persisted |
 | TC-SO-03 | Localisation nl | S | REQ-F-102 | device locale nl | translated; layouts intact at +30 %; no screen text calls the LoRaWAN node a device (04 §9), in either language |
 | TC-SO-04 | No hard-coded strings | U (lint) | REQ-F-102 | Android Lint `HardcodedText` | zero |
-| TC-SO-05 | Theme auto/dark/light | S | REQ-NF-031 | switch | tokens applied; level colours unchanged |
+| TC-SO-05 | Theme auto/dark/light | S | REQ-NF-031 | during a session choose *Light*, *Dark* and *Auto*; with *Auto* switch the system between light and dark | tokens applied at once; the open screen and the session go on; level colours unchanged |
 | TC-SO-06 | Desktop settings survive a power cut | I | REQ-F-101, F-013 | JVM: a child process changes settings in a loop and is killed with `SIGKILL` at random moments (100 runs); load the settings after each kill | file always parses and holds either the previous or the new value; stored in `$XDG_CONFIG_HOME/thingsmapper/settings.properties`; nothing under `~/.java` |
 | TC-SO-07 | Answers to the permission dialogs | S (Android) | REQ-F-100, F-010 | per run a fresh install: (a) precise and notifications granted; (b) approximate only; (c) location refused once, (d) twice; (e) location switched off in the phone; (f) notifications refused; (g) *Go on without*, then Start | each reaction of the table in FDS-12.1; (d) opens the phone's settings, and the permission is recognised on return; (f) the session starts and records; (g) Start returns to the step and then continues by itself |
 | TC-SO-08 | Onboarding interrupted | S (Android) | REQ-F-100, NF-021 | in step 3 rotate; change to the browser and back; end the process while in the browser (`adb shell am kill`) and reopen: (a) with a key pasted but not accepted; (b) while listening | same step with server and entered values; (a) the key field is empty and no key is in the app's files; (b) the incomplete profile is there with its key in secure storage, and it listens again; the clipboard is not read before *Paste* is pressed |
@@ -448,6 +449,7 @@ verifies that the Free edition has no car service.
 | TC-KI-09 | Provisioning-file precedence | U | REQ-F-131 | combinations of `--config` (existing / missing), user file and system file | exactly one file read: `--config`, else user, else system; missing `--config` path → start-screen error without fall-through; values never merged; diagnostics names the file used |
 | TC-KI-10 | Settings sheet of the kiosk | S (Pi) | REQ-F-134, F-053 | during a session with waiting uploads: open *Sessions* and export to a USB stick, once without a stick; open every link; *Exit*, then *Shut down*, each first with *Cancel* | file on the stick, or "No USB stick found"; links as QR codes, no browser; the confirmation names the running session and the waiting points; *Exit* ends the app without a restart; *Shut down* stops the session, clears the queue and switches the Pi off; the database is intact at the next start |
 | TC-KI-11 | Power supply of the kiosk | I, S (Pi) | REQ-F-192, F-082, F-013 | I: a script writes the status file of [document 12](12-power-status.md): its four examples, unknown members, half a file, 5 kB, wrong types, no new `time` for 30 s, a jump of the system clock, the file removed. S, with a UPS: pull the supply during a session with waiting uploads and let the UPS shut the Pi down; connect the supply again; once more without a UPS, and once with *Shut down* in the kiosk while the UPS feeds the Pi | nothing shown on the supply and without a UPS; on battery the symbol with the time; the banner before the shutdown; what does not fit is dropped, an old or missing status is *unknown* and shown in Diagnostics only; the mapper ends in order within 10 s, not by being killed (journal); the session is closed as *interrupted*, nothing waiting is discarded, and mapping goes on after the start; after *Shut down* the UPS cuts the power as well |
+| TC-KI-12 | Day and night on the kiosk | U, S (Pi) | REQ-NF-031, F-130 | U: `isNight` around sunrise and sunset in Utrecht in June and in December, in a place south of the equator, and in Tromsø in June and in December; with a fix, with a fixed position, with only a stored measurement, with none; with a clock that is not known to be right. S, on LAB-Pi3: start by day and after sunset; choose *Light*, *Dark* and *Auto* during a session; start after sunset without a receiver and without a network | U: within 5 minutes of an almanac; no sunset in Tromsø in June and no sunrise in December; without place or time the last theme, the first time the light one. S: layout SCR-30 readable in both colours, the *Standard* map in the night rendering with the dark theme; no uplink lost and no restart; the last theme without fix and network |
 
 ### 6.15 Replay tool (TC-RT)
 
@@ -653,7 +655,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-NF-007 | TC-UP-16, TC-UP-29, TC-KI-03, TC-N-06 |
 | REQ-NF-010…013 | TC-ST-01, 02, 12, TC-UP-04, TC-UP-10, TC-UP-25, TC-SE-12, TC-IN-10, TC-IN-19, TC-KI-04, TC-KI-08 |
 | REQ-NF-020…024 | TC-IN-09, 12, 13, TC-PR-10, TC-PR-23, TC-DS-01, 02, 04, 06 |
-| REQ-NF-030…034 | TC-IS-05, TC-SO-05, TC-MA-16, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |
+| REQ-NF-030…034 | TC-IS-05, TC-SO-05, TC-MA-16, TC-KI-12, TC-CX-01, 02, 05, TC-SO-03, TC-CA-05 |
 | REQ-NF-040…045 | CI gates (coverage, lint), review checklist §9, TC-LB-01…04 |
 | REQ-NF-046 | TC-LB-05, TC-LB-06 |
 | REQ-NF-047 | TC-LB-07 |

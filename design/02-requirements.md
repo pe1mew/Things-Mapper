@@ -55,6 +55,7 @@ Status: **Draft**
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | The maintainer's review of documents 11 and 12: new REQ-F-193 (set-up of a connected node), REQ-F-194 (duty cycle switched off) and REQ-F-195 (payload); REQ-F-186, REQ-F-188 and REQ-NF-048 follow; keys in OP-16 and OP-17 settled; REQ-F-134, REQ-F-192; new REQ-F-196 (ADR by the way of measuring) and, *Proposed*, REQ-F-197 (two levels of detail); REQ-F-183: ADR off on a node that moves |
 | 0.50 | 2026-12-23 | R. Welling (with Claude) | REQ-F-197 (two levels of detail) accepted by the maintainer |
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-198: powers in dBm as the gateway or radio reports them; antenna gain and cable loss are up to the engineer |
+| 0.52 | 2026-12-23 | R. Welling (with Claude) | REQ-NF-031: day and night on every platform, the kiosk by sunset and sunrise; a change interrupts nothing |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -506,7 +507,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | ID | Requirement | Prio |
 |---|---|---|
 | REQ-NF-030 | The primary action and the indicators are reachable without navigation; touch targets ≥ 48 dp; body text ≥ 14 sp, indicators ≥ 24 sp in the drive view; colour is never the only carrier of information (legend labels, ring shape for PB-only). | M |
-| REQ-NF-031 | A high-contrast light theme for sunlight and a dark theme for night driving; automatic switching by system setting or time. | M |
+| REQ-NF-031 | **Day and night:** a high-contrast light theme for sunlight and a dark theme for night driving, on every platform, the Raspberry Pi included (maintainer, 2026-12-23). The user chooses *Light*, *Dark* or *Auto*, the default. *Auto* follows the setting of the system, in the car that of the car, and on the kiosk, which has no such setting, sunset and sunrise. A change during a session interrupts nothing. | M |
 | REQ-NF-032 | The car UI meets the Android for Cars app quality guidelines (driver distraction, no manual text entry, template use). | M (phase 3) |
 | REQ-NF-033 | All Android controls carry accessibility labels (TalkBack); focus order is logical. | S |
 | REQ-NF-034 | Dates, numbers and units follow the device locale; text expansion of 30 % (translations) does not break layouts. | S |
