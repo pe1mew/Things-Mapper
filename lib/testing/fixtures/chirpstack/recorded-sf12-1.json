@@ -1,0 +1,142 @@
+{
+  "deduplicationId": "00000000-0000-4000-8000-000000000001",
+  "time": "2026-12-01T10:00:00+00:00",
+  "deviceInfo": {
+    "tenantId": "00000000-0000-4000-8000-000000000002",
+    "tenantName": "Tenant",
+    "applicationId": "00000000-0000-4000-8000-000000000003",
+    "applicationName": "Application",
+    "deviceProfileId": "00000000-0000-4000-8000-000000000004",
+    "deviceProfileName": "Node",
+    "deviceName": "Node",
+    "devEui": "70b3d57ed0000001",
+    "deviceClassEnabled": "CLASS_A",
+    "tags": {}
+  },
+  "devAddr": "00000001",
+  "adr": true,
+  "dr": 0,
+  "fCnt": 1000,
+  "fPort": 4,
+  "confirmed": true,
+  "data": "AAAAAAAAAA==",
+  "object": {
+    "battery_level": 1.5,
+    "rssi_dl": 1.5,
+    "payload": "1.5",
+    "snr_dl": 1.5,
+    "dl_counter": 1.5,
+    "trigger": "1.5",
+    "ul_counter": 1.5
+  },
+  "rxInfo": [
+    {
+      "gatewayId": "00000000000000a1",
+      "uplinkId": 4000000001,
+      "nsTime": "2026-12-01T10:00:00.207457432+00:00",
+      "rssi": -41,
+      "snr": 9.75,
+      "rfChain": 1,
+      "location": {},
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a2",
+      "uplinkId": 4000000002,
+      "nsTime": "2026-12-01T10:00:00.236438259+00:00",
+      "rssi": -96,
+      "snr": -5.8,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.11,
+        "longitude": 5.11
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a3",
+      "uplinkId": 4000000003,
+      "gwTime": "2026-12-01T10:00:00+00:00",
+      "nsTime": "2026-12-01T10:00:00.367513001+00:00",
+      "rssi": -97,
+      "snr": 10.5,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.12,
+        "longitude": 5.12
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a4",
+      "uplinkId": 4000000004,
+      "nsTime": "2026-12-01T10:00:00.206898856+00:00",
+      "rssi": -105,
+      "snr": -12.0,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.13,
+        "longitude": 5.13
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a5",
+      "uplinkId": 4000000005,
+      "nsTime": "2026-12-01T10:00:00.203800375+00:00",
+      "rssi": -58,
+      "snr": 10.0,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.14,
+        "longitude": 5.14
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a6",
+      "uplinkId": 4000000006,
+      "nsTime": "2026-12-01T10:00:00.205595215+00:00",
+      "rssi": -105,
+      "snr": -11.25,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.15,
+        "longitude": 5.15,
+        "altitude": 10
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a7",
+      "uplinkId": 4000000007,
+      "nsTime": "2026-12-01T10:00:00.224918401+00:00",
+      "rssi": -43,
+      "snr": 11.25,
+      "rfChain": 1,
+      "location": {
+        "latitude": 52.16,
+        "longitude": 5.16
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    }
+  ],
+  "txInfo": {
+    "frequency": 868100000,
+    "modulation": {
+      "lora": {
+        "bandwidth": 125000,
+        "spreadingFactor": 12,
+        "codeRate": "CR_4_5"
+      }
+    }
+  },
+  "regionConfigId": "eu868"
+}

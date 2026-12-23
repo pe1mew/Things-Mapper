@@ -53,6 +53,7 @@ Status: **Draft**
 | 0.47 | 2026-12-23 | R. Welling (with Claude) | WP-2.3: where the fixtures are and what they are made from; TC-IN-03 checks the order of the Packet Broker rules; FIX-CS3 is one event |
 | 0.48 | 2026-12-23 | R. Welling (with Claude) | TC-PO-11: the reception time of ChirpStack |
 | 0.49 | 2026-12-23 | R. Welling (with Claude) | FIX-TTS has its recorded messages (12, SF7 to SF12); FIX-CS4 has 2 of the 10 |
+| 0.50 | 2026-12-23 | R. Welling (with Claude) | FIX-CS4 has its 10 recorded messages |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -164,7 +165,7 @@ replay tool.
 | Data set | Content | Source |
 |---|---|---|
 | FIX-TTS | ≥ 12 recorded TTS v3 `ApplicationUp` messages: LoRa SF7…SF12, FSK, LR-FHSS, with/without `dev_eui`, with Packet Broker receptions (forwarder ids present/absent, `ttnv2`), gateway location present/absent/null-island, `simulated:true`, missing `f_port`, `coding_rate` in both places, timestamps with 9 fractional digits | `lib/testing/fixtures/tts/`: made up from the definitions of lorawan-stack v3.37.0, + 12 recordings from NS-TTS, anonymised (`recorded-…`, two per spreading factor, each with a gateway behind Packet Broker and the position of the node); upstream `TestJsonParsing.kt` (GPL, attributed; kept in the test-only directory `testing/upstream-fixtures/`, REQ-C-009) |
-| FIX-CS4 | ≥ 10 ChirpStack v4 events: LoRa, FSK, LR-FHSS, multiple `rxInfo`, `crcStatus` ≠ OK, location sources, 64-bit fields as strings, missing `time` | `lib/testing/fixtures/chirpstack/`: made up from the definitions of ChirpStack v4.20.2, + recordings from NS-CS4, anonymised (2 so far, both SF7) |
+| FIX-CS4 | ≥ 10 ChirpStack v4 events: LoRa, FSK, LR-FHSS, multiple `rxInfo`, `crcStatus` ≠ OK, location sources, 64-bit fields as strings, missing `time` | `lib/testing/fixtures/chirpstack/`: made up from the definitions of ChirpStack v4.20.2, + recordings from NS-CS4, anonymised (`recorded-…`: 10, one SF12 and nine SF7) |
 | FIX-CS3 | 1 ChirpStack v3 event (legacy detection) | upstream fixture |
 | FIX-BAD | Malformed JSON, empty payload, 100 kB payload, wrong topic, binary protobuf payload | synthetic |
 | FIX-POS | Decoded payloads for TTS and ChirpStack, one per case: each name of FDS §3.2.3, values as numbers and as strings, nested `location`, `gps`, `value`, Cayenne LPP `gps_1` and `gpsLocation.1`; without a decoded payload; without position fields; latitude and longitude 0, null, out of range, a fallback point of doc 09 §6; `fixFailed` true, `gnss_fix` false | synthetic, from the sources cited in FDS §3.2.3, + recordings of a tracker on NS-TTS and NS-CS4 |

@@ -1,0 +1,99 @@
+{
+  "deduplicationId": "00000000-0000-4000-8000-000000000001",
+  "time": "2026-12-01T10:00:00+00:00",
+  "deviceInfo": {
+    "tenantId": "00000000-0000-4000-8000-000000000002",
+    "tenantName": "Tenant",
+    "applicationId": "00000000-0000-4000-8000-000000000003",
+    "applicationName": "Application",
+    "deviceProfileId": "00000000-0000-4000-8000-000000000004",
+    "deviceProfileName": "Node",
+    "deviceName": "Node",
+    "devEui": "70b3d57ed0000001",
+    "deviceClassEnabled": "CLASS_A",
+    "tags": {}
+  },
+  "devAddr": "00000001",
+  "adr": true,
+  "dr": 5,
+  "fCnt": 1000,
+  "fPort": 4,
+  "confirmed": true,
+  "data": "AAAAAAAAAA==",
+  "object": {
+    "snr_dl": 1.5,
+    "ul_counter": 1.5,
+    "payload": "1.5",
+    "trigger": "1.5",
+    "dl_counter": 1.5,
+    "battery_level": 1.5,
+    "rssi_dl": 1.5
+  },
+  "rxInfo": [
+    {
+      "gatewayId": "00000000000000a1",
+      "uplinkId": 4000000001,
+      "nsTime": "2026-12-01T09:59:59.420826887+00:00",
+      "rssi": -53,
+      "snr": 13.25,
+      "channel": 6,
+      "location": {},
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a2",
+      "uplinkId": 4000000002,
+      "gwTime": "2026-12-01T10:00:00+00:00",
+      "nsTime": "2026-12-01T09:59:59.580252805+00:00",
+      "rssi": -92,
+      "snr": 8.8,
+      "channel": 6,
+      "location": {
+        "latitude": 52.11,
+        "longitude": 5.11
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a3",
+      "uplinkId": 4000000003,
+      "nsTime": "2026-12-01T09:59:59.421275977+00:00",
+      "rssi": -55,
+      "snr": 9.5,
+      "channel": 6,
+      "location": {
+        "latitude": 52.12,
+        "longitude": 5.12
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    },
+    {
+      "gatewayId": "00000000000000a4",
+      "uplinkId": 4000000004,
+      "nsTime": "2026-12-01T09:59:59.430746860+00:00",
+      "rssi": -85,
+      "snr": 8.75,
+      "channel": 6,
+      "location": {
+        "latitude": 52.13,
+        "longitude": 5.13
+      },
+      "context": "AAAAAA==",
+      "crcStatus": "CRC_OK"
+    }
+  ],
+  "txInfo": {
+    "frequency": 867700000,
+    "modulation": {
+      "lora": {
+        "bandwidth": 125000,
+        "spreadingFactor": 7,
+        "codeRate": "CR_4_5"
+      }
+    }
+  },
+  "regionConfigId": "eu868"
+}
