@@ -27,6 +27,9 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -124,7 +127,17 @@ public class MapState(
     internal fun misses(): Boolean = sharp?.scene?.version != version || needsSharp()
 
     /** Whether the sharp picture cannot be used, not even with something drawn on top. */
-    internal fun needsSharp(): Boolean = sharp?.let { isFresh(it) && it.isExact(camera) } != true
+    internal fun needsSharp(): Boolean =
+        sharp?.let { isFresh(it) && it.isExact(camera) && it.scene.data.gateways.count == scene.gatewayCount } != true
+
+    private var markers: Markers? = null
+
+    /** The symbols of the gateways at the zoom of the map. */
+    internal fun markers(): Markers {
+        val gateways = scene.current().data.gateways
+        return markers?.takeIf { it.isFor(gateways, camera.zoom) }
+            ?: Markers(gateways, camera.zoom).also { markers = it }
+    }
 
     /** Reads the version, so that a flow of it notices a change to the scene. */
     internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), looks)
@@ -135,7 +148,8 @@ public class MapState(
  * them; that picture is drawn in the background. What is newer than it is drawn on top.
  *
  * The map names the source of its tiles. A tap on that calls [openPage] with the address of a page; without it the
- * browser of the system opens the page.
+ * browser of the system opens the page. A tap on a gateway calls [onGateway] with its number in the scene, and one on
+ * a group of them zooms in on it.
  */
 @Composable
 public fun MapView(
@@ -143,11 +157,12 @@ public fun MapView(
     tiles: TileImages,
     modifier: Modifier = Modifier,
     openPage: ((String) -> Unit)? = null,
+    onGateway: (Int) -> Unit = {},
 ) {
     val colours = tiles.style.colours
     val density = LocalDensity.current.density
-    val symbols = remember(colours, density) { Symbols(colours, density) }
-    val small = remember(colours, density) { Symbols(colours, min(1f, density)) }
+    val symbols = symbols(colours, density)
+    val small = symbols(colours, min(1f, density))
 
     SideEffect { state.colours = colours }
     LaunchedEffect(state, small) {
@@ -186,7 +201,8 @@ public fun MapView(
     Box(
         modifier
             .onSizeChanged { state.camera = state.camera.copy(viewport = Viewport(it.width, it.height, density)) }
-            .mapGestures(state),
+            .mapGestures(state)
+            .gatewayTaps(state, onGateway),
     ) {
         Canvas(Modifier.matchParentSize()) {
             // While the map moves, speed counts more than smooth edges
@@ -195,6 +211,19 @@ public fun MapView(
             drawNewer(state, symbols)
         }
         tiles.attribution?.let { Credit(it, colours, Modifier.align(Alignment.BottomCenter), openPage) }
+    }
+}
+
+@Composable
+private fun symbols(
+    colours: MapColours,
+    density: Float,
+): Symbols {
+    val fonts = LocalFontFamilyResolver.current
+    val languages = LocalLocaleList.current
+    val fontScale = LocalDensity.current.fontScale
+    return remember(colours, density, fonts, languages, fontScale) {
+        Symbols(colours, density, Texts(fonts, languages, Density(density, fontScale), colours))
     }
 }
 
@@ -221,10 +250,12 @@ private suspend fun MapState.paint(
 ): Overlay {
     val scene = scene.snapshot()
     val (camera, layers) = camera to layers
+    val markers = markers()
+    val captions = captions(symbols, if (draft) camera.forDraft() else camera.forSharp())
     val picture =
-        withContext(
-            Dispatchers.Default,
-        ) { OverlayPainter(symbols, layers, draft) { ensureActive() }.paint(scene, camera) }
+        withContext(Dispatchers.Default) {
+            OverlayPainter(symbols, layers, draft, captions) { ensureActive() }.paint(scene, camera, markers)
+        }
     drawings++
     return picture
 }

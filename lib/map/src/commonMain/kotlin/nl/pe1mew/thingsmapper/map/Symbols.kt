@@ -63,6 +63,8 @@ private const val ROOM = 2f
 internal class Symbols(
     val colours: MapColours,
     private val density: Float,
+    /** Null where nothing is written. */
+    val texts: Texts? = null,
 ) {
     /** By the number of [PointStyle]. */
     val points: List<ImageBitmap> =

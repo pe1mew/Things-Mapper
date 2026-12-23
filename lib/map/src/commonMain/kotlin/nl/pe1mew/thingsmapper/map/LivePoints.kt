@@ -8,11 +8,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 private const val PROVISIONAL_ALPHA = 0.5f
+
+/** The symbols of a gateway and a point together, in dp; at least as wide as `News.reach`. */
+private const val LEAST_REACH = 26f
 
 /** After a catch-up of many points or lines the finished picture shows them, a moment later. */
 private const val MOST_ON_TOP = 200
@@ -55,10 +58,10 @@ internal class News(
     /** In world coordinates: symbols further apart than this do not touch, however the map is turned. */
     private val reach: Double,
 ) {
-    /** A gateway with another colour, and the gateways and points that touch it. */
+    /** A symbol with another colour, and the symbols and points that touch it. */
     internal class Place(
-        val gateway: Int,
-        val gateways: IntArray,
+        val marker: Marker,
+        val markers: List<Marker>,
         val points: IntArray,
     )
 
@@ -66,16 +69,23 @@ internal class News(
     val lines: List<Int> = if (layers.lines) scene.data.linesMissingFrom(pictures, points) else emptyList()
     val gateways: List<Place> =
         scene.data.run {
-            gatewaysChangedSince(pictures, this@News.lines).map {
-                val x = gateways.x[it]
-                val y = gateways.y[it]
+            // As in the picture; one that came later stands alone until the next picture, which comes at once
+            val inPicture = pictures.firstOrNull()?.markers
+            val changed = gatewaysChangedSince(pictures, this@News.lines).map { it to inPicture?.of(it) }
+            val later = changed.filter { it.second == null }.map { (i, _) -> gateways.marker(i) }
+            val all = inPicture?.all.orEmpty() + later
+            (changed.mapNotNull { it.second }.distinct() + later).map { marker ->
+                val near = reach * (1 + marker.reach() / LEAST_REACH)
+                val wide = reach * (1 + GROUP_REACH / LEAST_REACH)
                 Place(
-                    it,
-                    gateways.x.near(x, gateways.y, y, gateways.count),
-                    points.x.near(x, points.y, y, points.count),
+                    marker,
+                    all.filter { abs(it.x - marker.x) < wide + near && abs(it.y - marker.y) < wide + near },
+                    points.x.near(marker.x, points.y, marker.y, points.count, near),
                 )
             }
         }
+
+    private fun Gateways.marker(i: Int) = Marker(listOf(i), x[i], y[i])
 
     fun isFor(
         version: Int,
@@ -89,6 +99,7 @@ internal class News(
         ys: DoubleArray,
         y: Double,
         count: Int,
+        reach: Double,
     ): IntArray {
         var found = IntArray(FEW)
         var n = 0
@@ -161,41 +172,42 @@ private fun DrawScope.drawGateway(
     symbols: Symbols,
 ) {
     val camera = state.camera
-    val size = symbols.gateways.first().width
-    val at = camera.place(scene.data.gateways, place.gateway, size)
-    val left = at.x.roundToInt()
-    val top = at.y.roundToInt()
+    val at = place.marker.on(camera)
+    val size = 2 * ceil(place.marker.half(symbols, camera)).toInt()
+    val left = floor(at.x - size / 2f).toInt()
+    val top = floor(at.y - size / 2f).toInt()
     val isOnMap = left > -size && left < this.size.width && top > -size && top < this.size.height
     if (!isOnMap) return
 
     // A small map of this place only, with room around it for symbols that reach into it
-    val room = max(size, symbols.points.first().width)
+    val room = max(symbols.gateways.first().width, symbols.points.first().width)
     val side = size + 2 * room
     val x = left + size / 2.0
     val y = top + size / 2.0
     val here = Viewport(side, side, camera.viewport.density)
     val small = camera.copy(x = camera.worldX(x, y), y = camera.worldY(x, y), viewport = here)
+    val counts = symbols.texts?.counts(place.markers).orEmpty()
     withTransform({
         clipRect(left.toFloat(), top.toFloat(), (left + size).toFloat(), (top + size).toFloat())
         translate((left - room).toFloat(), (top - room).toFloat())
     }) {
         drawIntoCanvas {
             val target = drawTarget(it)
-            painter.drawGateways(scene.data.gateways, small, target, place.gateways)
+            val gateways = scene.data.gateways
+            MarkerPainter(symbols, Captions(counts = counts)).drawSymbols(gateways, place.markers, small, target)
             if (state.layers.points) painter.drawPoints(scene, small, target, place.points)
         }
     }
 }
 
-private fun Camera.place(
-    gateways: Gateways,
-    gateway: Int,
-    size: Int,
-): Offset {
-    val x = screenX(gateways.x[gateway], gateways.y[gateway]).toFloat()
-    val y = screenY(gateways.x[gateway], gateways.y[gateway]).toFloat()
-    return Offset(x - size / 2f, y - size / 2f)
-}
+/** From the middle to each edge of what is drawn again, in pixels. */
+private fun Marker.half(
+    symbols: Symbols,
+    camera: Camera,
+): Float = if (isGroup) GROUP_REACH * camera.viewport.density else symbols.gateways.first().width / 2f
+
+/** How far its symbol reaches beyond one that lies on its place, in dp. */
+private fun Marker.reach(): Float = beside.getDistance() + if (isGroup) GROUP_REACH else 0f
 
 private fun Camera.place(
     points: Points,

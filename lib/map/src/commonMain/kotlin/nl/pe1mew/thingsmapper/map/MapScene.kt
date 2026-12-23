@@ -42,6 +42,9 @@ public class MapScene {
     /** Counts the points that moved after they had settled: pictures show them at their old place. */
     private var corrections = 0
 
+    /** The ids of the gateways, which stand beside their symbols. */
+    internal val gatewayIds = mutableListOf<String>()
+
     /** Points whose place may still change; they are drawn on every frame. */
     internal val provisional = mutableSetOf<Int>()
 
@@ -74,10 +77,13 @@ public class MapScene {
         version++
     }
 
+    /** With its [id], which the map shows where there is room. */
     public fun addGateway(
         lat: Double,
         lon: Double,
+        id: String = "",
     ): Int {
+        gatewayIds += id
         val gateways = data.gateways.plus(WebMercator.x(lon), WebMercator.y(lat))
         data = SceneData(data.points, data.lines, gateways)
         version++

@@ -228,6 +228,9 @@ software. Design documents carry their own revision table in their header.
   download, and the name of the source on every map, with its licence page
   (REQ-F-061, TC-MA-04, TC-MA-16; TDS-7.2, 7.3). At night blue and black lines
   have a thin light edge, so that they stay visible (04 §2.1).
+- Gateways that lie close together are spread around their place when zoomed in,
+  and one symbol with a count otherwise; their ids stand beside them where there
+  is room, and a tap on a group zooms in on it (REQ-F-168, 169; TC-MA-12, 13).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

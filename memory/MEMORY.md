@@ -128,8 +128,9 @@ disagree about current state, this index wins — then fix the topic file.
     tile server, use `tools/map-trial/tile-server.py`. The grey and
     night styles and the attribution, tried on the S9 and both
     Pis, are built. Compare two versions on the Pi 3B from the same temperature.
-    To do: gateways that overlap, and labels (TC-MA-12, 13); follow mode; the slide
-    of a settling point.
+    Gateways
+    that overlap are spread or counted, with their ids (TC-MA-12, 13). To
+    do: zooming on the kiosk; follow mode; the slide of a settling point.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

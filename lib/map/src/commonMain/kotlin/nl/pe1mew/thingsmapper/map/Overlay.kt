@@ -35,6 +35,7 @@ internal class Overlay(
     val image: ImageBitmap,
     val camera: Camera,
     val scene: SceneSnapshot,
+    val markers: Markers,
     val looks: Looks,
 ) {
     fun has(point: Int) = point < scene.data.points.count && !scene.isProvisional(point)

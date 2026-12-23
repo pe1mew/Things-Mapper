@@ -71,6 +71,7 @@ Status: **Draft**
 | 0.65 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 as built: loading and keeping map tiles, new port `TilePort` (TDS-4.2) and library `net` with `HttpTiles` (TDS-3.3, 6.2); the draft alone while the map moves at another zoom (TDS-7.3); measured with tiles from the disk; `TieredStopAtLevel` and `MALLOC_MMAP_THRESHOLD_` on the desktop (TDS-9.3); Okio |
 | 0.66 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 and 7.3: the greyscale and night styles as built, applied once per tile instead of at draw time; the attribution is part of `MapView` |
 | 0.67 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the night style and the attribution cost no speed on the Pi 3B and the Galaxy S9; a light edge along blue and black lines at night |
+| 0.68 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: gateways that overlap, their ids and taps, as built |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1065,6 +1066,25 @@ Implementations: `SkiaDrawTarget` (desktop and iOS, source set `skiko`) and
 `AndroidDrawTarget` (over `android.graphics.Canvas`, also for the car's
 `SurfaceCallback`); the calls of Compose itself draw shape by shape.
 
+**Gateways that overlap.** `Markers` depends on the places of the gateways and
+the zoom only, so symbols do not change while the map moves or turns. In the
+order in which they were heard, each gateway joins the nearest symbol within
+16 dp or gets one of its own; so a new gateway changes only what lies around
+it. From zoom 15 a group is spread when it then touches no other symbol. The
+other groups also take what lies within 26 dp, where the count would cover it.
+200 gateways need no spatial index.
+
+A picture keeps its `Markers`, and what is drawn on top uses the same ones. A
+gateway that is not in the picture yet is drawn alone at its place, and the
+sharp picture is drawn again at once. A tap finds the nearest symbol within
+24 dp: `onGateway` for one gateway, and for a group the map zooms in, in steps
+of half a level, until it falls apart.
+
+`Texts` draws each id and count once, as a picture, on the thread of the
+screen, because it shares the fonts with the rest of the screen; the drawing in
+the background then only copies them. An id has an edge in the colour of the
+surface, so that it can be read on a street or a line.
+
 `MapScene` holds the points, lines and gateways in arrays of primitives, in
 world coordinates; its order is that of FDS-8.1:
 
@@ -1072,7 +1092,7 @@ world coordinates; its order is that of FDS-8.1:
 |---|---|---|
 | `TileLayer` | visible tile set from camera | the ground where a tile is missing; draw the tiles, which are in their style already (TDS-7.2) |
 | `LineLayer` | number of the point and of the gateway, and the `LevelClass`, so that the lines of a point that settles move with it | one `drawLines` call per class; optional "last N minutes" limit |
-| `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
+| `MarkerLayer` | gateways with valid location, their id and their state (latest uplink / earlier only); `Markers` has the symbols for one zoom | `MarkerPainter`: one small picture per state (no network logos); gateways closer than 16 dp are spread on a small circle with hairlines to their position, or drawn as one symbol with a count (below); label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | place, `LevelClass` and look (live, late, Packet Broker only, earlier session) of each point, by its number, so that a settled point moves in O(1) | copies of one small picture per class and look (late: dashed outline; Packet Broker only: a ring without fill, FDS-8.1; earlier session: 8 dp with a grey outline, below the others, GUI-OP-11); of the points in the same 2 dp only the newest is drawn, so 100 k points stay cheap; the ring of the newest live point drawn last (FDS-8.6) |
 | `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | circle + arrow |
 | attribution | text and page of the source in use | part of `MapView`, so no screen can leave it out; a strip along the lower edge, clear of the system bars. A tap opens the page in the browser, or calls `openPage`, with which the kiosk shows its `LinkCard`; a drag that starts there moves the map |
@@ -1106,7 +1126,8 @@ reaches 27, 13.5 and 20 fps with at most 189 MB, and the same in the night style
 dark lines at night costs the Pi 3B about 1 fps: from the same temperature
 (56 °C) and in phases of 20 s it reached 25, 13 and 20 fps in the standard
 style, and 24, 13 and 19 at night. Heat costs more than that: started warm, it
-panned at 23 fps.
+panned at 23 fps. With the ids of 200 gateways it reaches 27, 13 and 20 fps
+with at most 200 MB.
 
 **Warming up.** On the Pi 3B the usual compilers of the JVM take 60 to 125 % of
 a core for the first minutes. With phases of 5 s, and tiles from the card, the

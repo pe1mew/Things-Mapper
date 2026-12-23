@@ -47,6 +47,7 @@ Status: **Draft**
 | 0.41 | 2026-12-23 | R. Welling (with Claude) | New FDS-12.3: day and night, on the kiosk by the sun, and what happens without a fix or with a wrong clock (REQ-NF-031) |
 | 0.42 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.5: the kiosk dims its display at night, off by default (REQ-F-199) |
 | 0.43 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: a light edge along blue and black lines on the night map |
+| 0.44 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: when gateways are spread and when their ids show |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1350,9 +1351,11 @@ the reception's level; on the night map a blue or black one has a thin light
 edge, or it would be lost. Gateway markers: a compact symbol, never a network
 logo, in two looks — the gateway received the latest uplink, or only earlier
 ones of the session. Gateways whose symbols would overlap at the current
-zoom are spread around their common position; below the zoom at which that
-fits they are drawn as one symbol with a count. The gateway id is drawn
-beside the symbol from the zoom at which labels no longer overlap. Tap target
+zoom are spread around their common position from zoom 15, where they stay
+within about 40 m of it, and only if they touch no other symbol then; otherwise
+they are drawn as one symbol with a count. At the largest zoom they are always
+spread. The gateway id is drawn beside the symbol from zoom 11, where it covers
+no other symbol or label. Tap target
 ≥ 48 dp; tapping opens the gateway sheet (`SCR-12`); a tap on a group zooms
 in on it. Layer toggles: measurement points, lines, gateways, legend,
 points of earlier sessions. While the measurement points are

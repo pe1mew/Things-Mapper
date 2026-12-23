@@ -28,7 +28,10 @@ private const val GATEWAYS = 200
 internal fun syntheticScene(points: Int): MapScene {
     val random = Random(1)
     val scene = MapScene()
-    repeat(GATEWAYS) { scene.addGateway(LAT + random.nextDouble(-0.1, 0.1), LON + random.nextDouble(-0.16, 0.16)) }
+    repeat(GATEWAYS) {
+        val lat = LAT + random.nextDouble(-0.1, 0.1)
+        scene.addGateway(lat, LON + random.nextDouble(-0.16, 0.16), "gateway-$it")
+    }
     var lat = LAT
     var lon = LON
     repeat(points) { i ->

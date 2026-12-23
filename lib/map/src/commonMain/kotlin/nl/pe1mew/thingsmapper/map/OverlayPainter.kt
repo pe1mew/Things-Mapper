@@ -40,20 +40,23 @@ internal class OverlayPainter(
     private val symbols: Symbols,
     private val layers: MapLayers = MapLayers(),
     private val draft: Boolean = false,
+    private val captions: Captions = Captions(),
     /** Throws when the picture is no longer wanted. */
     private val stillWanted: () -> Unit = {},
 ) {
     fun paint(
         scene: SceneSnapshot,
         camera: Camera,
+        markers: Markers = Markers(scene.data.gateways, camera.zoom),
     ): Overlay {
         val wider = if (draft) camera.forDraft() else camera.forSharp()
-        val image = picture(wider.viewport.width, wider.viewport.height) { draw(scene, wider, drawTarget(it)) }
-        return Overlay(image, wider, scene, Looks(layers, symbols.colours))
+        val image = picture(wider.viewport.width, wider.viewport.height) { draw(scene, markers, wider, drawTarget(it)) }
+        return Overlay(image, wider, scene, markers, Looks(layers, symbols.colours))
     }
 
-    fun draw(
+    private fun draw(
         scene: SceneSnapshot,
+        markers: Markers,
         camera: Camera,
         target: DrawTarget,
     ) {
@@ -62,7 +65,9 @@ internal class OverlayPainter(
             val step = if (draft) 1 + (count - 1).coerceAtLeast(0) / DRAFT_LINES else 1
             drawLines(scene, camera, target, 0..<count step step)
         }
-        if (layers.gateways) drawGateways(scene.data.gateways, camera, target)
+        if (layers.gateways) {
+            MarkerPainter(symbols, captions).draw(scene.data.gateways, markers.all, camera, target)
+        }
         if (layers.points) drawPoints(scene, camera, target)
     }
 
@@ -143,27 +148,6 @@ internal class OverlayPainter(
         val x2 = line[at + 2]
         val y2 = line[at + VALUES_PER_LINE - 1]
         return max(x1, x2) >= 0 && min(x1, x2) <= width && max(y1, y2) >= 0 && min(y1, y2) <= height
-    }
-
-    fun drawGateways(
-        gateways: Gateways,
-        camera: Camera,
-        target: DrawTarget,
-        only: IntArray? = null,
-    ) {
-        val count = only?.size ?: gateways.count
-        val centres = FloatArray(2 * count)
-        val looks = ByteArray(count)
-        var n = 0
-        for (k in 0..<count) {
-            val i = only?.get(k) ?: k
-            centres[2 * n] = camera.screenX(gateways.x[i], gateways.y[i]).toFloat()
-            centres[2 * n + 1] = camera.screenY(gateways.x[i], gateways.y[i]).toFloat()
-            val level = gateways.level[i]
-            looks[n] = if (level == EARLIER) symbols.gateways.lastIndex.toByte() else level
-            if (camera.viewport.shows(centres[2 * n], centres[2 * n + 1])) n++
-        }
-        target.drawSymbols(centres, looks, n, symbols.gateways)
     }
 
     /** From new to old, to leave out what a newer point covers; then drawn from old to new. */

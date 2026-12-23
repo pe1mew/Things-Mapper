@@ -93,7 +93,8 @@ public final class nl/pe1mew/thingsmapper/map/MapLayers {
 public final class nl/pe1mew/thingsmapper/map/MapScene {
 	public static final field $stable I
 	public fun <init> ()V
-	public final fun addGateway (DD)I
+	public final fun addGateway (DDLjava/lang/String;)I
+	public static synthetic fun addGateway$default (Lnl/pe1mew/thingsmapper/map/MapScene;DDLjava/lang/String;ILjava/lang/Object;)I
 	public final fun addLine (IILnl/pe1mew/thingsmapper/core/LevelClass;)V
 	public final fun addPoint (DDLnl/pe1mew/thingsmapper/core/LevelClass;Lnl/pe1mew/thingsmapper/map/PointLook;Z)I
 	public static synthetic fun addPoint$default (Lnl/pe1mew/thingsmapper/map/MapScene;DDLnl/pe1mew/thingsmapper/core/LevelClass;Lnl/pe1mew/thingsmapper/map/PointLook;ZILjava/lang/Object;)I
@@ -129,7 +130,7 @@ public final class nl/pe1mew/thingsmapper/map/MapStyle : java/lang/Enum {
 }
 
 public final class nl/pe1mew/thingsmapper/map/MapViewKt {
-	public static final fun MapView (Lnl/pe1mew/thingsmapper/map/MapState;Lnl/pe1mew/thingsmapper/map/TileImages;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+	public static final fun MapView (Lnl/pe1mew/thingsmapper/map/MapState;Lnl/pe1mew/thingsmapper/map/TileImages;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
 }
 
 public final class nl/pe1mew/thingsmapper/map/PointLook : java/lang/Enum {

@@ -22,8 +22,8 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.input.pointer.PointerButton
-import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import nl.pe1mew.thingsmapper.core.Clock
@@ -33,10 +33,7 @@ import nl.pe1mew.thingsmapper.core.TileAnswer
 import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.core.TileValidators
 import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
-import java.io.File
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -45,78 +42,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** TC-MA-11, TC-MA-12, TC-MA-15: the drawn map, by the colour of its pixels. */
-class MapViewTest {
-    private val view = Viewport(400, 300)
-    private val camera = Camera.at(52.0, 5.0, 13.0, view)
-    private val scene = MapScene()
-
-    /** Compose draws into pictures only after a window of it has been made. */
-    @BeforeTest
-    fun prepareCompose() = ImageComposeScene(1, 1).close()
-
-    private fun lat(py: Int) = WebMercator.lat(camera.worldY(0.0, py.toDouble()))
-
-    private fun lon(px: Int) = WebMercator.lon(camera.worldX(px.toDouble(), 0.0))
-
-    private fun point(
-        px: Int,
-        py: Int,
-        level: LevelClass,
-        look: PointLook = PointLook.LIVE,
-        provisional: Boolean = false,
-    ) = scene.addPoint(lat(py), lon(px), level, look, provisional)
-
-    private fun draw(
-        name: String,
-        style: MapStyle = MapStyle.STANDARD,
-        state: MapState = MapState(scene, camera),
-        change: () -> Unit = {},
-    ): Bitmap {
-        val window =
-            ImageComposeScene(view.width, view.height, Density(1f)) {
-                MapView(state, NoTiles(style), Modifier.fillMaxSize())
-            }
-
-        fun settled(): Image {
-            var image = window.render()
-            repeat(2000) {
-                if (state.sharp?.scene?.version == scene.version && it > 2) return image
-                Thread.sleep(5)
-                image = window.render(it * 16_000_000L)
-            }
-            error("the picture of lines and points did not come")
-        }
-        settled()
-        change()
-        state.changed()
-        val image = settled()
-        window.close()
-        save(name, image)
-        return Bitmap.makeFromImage(image)
-    }
-
-    private fun save(
-        name: String,
-        image: Image,
-    ) = File("build/map-images")
-        .apply { mkdirs() }
-        .resolve("$name.png")
-        .writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
-
-    private class NoTiles(
-        override val style: MapStyle,
-        override val attribution: Attribution? = null,
-    ) : TileImages {
-        override fun image(id: TileId): ImageBitmap? = null
-    }
-
-    private fun Bitmap.rgb(
-        x: Int,
-        y: Int,
-    ) = getColor(x, y) and 0xFFFFFF
-
-    private val ground = MapStyle.STANDARD.ground.toArgb()
-
+class MapViewTest : MapImageTest() {
     /** How much of a pixel is red on the empty map, which has green of its own. */
     private fun Bitmap.shareOfRed(
         x: Int,
@@ -314,15 +240,21 @@ class MapViewTest {
         }
     }
 
-    private val symbols by lazy { Symbols(MapColours.DAY, 1f) }
+    private val symbols by lazy {
+        val texts = Texts(createFontFamilyResolver(), LocaleList("en"), Density(1f), MapColours.DAY)
+        Symbols(MapColours.DAY, 1f, texts)
+    }
 
-    private fun picture() = OverlayPainter(symbols).paint(scene.snapshot(), camera)
+    private fun picture(): Overlay {
+        val captions = MapState(scene, camera).captions(symbols, camera.forSharp())
+        return OverlayPainter(symbols, captions = captions).paint(scene.snapshot(), camera)
+    }
 
     /** TC-MA-11, 12, 15: with little news the old picture is kept, and the map looks as with a new one. */
     @Test
     fun newsOnTopOfAnOldPictureLooksLikeANewPicture() {
         val gateways =
-            listOf(200 to 150, 206 to 153, 1 to 100, 300 to 299).map { (x, y) ->
+            listOf(200 to 150, 206 to 153, 1 to 100, 300 to 299, 300 to 80, 303 to 80).map { (x, y) ->
                 scene.addGateway(lat(y), lon(x))
             }
         point(198, 148, LevelClass.RED)
@@ -547,16 +479,6 @@ class MapViewTest {
         colourIn(MapStyle.NIGHT, 0xFFAAD3DF).run { assertTrue(blue > red, "water stays blue") }
         colourIn(MapStyle.NIGHT, 0xFFADD19E).run { assertTrue(green > red && green > blue, "a wood stays green") }
         assertEquals(1f, land.alpha)
-    }
-
-    /** A click with the mouse, or a drag when it ends elsewhere. */
-    private fun ImageComposeScene.touch(
-        from: Offset,
-        to: Offset = from,
-    ) {
-        sendPointerEvent(PointerEventType.Press, from, button = PointerButton.Primary)
-        for (i in 1..4) if (from != to) sendPointerEvent(PointerEventType.Move, from + (to - from) * (i / 4f))
-        sendPointerEvent(PointerEventType.Release, to, button = PointerButton.Primary)
     }
 
     /** TC-MA-04, REQ-F-061. */
