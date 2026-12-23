@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+// Copy to Local.xcconfig, which git ignores, and fill in the id of your team:
+// Xcode > Settings > Accounts, or developer.apple.com > Membership details.
+DEVELOPMENT_TEAM =

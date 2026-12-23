@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Additional permission: see license.md (GPLv3 section 7)
+
+# The only definition of the Xcode project (ADR-0010 D2). After a change here:
+# xcodegen generate
+name: ThingsMapper
+
+options:
+  minimumXcodeGenVersion: 2.49.1
+  bundleIdPrefix: nl.pe1mew
+  createIntermediateGroups: true
+  # The lowest version that Kotlin 2.5.0 supports
+  deploymentTarget:
+    iOS: "15.0"
+
+fileGroups:
+  - Configuration
+  - README.md
+
+targetTemplates:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - ThingsMapper
+    settings:
+      base:
+        INFOPLIST_FILE: ThingsMapper/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        PRODUCT_NAME: ${target_name}
+        FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../ios-kit/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "ThingsMapperKit"]
+    preBuildScripts:
+      # Builds ThingsMapperKit from the Kotlin sources and draws the icon (ADR-0010 D3)
+      - name: Build ThingsMapperKit
+        path: Configuration/build-kit.sh
+        shell: /bin/bash
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/ThingsMapper/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+  Tests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - ThingsMapperTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        # XCTest of Xcode 27 needs iOS 17
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        # The framework is linked into the app that hosts the tests, not here
+        FRAMEWORK_SEARCH_PATHS: ["$(inherited)", "$(SRCROOT)/../ios-kit/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"]
+
+targets:
+  ThingsMapper:
+    templates: [App]
+    configFiles:
+      Debug: Configuration/Free.xcconfig
+      Release: Configuration/Free.xcconfig
+  ThingsMapperPaid:
+    templates: [App]
+    configFiles:
+      Debug: Configuration/Paid.xcconfig
+      Release: Configuration/Paid.xcconfig
+  ThingsMapperTests:
+    templates: [Tests]
+    dependencies:
+      - target: ThingsMapper
+    configFiles: &tests
+      Debug: Configuration/Base.xcconfig
+      Release: Configuration/Base.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.pe1mew.thingsmapper.tests
+  ThingsMapperPaidTests:
+    templates: [Tests]
+    dependencies:
+      - target: ThingsMapperPaid
+    configFiles: *tests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: nl.pe1mew.thingsmapper.paid.tests
+
+schemes:
+  ThingsMapper:
+    build:
+      targets:
+        ThingsMapper: all
+    test:
+      targets: [ThingsMapperTests]
+  ThingsMapperPaid:
+    build:
+      targets:
+        ThingsMapperPaid: all
+    test:
+      targets: [ThingsMapperPaidTests]

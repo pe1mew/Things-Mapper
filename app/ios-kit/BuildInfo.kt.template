@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+package nl.pe1mew.thingsmapper.ios
+
+/** Version, commit and edition (`free` or `paid`, TDS-9.5) of this build. */
+public object BuildInfo {
+    public const val VERSION: String = "${version}"
+    public const val GIT_SHA: String = "${gitSha}"
+    public const val EDITION: String = "${edition}"
+}

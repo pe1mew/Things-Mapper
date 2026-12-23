@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+#include "Base.xcconfig"
+
+PRODUCT_BUNDLE_IDENTIFIER = nl.pe1mew.thingsmapper.paid
+THINGSMAPPER_EDITION = paid

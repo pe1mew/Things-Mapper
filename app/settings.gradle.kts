@@ -27,3 +27,4 @@ rootProject.name = "things-mapper-app"
 includeBuild("../lib")
 
 include(":desktop")
+include(":ios-kit")

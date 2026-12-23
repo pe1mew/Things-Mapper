@@ -14,7 +14,7 @@ device and — when the user wants — contributes it to ttnmapper.org or anothe
 endpoint (a standalone survey tool, ADR-0012). Targets: Android (+ Android Auto), Linux desktop / Raspberry
 Pi kiosk, later iOS. **Status: phase 2 has started**, with WP-2.1: Kotlin
 Multiplatform libraries in `lib/` (so far `core`) and app shells in `app/`
-(so far a bare `desktop` window). The design in `design/` stays leading: code follows it.
+(so far a bare `desktop` window and an iOS skeleton). The design in `design/` stays leading: code follows it.
 
 ## Hard constraints
 
@@ -113,8 +113,8 @@ For code in `lib/` and `app/` (tools and further tasks: their `README.md`):
 ./gradlew -p app check          # lint and tests of the shells
 ```
 
-CI runs them (`lib.yml`, `app.yml`), the iOS tests on macOS, and builds and
-installs the desktop packages (`desktop.yml`), all in `.github/workflows/`.
+CI runs them (`lib.yml`, `app.yml`), the iOS tests and the iOS app on macOS, and
+builds and installs the desktop packages (`desktop.yml`), all in `.github/workflows/`.
 
 ## Keeping memory current
 

@@ -1,14 +1,14 @@
 # app/ios/ — iOS app (Xcode side)
 
-Empty in phase 1. Work package WP-2.1 creates the skeleton app described
-here ([ADR-0010](../../design/adr/ADR-0010-ios-development-setup.md),
-[TDS-9.7](../../design/05-tds.md)). From then on, CI builds and tests it on
-every pull request. The full iOS shell follows in phase 4 (WP-4.1).
+The skeleton app of work package WP-2.1: one screen with the version and a
+value computed by the shared library `core` ([ADR-0010](../../design/adr/ADR-0010-ios-development-setup.md),
+[TDS-9.7](../../design/05-tds.md)). CI builds and tests it on every pull
+request. The full iOS shell follows in phase 4 (WP-4.1).
 
 This guide is for developers working on a Mac. Everything else in the
 repository builds on Linux; this folder needs Xcode.
 
-## What is here (from WP-2.1)
+## What is here
 
 ```
 app/ios/
@@ -16,6 +16,7 @@ app/ios/
 ├── ThingsMapper/         Swift sources (@main SwiftUI app), Assets.xcassets, Info.plist
 ├── ThingsMapperTests/    XCTest target: calls into ThingsMapperKit
 └── Configuration/
+    ├── build-kit.sh      the build phase: framework and app icon, with Gradle
     ├── Base.xcconfig     shared settings; ends with #include? "Local.xcconfig"
     ├── Free.xcconfig     bundle id nl.pe1mew.thingsmapper,      THINGSMAPPER_EDITION = free
     ├── Paid.xcconfig     bundle id nl.pe1mew.thingsmapper.paid, THINGSMAPPER_EDITION = paid
@@ -30,12 +31,16 @@ phase of each app target runs Gradle when Xcode builds.
 ## Prerequisites
 
 - A Mac with Apple silicon and a current macOS.
-- Xcode — the version CI uses is selected in `.github/workflows/app.yml`.
+- Xcode 27 — the version CI uses is selected in `.github/workflows/app.yml`.
+  The app runs on iOS 15 and newer.
 - JDK 21, for Gradle: `brew install --cask temurin@21`. Xcode's build
   phase finds it with `/usr/libexec/java_home -v 21`. Without Homebrew,
   unpack Temurin 21 in `~/Library/Java/JavaVirtualMachines/`.
-- [Homebrew](https://brew.sh) and XcodeGen: `brew install xcodegen` —
-  use the version CI pins in `.github/workflows/app.yml`.
+- XcodeGen 2.49.1, the version CI pins in `.github/workflows/app.yml`: with
+  [Homebrew](https://brew.sh) `brew install xcodegen`, or unpack
+  `xcodegen.zip` of the
+  [release](https://github.com/yonaskolb/XcodeGen/releases/tag/2.49.1) and
+  put its `bin` folder on the `PATH`.
 - Optional: IntelliJ IDEA or Android Studio with the Kotlin Multiplatform
   plugin, for editing the Kotlin code.
 - Only for Android development on the same Mac: Android Studio with its
@@ -74,10 +79,12 @@ Developer Program (doc 08 I-13).
   The `.xcodeproj` is generated and never committed.
 - Kotlin changes need no extra step: building in Xcode rebuilds
   `ThingsMapperKit`.
-- Build from the command line the way CI does:
+- Build one edition at a time: both use the same framework folder.
+- Build and test from the command line the way CI does, with a simulator
+  that `xcrun simctl list devices available` shows:
 
   ```bash
-  xcodebuild -project ThingsMapper.xcodeproj -scheme ThingsMapper -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+  xcodebuild -project ThingsMapper.xcodeproj -scheme ThingsMapper -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test
   ```
 
 - Library tests for iOS run with Gradle from the repository root; see
@@ -85,7 +92,8 @@ Developer Program (doc 08 I-13).
 
 ## Never commit
 
-The generated `ThingsMapper.xcodeproj`, `Configuration/Local.xcconfig`,
+The generated `ThingsMapper.xcodeproj` and `AppIcon.png`,
+`Configuration/Local.xcconfig`,
 `DerivedData/`, `xcuserdata/` and provisioning profiles. All of these are
 in `.gitignore`. If `git status` shows one of them, fix `.gitignore`
 instead of committing it.

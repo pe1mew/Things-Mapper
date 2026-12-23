@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Additional permission: see license.md (GPLv3 section 7)
 # Lint and tests of the shells in app/ against the current library source
-# (TDS §11). The iOS job follows with the iOS skeleton (ADR-0010).
+# (TDS §11), and the iOS app of both editions on the simulator (ADR-0010,
+# TC-IO-01, TC-IO-02).
 name: app
 
 on:
@@ -37,3 +38,50 @@ jobs:
         with:
           name: reports-app
           path: app/*/build/reports
+
+  ios:
+    # The runner image with Xcode 27, the release that Kotlin 2.5.0 supports
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+      XCODEGEN_VERSION: 2.49.1
+      XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/cache@v6
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: Install XcodeGen
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Generate the Xcode project
+        working-directory: app/ios
+        run: xcodegen generate
+      # One after the other: both editions build the same framework folder
+      - name: Build and test the Free edition
+        working-directory: app/ios
+        run: >
+          xcodebuild -project ThingsMapper.xcodeproj -scheme ThingsMapper
+          -destination 'platform=iOS Simulator,name=iPhone 17'
+          -resultBundlePath "$RUNNER_TEMP/results/Free.xcresult" CODE_SIGNING_ALLOWED=NO test
+      - name: Build and test the Paid edition
+        working-directory: app/ios
+        run: >
+          xcodebuild -project ThingsMapper.xcodeproj -scheme ThingsMapperPaid
+          -destination 'platform=iOS Simulator,name=iPhone 17'
+          -resultBundlePath "$RUNNER_TEMP/results/Paid.xcresult" CODE_SIGNING_ALLOWED=NO test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: results-ios
+          path: ${{ runner.temp }}/results

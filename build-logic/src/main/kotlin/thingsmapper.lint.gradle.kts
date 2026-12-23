@@ -12,6 +12,8 @@ val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 ktlint {
     version = libs.findVersion("ktlint").get().requiredVersion
+    // Generated sources lie in build/
+    filter { exclude { "/build/" in it.file.invariantSeparatorsPath } }
 }
 
 detekt {

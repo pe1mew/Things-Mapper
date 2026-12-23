@@ -21,6 +21,19 @@ root=$work/root
 dpkg-deb --raw-extract "${input[0]}" "$root"
 
 test -x "$root/opt/thingsmapper/bin/thingsmapper"
+
+# jpackage registers a menu entry of its own from the install scripts, with
+# xdg-desktop-menu. That fails where no desktop is installed, and the package with it.
+rm "$root/opt/thingsmapper/lib/thingsmapper-thingsmapper.desktop"
+for file in postinst prerm control; do
+    sed -E -e '/^xdg-desktop-menu /d' -e '/^Depends:/s/, xdg-utils//' "$root/DEBIAN/$file" >"$work/edited"
+    cat "$work/edited" >"$root/DEBIAN/$file"
+done
+if grep -rn 'xdg-' "$root/DEBIAN"; then
+    echo "jpackage's install scripts have changed" >&2
+    exit 1
+fi
+
 install -d "$root/usr/bin"
 ln -s /opt/thingsmapper/bin/thingsmapper "$root/usr/bin/thingsmapper"
 install -D -m 644 "$here/thingsmapper.desktop" "$root/usr/share/applications/thingsmapper.desktop"

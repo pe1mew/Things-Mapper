@@ -181,6 +181,11 @@ software. Design documents carry their own revision table in their header.
   (lint and tests) and `desktop.yml`, which builds the `.deb` for amd64 and
   arm64 on Debian 12 and installs and starts it on every supported release
   (TC-PK-01, TC-PK-02).
+- iOS skeleton (WP-2.1, step 3, ADR-0010): `app/ios-kit` builds the framework
+  `ThingsMapperKit` and `app/ios` holds the XcodeGen project with a Free and a
+  Paid app for iOS 15 and newer. One screen shows the version and a level
+  computed by `core`; tests check both and the edition. `app.yml` builds and
+  tests both editions on the simulator (TC-IO-01, TC-IO-02).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

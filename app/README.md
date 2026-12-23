@@ -1,7 +1,8 @@
 # app/
 
 Application shells of Things Mapper. Work package WP-2.1 has started:
-`desktop` exists as a bare window; `android`, `ios-kit` and `ios` follow.
+`desktop` exists as a bare window, `ios-kit` and `ios` as a skeleton app;
+`android` follows.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
 together and own the platform lifecycle and packaging. `app/` is a Gradle
@@ -40,6 +41,8 @@ is to be given to others is built in a `debian:12` container, as CI does
 (`.github/workflows/desktop.yml`). CI keeps the packages for amd64 and arm64
 of every run for 14 days as artifacts, and installs and starts them on every
 supported release with `desktop/packaging/test-install.sh`.
+
+The tests of `ios-kit` need a Mac with Xcode; on Linux they are skipped.
 
 The iOS app needs a Mac with Xcode; see [`ios/README.md`](ios/README.md)
 and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). The

@@ -18,8 +18,9 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-22)
 
 - Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
-  the MacBook**, steps 1 and 2 of 4 are done (below). `lib/core` builds and is tested
-  on the JVM, Android and the iOS simulator; `app/desktop` is a bare window. The design documents are
+  the MacBook**, steps 1 to 3 of 4 are done (below). `lib/core` builds and is tested
+  on the JVM, Android and the iOS simulator; `app/desktop` is a bare window,
+  `app/ios` a skeleton app of both editions. The design documents are
   still marked *Draft*; the design review of 01–07 is done and worked in.
   `scripts/check-docs.py` passes. It checks only the Markdown files git
   would commit, so folders git ignores (`scratch/`, `secrets/`, a clone
@@ -93,7 +94,8 @@ disagree about current state, this index wins — then fix the topic file.
   - Order, one commit each: (1) *done:* `lib/` with one tested function and
     `.github/workflows/lib.yml`; how to build: `lib/README.md`; (2) *done:* the
     bare desktop window and its `.deb` packages in CI, how to build:
-    `app/README.md`; (3) the iOS skeleton; (4) the
+    `app/README.md`; (3) *done:* the iOS skeleton, how to build:
+    `app/ios/README.md`; (4) the
     interface-module check (ADR-0014) and the remaining checks.
   - **For the maintainer:** install the arm64 package of a `desktop` run on
     the Raspberry Pi 3B and measure start time and memory (OP-6, R-18).

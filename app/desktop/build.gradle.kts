@@ -24,31 +24,35 @@ dependencies {
 }
 
 val iconMaster = rootDir.resolve("../design/gui/app-icon-master.svg")
-val iconFolder = layout.buildDirectory.dir("generated/icon")
-val drawIcon =
-    tasks.register<JavaExec>("drawIcon") {
-        description = "Draws the application icon as PNG from the master drawing."
-        val master = iconMaster.path
-        val output = iconFolder.map { it.file("thingsmapper.png") }
-        inputs.file(master).withPathSensitivity(PathSensitivity.NONE)
-        outputs.file(output)
-        classpath = icon.runtimeClasspath
-        mainClass = "DrawIconKt"
-        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(jdk) }
-        systemProperty("java.awt.headless", "true")
-        argumentProviders.add { listOf(master, output.get().asFile.path) }
-    }
 
-// Shown by --version. CI names the commit itself; its container has no git history.
-val gitSha =
-    providers.environmentVariable("GITHUB_SHA").map { it.take(12) }.orElse(
-        providers
-            .exec {
-                commandLine("git", "describe", "--always", "--dirty", "--abbrev=12", "--exclude=*")
-                isIgnoreExitValue = true
-            }.standardOutput.asText
-            .map { it.trim().ifEmpty { "unknown" } },
-    )
+fun registerDrawIcon(
+    name: String,
+    size: Int,
+    output: Provider<RegularFile>,
+) = tasks.register<JavaExec>(name) {
+    description = "Draws the application icon as PNG of $size pixels from the master drawing."
+    val master = iconMaster.path
+    inputs.file(master).withPathSensitivity(PathSensitivity.NONE)
+    inputs.property("size", size)
+    outputs.file(output)
+    classpath = icon.runtimeClasspath
+    mainClass = "DrawIconKt"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(jdk) }
+    systemProperty("java.awt.headless", "true")
+    argumentProviders.add { listOf(master, output.get().asFile.path, size.toString()) }
+}
+
+val linuxIcon = layout.buildDirectory.file("generated/icon/thingsmapper.png")
+val drawIcon = registerDrawIcon("drawIcon", size = 512, linuxIcon)
+
+// Run by the build phase of the Xcode project (app/ios/project.yml); git ignores the file
+registerDrawIcon(
+    "drawIosIcon",
+    size = 1024,
+    provider { layout.projectDirectory.file("../ios/ThingsMapper/Assets.xcassets/AppIcon.appiconset/AppIcon.png") },
+)
+
+val gitSha = providers.gitSha()
 
 tasks.processResources {
     val values = mapOf("version" to version.toString(), "gitSha" to gitSha.get())
@@ -79,7 +83,7 @@ compose.desktop.application {
             // The menu entry is a file of the package (packaging/), not made by a script after installing
             debMaintainer = "pe1mew@users.noreply.github.com"
             appCategory = "utils"
-            iconFile = iconFolder.map { it.file("thingsmapper.png") }
+            iconFile = linuxIcon
         }
     }
 }

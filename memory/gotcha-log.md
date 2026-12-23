@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The desktop package did not install in CI (2026-12-22, R. Welling (with Claude))
+**Problem**: The `.deb` was built, but `apt-get install` failed in all six
+clean containers with *"dpkg returned an error code (1)"*.
+**Root cause**: jpackage had added a menu entry of its own and registered it
+in `postinst` with `xdg-desktop-menu`, although Compose's `shortcut` was off
+(JDK 21, Compose 1.13.0). That command fails where no desktop is installed.
+**Fix**: `complete-deb.sh` removes these calls and the entry, stops when
+other `xdg-` calls appear, and puts a normal `.desktop` file in the package.
+After a new JDK, read the install scripts of the package again.
+
 ### Hundreds of "could not open" warnings when the iOS tests link (2026-12-22, R. Welling (with Claude))
 **Problem**: `linkDebugTestIosSimulatorArm64` prints some 300 lines
 `warning: could not open '…/.konan/…/libkotlin….a.o'` on the MacBook, and a

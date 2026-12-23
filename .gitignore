@@ -48,6 +48,8 @@ DerivedData/
 *.dSYM.zip
 # Personal signing settings (development team); copy Local.xcconfig.example
 app/ios/Configuration/Local.xcconfig
+# Drawn from design/gui/app-icon-master.svg during the build
+app/ios/ThingsMapper/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
 # --- Packaging outputs -------------------------------------------------------
 *.deb
