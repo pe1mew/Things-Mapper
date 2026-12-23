@@ -45,7 +45,7 @@ internal class OverlayPainter(
     ): Overlay {
         val wider = if (draft) camera.forDraft() else camera.forSharp()
         val image = picture(wider.viewport.width, wider.viewport.height) { draw(scene, wider, drawTarget(it)) }
-        return Overlay(image, wider, scene, layers)
+        return Overlay(image, wider, scene, Looks(layers, symbols.colours))
     }
 
     fun draw(

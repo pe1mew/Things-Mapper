@@ -5,6 +5,8 @@ package nl.pe1mew.thingsmapper.maptrial
 
 import nl.pe1mew.thingsmapper.core.Clock
 import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.map.Attribution
+import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.TileImages
 import nl.pe1mew.thingsmapper.map.TileLoader
 import nl.pe1mew.thingsmapper.map.TileSource
@@ -24,8 +26,9 @@ private object SystemClock : Clock {
 fun httpTiles(
     port: Int,
     folder: String,
+    style: MapStyle = MapStyle.STANDARD,
 ): TileImages {
-    val source = TileSource("http://127.0.0.1:$port/{z}/{x}/{y}.png", "", acceptsHttp = true)
+    val source = TileSource("http://127.0.0.1:$port/{z}/{x}/{y}.png", Attribution("Map trial"), acceptsHttp = true)
     val agent = "ThingsMapper/map-trial (+https://github.com/pe1mew/Things-Mapper)"
-    return TileLoader(source, HttpTiles(agent), TileStore(folder, STORE_BYTES), SystemClock)
+    return TileLoader(source, HttpTiles(agent), TileStore(folder, STORE_BYTES), SystemClock).also { it.style = style }
 }

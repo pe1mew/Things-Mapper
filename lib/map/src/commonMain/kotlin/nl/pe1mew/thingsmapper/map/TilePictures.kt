@@ -11,13 +11,19 @@ internal const val MOST_TILE_SIDE = 1024
 /** Makes pictures of tiles; a test has pictures of its own. */
 internal interface TilePictures {
     /** Null when the bytes are no picture, or one that is too large. */
-    fun decode(bytes: ByteArray): ImageBitmap?
+    fun decode(
+        bytes: ByteArray,
+        style: MapStyle,
+    ): ImageBitmap?
 
     fun release(image: ImageBitmap)
 }
 
 internal object PlatformTilePictures : TilePictures {
-    override fun decode(bytes: ByteArray): ImageBitmap? = decodeTile(bytes)
+    override fun decode(
+        bytes: ByteArray,
+        style: MapStyle,
+    ): ImageBitmap? = decodeTile(bytes)?.let { style.applyTo(it) }
 
     override fun release(image: ImageBitmap) = image.release()
 }

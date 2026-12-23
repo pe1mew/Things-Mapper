@@ -24,33 +24,39 @@ internal const val MOST_MISSING = 30
 private const val ZOOM_REACH = 0.5
 private const val SAME_ZOOM = 1e-9
 
+/** What a picture shows, and in which colours. */
+internal data class Looks(
+    val layers: MapLayers = MapLayers(),
+    val colours: MapColours = MapColours.DAY,
+)
+
 /** Lines, gateways and points as one picture, with what it was drawn for. */
 internal class Overlay(
     val image: ImageBitmap,
     val camera: Camera,
     val scene: SceneSnapshot,
-    val layers: MapLayers,
+    val looks: Looks,
 ) {
     fun has(point: Int) = point < scene.data.points.count && !scene.isProvisional(point)
 
     /** Whether little enough is missing from it to be drawn on top; other changes to the gateways always are. */
     fun isFresh(
         now: SceneSnapshot,
-        layers: MapLayers,
-    ) = this.layers == layers && scene.corrections == now.corrections &&
+        looks: Looks,
+    ) = this.looks == looks && scene.corrections == now.corrections &&
         now.data.points.count - scene.data.points.count <= MOST_MISSING &&
         now.data.lines.count - scene.data.lines.count <= MOST_MISSING
 
     /** Whether it is as good as a new one for this camera. */
-    fun isExact(now: Camera) = suits(now, layers) && isAtZoomOf(now) && share(now) == 1.0
+    fun isExact(now: Camera) = suits(now, looks) && isAtZoomOf(now) && share(now) == 1.0
 
     fun isAtZoomOf(now: Camera) = abs(camera.zoom - now.zoom) < SAME_ZOOM
 
     /** Whether it shows the right things at about the right size, though perhaps not everywhere. */
     fun suits(
         now: Camera,
-        layers: MapLayers,
-    ) = this.layers == layers && camera.rotationDeg == now.rotationDeg && abs(camera.zoom - now.zoom) <= ZOOM_REACH
+        looks: Looks,
+    ) = this.looks == looks && camera.rotationDeg == now.rotationDeg && abs(camera.zoom - now.zoom) <= ZOOM_REACH
 
     /** The share of the map [now] that it covers. */
     fun share(now: Camera): Double = share(now, now.viewport.width, now.viewport.height)

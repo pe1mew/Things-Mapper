@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.MapView
 
 private const val POINTS = 20_000
@@ -32,7 +33,8 @@ private const val SECONDS = 10
 /**
  * Runs the trial once and then shows the result, which is also in the log under the tag `MapTrial`.
  * The extras `points`, `seconds` and `without` (`overlay,moving`) change it. With `tilePort` the tiles come from
- * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`.
+ * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`, and `style`
+ * (`GREY`, `NIGHT`) changes them.
  */
 class TrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,9 +52,10 @@ class TrialActivity : ComponentActivity() {
         setContent {
             var result by remember { mutableStateOf("") }
             val port = intent.getIntExtra("tilePort", 0)
+            val style = MapStyle.valueOf(intent.getStringExtra("style") ?: "STANDARD")
             val tiles =
                 remember {
-                    if (port > 0) httpTiles(port, "$cacheDir/tiles") else SyntheticTiles { it.prepareToDraw() }
+                    if (port > 0) httpTiles(port, "$cacheDir/tiles", style) else SyntheticTiles { it.prepareToDraw() }
                 }
             Box(Modifier.fillMaxSize()) {
                 MapView(trial.state, tiles, Modifier.fillMaxSize())

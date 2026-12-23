@@ -4,9 +4,10 @@
 package nl.pe1mew.thingsmapper.map
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -23,8 +25,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
@@ -42,14 +42,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.math.floor
-import kotlin.math.log2
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 import kotlin.time.measureTimedValue
 
-private const val ZOOM_PER_WHEEL_STEP = 0.5
 private const val SAME_SCALE = 1e-6
 
 /** A tile covers four of the next zoom level. */
@@ -68,6 +66,10 @@ public class MapState(
 ) {
     public var camera: Camera by mutableStateOf(camera)
     public var layers: MapLayers by mutableStateOf(MapLayers())
+
+    /** They go with the style of the tiles. */
+    internal var colours by mutableStateOf(MapColours.DAY)
+    internal val looks get() = Looks(layers, colours)
 
     internal var version by mutableIntStateOf(scene.version)
 
@@ -95,19 +97,19 @@ public class MapState(
     /** The pictures for this frame, the upper one first. */
     internal fun shown(): List<Overlay> {
         // A draft at the zoom of the map is moved; a sharp picture of about that zoom would be scaled in every frame
-        val exact = draft?.takeIf { it.layers == layers && it.isExact(camera) }
-        val upper = sharp?.takeIf { it.suits(camera, layers) && (exact == null || it.isAtZoomOf(camera)) }
+        val exact = draft?.takeIf { it.looks == looks && it.isExact(camera) }
+        val upper = sharp?.takeIf { it.suits(camera, looks) && (exact == null || it.isAtZoomOf(camera)) }
         val whole = upper != null && upper.share(camera) == 1.0
-        return listOfNotNull(upper, draft?.takeIf { !whole && it.layers == layers }).ifEmpty { listOfNotNull(sharp) }
+        return listOfNotNull(upper, draft?.takeIf { !whole && it.looks == looks }).ifEmpty { listOfNotNull(sharp) }
     }
 
     /** While the map [zooms], a draft of about its zoom will do; after that, scaling it would slow down every frame. */
     internal fun needsDraft(zooms: Boolean): Boolean {
         val rests =
-            sharp?.let { it.layers == layers && it.camera.showsLike(camera) && it.share(camera) == 1.0 } ?: false
+            sharp?.let { it.looks == looks && it.camera.showsLike(camera) && it.share(camera) == 1.0 } ?: false
         val fits =
             draft?.let {
-                isFresh(it) && it.suits(camera, layers) && it.hasRoom(camera) && (zooms || it.isAtZoomOf(camera))
+                isFresh(it) && it.suits(camera, looks) && it.hasRoom(camera) && (zooms || it.isAtZoomOf(camera))
             } ?: false
         return !rests && !fits
     }
@@ -125,27 +127,32 @@ public class MapState(
     internal fun needsSharp(): Boolean = sharp?.let { isFresh(it) && it.isExact(camera) } != true
 
     /** Reads the version, so that a flow of it notices a change to the scene. */
-    internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), layers)
+    internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), looks)
 }
 
 /**
  * The map (TDS-7.3). A frame draws the tiles and moves a finished picture of lines, gateways and points over
  * them; that picture is drawn in the background. What is newer than it is drawn on top.
+ *
+ * The map names the source of its tiles. A tap on that calls [openPage] with the address of a page; without it the
+ * browser of the system opens the page.
  */
 @Composable
 public fun MapView(
     state: MapState,
     tiles: TileImages,
     modifier: Modifier = Modifier,
-    colours: MapColours = MapColours.DAY,
+    openPage: ((String) -> Unit)? = null,
 ) {
+    val colours = tiles.style.colours
     val density = LocalDensity.current.density
     val symbols = remember(colours, density) { Symbols(colours, density) }
     val small = remember(colours, density) { Symbols(colours, min(1f, density)) }
 
+    SideEffect { state.colours = colours }
     LaunchedEffect(state, small) {
         var zoom = Double.NaN
-        snapshotFlow { state.camera to state.layers }.conflate().collect { (camera, _) ->
+        snapshotFlow { state.camera to state.looks }.conflate().collect { (camera, _) ->
             val zooms = camera.zoom != zoom
             zoom = camera.zoom
             if (state.needsDraft(zooms)) {
@@ -176,31 +183,18 @@ public fun MapView(
 
     LoadTiles(state, tiles)
 
-    Canvas(
+    Box(
         modifier
             .onSizeChanged { state.camera = state.camera.copy(viewport = Viewport(it.width, it.height, density)) }
-            .pointerInput(state) {
-                detectTransformGestures { centre, pan, zoom, _ ->
-                    val at = state.camera.panned(pan.x.toDouble(), pan.y.toDouble())
-                    state.camera = at.zoomed(at.zoom + log2(zoom), centre.x.toDouble(), centre.y.toDouble())
-                }
-            }.pointerInput(state) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        if (event.type != PointerEventType.Scroll) continue
-                        val change = event.changes.first()
-                        val zoom = state.camera.zoom - change.scrollDelta.y * ZOOM_PER_WHEEL_STEP
-                        val at = change.position
-                        state.camera = state.camera.zoomed(zoom, at.x.toDouble(), at.y.toDouble())
-                    }
-                }
-            },
+            .mapGestures(state),
     ) {
-        // While the map moves, speed counts more than smooth edges
-        drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
-        drawPictures(state.shown(), state.camera)
-        drawNewer(state, symbols)
+        Canvas(Modifier.matchParentSize()) {
+            // While the map moves, speed counts more than smooth edges
+            drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
+            drawPictures(state.shown(), state.camera)
+            drawNewer(state, symbols)
+        }
+        tiles.attribution?.let { Credit(it, colours, Modifier.align(Alignment.BottomCenter), openPage) }
     }
 }
 
@@ -241,6 +235,9 @@ private fun DrawScope.drawTiles(
     quality: FilterQuality,
 ) {
     val visible = camera.visibleTiles(tiles)
+    if (!camera.isInsideWorld() || visible.isEmpty() || visible.any { tiles.image(it.id) == null }) {
+        drawRect(tiles.style.ground)
+    }
     val z = visible.firstOrNull()?.id?.z ?: return
     val side = camera.scale / (1 shl z)
     withTransform({ rotate(camera.rotationDeg.toFloat()) }) {

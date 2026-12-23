@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class TileStoreTest {
     private val files = FakeFileSystem()
     private val folder = "/cache/tiles".toPath()
-    private val source = TileSource("https://example.org/{z}/{x}/{y}", "")
+    private val source = TileSource("https://example.org/{z}/{x}/{y}", Attribution("a test"))
 
     private fun store(maxBytes: Long = 1_000_000) = TileStore(folder, maxBytes, files)
 
@@ -37,7 +37,10 @@ class TileStoreTest {
             assertEquals(TileValidators("e", null), read.validators)
             assertEquals(EpochNanos(5), read.freshUntil)
             assertNull(store().read(source, id(2)))
-            assertNull(store().read(TileSource("https://example.com/{z}/{x}/{y}", ""), id(1)), "of another server")
+            assertNull(
+                store().read(TileSource("https://example.com/{z}/{x}/{y}", Attribution("a test")), id(1)),
+                "of another server",
+            )
         }
 
     /** The power of a Raspberry Pi may fail at any moment. */

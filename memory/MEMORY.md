@@ -125,9 +125,9 @@ disagree about current state, this index wins — then fix the topic file.
     measured on a Galaxy S9, the Pi 4 and the Pi 3B (the primary target): all
     meet REQ-NF-003 (TDS §7.3), so the own renderer stays (ADR-0003). Map
     tiles are downloaded and kept (TDS §7.2); never let a trial load a public
-    tile server, use `tools/map-trial/tile-server.py`. To do:
-    greyscale and night; the attribution on the screen (TC-MA-04);
-    gateways that overlap, and labels (TC-MA-12, 13); follow mode; the slide
+    tile server, use `tools/map-trial/tile-server.py`. The grey and
+    night styles and the attribution are built, on Android not yet looked at.
+    To do: gateways that overlap, and labels (TC-MA-12, 13); follow mode; the slide
     of a settling point.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a

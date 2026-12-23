@@ -6,6 +6,20 @@
 // - Show declarations: true
 
 // Library unique name: <nl.pe1mew.thingsmapper:map>
+final enum class nl.pe1mew.thingsmapper.map/BaseMap : kotlin/Enum<nl.pe1mew.thingsmapper.map/BaseMap> { // nl.pe1mew.thingsmapper.map/BaseMap|null[0]
+    enum entry GREY // nl.pe1mew.thingsmapper.map/BaseMap.GREY|null[0]
+    enum entry NIGHT // nl.pe1mew.thingsmapper.map/BaseMap.NIGHT|null[0]
+    enum entry OWN // nl.pe1mew.thingsmapper.map/BaseMap.OWN|null[0]
+    enum entry STANDARD // nl.pe1mew.thingsmapper.map/BaseMap.STANDARD|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.map/BaseMap.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.map/BaseMap> // nl.pe1mew.thingsmapper.map/BaseMap.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun style(kotlin/Boolean): nl.pe1mew.thingsmapper.map/MapStyle // nl.pe1mew.thingsmapper.map/BaseMap.style|style(kotlin.Boolean){}[0]
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.map/BaseMap // nl.pe1mew.thingsmapper.map/BaseMap.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/BaseMap> // nl.pe1mew.thingsmapper.map/BaseMap.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.map/MapColours : kotlin/Enum<nl.pe1mew.thingsmapper.map/MapColours> { // nl.pe1mew.thingsmapper.map/MapColours|null[0]
     enum entry DAY // nl.pe1mew.thingsmapper.map/MapColours.DAY|null[0]
     enum entry NIGHT // nl.pe1mew.thingsmapper.map/MapColours.NIGHT|null[0]
@@ -15,6 +29,20 @@ final enum class nl.pe1mew.thingsmapper.map/MapColours : kotlin/Enum<nl.pe1mew.t
 
     final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.map/MapColours // nl.pe1mew.thingsmapper.map/MapColours.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/MapColours> // nl.pe1mew.thingsmapper.map/MapColours.values|values#static(){}[0]
+}
+
+final enum class nl.pe1mew.thingsmapper.map/MapStyle : kotlin/Enum<nl.pe1mew.thingsmapper.map/MapStyle> { // nl.pe1mew.thingsmapper.map/MapStyle|null[0]
+    enum entry GREY // nl.pe1mew.thingsmapper.map/MapStyle.GREY|null[0]
+    enum entry NIGHT // nl.pe1mew.thingsmapper.map/MapStyle.NIGHT|null[0]
+    enum entry STANDARD // nl.pe1mew.thingsmapper.map/MapStyle.STANDARD|null[0]
+
+    final val colours // nl.pe1mew.thingsmapper.map/MapStyle.colours|{}colours[0]
+        final fun <get-colours>(): nl.pe1mew.thingsmapper.map/MapColours // nl.pe1mew.thingsmapper.map/MapStyle.colours.<get-colours>|<get-colours>(){}[0]
+    final val entries // nl.pe1mew.thingsmapper.map/MapStyle.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.map/MapStyle> // nl.pe1mew.thingsmapper.map/MapStyle.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.map/MapStyle // nl.pe1mew.thingsmapper.map/MapStyle.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/MapStyle> // nl.pe1mew.thingsmapper.map/MapStyle.values|values#static(){}[0]
 }
 
 final enum class nl.pe1mew.thingsmapper.map/PointLook : kotlin/Enum<nl.pe1mew.thingsmapper.map/PointLook> { // nl.pe1mew.thingsmapper.map/PointLook|null[0]
@@ -31,11 +59,31 @@ final enum class nl.pe1mew.thingsmapper.map/PointLook : kotlin/Enum<nl.pe1mew.th
 }
 
 abstract fun interface nl.pe1mew.thingsmapper.map/TileImages { // nl.pe1mew.thingsmapper.map/TileImages|null[0]
+    open val attribution // nl.pe1mew.thingsmapper.map/TileImages.attribution|{}attribution[0]
+        open fun <get-attribution>(): nl.pe1mew.thingsmapper.map/Attribution? // nl.pe1mew.thingsmapper.map/TileImages.attribution.<get-attribution>|<get-attribution>(){}[0]
+    open val style // nl.pe1mew.thingsmapper.map/TileImages.style|{}style[0]
+        open fun <get-style>(): nl.pe1mew.thingsmapper.map/MapStyle // nl.pe1mew.thingsmapper.map/TileImages.style.<get-style>|<get-style>(){}[0]
     open val zooms // nl.pe1mew.thingsmapper.map/TileImages.zooms|{}zooms[0]
         open fun <get-zooms>(): kotlin.ranges/IntRange // nl.pe1mew.thingsmapper.map/TileImages.zooms.<get-zooms>|<get-zooms>(){}[0]
 
     abstract fun image(nl.pe1mew.thingsmapper.map/TileId): androidx.compose.ui.graphics/ImageBitmap? // nl.pe1mew.thingsmapper.map/TileImages.image|image(nl.pe1mew.thingsmapper.map.TileId){}[0]
     open suspend fun load(kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.map/TileId>>) // nl.pe1mew.thingsmapper.map/TileImages.load|load(kotlinx.coroutines.flow.Flow<kotlin.collections.List<nl.pe1mew.thingsmapper.map.TileId>>){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.map/Attribution { // nl.pe1mew.thingsmapper.map/Attribution|null[0]
+    constructor <init>(kotlin/String, kotlin/String? = ...) // nl.pe1mew.thingsmapper.map/Attribution.<init>|<init>(kotlin.String;kotlin.String?){}[0]
+
+    final val text // nl.pe1mew.thingsmapper.map/Attribution.text|{}text[0]
+        final fun <get-text>(): kotlin/String // nl.pe1mew.thingsmapper.map/Attribution.text.<get-text>|<get-text>(){}[0]
+    final val url // nl.pe1mew.thingsmapper.map/Attribution.url|{}url[0]
+        final fun <get-url>(): kotlin/String? // nl.pe1mew.thingsmapper.map/Attribution.url.<get-url>|<get-url>(){}[0]
+
+    final fun component1(): kotlin/String // nl.pe1mew.thingsmapper.map/Attribution.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // nl.pe1mew.thingsmapper.map/Attribution.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/String? = ...): nl.pe1mew.thingsmapper.map/Attribution // nl.pe1mew.thingsmapper.map/Attribution.copy|copy(kotlin.String;kotlin.String?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.map/Attribution.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.map/Attribution.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.map/Attribution.toString|toString(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.map/Camera { // nl.pe1mew.thingsmapper.map/Camera|null[0]
@@ -161,18 +209,24 @@ final class nl.pe1mew.thingsmapper.map/TileId { // nl.pe1mew.thingsmapper.map/Ti
 final class nl.pe1mew.thingsmapper.map/TileLoader : nl.pe1mew.thingsmapper.map/TileImages { // nl.pe1mew.thingsmapper.map/TileLoader|null[0]
     constructor <init>(nl.pe1mew.thingsmapper.map/TileSource, nl.pe1mew.thingsmapper.core/TilePort, nl.pe1mew.thingsmapper.map/TileStore?, nl.pe1mew.thingsmapper.core/Clock) // nl.pe1mew.thingsmapper.map/TileLoader.<init>|<init>(nl.pe1mew.thingsmapper.map.TileSource;nl.pe1mew.thingsmapper.core.TilePort;nl.pe1mew.thingsmapper.map.TileStore?;nl.pe1mew.thingsmapper.core.Clock){}[0]
 
+    final val attribution // nl.pe1mew.thingsmapper.map/TileLoader.attribution|{}attribution[0]
+        final fun <get-attribution>(): nl.pe1mew.thingsmapper.map/Attribution // nl.pe1mew.thingsmapper.map/TileLoader.attribution.<get-attribution>|<get-attribution>(){}[0]
     final val zooms // nl.pe1mew.thingsmapper.map/TileLoader.zooms|{}zooms[0]
         final fun <get-zooms>(): kotlin.ranges/IntRange // nl.pe1mew.thingsmapper.map/TileLoader.zooms.<get-zooms>|<get-zooms>(){}[0]
+
+    final var style // nl.pe1mew.thingsmapper.map/TileLoader.style|{}style[0]
+        final fun <get-style>(): nl.pe1mew.thingsmapper.map/MapStyle // nl.pe1mew.thingsmapper.map/TileLoader.style.<get-style>|<get-style>(){}[0]
+        final fun <set-style>(nl.pe1mew.thingsmapper.map/MapStyle) // nl.pe1mew.thingsmapper.map/TileLoader.style.<set-style>|<set-style>(nl.pe1mew.thingsmapper.map.MapStyle){}[0]
 
     final fun image(nl.pe1mew.thingsmapper.map/TileId): androidx.compose.ui.graphics/ImageBitmap? // nl.pe1mew.thingsmapper.map/TileLoader.image|image(nl.pe1mew.thingsmapper.map.TileId){}[0]
     final suspend fun load(kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.map/TileId>>) // nl.pe1mew.thingsmapper.map/TileLoader.load|load(kotlinx.coroutines.flow.Flow<kotlin.collections.List<nl.pe1mew.thingsmapper.map.TileId>>){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.map/TileSource { // nl.pe1mew.thingsmapper.map/TileSource|null[0]
-    constructor <init>(kotlin/String, kotlin/String, kotlin.ranges/IntRange = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/TileSource.<init>|<init>(kotlin.String;kotlin.String;kotlin.ranges.IntRange;kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/String, nl.pe1mew.thingsmapper.map/Attribution, kotlin.ranges/IntRange = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/TileSource.<init>|<init>(kotlin.String;nl.pe1mew.thingsmapper.map.Attribution;kotlin.ranges.IntRange;kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
 
     final val attribution // nl.pe1mew.thingsmapper.map/TileSource.attribution|{}attribution[0]
-        final fun <get-attribution>(): kotlin/String // nl.pe1mew.thingsmapper.map/TileSource.attribution.<get-attribution>|<get-attribution>(){}[0]
+        final fun <get-attribution>(): nl.pe1mew.thingsmapper.map/Attribution // nl.pe1mew.thingsmapper.map/TileSource.attribution.<get-attribution>|<get-attribution>(){}[0]
     final val zooms // nl.pe1mew.thingsmapper.map/TileSource.zooms|{}zooms[0]
         final fun <get-zooms>(): kotlin.ranges/IntRange // nl.pe1mew.thingsmapper.map/TileSource.zooms.<get-zooms>|<get-zooms>(){}[0]
 
@@ -234,6 +288,7 @@ final object nl.pe1mew.thingsmapper.map/WebMercator { // nl.pe1mew.thingsmapper.
 final const val nl.pe1mew.thingsmapper.map/TILE_SIZE // nl.pe1mew.thingsmapper.map/TILE_SIZE|{}TILE_SIZE[0]
     final fun <get-TILE_SIZE>(): kotlin/Int // nl.pe1mew.thingsmapper.map/TILE_SIZE.<get-TILE_SIZE>|<get-TILE_SIZE>(){}[0]
 
+final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop|#static{}nl_pe1mew_thingsmapper_map_Attribution$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop|#static{}nl_pe1mew_thingsmapper_map_Camera$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapLayers$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapScene$stableprop[0]
@@ -247,7 +302,8 @@ final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_VisibleTile$stab
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_WebMercator$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_WebMercator$stableprop|#static{}nl_pe1mew_thingsmapper_map_WebMercator$stableprop[0]
 
 final fun (nl.pe1mew.thingsmapper.map/Camera).nl.pe1mew.thingsmapper.map/visibleTiles(kotlin/Int = ..., kotlin/Int = ...): kotlin.collections/List<nl.pe1mew.thingsmapper.map/VisibleTile> // nl.pe1mew.thingsmapper.map/visibleTiles|visibleTiles@nl.pe1mew.thingsmapper.map.Camera(kotlin.Int;kotlin.Int){}[0]
-final fun nl.pe1mew.thingsmapper.map/MapView(nl.pe1mew.thingsmapper.map/MapState, nl.pe1mew.thingsmapper.map/TileImages, androidx.compose.ui/Modifier?, nl.pe1mew.thingsmapper.map/MapColours?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/MapView|MapView(nl.pe1mew.thingsmapper.map.MapState;nl.pe1mew.thingsmapper.map.TileImages;androidx.compose.ui.Modifier?;nl.pe1mew.thingsmapper.map.MapColours?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun nl.pe1mew.thingsmapper.map/MapView(nl.pe1mew.thingsmapper.map/MapState, nl.pe1mew.thingsmapper.map/TileImages, androidx.compose.ui/Modifier?, kotlin/Function1<kotlin/String, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/MapView|MapView(nl.pe1mew.thingsmapper.map.MapState;nl.pe1mew.thingsmapper.map.TileImages;androidx.compose.ui.Modifier?;kotlin.Function1<kotlin.String,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter|nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop_getter|nl_pe1mew_thingsmapper_map_Camera$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter|nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter|nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter(){}[0]

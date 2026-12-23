@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.MapView
 import nl.pe1mew.thingsmapper.map.TileImages
 import java.awt.Dimension
@@ -31,8 +32,10 @@ fun main(args: Array<String>) {
     val width = next(WIDTH)
     val height = next(HEIGHT)
     val trial = Trial(points, next(SECONDS), ::println)
-    // For comparing: -Dwithout=tiles,overlay,moving; -DtilePort and -DtileFolder take tiles from tile-server.py
+    // For comparing: -Dwithout=tiles,overlay,moving; -DtilePort and -DtileFolder take tiles from tile-server.py,
+    // -Dstyle=GREY or NIGHT changes them
     val without = System.getProperty("without").orEmpty().split(',')
+    val style = MapStyle.valueOf(System.getProperty("style") ?: "STANDARD")
     val sampler = if (System.getProperty("sample") != null) Sampler() else null
     application {
         Window(
@@ -44,7 +47,7 @@ fun main(args: Array<String>) {
             // As the loader does: a picture that may still change is copied for every frame
             val synthetic = remember { SyntheticTiles { it.asSkiaBitmap().setImmutable() } }
             val port = Integer.getInteger("tilePort")
-            val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder")) } }
+            val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder"), style) } }
             val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
             MapView(trial.state, tiles, Modifier.fillMaxSize())
             LaunchedEffect(Unit) {

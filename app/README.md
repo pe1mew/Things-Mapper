@@ -29,7 +29,8 @@ replay tool in `tools/replay/`, and the map trial for a phone in
 configured; it runs once after the start, shows the frame rates and logs them
 under the tag `MapTrial`. Both trials make up their tiles, or take them from
 `tools/map-trial/tile-server.py` on your computer (`-DtilePort`, `-DtileFolder`
-or the extra `tilePort`): never let a trial load a public tile server.
+or the extra `tilePort`), in another style with `-Dstyle=GREY` or `NIGHT` or the
+extra `style`: never let a trial load a public tile server.
 
 ## Build and test
 

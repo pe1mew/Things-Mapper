@@ -224,6 +224,9 @@ software. Design documents carry their own revision table in their header.
   without a network and asks for an old one again only if the server has a
   newer one (TC-MA-03, TC-N-06, the User-Agent of TC-MA-04; TDS-7.2). Tried
   with a tile server of our own, `tools/map-trial/tile-server.py`.
+- The map in grey and for the night, made from the same tiles without another
+  download, and the name of the source on every map, with its licence page
+  (REQ-F-061, TC-MA-04, TC-MA-16; TDS-7.2, 7.3).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

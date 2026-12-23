@@ -4,7 +4,10 @@
 package nl.pe1mew.thingsmapper.map
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,7 +19,11 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import nl.pe1mew.thingsmapper.core.Clock
@@ -61,13 +68,13 @@ class MapViewTest {
 
     private fun draw(
         name: String,
-        colours: MapColours = MapColours.DAY,
+        style: MapStyle = MapStyle.STANDARD,
         state: MapState = MapState(scene, camera),
         change: () -> Unit = {},
     ): Bitmap {
         val window =
             ImageComposeScene(view.width, view.height, Density(1f)) {
-                MapView(state, { null }, Modifier.fillMaxSize(), colours)
+                MapView(state, NoTiles(style), Modifier.fillMaxSize())
             }
 
         fun settled(): Image {
@@ -84,11 +91,23 @@ class MapViewTest {
         state.changed()
         val image = settled()
         window.close()
-        File("build/map-images")
-            .apply { mkdirs() }
-            .resolve("$name.png")
-            .writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+        save(name, image)
         return Bitmap.makeFromImage(image)
+    }
+
+    private fun save(
+        name: String,
+        image: Image,
+    ) = File("build/map-images")
+        .apply { mkdirs() }
+        .resolve("$name.png")
+        .writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+
+    private class NoTiles(
+        override val style: MapStyle,
+        override val attribution: Attribution? = null,
+    ) : TileImages {
+        override fun image(id: TileId): ImageBitmap? = null
     }
 
     private fun Bitmap.rgb(
@@ -96,18 +115,30 @@ class MapViewTest {
         y: Int,
     ) = getColor(x, y) and 0xFFFFFF
 
+    private val ground = MapStyle.STANDARD.ground.toArgb()
+
+    /** How much of a pixel is red on the empty map, which has green of its own. */
+    private fun Bitmap.shareOfRed(
+        x: Int,
+        y: Int,
+    ) = 1 - ((getColor(x, y) shr 8) and 0xFF) / ((ground shr 8) and 0xFF).toDouble()
+
     @Test
     fun everyLevelHasTheColourOfTheLegendByDayAndByNight() {
         LevelClass.entries.forEachIndexed { i, level ->
             PointLook.entries.forEachIndexed { j, look -> point(40 + 50 * i, 40 + 60 * j, level, look) }
         }
-        for (colours in MapColours.entries) {
-            val image = draw("looks-${colours.name.lowercase()}", colours)
+        for (style in MapStyle.entries) {
+            val image = draw("looks-${style.name.lowercase()}", style)
             LevelClass.entries.forEachIndexed { i, level ->
                 assertEquals(level.rgb, image.rgb(45 + 50 * i, 160), "$level by Packet Broker only")
                 assertEquals(level.rgb, image.rgb(40 + 50 * i, 40), "$level live")
                 assertEquals(level.rgb, image.rgb(40 + 50 * i, 100), "$level late")
-                assertEquals(0, image.getColor(40 + 50 * i, 160) ushr 24, "$level by Packet Broker only is a ring")
+                assertEquals(
+                    style.ground.toArgb(),
+                    image.getColor(40 + 50 * i, 160),
+                    "$level by Packet Broker only is a ring",
+                )
                 assertEquals(level.rgb, image.rgb(40 + 50 * i, 220), "$level of an earlier session")
             }
         }
@@ -139,9 +170,9 @@ class MapViewTest {
         scene.addLine(moving, gateway, LevelClass.RED)
         val image = draw("settled") { scene.settle(moving, lat(50), lon(200)) }
         assertEquals(LevelClass.RED.rgb, image.rgb(200, 50))
-        assertEquals(LevelClass.RED.rgb, (199..200).maxOf { image.rgb(it, 150) })
-        assertEquals(0, image.getColor(100, 50) ushr 24)
-        assertEquals(0, image.getColor(150, 150) ushr 24)
+        assertTrue((199..200).maxOf { image.shareOfRed(it, 150) } > 0.4)
+        assertEquals(ground, image.getColor(100, 50))
+        assertEquals(ground, image.getColor(150, 150))
     }
 
     /** TC-MA-15. */
@@ -149,7 +180,8 @@ class MapViewTest {
     fun aProvisionalPointIsPaleAndHasTheRing() {
         point(200, 150, LevelClass.GREEN, provisional = true)
         val image = draw("provisional")
-        assertNotEquals(255, image.getColor(200, 150) ushr 24)
+        assertNotEquals(LevelClass.GREEN.rgb, image.rgb(200, 150))
+        assertNotEquals(ground, image.getColor(200, 150))
         assertEquals(0x1B1F23, image.rgb(200, 140))
     }
 
@@ -228,11 +260,13 @@ class MapViewTest {
         val image = Bitmap.makeFromImage(frame())
         for (x in 0..<view.width) {
             // A smooth line may lie half on one row of pixels and half on the next
-            val opacity = (148..152).sumOf { image.getColor(x, it) ushr 24 }
-            assertTrue(opacity in 230..280, "opacity $opacity at $x")
+            val width = (148..152).sumOf { image.shareOfRed(x, it) }
+            assertTrue(width in 0.9..1.1, "width $width at $x")
         }
         window.close()
     }
+
+    private fun MapState.moveOn() = apply { camera = camera.panned(-5.0, 0.0) }
 
     /** Too little to see, but the map does not rest however long a slow computer needs. */
     private fun MapState.keepMoving() = apply { camera = camera.panned(-1e-4, 0.0) }
@@ -280,7 +314,7 @@ class MapViewTest {
         scene.addLine(point(350, 40, LevelClass.RED), gateways[0], LevelClass.RED)
         scene.addLine(0, gateways[3], LevelClass.CYAN)
         val new = picture()
-        assertTrue(old.isFresh(scene.current(), MapLayers()))
+        assertTrue(old.isFresh(scene.current(), Looks()))
 
         val expected = frame(new).toPixelMap()
         val actual = frame(old).toPixelMap()
@@ -298,13 +332,13 @@ class MapViewTest {
         val first = point(200, 150, LevelClass.RED)
         val old = picture()
         repeat(MOST_MISSING) { point(it, 20, LevelClass.RED) }
-        assertTrue(old.isFresh(scene.current(), MapLayers()))
-        assertFalse(old.isFresh(scene.current(), MapLayers(lines = false)))
+        assertTrue(old.isFresh(scene.current(), Looks()))
+        assertFalse(old.isFresh(scene.current(), Looks(MapLayers(lines = false))))
         point(60, 20, LevelClass.RED)
-        assertFalse(old.isFresh(scene.current(), MapLayers()))
+        assertFalse(old.isFresh(scene.current(), Looks()))
         val new = picture()
         scene.settle(first, lat(100), lon(100))
-        assertFalse(new.isFresh(scene.current(), MapLayers()), "a settled point moved")
+        assertFalse(new.isFresh(scene.current(), Looks()), "a settled point moved")
     }
 
     private fun plainTile(argb: Int): ImageBitmap =
@@ -357,7 +391,19 @@ class MapViewTest {
             }
         assertEquals(0xFF00FF00.toInt(), inTile(both, 140, 140))
         assertEquals(0xFFFF0000.toInt(), inTile(both, 110, 110))
-        assertEquals(0, drawTiles { null }.getColor(200, 150))
+        assertEquals(ground, drawTiles { null }.getColor(200, 150))
+    }
+
+    @Test
+    fun beyondThePolesIsGround() {
+        val blue = plainTile(0xFF0000FF.toInt())
+        val north = MapState(scene, camera.copy(y = 0.0))
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) { MapView(north, { blue }, Modifier.fillMaxSize()) }
+        val image = Bitmap.makeFromImage(window.render())
+        assertEquals(ground, image.getColor(200, 50))
+        assertEquals(0xFF0000FF.toInt(), image.getColor(200, 250))
+        window.close()
     }
 
     /** From the answer of the server to the pixels on the screen. */
@@ -446,6 +492,121 @@ class MapViewTest {
                 camera,
             ).apply { layers = MapLayers(points = false, lines = false, gateways = false) }
         val image = draw("hidden", state = state)
-        listOf(50, 40, 150, 250).forEach { assertEquals(0, image.getColor(200, it) ushr 24, "at $it") }
+        listOf(50, 40, 150, 250).forEach { assertEquals(ground, image.getColor(200, it), "at $it") }
+    }
+
+    private fun colourIn(
+        style: MapStyle,
+        argb: Long,
+    ) = style
+        .applyTo(plainTile(argb.toInt()))
+        .asSkiaBitmap()
+        .getColor(100, 100)
+        .let { Color(it) }
+
+    @Test
+    fun aGreyMapHasNoColourAndANightMapIsDark() {
+        assertEquals(Color.Red, colourIn(MapStyle.STANDARD, 0xFFFF0000))
+        val grey = colourIn(MapStyle.GREY, 0xFF80C040)
+        assertTrue(grey.red == grey.green && grey.green == grey.blue && grey.red in 0.6f..0.75f, "$grey")
+        // The land, a motorway, a wood, water and the letters of the standard map of OpenStreetMap
+        val land = colourIn(MapStyle.NIGHT, 0xFFF2EFE9)
+        assertTrue(land.luminance() < 0.03f, "$land")
+        for ((channel, ground) in listOf(
+            land.red to MapStyle.NIGHT.ground.red,
+            land.blue to MapStyle.NIGHT.ground.blue,
+        )) {
+            assertEquals(ground, channel, 0.01f, "the ground is that of the land")
+        }
+        assertTrue(colourIn(MapStyle.NIGHT, 0xFFFFFFFF).luminance() < land.luminance())
+        assertTrue(colourIn(MapStyle.NIGHT, 0xFF000000).luminance() > 0.5f, "letters are light")
+        colourIn(MapStyle.NIGHT, 0xFFAAD3DF).run { assertTrue(blue > red, "water stays blue") }
+        colourIn(MapStyle.NIGHT, 0xFFADD19E).run { assertTrue(green > red && green > blue, "a wood stays green") }
+        assertEquals(1f, land.alpha)
+    }
+
+    /** A click with the mouse, or a drag when it ends elsewhere. */
+    private fun ImageComposeScene.touch(
+        from: Offset,
+        to: Offset = from,
+    ) {
+        sendPointerEvent(PointerEventType.Press, from, button = PointerButton.Primary)
+        for (i in 1..4) if (from != to) sendPointerEvent(PointerEventType.Move, from + (to - from) * (i / 4f))
+        sendPointerEvent(PointerEventType.Release, to, button = PointerButton.Primary)
+    }
+
+    /** TC-MA-04, REQ-F-061. */
+    @Test
+    fun theMapNamesItsSourceInEveryStyle() {
+        val source = TileSource.OPEN_STREET_MAP.attribution
+        for (style in MapStyle.entries) {
+            val state = MapState(scene, camera)
+            val opened = mutableListOf<String>()
+            val window =
+                ImageComposeScene(view.width, view.height, Density(1f)) {
+                    MapView(state, NoTiles(style, source), Modifier.fillMaxSize(), opened::add)
+                }
+            val image = window.render()
+            save("credit-${style.name.lowercase()}", image)
+            val pixels = Bitmap.makeFromImage(image)
+            val strip = pixels.getColor(5, view.height - 3)
+            assertNotEquals(style.ground.toArgb(), strip, "a strip along the whole edge")
+            val letters = (view.width - 170..<view.width).count { x -> pixels.getColor(x, view.height - 8) != strip }
+            assertTrue(letters > 20, "$style: $letters")
+            // On the left there is map
+            window.touch(Offset(20f, view.height - 8f))
+            assertEquals(emptyList(), opened)
+            window.touch(Offset(view.width - 60f, view.height - 40f))
+            assertEquals(listOf("https://www.openstreetmap.org/copyright"), opened)
+            // A drag that starts on the name moves the map
+            window.touch(Offset(view.width - 60f, view.height - 8f), Offset(view.width - 160f, view.height - 80f))
+            assertTrue(state.camera.x > camera.x)
+            assertEquals(1, opened.size)
+            window.close()
+        }
+    }
+
+    @Test
+    fun aSourceWithoutAPageCannotBeTapped() {
+        val opened = mutableListOf<String>()
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) {
+                val tiles = NoTiles(MapStyle.STANDARD, Attribution("My own server"))
+                MapView(remember { MapState(scene, camera) }, tiles, Modifier.fillMaxSize(), opened::add)
+            }
+        window.render()
+        window.touch(Offset(view.width - 40f, view.height - 8f))
+        assertEquals(emptyList(), opened)
+        window.close()
+    }
+
+    /** TC-MA-16: the outlines are those for the map that lies below. */
+    @Test
+    fun atNightfallThePointsAreDrawnAgain() {
+        point(200, 150, LevelClass.BLUE)
+        val state = MapState(scene, camera)
+        var style by mutableStateOf(MapStyle.STANDARD)
+        val window =
+            ImageComposeScene(view.width, view.height, Density(1f)) {
+                MapView(state, NoTiles(style), Modifier.fillMaxSize())
+            }
+        var time = 0L
+
+        fun frame() = window.render(time).also { time += 16_000_000L }
+        waitFor { frame().let { state.sharp != null } }
+        val day = state.sharp
+        style = MapStyle.NIGHT
+        frame()
+        assertTrue(state.shown().isNotEmpty(), "the old picture stays until then")
+        waitFor { frame().let { state.sharp != day } }
+        assertEquals(MapColours.NIGHT, state.sharp?.looks?.colours)
+        assertEquals(1, state.shown().size)
+        // Also while it moves
+        waitFor { state.moveOn().also { frame() }.covered == 1.0 && state.shown().size == 2 }
+        style = MapStyle.STANDARD
+        frame()
+        waitFor { state.keepMoving().also { frame() }.covered == 1.0 }
+        assertEquals(setOf(MapColours.DAY), state.shown().map { it.looks.colours }.toSet())
+        window.close()
     }
 }

@@ -42,6 +42,7 @@ internal class LoadedTile(
     val wantedSince: Long,
 ) {
     var image: ImageBitmap? = null
+    var style = MapStyle.STANDARD
     var validators = TileValidators()
 
     /** Null until the disk was looked at. */
@@ -62,6 +63,9 @@ internal class TileSchedule(
     private val tiles = LinkedHashMap<TileId, LoadedTile>()
     private var inView = emptyList<LoadedTile>()
 
+    var style = MapStyle.STANDARD
+        private set
+
     private var failures = 0
     private var pausedUntil = Long.MIN_VALUE
 
@@ -71,20 +75,30 @@ internal class TileSchedule(
         return tile.image
     }
 
-    /** The map shows these [ids] now. Returns the pictures that leave the memory. */
-    fun want(ids: List<TileId>): List<ImageBitmap> {
+    /** The map shows these [ids] now, in this [style]. Returns the pictures that leave the memory. */
+    fun want(
+        ids: List<TileId>,
+        style: MapStyle,
+    ): List<ImageBitmap> {
+        this.style = style
         val now = clock.monotonicNanos()
         inView = ids.map { id -> (tiles.remove(id) ?: LoadedTile(id, wantedSince = now)).also { tiles[id] = it } }
         val spare = tiles.values.filter { it !in inView && !it.isBusy }
         // What never came needs no place
         val (empty, pictures) = spare.partition { it.image == null && it.notBefore <= now }
-        val surplus = tiles.size - empty.size - maxOf(LEAST_IN_MEMORY, 2 * ids.size)
-        val leaving = pictures.take(surplus.coerceAtLeast(0))
+        // What is in view stays until it is there in the new style
+        val (useful, outdated) = pictures.partition { it.style == style }
+        val surplus = tiles.size - empty.size - outdated.size - maxOf(LEAST_IN_MEMORY, 2 * ids.size)
+        val leaving = outdated + useful.take(surplus.coerceAtLeast(0))
         (empty + leaving).forEach { tiles.remove(it.id) }
         return leaving.mapNotNull { it.image }
     }
 
-    fun nextToRead(): LoadedTile? = inView.firstOrNull { it.freshUntil == null && !it.isBusy }
+    fun nextToRead(): LoadedTile? =
+        inView.firstOrNull {
+            !it.isBusy &&
+                (it.freshUntil == null || (it.image != null && it.style != style))
+        }
 
     fun nextToGet(): LoadedTile? = inView.firstOrNull { !it.isBusy && untilDue(it) <= Duration.ZERO }
 

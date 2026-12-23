@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.map
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.coroutines.CoroutineDispatcher
@@ -14,6 +15,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -22,6 +24,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import nl.pe1mew.thingsmapper.core.Clock
 import nl.pe1mew.thingsmapper.core.TileAnswer
 import nl.pe1mew.thingsmapper.core.TilePort
+import nl.pe1mew.thingsmapper.core.TileValidators
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -57,7 +60,19 @@ public class TileLoader internal constructor(
     private val changes = MutableStateFlow(0)
     private var arrived by mutableIntStateOf(0)
 
+    private val styles = MutableStateFlow(MapStyle.STANDARD)
+    private var latestStyle by mutableStateOf(styles.value)
+
     override val zooms: IntRange get() = source.zooms
+    override val attribution: Attribution get() = source.attribution
+
+    /** Another style takes the tiles from the disk again, not from the server (TC-MA-16). */
+    override var style: MapStyle
+        get() = latestStyle
+        set(value) {
+            latestStyle = value
+            styles.value = value
+        }
 
     override fun image(id: TileId): ImageBitmap? {
         // Read, so that a tile that comes draws a frame
@@ -69,8 +84,8 @@ public class TileLoader internal constructor(
         coroutineScope {
             launch { work(schedule::nextToRead, { Duration.INFINITE }) { read(it) } }
             repeat(DOWNLOADS) { launch { work(schedule::nextToGet, schedule::untilNext) { get(it) } } }
-            wanted.collect { ids ->
-                schedule.want(ids).forEach { releaseLater(it) }
+            combine(wanted, styles, ::Pair).collect { (ids, style) ->
+                schedule.want(ids, style).forEach { releaseLater(it) }
                 changes.update { it + 1 }
             }
         }
@@ -107,13 +122,17 @@ public class TileLoader internal constructor(
         }
 
     private suspend fun CoroutineScope.read(tile: LoadedTile) {
+        val style = schedule.style
         val stored = withContext(background) { store?.read(source, tile.id) }
-        val image = stored?.let { withContext(background) { pictures.decode(it.bytes) } }
+        val image = stored?.let { withContext(background) { pictures.decode(it.bytes, style) } }
+        tile.style = style
         if (stored != null && image != null) {
             tile.validators = stored.validators
             show(tile, image)
             tile.freshUntil = stored.freshUntil
         } else {
+            // Not even for a tile in another style, or the server would only say that it is still the same
+            tile.validators = TileValidators()
             tile.freshUntil = TileSchedule.NEVER
         }
     }
@@ -155,12 +174,14 @@ public class TileLoader internal constructor(
         tile: LoadedTile,
         answer: TileAnswer.Tile,
     ) {
-        val image = withContext(background) { pictures.decode(answer.bytes) }
+        val style = schedule.style
+        val image = withContext(background) { pictures.decode(answer.bytes, style) }
         if (image == null) {
             // Such as the page of a hotspot that wants a login
             schedule.failed(REFUSED_PAUSE)
             return
         }
+        tile.style = style
         tile.validators = answer.validators
         val freshUntil = schedule.succeeded(tile, answer.freshFor)
         show(tile, image)

@@ -69,7 +69,7 @@ class TileLoaderTest {
 
     private val files = FakeFileSystem()
     private val store = TileStore("/tiles".toPath(), 10_000_000, files)
-    private val source = TileSource("https://example.org/{z}/{x}/{y}", "")
+    private val source = TileSource("https://example.org/{z}/{x}/{y}", Attribution("a test"))
     private val requests = mutableListOf<Request>()
     private val released = mutableListOf<String>()
     private var atOnce = 0
@@ -109,7 +109,13 @@ class TileLoaderTest {
             }
         val pictures =
             object : TilePictures {
-                override fun decode(bytes: ByteArray) = bytes.decodeToString().takeIf { "html" !in it }?.let(::Picture)
+                override fun decode(
+                    bytes: ByteArray,
+                    style: MapStyle,
+                ) = bytes
+                    .decodeToString()
+                    .takeIf { "html" !in it }
+                    ?.let { Picture(if (style == MapStyle.STANDARD) it else "$it at ${style.name.lowercase()}") }
 
                 override fun release(image: ImageBitmap) {
                     released += (image as Picture).text
@@ -275,4 +281,59 @@ class TileLoaderTest {
             show(loader, 1.minutes, 1)
             assertEquals("9/1/7", loader.text(1))
         }
+
+    /** TC-MA-16: also without a network. */
+    @Test
+    fun anotherStyleComesFromTheDisk() =
+        runTest {
+            val wanted = MutableStateFlow(view(1, 2))
+            val loader = loader()
+            val job = launch { loader.load(wanted) }
+            advanceTimeBy(1.seconds)
+            wanted.value = view(2, 3)
+            advanceTimeBy(1.seconds)
+            assertEquals(3, requests.size)
+            answer = { TileAnswer.NoAnswer("no network") }
+            loader.style = MapStyle.NIGHT
+            assertEquals("9/2/7", loader.text(2), "the old picture until the new one is there")
+            advanceTimeBy(1.seconds)
+            assertEquals(listOf("9/2/7 at night", "9/3/7 at night"), listOf(loader.text(2), loader.text(3)))
+            assertNull(loader.text(1), "what is not in view would show in the wrong style")
+            assertEquals(setOf("9/1/7", "9/2/7", "9/3/7"), released.toSet())
+            wanted.value = view(1)
+            advanceTimeBy(1.seconds)
+            assertEquals("9/1/7 at night", loader.text(1))
+            loader.style = MapStyle.STANDARD
+            advanceTimeBy(1.seconds)
+            assertEquals("9/1/7", loader.text(1))
+            assertEquals(3, requests.size)
+            job.cancel()
+        }
+
+    @Test
+    fun aTileThatMayNotBeKeptIsGotAgainForAnotherStyle() =
+        runTest {
+            answer =
+                { if (it.validators == TileValidators()) tile("a", mayStore = false) else TileAnswer.NotModified(null) }
+            val loader = loader()
+            val job = launch { loader.load(MutableStateFlow(view(1))) }
+            advanceTimeBy(1.seconds)
+            loader.style = MapStyle.GREY
+            advanceTimeBy(1.seconds)
+            assertEquals("a at grey", loader.text(1))
+            assertEquals(2, requests.size)
+            job.cancel()
+        }
+
+    @Test
+    fun onlyTheStandardMapFollowsTheTheme() {
+        assertEquals(
+            listOf(MapStyle.NIGHT, MapStyle.GREY, MapStyle.NIGHT, MapStyle.STANDARD),
+            BaseMap.entries.map { it.style(darkTheme = true) },
+        )
+        assertEquals(
+            listOf(MapStyle.STANDARD, MapStyle.GREY, MapStyle.NIGHT, MapStyle.STANDARD),
+            BaseMap.entries.map { it.style(darkTheme = false) },
+        )
+    }
 }

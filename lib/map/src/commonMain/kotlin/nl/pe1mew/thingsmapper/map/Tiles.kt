@@ -38,6 +38,11 @@ public fun interface TileImages {
     /** The zoom levels that there are. */
     public val zooms: IntRange get() = Camera.MIN_ZOOM.toInt()..Camera.MAX_ZOOM.toInt()
 
+    public val style: MapStyle get() = MapStyle.STANDARD
+
+    /** The source, which the map names. */
+    public val attribution: Attribution? get() = null
+
     /** Brings the [wanted] tiles, the most urgent first; runs as long as a map shows them. */
     public suspend fun load(wanted: Flow<List<TileId>>) {}
 }
@@ -97,4 +102,10 @@ public fun Camera.visibleTiles(
     val columns = floor(xs.min() * n).toInt()..floor(xs.max() * n).toInt()
     val rows = max(0, floor(ys.min() * n).toInt())..min(n - 1, floor(ys.max() * n).toInt())
     return rows.flatMap { y -> columns.map { x -> VisibleTile(TileId(z, x.mod(n), y), x) } }
+}
+
+/** Whether the map shows nothing beyond the poles, where there are no tiles. */
+internal fun Camera.isInsideWorld(): Boolean {
+    val reach = hypot(viewport.width.toDouble(), viewport.height.toDouble()) / 2 / scale
+    return y - reach >= 0 && y + reach <= 1
 }

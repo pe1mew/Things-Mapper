@@ -69,6 +69,7 @@ Status: **Draft**
 | 0.63 | 2026-12-23 | R. Welling (with Claude) | TDS-9.3: dimming tried on the Raspberry Pi 3B, it works (REQ-F-199) |
 | 0.64 | 2026-12-23 | R. Welling (with Claude) | TDS-11: caches, retries and triggers of CI |
 | 0.65 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 as built: loading and keeping map tiles, new port `TilePort` (TDS-4.2) and library `net` with `HttpTiles` (TDS-3.3, 6.2); the draft alone while the map moves at another zoom (TDS-7.3); measured with tiles from the disk; `TieredStopAtLevel` and `MALLOC_MMAP_THRESHOLD_` on the desktop (TDS-9.3); Okio |
+| 0.66 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 and 7.3: the greyscale and night styles as built, applied once per tile instead of at draw time; the attribution is part of `MapView` |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -956,10 +957,20 @@ rotate) is applied — cheap enough for 20 k points (REQ-NF-003).
 
 ### 7.2 Tiles (TDS-7.2)
 
-`TileSource` holds the address template, the zoom range and the attribution of
-a source. It takes `https`, and `http` only where the user has accepted it.
-Presets: OSM standard, greyscale and night (the last two are colour filters
-applied at draw time, still to be built) and custom XYZ.
+`TileSource` holds the address template, the zoom range and the `Attribution`
+of a source: its text, and the page about its licence. It takes `https`, and
+`http` only where the user has accepted it.
+
+`BaseMap` holds the user's choices (*Standard*, *Grey*, *Night*, *Own map*) and
+gives the `MapStyle` for the theme: with a dark theme *Standard* gets the night
+style (FDS-8.2). The style is a colour matrix, and `TileLoader` applies it once
+to each tile, when that enters the memory: a filter in every frame is slow
+without a graphics chip. The disk keeps the tile as the server gave it. After a
+change of style the tiles in view are read from the disk again, without a
+request, and the old ones stay until then (TC-MA-16). The night style turns
+light into dark and keeps every hue, so water stays blue. The style also gives
+the ground, which shows where there is no tile, and the `MapColours` of the
+outlines.
 
 `TileLoader` gets the tiles through `TilePort`, which `net` implements
 (`HttpTiles`, TDS-6.2). The map tells it which tiles it shows, those of the
@@ -1053,12 +1064,13 @@ world coordinates; its order is that of FDS-8.1:
 
 | Layer | Data structure | Technique |
 |---|---|---|
-| `TileLayer` | visible tile set from camera | draw cached raster, colour filter for greyscale/night |
+| `TileLayer` | visible tile set from camera | the ground where a tile is missing; draw the tiles, which are in their style already (TDS-7.2) |
 | `LineLayer` | number of the point and of the gateway, and the `LevelClass`, so that the lines of a point that settles move with it | one `drawLines` call per class; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location and their state (latest uplink / earlier only), spatial hash for hit-testing and overlap detection | compact vector symbol per state via `drawMarker` (no network logos); gateways whose symbols overlap at the current zoom are spread on a small circle with hairlines to their position, or below that zoom drawn as one symbol with a count; label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | place, `LevelClass` and look (live, late, Packet Broker only, earlier session) of each point, by its number, so that a settled point moves in O(1) | copies of one small picture per class and look (late: dashed outline; Packet Broker only: a ring without fill, FDS-8.1; earlier session: 8 dp with a grey outline, below the others, GUI-OP-11); of the points in the same 2 dp only the newest is drawn, so 100 k points stay cheap; the ring of the newest live point drawn last (FDS-8.6) |
 | `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | circle + arrow |
-| attribution, legend | Compose overlays (not drawn by the renderer) | |
+| attribution | text and page of the source in use | part of `MapView`, so no screen can leave it out; a strip along the lower edge, clear of the system bars. A tap opens the page in the browser, or calls `openPage`, with which the kiosk shows its `LinkCard`; a drag that starts there moves the map |
+| legend | Compose overlay (not drawn by the renderer) | |
 
 Incremental updates: `MeasurementEvent`s append to the arrays (O(1)).
 Gestures (`MapView`

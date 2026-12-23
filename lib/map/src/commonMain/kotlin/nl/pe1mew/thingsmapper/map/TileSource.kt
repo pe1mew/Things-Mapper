@@ -14,7 +14,7 @@ private const val DEFAULT_MAX_ZOOM = 19
  */
 public class TileSource(
     private val urlTemplate: String,
-    public val attribution: String,
+    public val attribution: Attribution,
     public val zooms: IntRange = 0..DEFAULT_MAX_ZOOM,
     private val subdomains: List<String> = emptyList(),
     acceptsHttp: Boolean = false,
@@ -44,6 +44,9 @@ public class TileSource(
     public companion object {
         /** Under the tile usage policy of the OpenStreetMap Foundation. */
         public val OPEN_STREET_MAP: TileSource =
-            TileSource("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap contributors")
+            TileSource(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                Attribution("© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
+            )
     }
 }

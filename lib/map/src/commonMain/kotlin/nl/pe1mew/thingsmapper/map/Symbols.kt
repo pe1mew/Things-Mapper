@@ -51,7 +51,7 @@ private const val ROOM = 2f
 
 /** The symbols of the map (design/gui/map-symbols.svg), each drawn once and then copied to its places. */
 internal class Symbols(
-    private val colours: MapColours,
+    val colours: MapColours,
     private val density: Float,
 ) {
     /** By the number of [PointStyle]. */
