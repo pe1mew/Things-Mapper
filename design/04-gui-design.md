@@ -38,6 +38,7 @@ Status: **Draft**
 | 0.32 | 2026-12-23 | R. Welling (with Claude) | SCR-09: *Show all settings* accepted (REQ-F-197) |
 | 0.33 | 2026-12-23 | R. Welling (with Claude) | SCR-30 and §7: day and night on the kiosk refer to FDS-12.3 |
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | SCR-30: dimming at night in the settings sheet (FDS-15.5) |
+| 0.35 | 2026-12-23 | R. Welling (with Claude) | §2.1: a light edge along blue and black lines on the night map |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -95,7 +96,9 @@ gateways on the map, and also level bars, histogram bars and swatches — so
 that yellow and cyan stay visible on a light and blue and black on a dark
 background, and so that every point has the colour of the legend; a
 transparent red turns brown at night. PB-only measurements are rings (3 dp
-stroke, no fill) in the same colour.
+stroke, no fill) in the same colour. Lines are 1 dp wide without an outline;
+only blue and black ones have an edge of 0.5 dp on each side in the night style
+of the map, in the colour of the outlines there.
 
 Android uses these as a fixed Material 3 colour scheme (no dynamic colour,
 so that the level colours never clash with a user's wallpaper palette).

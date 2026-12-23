@@ -70,6 +70,7 @@ Status: **Draft**
 | 0.64 | 2026-12-23 | R. Welling (with Claude) | TDS-11: caches, retries and triggers of CI |
 | 0.65 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 as built: loading and keeping map tiles, new port `TilePort` (TDS-4.2) and library `net` with `HttpTiles` (TDS-3.3, 6.2); the draft alone while the map moves at another zoom (TDS-7.3); measured with tiles from the disk; `TieredStopAtLevel` and `MALLOC_MMAP_THRESHOLD_` on the desktop (TDS-9.3); Okio |
 | 0.66 | 2026-12-23 | R. Welling (with Claude) | TDS-7.2 and 7.3: the greyscale and night styles as built, applied once per tile instead of at draw time; the attribution is part of `MapView` |
+| 0.67 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the night style and the attribution cost no speed on the Pi 3B and the Galaxy S9; a light edge along blue and black lines at night |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1048,6 +1049,11 @@ Measured on the Raspberry Pi 3B, drawing by software, 800×480, 20 000 of each:
 Therefore lines are 1 dp wide, and points and gateways are copies of small
 pictures that `Symbols` draws once per look.
 
+The light edge of blue and black lines on the night map (04 §2.1) is a line of
+twice the width below each of them. In a draft that takes too long, so there it
+is the same line once more, one pixel to the side. `MapColours.edge` says which
+levels have one.
+
 ```kotlin
 internal interface DrawTarget {              // many shapes per call: each call into the library costs
     fun drawLines(segments: FloatArray, count: Int, argb: Int, widthPx: Float)
@@ -1093,6 +1099,14 @@ Pi 3B all of them from its memory card:
 
 Points and lines cover the whole map on average. On the Pi 3B a draft can come
 late: while zooming they covered 63 % at the worst moment.
+
+With the attribution, and tiles that still had to be downloaded, the Pi 3B
+reaches 27, 13.5 and 20 fps with at most 189 MB, and the same in the night style
+(193 MB); the Galaxy S9 stays at 60 fps in both (368 and 373 MB). The edge of
+dark lines at night costs the Pi 3B about 1 fps: from the same temperature
+(56 °C) and in phases of 20 s it reached 25, 13 and 20 fps in the standard
+style, and 24, 13 and 19 at night. Heat costs more than that: started warm, it
+panned at 23 fps.
 
 **Warming up.** On the Pi 3B the usual compilers of the JVM take 60 to 125 % of
 a core for the first minutes. With phases of 5 s, and tiles from the card, the

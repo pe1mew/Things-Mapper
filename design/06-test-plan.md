@@ -63,6 +63,7 @@ Status: **Draft**
 | 0.57 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-12 day and night on the kiosk; TC-SO-05 during a session (REQ-NF-031) |
 | 0.58 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-13: dimming at night (REQ-F-199) |
 | 0.59 | 2026-12-23 | R. Welling (with Claude) | TC-P-03: tiles from the disk, and no shorter phases |
+| 0.60 | 2026-12-23 | R. Welling (with Claude) | TC-MA-11: light edge along blue and black lines at night |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -330,7 +331,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-08 | Gateway tap → sheet | S | REQ-F-073 | tap marker | sheet with distance/bearing |
 | TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | during a session select two earlier sessions in the layers sheet | both drawn, smaller and with a grey outline (04 SCR-02); no point of the running session is covered |
 | TC-MA-10 | Legend | S | REQ-F-066 | toggle | seven classes with dBm, the last one black for −140 dBm and below or unknown; the histogram has the same |
-| TC-MA-11 | Renderer golden images | U | REQ-F-063 | render a fixed scene to a bitmap: every legend colour, points live, late, Packet Broker only (rings), of an earlier session, a point that settles with its lines | pixel match within tolerance in light and night mode; the lines start at the settled place |
+| TC-MA-11 | Renderer golden images | U | REQ-F-063 | render a fixed scene to a bitmap: every legend colour, points live, late, Packet Broker only (rings), of an earlier session, a point that settles with its lines | pixel match within tolerance in light and night mode; at night only blue and black lines have a light edge, also while the map moves; the lines start at the settled place |
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17 | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
 | TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |

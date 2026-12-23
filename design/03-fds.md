@@ -46,6 +46,7 @@ Status: **Draft**
 | 0.40 | 2026-12-23 | R. Welling (with Claude) | FDS-5.5: powers stay as reported (REQ-F-198) |
 | 0.41 | 2026-12-23 | R. Welling (with Claude) | New FDS-12.3: day and night, on the kiosk by the sun, and what happens without a fix or with a wrong clock (REQ-NF-031) |
 | 0.42 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.5: the kiosk dims its display at night, off by default (REQ-F-199) |
+| 0.43 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: a light edge along blue and black lines on the night map |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1345,7 +1346,8 @@ measurement points → own position → attribution, so that no gateway hides a
 point or the own position. Points: filled circle in the
 level colour with a thin outline in the text colour; late points: dashed outline
 (FDS-8.6); PB-only: ring; without position: not drawn. Lines: from measurement to each gateway with valid location, colour of
-the reception's level. Gateway markers: a compact symbol, never a network
+the reception's level; on the night map a blue or black one has a thin light
+edge, or it would be lost. Gateway markers: a compact symbol, never a network
 logo, in two looks — the gateway received the latest uplink, or only earlier
 ones of the session. Gateways whose symbols would overlap at the current
 zoom are spread around their common position; below the zoom at which that

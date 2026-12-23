@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.map
 
 import androidx.compose.ui.graphics.toArgb
 import nl.pe1mew.thingsmapper.core.LevelClass
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -15,6 +16,9 @@ private const val LINES_AT_ONCE = 500
 
 /** Of more lines than this a draft leaves some out, evenly: 20 000 take a Raspberry Pi 3B a second. */
 private const val DRAFT_LINES = 5000
+
+/** So many times as wide as the line itself is the one below it that makes its edge. */
+private const val EDGED = 2f
 
 /** Points in the same square of this many dp count as one: the newest covers the others. */
 private const val CELL = 2f
@@ -80,7 +84,7 @@ internal class OverlayPainter(
                 if (lines.level[i].toInt() != level.ordinal || scene.isProvisional(point)) continue
                 if (n == LINES_AT_ONCE) {
                     stillWanted()
-                    target.drawLines(segments, n, level.colour().toArgb(), width)
+                    drawLines(segments, n, level, width, target)
                     n = 0
                 }
                 val x1 = points.x[point]
@@ -94,8 +98,40 @@ internal class OverlayPainter(
                 segments[at + VALUES_PER_LINE - 1] = camera.screenY(x2, y2).toFloat()
                 if (camera.viewport.touches(segments, at)) n++
             }
-            target.drawLines(segments, n, level.colour().toArgb(), width)
+            drawLines(segments, n, level, width, target)
         }
+    }
+
+    private fun drawLines(
+        segments: FloatArray,
+        count: Int,
+        level: LevelClass,
+        width: Float,
+        target: DrawTarget,
+    ) {
+        symbols.colours.edge(level)?.toArgb()?.let {
+            if (width > 0) {
+                target.drawLines(segments, count, it, EDGED * width)
+            } else {
+                target.drawLines(besides(segments, count), count, it, width)
+            }
+        }
+        target.drawLines(segments, count, level.colour().toArgb(), width)
+    }
+
+    /** The same lines one pixel below or to the right: for a draft, where a wide line takes too long. */
+    private fun besides(
+        segments: FloatArray,
+        count: Int,
+    ): FloatArray {
+        val moved = segments.copyOf(count * VALUES_PER_LINE)
+        for (at in moved.indices step VALUES_PER_LINE) {
+            val isFlat = abs(moved[at + 2] - moved[at]) > abs(moved[at + VALUES_PER_LINE - 1] - moved[at + 1])
+            val first = if (isFlat) at + 1 else at
+            moved[first]++
+            moved[first + 2]++
+        }
+        return moved
     }
 
     private fun Viewport.touches(

@@ -162,6 +162,30 @@ class MapViewTest {
         assertEquals(LevelClass.CYAN.rgb, draw("newer-over-older").rgb(200, 150))
     }
 
+    /** Blue and black lines would be lost on a dark map; also in a draft. */
+    @Test
+    fun atNightDarkLinesHaveALightEdge() {
+        val levels = listOf(LevelClass.BLUE, LevelClass.UNKNOWN, LevelClass.RED, LevelClass.CYAN)
+
+        for (style in MapStyle.entries) {
+            for (draft in listOf(false, true)) {
+                for (level in levels) {
+                    val alone = MapScene()
+                    val there = alone.addGateway(lat(150), lon(5000))
+                    alone.addLine(alone.addPoint(lat(150), lon(-5000), level), there, level)
+                    val lines =
+                        OverlayPainter(Symbols(style.colours, 1f), MapLayers(points = false, gateways = false), draft)
+                    val image = lines.paint(alone.current(), camera).image.asSkiaBitmap()
+                    val x = image.width / 2
+                    val column = (0..<image.height).map { Color(image.getColor(x, it)) }
+                    val hasEdge = column.any { it.alpha > 0.4f && minOf(it.red, it.green, it.blue) > 0.4f }
+                    val expected = style == MapStyle.NIGHT && level in levels.take(2)
+                    assertEquals(expected, hasEdge, "$style, draft $draft, $level")
+                }
+            }
+        }
+    }
+
     /** TC-MA-11, TC-MA-15: a settled point moves, and its line with it. */
     @Test
     fun aSettledPointTakesItsLineAlong() {
