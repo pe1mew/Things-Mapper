@@ -192,6 +192,9 @@ software. Design documents carry their own revision table in their header.
   interface module, and every LoRaWAN stack or radio driver (TC-LB-06). First
   module `node-unconnected`, and `lib/testing` with the first contract suite.
 - Dependabot, monthly and grouped, and two issue templates.
+- First measurement on the Raspberry Pi 3B (OP-6): the bare window shows its
+  first picture after 12 s and takes 112 MB; the first start after booting
+  waits 25 s longer, for the desktop portal (TDS-9.3).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

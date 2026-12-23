@@ -5,6 +5,28 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The first start after booting took 40 s on the Pi 3B (2026-12-23, R. Welling (with Claude))
+**Problem**: The bare window needed 38 s once and 12 s ever after. Caches of
+fonts and graphics, and libraries still on the SD card, were tested and were
+not the cause.
+**Root cause**: Skiko asks the desktop portal for the light or dark theme.
+The first question starts `xdg-desktop-portal`, whose wlroots part fails in
+this kiosk because its session stops PipeWire; D-Bus gives up after 25 s.
+Later starts find the portal running.
+**Fix**: For the kiosk, WP-3.1 (TDS-9.3). To find such a wait: reboot, log the
+processor time and the reads of the process every 2 s, and take a thread dump
+(`kill -QUIT`) when both stand still.
+
+### The class archive of the JVM did nothing (2026-12-23, R. Welling (with Claude))
+**Problem**: On the Raspberry Pi 3B `-XX:+AutoCreateSharedArchive` made the
+start no faster and wrote no file; the JVM warned *"ArchiveClassesAtExit is
+unsupported when base CDS archive is not loaded"*.
+**Root cause**: The Java runtime in the package has no base archive
+(`classes.jsa`); there is none anywhere in it.
+**Fix**: Make it first by starting the program once with
+`JAVA_TOOL_OPTIONS=-Xshare:dump`, then the archive of the application. The
+first picture came after 6.9 s instead of 12 s.
+
 ### The desktop package did not install in CI (2026-12-22, R. Welling (with Claude))
 **Problem**: The `.deb` was built, but `apt-get install` failed in all six
 clean containers with *"dpkg returned an error code (1)"*.

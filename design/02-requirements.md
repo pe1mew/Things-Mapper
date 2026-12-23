@@ -45,6 +45,7 @@ Status: **Draft**
 | 0.39 | 2026-12-22 | R. Welling (with Claude) | ADR-0016: new REQ-NF-048 (the mapper is independent of the LoRaWAN stack and the radio, one node interface); REQ-F-177, REQ-F-186, REQ-NF-046 and OP-16 follow |
 | 0.40 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B supported (REQ-P-004, REQ-NF-004, TGT-04, OP-6); position sources are modules, a receiver on a shield or on USB, no gpsd (REQ-F-030, 032, 132, 140, REQ-NF-046, OP-4 closed) |
 | 0.41 | 2026-12-22 | R. Welling (with Claude) | Node interface accepted and written down as document 11: REQ-NF-048, OP-16 |
+| 0.42 | 2026-12-23 | R. Welling (with Claude) | OP-6: first figures of the bare window on the Raspberry Pi 3B |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -567,7 +568,7 @@ the requirements of this section apply from release 1.2, like §6.16.
 | OP-3 | Google Play acceptance of the POI category for an app whose "points of interest" are gateways; fallback IoT category (REQ-F-121). | Maintainer | phase 3 |
 | OP-4 | Reference GNSS hardware for the Pi. *Decided 2026-12-22:* the GPS of a Dragino LoRa/GPS HAT (Quectel L80) on the serial port, or an external receiver on USB; both send NMEA, and gpsd is not used. | Maintainer | done |
 | OP-5 | The Things Stack Sandbox/Cloud MQTT endpoints and TLS ports are as documented (`<cluster>.cloud.thethings.network`, 1883/8883); to be verified against the console at implementation. | Developer | phase 2 |
-| OP-6 | Performance of Compose for Desktop on the Raspberry Pi: whether the Pi 4 meets REQ-NF-003 on both displays, and which start time, frame rate and number of points the Pi 3B reaches at 800×480 within the memory of REQ-NF-004. First figures from the bare window of WP-2.1, the map in WP-2.4; the maintainer then sets the values for the Pi 3B. *Changed 2026-12-22:* the Pi 3B is supported, so a newer model as the minimum is no longer the way out (07 R-18). | Developer | phase 2 |
+| OP-6 | Performance of Compose for Desktop on the Raspberry Pi: whether the Pi 4 meets REQ-NF-003 on both displays, and which start time, frame rate and number of points the Pi 3B reaches at 800×480 within the memory of REQ-NF-004. First figures, from the bare window of WP-2.1 on the Pi 3B (2026-12-23, TDS-9.3): first picture 12 s after the start, 112 MB of resident memory; the map follows in WP-2.4; the maintainer then sets the values for the Pi 3B. *Changed 2026-12-22:* the Pi 3B is supported, so a newer model as the minimum is no longer the way out (07 R-18). | Developer | phase 2 |
 | OP-7 | *Decided 2026-10-24:* sponsor catalogue without SDK is the only ad source (ADR-0007 D4). | Maintainer | done |
 | OP-8 | *Decided 2026-10-24:* route L-A — clean implementation of `lib/` and `app/` (REQ-C-009) plus the GPLv3 §7 additional permission now in license.md (ADR-0007 D5). | Maintainer | done |
 | OP-9 | Whether the Free FOSS variant (no ads until release 1.2, then sponsor ads) is published on F-Droid too; on GitHub Releases it is (ADR-0012). | Maintainer | M2.4 (release 1.0, ADR-0012) |

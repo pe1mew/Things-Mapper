@@ -23,8 +23,16 @@ Read when working on the kiosk, or before planning a test on a real device.
     is a variant of the one modular application (ADR-0014), not an app of
     its own. **The Pi 3B is a supported kiosk** (REQ-P-004). With 1 GB it is
     the tightest target: 400 MB for the application (REQ-NF-004), measured
-    as early as the first package of WP-2.1 (OP-6, R-18); nothing has been
-    measured with the application yet.
+    as early as the first package of WP-2.1 (OP-6, R-18): done on 2026-12-23,
+    figures in TDS §9.3.
+  - **How it was measured:** over SSH, without installing: unpack the arm64
+    package with `dpkg-deb -x` in the home folder (not in `/tmp`, which is
+    memory there), start it with `DISPLAY=:0` over the running demo, ask the X
+    server for the window and its pixels until there is a picture. Between
+    runs drop the application's files from the page cache with
+    `posix_fadvise`, which needs no root. That is not the same as a start
+    after booting: also reboot and measure the first start, or first stop
+    the user services `xdg-desktop-portal*`.
   - That repository has no licence file and no `AGENTS.md`; the rules here
     (installation id, resource economy, no upstream code) are therefore not
     visible there.

@@ -18,7 +18,7 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-23)
 
 - Phase 1 (design) has reached its goal and **phase 2 has started: WP-2.1 on
-  the MacBook**, all 4 steps are done except two points for the
+  the MacBook**, all 4 steps are done except one decision for the
   maintainer (below). `lib/core` builds and is tested
   on the JVM, Android and the iOS simulator; `app/desktop` is a bare window,
   `app/ios` a skeleton app of both editions. The design documents are
@@ -101,11 +101,14 @@ disagree about current state, this index wins — then fix the topic file.
     `lib/README.md`; `lib/testing`, Dependabot, issue templates. Next: WP-2.2.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
-  - **For the maintainer:** install the arm64 package of a `desktop` run on
-    the Raspberry Pi 3B and measure start time and memory (OP-6, R-18). On
-    GitHub's arm64 runner the bare window took about 120 MB (`238afde`). And
-    decide whether the ruleset on `main` shall require the CI checks (WP-2.1):
-    that also blocks a direct push of a commit that CI has not checked.
+  - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures
+    in TDS §9.3, method in `memory/kiosk-and-hardware.md`. Proposed: a class
+    archive in the package, which nearly halves the start time. The first
+    start after booting waits 25 s for the desktop portal: gotcha log, to be
+    solved in the kiosk (WP-3.1).
+  - **For the maintainer:** decide whether the ruleset on `main` shall require
+    the CI checks (WP-2.1): that also blocks a direct push of a commit that CI
+    has not checked.
   - `compileSdk` rises to 37.1 with the first Compose library for Android,
     WP-2.10 (TDS-9.1); that needs the SDK platform 37.1 on the MacBook.
 
