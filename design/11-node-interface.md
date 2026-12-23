@@ -1,6 +1,7 @@
 # 11 — Interface contract: node interface
 
-Status: **Draft** — interface version **0.2**, not yet built on either side
+Status: **Draft** — interface version **0.2**, accepted by the maintainer on
+2026-12-23, not yet built on either side
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
@@ -8,6 +9,7 @@ Status: **Draft** — interface version **0.2**, not yet built on either side
 | 0.2 | 2026-12-23 | R. Welling (with Claude) | §2: the socket has a folder of its own, `/run/things-mapper-node/`, with its permissions; §12: the messages as a JSON schema and the example lines as a file. The lines do not change, so the interface version stays 0.1 |
 | 0.3 | 2026-12-23 | R. Welling (with Claude) | Interface version **0.2**, after the maintainer's review: the content of uplinks and downlinks and the state of the radio with each of them (§5.2, §5.5, §5.6); the mapper composes the payload or asks for the node's own position (§5.3); set-up through the mapper with *commission*, *configure*, *join* and *settings* (§5.8–§5.11); duty cycle limit can be switched off per radio (§5.12); pairing with a number, ready-made nodes behind a node program (§2); longer lines (§3); RN2483 (§11). Frequency, receive window and RSSI can be left out; ADR by the way of measuring (§5.3) |
 | 0.4 | 2026-12-23 | R. Welling (with Claude) | Powers are those of the radio, in dBm, without antenna gain and cable loss (REQ-F-198; §3, §5.1, §5.3, §5.5, §5.6, §8, §11). The lines do not change, so the interface version stays 0.2 |
+| 0.5 | 2026-12-23 | R. Welling (with Claude) | Accepted by the maintainer; no change to the content |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);

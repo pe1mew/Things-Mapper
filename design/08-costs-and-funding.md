@@ -12,6 +12,7 @@ Status: **Draft**
 | 0.6 | 2026-12-22 | R. Welling (with Claude) | I-8 Touch Display 2 is already owned (€0); only the optional bench supply is left to buy; subtotals and break-even follow |
 | 0.7 | 2026-12-22 | R. Welling (with Claude) | Raspberry Pi 3B (I-15, owned) and a GNSS receiver on USB (I-16, €30–60 at M3.1); one-time costs ≈ €53–185, total ≈ €855–985 |
 | 0.8 | 2026-12-23 | R. Welling (with Claude) | I-8 Touch Display 2 not used any more; I-9 has 4 GB |
+| 0.9 | 2026-12-23 | R. Welling (with Claude) | Reviewed and accepted by the maintainer; §1: a surplus is a reserve for hardware, no longer an assumption |
 
 Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
 [ADR-0008 cost awareness and support](adr/ADR-0008-cost-awareness-and-support.md),
@@ -32,8 +33,8 @@ Related: [ADR-0007 editions](adr/ADR-0007-editions-and-monetisation.md),
    *funding data* (§6) and shown in the apps' cost page (FDS-18.2) and in the
    README. Estimates are replaced by actual amounts as purchases are made.
 4. **Surplus.** Income above the year's costs is kept as a reserve for the
-   next hardware renewal and is shown in the funding data (assumption; to be
-   confirmed by the maintainer).
+   next hardware renewal and is shown in the funding data (confirmed by the
+   maintainer, 2026-12-23).
 
 All amounts: euro, prices in the Netherlands including VAT, indicative as of
 October 2026, rounded. USD fees converted at roughly 1 USD ≈ €0.92.
