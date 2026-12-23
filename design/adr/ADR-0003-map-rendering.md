@@ -51,6 +51,17 @@ supported displays, 800×480 and the Touch Display 2 with 720×1280, which has
 3B is measured in the same spike at 800×480; its values are set afterwards
 (OP-6) and do not decide between the two renderers.
 
+*First results 2026-12-23* (Raspberry Pi 3B, drawing by software; figures in
+TDS §7.3): drawing 20 000 lines and points for every frame takes 380 ms or
+more, so the renderer draws them into one picture in the background and only
+moves that. The frame rate no longer depends on the number of points, and
+reaches 15 to 27 fps on this slowest model when the X server uses shared
+memory. The rest of a frame is the way to the screen, which MapComposeMP
+would have to go as well. A Raspberry Pi 4 reaches 60 fps with its graphics
+chip and 18 to 31 fps without it, at 800×480: more than the 15 fps asked. The
+decision between the two renderers still waits for the Touch Display 2 and
+the reference phone.
+
 ## Consequences
 
 - `map` module with projection, tile source/cache/loader, layers with

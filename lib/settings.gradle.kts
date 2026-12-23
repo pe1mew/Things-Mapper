@@ -27,6 +27,7 @@ include(":core")
 // Building blocks: message formats that several interface modules share (ADR-0014)
 include(":format-chirpstack")
 include(":format-tts")
+include(":map")
 include(":testing")
 
 // One module per interface (ADR-0014 D1); a folder here is what makes it an interface module

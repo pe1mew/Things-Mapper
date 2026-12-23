@@ -33,6 +33,7 @@ Needed: JDK 21, with the wrapper at the repository root:
 ```sh
 ./gradlew -p app check                 # lint and tests of the shells
 ./gradlew -p app :desktop:run          # the desktop application, on Linux or a Mac
+./gradlew -p app :desktop:mapTrial     # measures the frame rate of the map
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 

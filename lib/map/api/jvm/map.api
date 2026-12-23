@@ -1,0 +1,171 @@
+public final class nl/pe1mew/thingsmapper/map/Camera {
+	public static final field $stable I
+	public static final field Companion Lnl/pe1mew/thingsmapper/map/Camera$Companion;
+	public static final field MAX_ZOOM D
+	public static final field MIN_ZOOM D
+	public fun <init> (DDDLnl/pe1mew/thingsmapper/map/Viewport;D)V
+	public synthetic fun <init> (DDDLnl/pe1mew/thingsmapper/map/Viewport;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()Lnl/pe1mew/thingsmapper/map/Viewport;
+	public final fun component5 ()D
+	public final fun copy (DDDLnl/pe1mew/thingsmapper/map/Viewport;D)Lnl/pe1mew/thingsmapper/map/Camera;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/Camera;DDDLnl/pe1mew/thingsmapper/map/Viewport;DILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/Camera;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getRotationDeg ()D
+	public final fun getScale ()D
+	public final fun getViewport ()Lnl/pe1mew/thingsmapper/map/Viewport;
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getZoom ()D
+	public fun hashCode ()I
+	public final fun panned (DD)Lnl/pe1mew/thingsmapper/map/Camera;
+	public final fun screenX (DD)D
+	public final fun screenY (DD)D
+	public fun toString ()Ljava/lang/String;
+	public final fun worldX (DD)D
+	public final fun worldY (DD)D
+	public final fun zoomed (DDD)Lnl/pe1mew/thingsmapper/map/Camera;
+	public static synthetic fun zoomed$default (Lnl/pe1mew/thingsmapper/map/Camera;DDDILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/Camera;
+}
+
+public final class nl/pe1mew/thingsmapper/map/Camera$Companion {
+	public final fun at (DDDLnl/pe1mew/thingsmapper/map/Viewport;)Lnl/pe1mew/thingsmapper/map/Camera;
+}
+
+public final class nl/pe1mew/thingsmapper/map/CameraKt {
+	public static final field TILE_SIZE I
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapColours : java/lang/Enum {
+	public static final field DAY Lnl/pe1mew/thingsmapper/map/MapColours;
+	public static final field NIGHT Lnl/pe1mew/thingsmapper/map/MapColours;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/map/MapColours;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/map/MapColours;
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapLayers {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (ZZZ)V
+	public synthetic fun <init> (ZZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (ZZZ)Lnl/pe1mew/thingsmapper/map/MapLayers;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/MapLayers;ZZZILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/MapLayers;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGateways ()Z
+	public final fun getLines ()Z
+	public final fun getPoints ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapScene {
+	public static final field $stable I
+	public fun <init> ()V
+	public final fun addGateway (DD)I
+	public final fun addLine (IILnl/pe1mew/thingsmapper/core/LevelClass;)V
+	public final fun addPoint (DDLnl/pe1mew/thingsmapper/core/LevelClass;Lnl/pe1mew/thingsmapper/map/PointLook;Z)I
+	public static synthetic fun addPoint$default (Lnl/pe1mew/thingsmapper/map/MapScene;DDLnl/pe1mew/thingsmapper/core/LevelClass;Lnl/pe1mew/thingsmapper/map/PointLook;ZILjava/lang/Object;)I
+	public final fun getGatewayCount ()I
+	public final fun getLineCount ()I
+	public final fun getPointCount ()I
+	public final fun getVersion ()I
+	public final fun latest (Ljava/util/Map;)V
+	public final fun settle (IDD)V
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapState {
+	public static final field $stable I
+	public fun <init> (Lnl/pe1mew/thingsmapper/map/MapScene;Lnl/pe1mew/thingsmapper/map/Camera;)V
+	public final fun changed ()V
+	public final fun getCamera ()Lnl/pe1mew/thingsmapper/map/Camera;
+	public final fun getLayers ()Lnl/pe1mew/thingsmapper/map/MapLayers;
+	public final fun getScene ()Lnl/pe1mew/thingsmapper/map/MapScene;
+	public final fun setCamera (Lnl/pe1mew/thingsmapper/map/Camera;)V
+	public final fun setLayers (Lnl/pe1mew/thingsmapper/map/MapLayers;)V
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapViewKt {
+	public static final fun MapView (Lnl/pe1mew/thingsmapper/map/MapState;Lnl/pe1mew/thingsmapper/map/TileImages;Landroidx/compose/ui/Modifier;Lnl/pe1mew/thingsmapper/map/MapColours;Landroidx/compose/runtime/Composer;II)V
+}
+
+public final class nl/pe1mew/thingsmapper/map/PointLook : java/lang/Enum {
+	public static final field EARLIER_SESSION Lnl/pe1mew/thingsmapper/map/PointLook;
+	public static final field LATE Lnl/pe1mew/thingsmapper/map/PointLook;
+	public static final field LIVE Lnl/pe1mew/thingsmapper/map/PointLook;
+	public static final field PACKET_BROKER_ONLY Lnl/pe1mew/thingsmapper/map/PointLook;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/map/PointLook;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/map/PointLook;
+}
+
+public final class nl/pe1mew/thingsmapper/map/TileId {
+	public static final field $stable I
+	public fun <init> (III)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (III)Lnl/pe1mew/thingsmapper/map/TileId;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/TileId;IIIILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/TileId;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()I
+	public final fun getY ()I
+	public final fun getZ ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/map/TileImages {
+	public abstract fun image (Lnl/pe1mew/thingsmapper/map/TileId;)Landroidx/compose/ui/graphics/ImageBitmap;
+}
+
+public final class nl/pe1mew/thingsmapper/map/TilesKt {
+	public static final fun visibleTiles (Lnl/pe1mew/thingsmapper/map/Camera;II)Ljava/util/List;
+	public static synthetic fun visibleTiles$default (Lnl/pe1mew/thingsmapper/map/Camera;IIILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class nl/pe1mew/thingsmapper/map/Viewport {
+	public static final field $stable I
+	public fun <init> (IIF)V
+	public synthetic fun <init> (IIFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()I
+	public final fun component2 ()I
+	public final fun component3 ()F
+	public final fun copy (IIF)Lnl/pe1mew/thingsmapper/map/Viewport;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/Viewport;IIFILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/Viewport;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDensity ()F
+	public final fun getHeight ()I
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/map/VisibleTile {
+	public static final field $stable I
+	public fun <init> (Lnl/pe1mew/thingsmapper/map/TileId;I)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/map/TileId;
+	public final fun component2 ()I
+	public final fun copy (Lnl/pe1mew/thingsmapper/map/TileId;I)Lnl/pe1mew/thingsmapper/map/VisibleTile;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/VisibleTile;Lnl/pe1mew/thingsmapper/map/TileId;IILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/VisibleTile;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColumn ()I
+	public final fun getId ()Lnl/pe1mew/thingsmapper/map/TileId;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/map/WebMercator {
+	public static final field $stable I
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/map/WebMercator;
+	public final fun lat (D)D
+	public final fun lon (D)D
+	public final fun x (D)D
+	public final fun y (D)D
+}
+

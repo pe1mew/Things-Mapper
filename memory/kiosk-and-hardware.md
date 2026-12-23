@@ -37,6 +37,13 @@ Read when working on the kiosk, or before planning a test on a real device.
     (installation id, resource economy, no upstream code) are therefore not
     visible there.
 
+- **The map trial on a Pi** (2026-12-23): `./gradlew -p app
+  :desktop:mapTrialFiles` collects the program without a Java; the runtime and
+  the launcher come from the arm64 package of CI, with the class path in
+  `thingsmapper.cfg` changed. Start a second `Xwayland :7 -shm -geometry
+  800x480` as a client of labwc to compare without touching the kiosk's setup.
+  Open for the kiosk repository: start labwc's own Xwayland with `-shm`.
+
 ## Test hardware
 
 - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate

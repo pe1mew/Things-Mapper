@@ -5,6 +5,14 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### An empty window reaches only 15 fps on the Pi 3B (2026-12-23, R. Welling (with Claude))
+**Problem**: The map ran at 12 fps on the Pi 3B although the drawing itself
+took a few milliseconds; with 10 points it was as slow as with 20 000.
+**Root cause**: With `SOFTWARE` each frame goes through a socket to Xwayland,
+which uploads it to the graphics chip: about 45 ms per frame.
+**Fix**: Xwayland with `-shm` doubles the rate. Measure an empty window first,
+so that the floor of the platform is not taken for a fault of the drawing.
+
 ### ChirpStack's event time is not when the uplink was received (2026-12-23, R. Welling (with Claude))
 **Problem**: In two recorded messages `time` was 0.7 s before and 0.2 s after
 the reception, which is 19 m and 6 m at 100 km/h. The messages made up from

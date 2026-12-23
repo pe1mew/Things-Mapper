@@ -2,7 +2,7 @@
 
 Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
 model, the ports and the rules (WP-2.2), `format-tts` and `format-chirpstack`
-read the messages of the network servers (WP-2.3), `testing` holds the test
+read the messages of the network servers (WP-2.3), `map` draws the map (WP-2.4), `testing` holds the test
 messages and the first contract suite, and `interfaces/` the first interface
 module; the other modules follow.
 

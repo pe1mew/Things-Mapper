@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+package nl.pe1mew.thingsmapper.map
+
+import nl.pe1mew.thingsmapper.core.LevelClass
+
+/** How a measurement point is drawn (FDS-8.1, FDS-8.6). */
+public enum class PointLook {
+    LIVE,
+    LATE,
+    PACKET_BROKER_ONLY,
+    EARLIER_SESSION,
+}
+
+private const val FIRST_CAPACITY = 1024
+
+/**
+ * What a session has on the map, in arrays of primitives (TDS-7.3). A line names its point and its gateway
+ * by their number, so it moves along when its point settles.
+ *
+ * Not safe for several threads: one changes it, and hands a [snapshot] to whoever draws in the background.
+ */
+public class MapScene {
+    private var data = SceneData()
+
+    /** Number of points; a point keeps its number. */
+    public val pointCount: Int get() = data.points.count
+
+    public val lineCount: Int get() = data.lines.count
+
+    public val gatewayCount: Int get() = data.gateways.count
+
+    /** Counts the changes. */
+    public var version: Int = 0
+        private set
+
+    /** The newest point that is live, which carries the ring; -1 without one. */
+    internal var newest = -1
+        private set
+
+    /** Points whose place may still change; they are drawn on every frame. */
+    internal val provisional = mutableSetOf<Int>()
+
+    public fun addPoint(
+        lat: Double,
+        lon: Double,
+        level: LevelClass,
+        look: PointLook = PointLook.LIVE,
+        provisional: Boolean = false,
+    ): Int {
+        val i = data.points.count
+        val points = data.points.plus(WebMercator.x(lon), WebMercator.y(lat), PointStyle.of(level, look))
+        data = SceneData(points, data.lines, data.gateways)
+        if (provisional) this.provisional += i
+        if (look == PointLook.LIVE || look == PointLook.PACKET_BROKER_ONLY) newest = i
+        version++
+        return i
+    }
+
+    /** Brings a provisional point to its final place (FDS-8.6). */
+    public fun settle(
+        point: Int,
+        lat: Double,
+        lon: Double,
+    ) {
+        require(point in 0..<pointCount)
+        data.points.x[point] = WebMercator.x(lon)
+        data.points.y[point] = WebMercator.y(lat)
+        provisional -= point
+        version++
+    }
+
+    public fun addGateway(
+        lat: Double,
+        lon: Double,
+    ): Int {
+        val gateways = data.gateways.plus(WebMercator.x(lon), WebMercator.y(lat))
+        data = SceneData(data.points, data.lines, gateways)
+        version++
+        return gatewayCount - 1
+    }
+
+    /** The gateways of the latest uplink with the level of its reception; all others become earlier ones. */
+    public fun latest(gateways: Map<Int, LevelClass>) {
+        data.gateways.level.fill(EARLIER)
+        gateways.forEach { (gateway, level) -> data.gateways.level[gateway] = level.ordinal.toByte() }
+        version++
+    }
+
+    public fun addLine(
+        point: Int,
+        gateway: Int,
+        level: LevelClass,
+    ) {
+        require(point in 0..<pointCount && gateway in 0..<gatewayCount)
+        data = SceneData(data.points, data.lines.plus(point, gateway, level.ordinal.toByte()), data.gateways)
+        version++
+    }
+
+    /** For drawing at once, on the thread that changes the scene. */
+    internal fun current(): SceneSnapshot = SceneSnapshot(data, provisional, version)
+
+    internal fun snapshot(): SceneSnapshot = SceneSnapshot(data.copyOf(), provisional.toSet(), version)
+}
+
+/** Level class and look of a point in one byte. */
+internal object PointStyle {
+    private val levels = LevelClass.entries.size
+
+    val count = levels * PointLook.entries.size
+
+    fun of(
+        level: LevelClass,
+        look: PointLook,
+    ): Byte = (look.ordinal * levels + level.ordinal).toByte()
+
+    fun level(style: Int): LevelClass = LevelClass.entries[style % levels]
+
+    fun look(style: Int): PointLook = PointLook.entries[style / levels]
+}
+
+/** Level of a gateway that did not receive the latest uplink. */
+internal const val EARLIER: Byte = -1
+
+internal class SceneSnapshot(
+    val data: SceneData,
+    val provisional: Set<Int>,
+    val version: Int,
+) {
+    fun isProvisional(point: Int) = provisional.isNotEmpty() && point in provisional
+}
+
+internal class SceneData(
+    val points: Points = Points(),
+    val lines: Lines = Lines(),
+    val gateways: Gateways = Gateways(),
+) {
+    fun copyOf() = SceneData(points.sized(points.count), lines.sized(lines.count), gateways.sized(gateways.count))
+}
+
+/** Places in world coordinates with the number of their [PointStyle]; the arrays may be longer than [count]. */
+internal class Points(
+    val x: DoubleArray = DoubleArray(FIRST_CAPACITY),
+    val y: DoubleArray = DoubleArray(FIRST_CAPACITY),
+    val style: ByteArray = ByteArray(FIRST_CAPACITY),
+    val count: Int = 0,
+) {
+    fun sized(room: Int) = Points(x.copyOf(room), y.copyOf(room), style.copyOf(room), count)
+
+    fun plus(
+        x: Double,
+        y: Double,
+        style: Byte,
+    ): Points {
+        val to = if (count < this.x.size) this else sized(2 * count)
+        to.x[count] = x
+        to.y[count] = y
+        to.style[count] = style
+        return Points(to.x, to.y, to.style, count + 1)
+    }
+}
+
+/** Numbers of the point and the gateway of each line, and the level class of its reception. */
+internal class Lines(
+    val point: IntArray = IntArray(FIRST_CAPACITY),
+    val gateway: IntArray = IntArray(FIRST_CAPACITY),
+    val level: ByteArray = ByteArray(FIRST_CAPACITY),
+    val count: Int = 0,
+) {
+    fun sized(room: Int) = Lines(point.copyOf(room), gateway.copyOf(room), level.copyOf(room), count)
+
+    fun plus(
+        point: Int,
+        gateway: Int,
+        level: Byte,
+    ): Lines {
+        val to = if (count < this.point.size) this else sized(2 * count)
+        to.point[count] = point
+        to.gateway[count] = gateway
+        to.level[count] = level
+        return Lines(to.point, to.gateway, to.level, count + 1)
+    }
+}
+
+/** Places in world coordinates with the level class of the latest uplink, or [EARLIER]. */
+internal class Gateways(
+    val x: DoubleArray = DoubleArray(FIRST_CAPACITY),
+    val y: DoubleArray = DoubleArray(FIRST_CAPACITY),
+    val level: ByteArray = ByteArray(FIRST_CAPACITY),
+    val count: Int = 0,
+) {
+    fun sized(room: Int) = Gateways(x.copyOf(room), y.copyOf(room), level.copyOf(room), count)
+
+    fun plus(
+        x: Double,
+        y: Double,
+    ): Gateways {
+        val to = if (count < this.x.size) this else sized(2 * count)
+        to.x[count] = x
+        to.y[count] = y
+        to.level[count] = EARLIER
+        return Gateways(to.x, to.y, to.level, count + 1)
+    }
+}

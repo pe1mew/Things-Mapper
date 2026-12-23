@@ -101,11 +101,15 @@ disagree about current state, this index wins — then fix the topic file.
     `lib/README.md`; `lib/testing`, Dependabot, issue templates.
   - **WP-2.2 is done:** domain model, ports and rules in `lib/core`. TDS-4.2
     names the three ports that come later.
-  - **WP-2.3 is built, its recordings are not complete:** the adapters pass on
-    messages made up from the servers' own definitions and on those of the
-    original app, and on recordings of real nodes. FIX-TTS (06 §5) has
-    its 12 recordings; FIX-CS4 has 2 of its 10 recordings, both SF7: the nodes on that
-    server send seldom. Next: WP-2.5 (storage) or WP-2.4 (map spike).
+  - **WP-2.3 is done:** adapters in `lib/format-tts` and
+    `lib/format-chirpstack`, tested on made-up messages and on anonymised
+    recordings of real nodes (12 and 10).
+  - **WP-2.4 has started:** `lib/map` draws points, lines and gateways, and is
+    measured on the Pi 3B and on the Pi 4 at 800×480, which reaches the target
+    (TDS §7.3). To do: measure on the Pi 4 with the Touch Display 2 and on the
+    phone, which decides go or no-go (ADR-0003); loading
+    and caching tiles (TC-MA-03, 04, TC-N-06); gateways that overlap, and
+    labels (TC-MA-12, 13); follow mode; the slide of a settling point.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - The bare window is measured on the Raspberry Pi 3B (OP-6, R-18): figures

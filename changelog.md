@@ -212,6 +212,12 @@ software. Design documents carry their own revision table in their header.
   them, no longer the event time, which may be the clock of any gateway.
 - Anonymised recordings of real nodes as test messages: 12 of The Things Stack
   (SF7 to SF12) and 10 of ChirpStack v4.
+- WP-2.4, first step: the library `lib/map` with projection, tiles in view and
+  the renderer for points, lines and gateways, and a program that measures the
+  frame rate (`:desktop:mapTrial`). 20 000 points and lines run at 15 to
+  27 fps on a Raspberry Pi 3B with an X server that uses shared memory, and
+  at 60 fps on a Raspberry Pi 4 with its graphics chip
+  (TC-MA-01, TC-MA-02, parts of TC-MA-11, 12, 15 and TC-P-03).
 
 **Changed**
 - Consistency review of the nodes-of-an-application and proxy changes

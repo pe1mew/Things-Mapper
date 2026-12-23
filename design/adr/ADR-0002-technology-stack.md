@@ -44,7 +44,8 @@ compiled for `iosArm64` in CI where possible (REQ-P-005).
 - The map is either an own renderer or a Compose-only library (ADR-0003).
 - Pi builds are produced natively on aarch64 runners (cross-compilation of
   the JVM image is not supported by jpackage); `SKIKO_RENDER_API=SOFTWARE`
-  is the safe default until the spike proves GL.
+  is the safe default until the spike proves GL. *2026-12-23:* proven on the
+  Pi 4, not on the Pi 3B (TDS §7.3, §9.3).
 - JVM memory and start-up on the Pi are budgeted (REQ-NF-001, NF-004) and
   measured (TC-P-01/04).
 - *Added 2026-12-22 (maintainer):* the Raspberry Pi 3B with 1 GB is a
