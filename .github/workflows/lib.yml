@@ -73,6 +73,7 @@ jobs:
           path: |
             lib/*/build/reports
             lib/map/build/map-images
+            lib/*/build/golden
             tools/replay/build/reports
 
   android-8:
@@ -111,7 +112,7 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd android8 -no-window -no-audio -no-boot-anim -no-snapshot > emulator.log 2>&1 &
           "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
       - name: Database and MQTT tests on Android 8
-        run: ./gradlew -p lib :data:connectedAndroidDeviceTest :net:connectedAndroidDeviceTest --console=plain
+        run: ./gradlew -p lib :data:connectedAndroidDeviceTest :net:connectedAndroidDeviceTest :ui:connectedAndroidDeviceTest --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

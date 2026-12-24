@@ -57,6 +57,7 @@ Status: **Draft**
 | 0.51 | 2026-12-24 | R. Welling (with Claude) | FDS-1.4: a Mosquitto with an access list does not refuse a topic, so a wrong right looks like *nothing heard yet* (WP-2.7) |
 | 0.52 | 2026-12-24 | R. Welling (with Claude) | WP-2.8: which network id a measurement needs for each target (FDS-10.1); one request at a time after a first failure, `Retry-After` holds the target for at most a day, what counts as *in a row* (FDS-10.2); which headers can be set and how `{experiment}` is written in them (FDS-10.4); the location of a gateway in the uplink-message format (FDS-10.6) |
 | 0.53 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: FDS-16 describes the replay tool as built: four modes, `local` with a broker of its own, times as recorded or as if it happens now |
+| 0.54 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: FDS-9.1 also has the state *no network* of the Upload indicator, which the workers already knew (FDS-10.2), and counts a fix without accuracy as `poor` |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1468,14 +1469,14 @@ REQ-F-181, REQ-NF-002.
 | Indicator | Value | States |
 |---|---|---|
 | Link | profile name, state | `off`, `connecting`, `connected`, `reconnecting (n)`, `error`; always with the profile's name (texts in 04 §2.4) |
-| GNSS | accuracy m, satellites, age | `none`, `searching`, `ok`, `poor` (worse than the warning threshold, default 10 m), `stale`, `fixed` (fixed position, FDS-4.1); in a session that does not use the app's position (FDS-4.6): `node`, or *warning* `node: no position` |
+| GNSS | accuracy m, satellites, age | `none`, `searching`, `ok`, `poor` (worse than the warning threshold, default 10 m, or a fix without accuracy, FDS-4.2), `stale`, `fixed` (fixed position, FDS-4.1); in a session that does not use the app's position (FDS-4.6): `node`, or *warning* `node: no position` |
 | Last packet | age (s / min), best RSSI dBm, best SNR dB, gateway count, PB-only flag, delivery delay | `—` before first packet; *warning* when age > alert threshold; `late` with the delay when the last packet was late (FDS-4.3) |
 | Session | packets (with / without position), duration, distance | |
-| Upload | over all targets that are switched on: queue depth, last result | `off` (no target is on), `idle`, `sending (n)`, `retrying (n, next in s)`, `waiting for Wi-Fi (n)`, `paused`, `rejected (k)` |
+| Upload | over all targets that are switched on: queue depth, last result | `off` (no target is on), `idle`, `sending (n)`, `retrying (n, next in s)`, `waiting for Wi-Fi (n)`, *warning* `no network (n)`, `paused`, `rejected (k)` |
 
 Indicators update within 1 s of the underlying change. With two upload
 targets the indicator shows the more serious state of the two, in the order
-*rejected*, *paused*, *waiting for Wi-Fi*, *retrying*, *sending*, *idle*;
+*rejected*, *paused*, *no network*, *waiting for Wi-Fi*, *retrying*, *sending*, *idle*;
 its detail lists each target by itself, with *Retry now* and *Discard*. The
 number of rejections counts from the start of the session. Withheld
 measurements (FDS-10.5) do not count in the Upload indicator and never turn
@@ -2153,7 +2154,7 @@ placeholder, error text or progress indicator.
 
 | Screen | Slot | Visible while a session runs |
 |---|---|---|
-| SCR-02 Map (phone) | banner directly below the indicator chips, full width | **no** — collapses on *Start* |
+| SCR-02 Map (phone) | banner directly below the indicator bar, full width | **no** — collapses on *Start* |
 | SCR-03 Drive view | none | — |
 | SCR-04 Statistics, SCR-05 Sessions, SCR-06 Session detail, SCR-07 Profiles, SCR-09 Settings, SCR-10 Diagnostics, SCR-11 About | banner at the bottom of the content, above the bottom navigation | yes |
 | SCR-20 expanded layout (Android tablets) | banner at the top of the side panel on the *Statistics* and *Gateways* tabs; on the *Live* tab only while no session runs | as left |

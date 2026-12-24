@@ -32,7 +32,7 @@ private val onSurface = Color(0xFFE6E8EB)
 
 fun main(args: Array<String>) {
     // Before anything that needs a display: the install test of the package runs without one
-    if ("--version" in args) {
+    if ("--version" in args) { // no text
         println(BuildInfo)
         return
     }
@@ -41,7 +41,7 @@ fun main(args: Array<String>) {
         Window(
             onCloseRequest = ::exitApplication,
             state = rememberWindowState(size = DpSize(800.dp, 480.dp)),
-            title = "Things Mapper",
+            title = "Things Mapper", // no text
             icon = icon,
         ) {
             BareWindow(icon)
@@ -63,6 +63,7 @@ private fun BareWindow(icon: Painter) {
 }
 
 private fun loadIcon(): Painter {
-    val png = checkNotNull(BuildInfo::class.java.getResourceAsStream("/thingsmapper.png")).use { it.readBytes() }
+    val file = "/thingsmapper.png" // no text
+    val png = checkNotNull(BuildInfo::class.java.getResourceAsStream(file)).use { it.readBytes() }
     return BitmapPainter(SkiaImage.makeFromEncoded(png).toComposeImageBitmap())
 }

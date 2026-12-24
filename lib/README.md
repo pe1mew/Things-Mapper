@@ -60,10 +60,12 @@ repository root:
 ```
 
 `GoldenTest` in `map` compares the drawn map with the approved pictures in
-`map/src/jvmTest/resources/golden`. When it fails, it writes the drawn map and one
-with the differences marked to `map/build/map-images/golden`. After a wanted
+`map/src/jvmTest/resources/golden`, and `PictureTest` in `ui` does the same for the
+parts of the screens. When one fails, it writes the drawn picture and one
+with the differences marked to `build/golden` of the library. After a wanted
 change of the looks draw them again with `./gradlew -p lib :map:jvmTest --tests
-'*GoldenTest' -Pgolden=update`, look at each picture, and show them to the
+'*GoldenTest' -Pgolden=update`, or `:ui:jvmTest --tests '*PictureTest'`,
+look at each picture, and show them to the
 maintainer before they are committed.
 
 The tests of `data` also run on a phone or an emulator, because Android brings a
@@ -77,6 +79,15 @@ The MQTT tests of `net` have a small broker of their own (`src/brokerTest`), and
 run on a phone too: `./gradlew -p lib :net:connectedAndroidDeviceTest`. Where
 `mosquitto` and `mosquitto_passwd` are installed, the same tests also run with
 that; with `REQUIRE_MOSQUITTO` set, as in CI, they fail without it.
+
+`./gradlew -p lib :ui:connectedAndroidDeviceTest` looks on a phone whether the
+bars, the buttons or the camera cover a control, and leaves screenshots in
+`ui/build/outputs/connected_android_test_additional_output`. The phone must be
+unlocked.
+
+**Texts.** Every text of the screens stands in `ui/src/commonMain/composeResources`,
+in English and in Dutch; `python3 scripts/check-texts.py` finds one in the code. A
+name that nobody translates gets `// no text` at the end of its line.
 
 **Changing a payload.** The expected uploads in `testing/golden` are not written by
 the app: `python3 lib/testing/golden.py` makes them from the test messages, after

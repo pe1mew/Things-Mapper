@@ -19,6 +19,7 @@ import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.PositionLabel
+import nl.pe1mew.thingsmapper.testing.Golden
 import kotlin.test.Test
 
 /**

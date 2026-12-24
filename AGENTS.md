@@ -106,6 +106,7 @@ again before handing over, because work is done on more than one computer.
 ```sh
 python3 scripts/check-docs.py   # tables, links and anchors, duplicate ids, revision tables, conflict markers
 python3 scripts/check-addresses.py   # web addresses in the shipped code (REQ-C-013)
+python3 scripts/check-texts.py   # texts of the screens in the code (REQ-F-102)
 git diff --check                # whitespace errors
 ```
 

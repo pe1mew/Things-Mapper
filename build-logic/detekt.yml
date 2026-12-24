@@ -8,6 +8,9 @@ naming:
     ignoreAnnotated: ['Composable']
 # Contract suites are tests, though they stand in the main sources of lib/testing
 complexity:
+  LongParameterList:
+    # What an element shows, each with a name and most with a default
+    ignoreAnnotated: ['Composable']
   TooManyFunctions:
     ignoreAnnotatedFunctions: ['Test']
 performance:
@@ -26,6 +29,8 @@ style:
       - '**/iosTest/**'
       - '**/*.kts'
       - '**/brokerTest/**'
+      - '**/pictureTest/**'
+      - '**/androidDeviceTest/**'
     ignoreAnnotated: ['Test']
     # A named property, such as a colour token, is the name of its number
     ignorePropertyDeclaration: true

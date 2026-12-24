@@ -5,11 +5,6 @@ plugins {
     id("thingsmapper.compose-library")
 }
 
-// Draws the approved pictures of the map again: -Pgolden=update
-tasks.withType<Test>().configureEach {
-    systemProperty("golden", providers.gradleProperty("golden").getOrElse("compare"))
-}
-
 kotlin {
     explicitApi()
 

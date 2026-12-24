@@ -232,12 +232,16 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   four steps, permissions last; a refused notification permission does not
   prevent the start; a profile is kept as soon as its key is accepted,
   also without a node (*incomplete*).
+- The live indicators stand in one low bar at the top of the map that folds
+  out, on every screen, because four chips took too much of the map; text on
+  the kiosk's display is at least 22 px (maintainer, 2026-12-24, after trying
+  both on the S9 and the Pis; 04 §2.2, §2.4).
 - The screens (04, `design/gui/`): every release 1.0 screen has a drawing,
   the *Map layers* sheet and About since 2026-12-22
   (`design/gui/phone-screens-3.svg`), the pages of the settings and the
-  sheet behind the GNSS chip since 2026-12-24
+  sheet behind the GNSS indicator since 2026-12-24
   (`design/gui/phone-screens-4.svg`); the details behind the other three
-  chips are in words only (04 §2.4). Settled with the layers: points of
+  indicators are in words only (04 §2.4). Settled with the layers: points of
   earlier sessions are smaller with a grey outline (GUI-OP-11); the
   *Standard* map turns dark with the app's dark theme (GUI-OP-12). Screens
   say *node*, never *device*; identifiers and documents keep *device*

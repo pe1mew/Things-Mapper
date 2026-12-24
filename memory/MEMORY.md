@@ -111,7 +111,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, now in WP-2.4, next WP-2.10 — `design/07-implementation-plan.md`.
+- Phase 2, next WP-2.11 and WP-2.12, the shells; of WP-2.4 a real drive is open — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -155,7 +155,7 @@ disagree about current state, this index wins — then fix the topic file.
     a walk, the map had been dragged away and did not follow. Its directions say
     that at walking speed 10 degrees would turn the map 10 times a minute, and one
     turn in four back within 5 s; 20 degrees 3 times, hardly ever back. The switch
-    comes with the settings (WP-2.10).
+    comes with the settings (WP-2.12).
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
     Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
     on Android 8 by a job in `lib.yml`. Still open: the
@@ -173,7 +173,7 @@ disagree about current state, this index wins — then fix the topic file.
     and with uplinks from the real servers of `secrets/`, The Things Stack and
     ChirpStack (2026-12-24). The tests with Mosquitto run in CI
     only: neither the MacBook nor the Pis have it.
-    For the shells (WP-2.10 to 2.12): make `InterfaceDeps` with one
+    For the shells (WP-2.11, 2.12): make `InterfaceDeps` with one
     `MqttTransport`, find the `NetworkSourceModule` by its `adapter.type`, and
     start a session with its `bind`. HiveMQ needs R8 keep rules (ADR-0006) and,
     in the packaged desktop runtime, probably `jdk.unsupported` (WP-2.11).
@@ -191,7 +191,7 @@ disagree about current state, this index wins — then fix the topic file.
     killed while sending; and no upload went to ttnmapper.org: the first one
     needs the maintainer's word and an experiment name (doc 09, obligation
     7).
-    For the shells (WP-2.10 to 2.12): make `UploadWorkers` after
+    For the shells (WP-2.11, 2.12): make `UploadWorkers` after
     `SessionRecovery`, in the scope of the application, then `start()`; the
     switches go through `UploadChoices`, which also gives the number for the
     question. The custom endpoint needs a `SecretStore`, of which there is only
@@ -203,12 +203,21 @@ disagree about current state, this index wins — then fix the topic file.
     (needs `position-serial`, WP-2.11), and the recordings TRACK-URBAN,
     TRACK-HIGHWAY, TRACK-WALK and REC-SESSION of 06 §5: they need real drives
     and must be anonymised before they are committed.
-  - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
+  - **WP-2.10 is built:** `lib/ui` (TDS-8), all of it `internal`: the public
+    entry for the shells comes with the first screens. Tested on the JVM and the
+    S9; its pictures also on the Pi 4 (`lib/README.md` says how to change them).
+    Not built, as no screen uses them yet: the letters of the drive view and
+    the kiosk (04 §2.2), `SoftKeyboard`, `LinkCard`, `QrEncoder`, plurals.
+    The kiosk's shell feeds `SunTheme` with a place and the GNSS time.
+    Not built yet for the kiosk: the clock at the right end of the indicator bar
+    (SCR-30), and letters of 22 px for the map's own texts, which are fixed at
+    12 sp (`Credit.kt`, `Texts.kt` in `lib/map`; 04 §2.2).
+  - **For WP-2.11 and WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not
-    have it yet. The theme is *Light*, *Dark* or *Auto*, with `isNight` in
-    `core` (REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
-    behind the GNSS chip are drawn in `design/gui/phone-screens-4.svg`; 04
+    have it yet. The theme is *Light*, *Dark* or *Auto* (`DisplaySettings` in
+    `core`; REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
+    behind the GNSS indicator are drawn in `design/gui/phone-screens-4.svg`; 04
     §2.4 has the texts.
   - TC-LB-05: the build with three modules works (WP-2.8); its screens and the
     refused import come with the shells. Listing a module for one Android variant only comes with WP-2.12.

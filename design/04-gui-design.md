@@ -46,6 +46,7 @@ Status: **Draft**
 | 0.40 | 2026-12-24 | R. Welling (with Claude) | New drawing `phone-screens-4.svg`: SCR-09 with *Show all settings* and its pages, and the new sheet *Position* behind the GNSS chip (§2.4); SCR-10 without HDOP on a phone; *My server* also on the kiosk |
 | 0.41 | 2026-12-24 | R. Welling (with Claude) | *Position source*: the text for a port that another program uses; the altitude is above sea level (document 13) |
 | 0.42 | 2026-12-24 | R. Welling (with Claude) | §3, phone: controls keep clear of the buttons of the system, also in landscape (TC-MA-20) |
+| 0.43 | 2026-12-24 | R. Welling (with Claude) | WP-2.10, with the maintainer's remarks on the S9 and both Pis: one indicator bar that folds out instead of four chips (§2.4, SCR-02, 20, 30), larger letters on the kiosk (§2.2); the drawings show both. Icons of the project's own instead of Material Symbols (§2.3); new texts `accuracy unknown` and `no network 4`; session bar on the kiosk and after an error, no movement between screens (§3) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -60,7 +61,7 @@ Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
    primary control is always visible.
 2. **Glanceable.** Whether on a phone in a holder, a 7-inch screen behind
    the windscreen or a car display, the state must be readable in under a
-   second: colour-coded chips, large numerals, strong contrast.
+   second: colour-coded states, large numerals, strong contrast.
 3. **One action.** *Start* / *Stop* is the only primary action. Nothing that
    requires typing is needed once a profile exists.
 4. **Honest states.** Every indicator has an explicit *unknown / searching /
@@ -83,9 +84,9 @@ Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 | `stop` | `#C2410C` | `#FF9F6E` | Stop control, terminal errors |
 | `on-stop` | `#FFFFFF` | `#3B1200` | text and icon on Stop |
 | `surface` | `#FAFAFA` | `#121417` | backgrounds |
-| `surface-2` | `#FFFFFF` | `#1C1F24` | cards, chips |
+| `surface-2` | `#FFFFFF` | `#1C1F24` | cards, indicator bar |
 | `on-surface` | `#1B1F23` | `#E6E8EB` | text |
-| `on-surface-variant` | `#4B5563` | `#9AA1AA` | secondary text, icons in chips and lists |
+| `on-surface-variant` | `#4B5563` | `#9AA1AA` | secondary text, icons in the indicator bar and lists |
 | `outline` | `#C7CCD1` | `#3A4048` | borders |
 | `state-ok` | `#1E8E3E` | `#5BD37A` | connected, fix ok: dots and icons |
 | `state-ok-text` | `#187733` | `#5BD37A` | the same, as text |
@@ -120,46 +121,64 @@ figures for all numerals.
 | Display | 56–96 sp | drive-view numerals (RSSI, SNR, age) |
 | Drive bar | 24 sp | link, GNSS, session and queue in the drive view (REQ-NF-030) |
 | Kiosk tile | 46–50 px (SCR-30) | the four figures of the kiosk |
-| Kiosk row | 20 px (SCR-30) | link, GNSS and session of the kiosk |
+| Kiosk row | 22 px (SCR-30) | the indicator bar and the session of the kiosk |
+| Kiosk | headline 34, title 28, body 24, label 22 px | every other text of the kiosk; never below 22, because smaller letters are hard to read on its display (the maintainer, 2026-12-24) |
 | Headline | 28 sp | section titles |
 | Title | 20 sp | screen titles, card titles |
 | Body | 16 sp (min 14) | text |
-| Label | 12–14 sp | chips, units, attribution (never below 12) |
+| Indicator bar | 14 sp | the strip of §2.4 and its rows |
+| Label | 12–14 sp | units, attribution (never below 12) |
 
 ### 2.3 Spacing, shape, icons
 
 8 dp grid; touch targets ≥ 48 dp (kiosk: ≥ 64 dp; car: template-defined),
-and targets do not overlap: a control drawn smaller, such as a chip of 40
+and targets do not overlap: a control drawn smaller, such as the indicator bar of 40
 dp, has the space around it that makes up the difference; corner radius 12
-dp for cards, full for chips and the primary control. Icons: Material
-Symbols (Apache-2.0). No third-party logos (REQ-C-006); network types are
+dp for cards, full for the primary control. Icons: line
+drawings of the project's own, as in the wireframes (`Symbol` in `lib/ui`), so
+no icon library and no notice for one. No third-party logos (REQ-C-006); network types are
 indicated by text badges `TTS` and `CS4`.
 
-### 2.4 Indicator chips
+### 2.4 Indicator bar
 
-A chip has an icon, a short label and a state colour dot; tapping it opens
-the detail (diagnostics or the relevant setting). Every state of FDS-9.1 has
-one text:
+The four live indicators of FDS-9.1 stand in one low strip along the upper edge
+of the map, on every screen with a map, so that the map keeps the room (the
+maintainer, 2026-12-24; before, they were four chips). The strip is 40 dp
+high, on the kiosk 48 px; what can be touched reaches 8 or 16 below it. On a phone it also
+colours the status bar above it.
 
-| Chip | State: text | Colour |
+- **In the strip** each indicator has its icon with a dot in the state colour, and
+  as much text as fits: the short text of the table for all four, and the whole text where
+  there is room, for the last packet first, then GNSS, Link and Upload. When even the
+  short texts do not fit, those without a problem lose theirs first, Upload before Link, GNSS and the
+  last packet. A problem keeps its words as long as it can, an error longest,
+  and shows `!` after that, never the colour alone.
+- **Folded out** by a tap on the strip, four rows below it say everything, with the name
+  of the indicator; from 600 dp on in pairs. A tap on a row opens
+  the detail (diagnostics or the relevant setting); another tap on the strip folds
+  the rows in.
+
+Every state of FDS-9.1 has one text; what the strip says when it is short stands behind the arrow:
+
+| Indicator | State: text → short text | Colour |
 |---|---|---|
-| Link | `my-app · ready` (no session), `my-app · connecting`, `my-app · connected`, `my-app · reconnecting 3`, `my-app · error`; `no profile`, `my-app · no node` (incomplete profile) | off; neutral; ok; warn; error; off |
-| GNSS | `searching`, `4 m · 11 sat`, `23 m · 11 sat` (poor), `stale 14 s`, `fixed position`, `no source`, `location off` (permission or location switched off); in a session that does not use the app's position (FDS-4.6): `node · 9 sat`, `no position` (with a pin icon; the drive view writes *GNSS* in full) | off; ok; warn; warn; ok; off; warn; ok; warn |
-| Last packet | `— no packet`, `12 s · −97 dBm · 3 GW`, `12 s · no gateway`, `PB only · −118 dBm`, `late 45 s · −102 dBm` | neutral; warn when older than the alert threshold or late |
-| Upload | `upload off`, `queue 0`, `sending 4`, `retry in 30 s`, `waiting for Wi-Fi 4`, `paused`, `rejected 2` | off; ok; neutral; warn; neutral; warn; error |
+| Link | `my-app · ready` (no session) → `my-app`, `my-app · connecting`, `my-app · connected` → `my-app`, `my-app · reconnecting 3` → `reconnecting 3`, `my-app · error` → `error`; `no profile`, `my-app · no node` (incomplete profile) | off; neutral; ok; warn; error; off |
+| GNSS | `searching`, `4 m · 11 sat` → `4 m`, `23 m · 11 sat` (poor) → `23 m`, `accuracy unknown`, `stale 14 s`, `fixed position`, `no source`, `location off` (permission or location switched off); in a session that does not use the app's position (FDS-4.6): `node · 9 sat`, `no position` (with a pin icon; the drive view writes *GNSS* in full) | off; ok; warn; warn; warn; ok; off; warn; ok; warn |
+| Last packet | `— no packet`, `12 s · −97 dBm · 3 GW` → `−97 dBm`, or `6 min` when it is too old, `12 s · no gateway` → `no gateway`, `PB only · −118 dBm` → `−118 dBm`, `late 45 s · −102 dBm` → `late 45 s` | neutral; warn when older than the alert threshold or late |
+| Upload | `upload off`, `queue 0` → `0`, `sending 4` → `4`, `retry in 30 s`, `waiting for Wi-Fi 4`, `no network 4`, `paused`, `rejected 2` | off; ok; neutral; warn; neutral; warn; warn; error |
 
-The Link chip starts with the name of the profile, so that the user sees
+The Link indicator starts with the name of the profile, so that the user sees
 which one *Start* uses; a long name is shortened with an ellipsis, never the
 state. Server, cluster and encryption are in its detail.
 
-The Upload chip covers both targets, ttnmapper.org and the custom endpoint,
+The Upload indicator covers both targets, ttnmapper.org and the custom endpoint,
 and shows the more serious state of the two (FDS-9.1). Its detail lists each
 target that is switched on with its own numbers, *Retry now* and *Discard*.
-Withheld measurements (FDS-10.5) are not counted in the chip and never
+Withheld measurements (FDS-10.5) are not counted in it and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
 
-The GNSS chip opens the sheet *Position*
+The row *Position* opens the sheet *Position*
 ([gui/phone-screens-4.svg](gui/phone-screens-4.svg)), over the map and
 without dimming it. It begins with one line that says whether the position
 is good, then the source, satellites, age, place, height, speed and
@@ -193,7 +212,7 @@ position came from: *this phone* or *the node*, or why there is none
 
 `paused` means that a target's endpoint was not found, does not answer as an
 upload endpoint, refuses access or has not answered for a day, and its
-uploads wait (FDS-10.2). The chip's detail names the target, the HTTP status
+uploads wait (FDS-10.2). The detail of the Upload indicator names the target, the HTTP status
 (with the content type, or a redirect's target) and the time of the last
 attempt and the next probe, says that the measurements are kept, and offers
 *Retry now*. The notice that starts a pause appears once, as a banner
@@ -275,14 +294,20 @@ is no navigation (kiosk: at the top of the sheet; desktop: the primary
 control stays in the side panel, or the bar takes its place): a dot in the
 link's state colour, *Mapping* or the state when it is another one, the
 duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
-48 dp high (kiosk 64) and not shown during a dialog or in the onboarding.
+48 dp high (kiosk 64) and not shown during a dialog or in the onboarding. On the
+kiosk *Back to the map* stands beside the bar, so it leaves *Open map* out. After
+an error it says *Mapping stopped* in the error colour until the user closes the
+error.
+
+Screens change at once, without a movement: that costs the Raspberry Pi nothing
+and suits a glance while driving.
 
 ## 4. Screen inventory
 
 | ID | Screen | Purpose | Functions | Phone | Desktop/tablet | Kiosk | Car |
 |---|---|---|---|---|---|---|---|
 | SCR-01 | Onboarding | First run: purpose, data, consent, permissions or position source, first profile | FDS-12.1 | ✔ | ✔ | ✔ (skipped by config file) | — |
-| SCR-02 | Map | Home: map, chips, primary control, layer and re-centre controls | FDS-8, 9.1, 2.1 | ✔ | part of SCR-20 | part of SCR-30 | SCR-40 |
+| SCR-02 | Map | Home: map, indicator bar, primary control, layer and re-centre controls | FDS-8, 9.1, 2.1 | ✔ | part of SCR-20 | part of SCR-30 | SCR-40 |
 | SCR-03 | Drive view | Large indicators, primary control | FDS-9.3 | ✔ | ✔ | tiles in SCR-30 | pane in SCR-40 |
 | SCR-04 | Statistics | Session statistics, per-gateway table | FDS-9.2 | ✔ | side panel tab | sheet | — |
 | SCR-05 | Sessions | List, export, delete, upload again, select for map | FDS-6.2, 7 | ✔ | ✔ | sheet, from the settings | — |
@@ -327,7 +352,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 
 | Element | Behaviour |
 |---|---|
-| Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden; the chips never scroll. They are 40 dp high in rows 48 dp apart; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
+| Indicator bar (top) | The strip of §2.4 along the whole width; a tap folds out its four rows over the map, and a tap on a row opens the detail |
 | Map | Layers of FDS-8.1; pinch/drag; after a swipe the map glides on for about a second, a touch stops it; a double tap zooms in one level at that place, or around the own position while *follow* is on; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12; north is up, unless *Follow rotation* is on in the settings (FDS-8.4) |
 | Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4); a tap brings the own position to the centre at once, without an animation |
 | Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Opens the *Map layers* sheet (below) |
@@ -336,7 +361,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 | Session pill (right of the primary control, while running) | Duration and distance, e.g. `42 min · 6.3 km`; tap opens SCR-04 |
 | Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); both states work from the first moment, also while connecting; during *Stopping* it is disabled with a spinner. After the stop a short summary appears with, when points were not sent, *Upload again* (FDS-2.1, FDS-10.2) |
 | Bottom navigation | Map · Drive · Sessions · More |
-| Banner (below chips) | One at a time, per SCR-13 |
+| Banner (below the indicator bar) | One at a time, per SCR-13 |
 
 States: *no profile* (map with an empty-state card "Add a profile to start
 mapping" and a button), *incomplete profile* (the card "Choose your node"),
@@ -345,7 +370,7 @@ session (FDS §5.1): a banner in the `stop` colour gives the reason with
 *Edit profile* — or the button that helps, SCR-13 — and *Close*. The primary
 control reads *Start*; pressing it closes the error and tries again.
 
-Controls, chips, legend and attribution never overlap one another; zoom
+Controls, indicator bar, legend and attribution never overlap one another; zoom
 buttons, where shown, sit with the other map controls on the right.
 
 **Gateway markers** (FDS-8.1, REQ-F-168/169) replace TTN Mapper's network
@@ -391,7 +416,7 @@ control:
 - *On the map.* Four toggles with a tick box, so that colour is not the only
   cue: *Points*, *Lines*, *Gateways*, *Legend*. As the choice survives a
   restart, a map without points could look broken: while *Points* is off, a
-  line below the chips says "Your points are hidden" with *Show*.
+  line below the indicator bar says "Your points are hidden" with *Show*.
 - *Earlier sessions.* Says how many are shown and opens the session list
   (SCR-05) in its selection, with *Show on map*. Their points are smaller
   than those of the running session (8 instead of 12 dp), with a grey
@@ -524,7 +549,7 @@ a sheet with the two choices, each with one sentence that says when it fits:
 The app has already set the choice that fits the messages, so most users
 never open the sheet. The hints of FDS-4.6 are dismissible banners on the
 map (SCR-02). While only nodes with GPS are mapped, the map shows no own
-position, *Follow* follows the newest point, and the GNSS chip reads
+position, *Follow* follows the newest point, and the GNSS indicator reads
 `node · 9 sat`.
 
 Proxy profiles (FDS-1.8, ADR-0013): the type selector offers *The Things
@@ -681,7 +706,7 @@ session, best level with colour swatch, first/last seen, location source;
 
 ### SCR-13 Alerts and dialogs
 
-**Banners** share one place: below the chips on the map (phone, desktop,
+**Banners** share one place: below the indicator bar on the map (phone, desktop,
 kiosk) and over the lower numerals in the drive view. One banner shows at a
 time. When several apply, the first of this order shows, with the number of
 the others (*1 of 3*); a tap on the number opens them as a list. Buttons
@@ -718,7 +743,7 @@ desktop.
 ![desktop wireframe](gui/desktop-main.svg)
 
 Left rail (Map, Sessions, Profiles, Statistics, Diagnostics, Settings), map
-in the centre with the same chips (in one row) and controls as SCR-02 plus
+in the centre with the same indicator bar and controls as SCR-02 plus
 zoom buttons, right side panel (320–400 dp) with three tabs: *Live*
 (last-packet card with all receptions — each with the symbol of its gateway
 in the level colour, RSSI and SNR — and the packet's upload state — e.g.
@@ -735,12 +760,12 @@ confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
 
 Landscape 800×480: map on the left (≈ 500 px), a 300 px column on the right
 with four tiles (RSSI with the level as a colour bar, SNR, gateways, packet
-age) in the style *Kiosk tile*, a Link row and a GNSS row with state colour
-and a session row in the style *Kiosk row*, and the primary control (full
-width, 84 px). A 24 px status strip at the top shows profile, upload queue
-and clock, and on the battery of a UPS a battery symbol with the time
-(FDS-15.4, after release 1.1); it has no controls, because it is too low for
-a finger. The gear is a round control of 64 px at the lower left of the map
+age) in the style *Kiosk tile*, a session row in the style *Kiosk row*, and the
+primary control (full width, 84 px). The indicator bar of §2.4 stands at the top over
+the whole width, 48 px high, and folds out in pairs; it replaces the status strip of
+24 px and the Link and GNSS rows of the column. At its right end stand the clock, and on
+the battery of a UPS a battery symbol with the time
+(FDS-15.4, after release 1.1). The gear is a round control of 64 px at the lower left of the map
 (opens the settings sheet), the layers control one at the lower right. Above
 that stand *plus* and *minus*, also of 64 px, which go to the next whole zoom
 level; two fingers and a double tap zoom the map too (TDS-7.3). The re-centre control, when it
@@ -821,7 +846,7 @@ yearly card or support screen.
 
 | Screen | Free edition slot | While a session runs |
 |---|---|---|
-| SCR-02 Map (phone) | floating below the indicator chips, ≥ 48 dp away from Start and the map controls | **collapsed** — the map regains the space, the Start/Stop control does not move |
+| SCR-02 Map (phone) | floating below the indicator bar, ≥ 48 dp away from Start and the map controls | **collapsed** — the map regains the space, the Start/Stop control does not move |
 | SCR-03 Drive view | none | — |
 | SCR-04/05/06/07/09/10/11 secondary screens | bottom of the content, above the bottom navigation | shown |
 | SCR-20 expanded layout (tablet) | top of the side panel on *Statistics* and *Gateways*; on *Live* only while idle | as left |
@@ -965,21 +990,21 @@ has its own base map as chosen in *Map layers*: *Standard* is drawn in the
 - Every control has a content description (Android) / accessible name
   (desktop); the primary control announces "Start mapping" / "Stop mapping,
   running for 42 minutes".
-- Minimum contrast 4.5:1 for text and 3:1 for chips and icons in both
+- Minimum contrast 4.5:1 for text and 3:1 for state dots and icons in both
   themes; the state colours pass 3:1 on both surfaces, and their `-text`
   variants pass 4.5:1 for words in a state colour.
-- Colour is never the only cue: chips carry text; PB-only points differ in
+- Colour is never the only cue: an indicator that reports a problem has text or `!`; PB-only points differ in
   shape; the legend shows dBm values; alerts have icons.
 - Text scales with the system font size up to 200 % on phone; the drive
   view and kiosk tiles use their own fixed scale.
-- Focus order: chips → map controls → primary control → navigation.
+- Focus order: indicator bar → map controls → primary control → navigation.
 
 ## 9. Localisation
 
 All strings externalised (REQ-F-102); English source, Dutch first
 translation; ICU plurals for counts; units and number formats from the
-locale; layouts tolerate +30 % text length (a chip shortens the profile's
-name first and then takes a row of its own, tiles shrink the label before
+locale; layouts tolerate +30 % text length (the indicator bar shortens the profile's
+name and then its texts, §2.4, tiles shrink the label before
 the number). Dates and times appear in local time in the locale's format;
 UTC appears only in files: exports, their names and the bug report.
 

@@ -99,9 +99,19 @@ private class StubIngress {
     @Volatile
     var before: (Received) -> Unit = {}
 
+    /** A connection of another test that runs beside this one may have the port for a moment. */
+    private fun create(): HttpServer {
+        val address = InetSocketAddress(InetAddress.getLoopbackAddress(), port)
+        return generateSequence { runCatching { HttpServer.create(address, 0) } }
+            .onEachIndexed { attempt, result -> if (result.isFailure && attempt < 50) Thread.sleep(100) }
+            .take(51)
+            .first { it.isSuccess }
+            .getOrThrow()
+    }
+
     fun open() {
         server =
-            HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), port), 0).apply {
+            create().apply {
                 executor = threads
                 createContext("/") { exchange ->
                     exchange.use {

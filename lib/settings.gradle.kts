@@ -32,6 +32,7 @@ include(":format-tts")
 include(":map")
 include(":net")
 include(":testing")
+include(":ui")
 
 // One module per interface (ADR-0014 D1); a folder here is what makes it an interface module
 listOf(

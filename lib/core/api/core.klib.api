@@ -348,6 +348,18 @@ final enum class nl.pe1mew.thingsmapper.core/TargetId : kotlin/Enum<nl.pe1mew.th
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/TargetId> // nl.pe1mew.thingsmapper.core/TargetId.values|values#static(){}[0]
 }
 
+final enum class nl.pe1mew.thingsmapper.core/Theme : kotlin/Enum<nl.pe1mew.thingsmapper.core/Theme> { // nl.pe1mew.thingsmapper.core/Theme|null[0]
+    enum entry AUTO // nl.pe1mew.thingsmapper.core/Theme.AUTO|null[0]
+    enum entry DARK // nl.pe1mew.thingsmapper.core/Theme.DARK|null[0]
+    enum entry LIGHT // nl.pe1mew.thingsmapper.core/Theme.LIGHT|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.core/Theme.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.core/Theme> // nl.pe1mew.thingsmapper.core/Theme.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.core/Theme // nl.pe1mew.thingsmapper.core/Theme.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/Theme> // nl.pe1mew.thingsmapper.core/Theme.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.core/TransportProblem : kotlin/Enum<nl.pe1mew.thingsmapper.core/TransportProblem> { // nl.pe1mew.thingsmapper.core/TransportProblem|null[0]
     enum entry HOST_NOT_FOUND // nl.pe1mew.thingsmapper.core/TransportProblem.HOST_NOT_FOUND|null[0]
     enum entry LOST // nl.pe1mew.thingsmapper.core/TransportProblem.LOST|null[0]
@@ -2166,6 +2178,22 @@ final class nl.pe1mew.thingsmapper.core/ParsedUplink { // nl.pe1mew.thingsmapper
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/ParsedUplink.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.core/Place { // nl.pe1mew.thingsmapper.core/Place|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double) // nl.pe1mew.thingsmapper.core/Place.<init>|<init>(kotlin.Double;kotlin.Double){}[0]
+
+    final val lat // nl.pe1mew.thingsmapper.core/Place.lat|{}lat[0]
+        final fun <get-lat>(): kotlin/Double // nl.pe1mew.thingsmapper.core/Place.lat.<get-lat>|<get-lat>(){}[0]
+    final val lon // nl.pe1mew.thingsmapper.core/Place.lon|{}lon[0]
+        final fun <get-lon>(): kotlin/Double // nl.pe1mew.thingsmapper.core/Place.lon.<get-lon>|<get-lon>(){}[0]
+
+    final fun component1(): kotlin/Double // nl.pe1mew.thingsmapper.core/Place.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // nl.pe1mew.thingsmapper.core/Place.component2|component2(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ...): nl.pe1mew.thingsmapper.core/Place // nl.pe1mew.thingsmapper.core/Place.copy|copy(kotlin.Double;kotlin.Double){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Place.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Place.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Place.toString|toString(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.core/Placement { // nl.pe1mew.thingsmapper.core/Placement|null[0]
     constructor <init>(nl.pe1mew.thingsmapper.core/Position?, kotlin/Long? = ..., nl.pe1mew.thingsmapper.core/NoPositionReason? = ..., kotlin/Long? = ..., kotlin.collections/Set<nl.pe1mew.thingsmapper.core/MeasurementFlag> = ...) // nl.pe1mew.thingsmapper.core/Placement.<init>|<init>(nl.pe1mew.thingsmapper.core.Position?;kotlin.Long?;nl.pe1mew.thingsmapper.core.NoPositionReason?;kotlin.Long?;kotlin.collections.Set<nl.pe1mew.thingsmapper.core.MeasurementFlag>){}[0]
 
@@ -2692,6 +2720,13 @@ final class nl.pe1mew.thingsmapper.core/StoredUplink { // nl.pe1mew.thingsmapper
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/StoredUplink.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.core/SunTheme { // nl.pe1mew.thingsmapper.core/SunTheme|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/SettingsStore, kotlin.coroutines/SuspendFunction0<nl.pe1mew.thingsmapper.core/Place?>, kotlin.coroutines/SuspendFunction0<nl.pe1mew.thingsmapper.core/EpochNanos?>) // nl.pe1mew.thingsmapper.core/SunTheme.<init>|<init>(nl.pe1mew.thingsmapper.core.SettingsStore;kotlin.coroutines.SuspendFunction0<nl.pe1mew.thingsmapper.core.Place?>;kotlin.coroutines.SuspendFunction0<nl.pe1mew.thingsmapper.core.EpochNanos?>){}[0]
+
+    final val isDark // nl.pe1mew.thingsmapper.core/SunTheme.isDark|{}isDark[0]
+        final fun <get-isDark>(): kotlinx.coroutines.flow/Flow<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/SunTheme.isDark.<get-isDark>|<get-isDark>(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.core/TargetConfig { // nl.pe1mew.thingsmapper.core/TargetConfig|null[0]
     constructor <init>(nl.pe1mew.thingsmapper.core/Secret, kotlin.collections/List<nl.pe1mew.thingsmapper.core/HttpHeader> = ...) // nl.pe1mew.thingsmapper.core/TargetConfig.<init>|<init>(nl.pe1mew.thingsmapper.core.Secret;kotlin.collections.List<nl.pe1mew.thingsmapper.core.HttpHeader>){}[0]
 
@@ -3019,6 +3054,11 @@ final object nl.pe1mew.thingsmapper.core/DeliveryDelay { // nl.pe1mew.thingsmapp
     final fun of(nl.pe1mew.thingsmapper.core/EpochNanos?, nl.pe1mew.thingsmapper.core/EpochNanos): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/DeliveryDelay.of|of(nl.pe1mew.thingsmapper.core.EpochNanos?;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
 }
 
+final object nl.pe1mew.thingsmapper.core/DisplaySettings { // nl.pe1mew.thingsmapper.core/DisplaySettings|null[0]
+    final val theme // nl.pe1mew.thingsmapper.core/DisplaySettings.theme|{}theme[0]
+        final fun <get-theme>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.core/Theme> // nl.pe1mew.thingsmapper.core/DisplaySettings.theme.<get-theme>|<get-theme>(){}[0]
+}
+
 final object nl.pe1mew.thingsmapper.core/FixSelector { // nl.pe1mew.thingsmapper.core/FixSelector|null[0]
     final fun choose(kotlin.collections/Collection<nl.pe1mew.thingsmapper.core/Fix>, nl.pe1mew.thingsmapper.core/EpochNanos, kotlin.time/Duration): nl.pe1mew.thingsmapper.core/Fix? // nl.pe1mew.thingsmapper.core/FixSelector.choose|choose(kotlin.collections.Collection<nl.pe1mew.thingsmapper.core.Fix>;nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.time.Duration){}[0]
 }
@@ -3080,3 +3120,4 @@ final fun (nl.pe1mew.thingsmapper.core/UplinkAdapter).nl.pe1mew.thingsmapper.cor
 final fun (nl.pe1mew.thingsmapper.core/UploadTargetPort).nl.pe1mew.thingsmapper.core/accepts(nl.pe1mew.thingsmapper.core/Measurement): kotlin/Boolean // nl.pe1mew.thingsmapper.core/accepts|accepts@nl.pe1mew.thingsmapper.core.UploadTargetPort(nl.pe1mew.thingsmapper.core.Measurement){}[0]
 final fun nl.pe1mew.thingsmapper.core/defaultExperimentName(nl.pe1mew.thingsmapper.core/InstallationId): kotlin/String // nl.pe1mew.thingsmapper.core/defaultExperimentName|defaultExperimentName(nl.pe1mew.thingsmapper.core.InstallationId){}[0]
 final fun nl.pe1mew.thingsmapper.core/distanceM(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double): kotlin/Double // nl.pe1mew.thingsmapper.core/distanceM|distanceM(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
+final fun nl.pe1mew.thingsmapper.core/isNight(kotlin/Double, kotlin/Double, nl.pe1mew.thingsmapper.core/EpochNanos): kotlin/Boolean // nl.pe1mew.thingsmapper.core/isNight|isNight(kotlin.Double;kotlin.Double;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]

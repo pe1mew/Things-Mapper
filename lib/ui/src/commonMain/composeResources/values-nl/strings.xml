@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Additional permission: see license.md (GPLv3 section 7) -->
+<resources>
+    <!-- Numbers and units -->
+    <string name="decimal_separator">,</string>
+    <string name="seconds">%1$s s</string>
+    <string name="minutes">%1$s min</string>
+    <string name="hours">%1$s u %2$s</string>
+    <string name="metres">%1$s m</string>
+    <string name="kilometres">%1$s km</string>
+    <string name="dbm">%1$s dBm</string>
+    <string name="parts">%1$s · %2$s</string>
+
+    <!-- Screens -->
+    <string name="screen_map">Kaart</string>
+    <string name="screen_drive">Rijden</string>
+    <string name="screen_sessions">Sessies</string>
+    <string name="screen_more">Meer</string>
+    <string name="screen_settings">Instellingen</string>
+    <string name="screen_profiles">Profielen</string>
+    <string name="screen_statistics">Statistiek</string>
+    <string name="screen_diagnostics">Diagnose</string>
+    <string name="back_to_map">Terug naar de kaart</string>
+
+    <!-- Indicator: link -->
+    <string name="indicator_link">Verbinding</string>
+    <string name="link_ready">gereed</string>
+    <string name="link_connecting">verbinden</string>
+    <string name="link_connected">verbonden</string>
+    <string name="link_reconnecting">opnieuw verbinden %1$s</string>
+    <string name="link_error">fout</string>
+    <string name="link_no_profile">geen profiel</string>
+    <string name="link_no_node">geen node</string>
+
+    <!-- Indicator: GNSS -->
+    <string name="indicator_position">Positie</string>
+    <string name="position_searching">zoeken</string>
+    <string name="position_satellites">%1$s sat</string>
+    <string name="position_accuracy_unknown">nauwkeurigheid onbekend</string>
+    <string name="position_stale">verouderd %1$s</string>
+    <string name="position_fixed">vaste positie</string>
+    <string name="position_no_source">geen bron</string>
+    <string name="position_location_off">locatie uit</string>
+    <string name="position_node">node</string>
+    <string name="position_none">geen positie</string>
+
+    <!-- Indicator: last packet -->
+    <string name="indicator_packet">Laatste pakket</string>
+    <string name="packet_none">— geen pakket</string>
+    <string name="packet_gateways">%1$s GW</string>
+    <string name="packet_no_gateway">geen gateway</string>
+    <string name="packet_pb_only">alleen PB</string>
+    <string name="packet_late">laat %1$s</string>
+
+    <!-- Indicator: upload -->
+    <string name="indicator_upload">Upload</string>
+    <string name="indicators_fold_out">Details tonen</string>
+    <string name="indicators_fold_in">Details verbergen</string>
+    <string name="upload_off">upload uit</string>
+    <string name="upload_queue">wachtrij %1$s</string>
+    <string name="upload_sending">verzenden %1$s</string>
+    <string name="upload_retry">opnieuw over %1$s</string>
+    <string name="upload_no_network">geen netwerk %1$s</string>
+    <string name="upload_wait_wifi">wacht op wifi %1$s</string>
+    <string name="upload_paused">gepauzeerd</string>
+    <string name="upload_rejected">geweigerd %1$s</string>
+
+    <!-- Session bar -->
+    <string name="session_starting">Starten</string>
+    <string name="session_mapping">In kaart brengen</string>
+    <string name="session_stopping">Stoppen</string>
+    <string name="session_error">Sessie gestopt</string>
+    <string name="open_map">Open kaart</string>
+
+    <!-- Banners -->
+    <string name="banner_count">%1$s van %2$s</string>
+    <string name="show_all_banners">Toon alle berichten</string>
+    <string name="close">Sluiten</string>
+
+    <!-- Secret fields -->
+    <string name="secret_show">Tonen</string>
+    <string name="secret_hide">Verbergen</string>
+</resources>

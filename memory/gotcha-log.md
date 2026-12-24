@@ -5,6 +5,24 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A picture was right on the Mac and wrong on Linux (2026-12-24, R. Welling (with Claude))
+**Problem**: Approved pictures of the screens differed on the Pi 4 by some 30 pixels, all in letters,
+although letters are compared more loosely.
+**Root cause**: The test finds letters by drawing them again on a coloured ground. Where a stroke
+covers the ground wholly, that drawing is the same, so the pixel did not count as a letter.
+**Fix**: Pixels beside one that differs count too. Try new pictures on Linux before CI does.
+
+### "No compose hierarchies found" on the phone (2026-12-24, R. Welling (with Claude))
+**Problem**: A Compose test on the S9 found no screen at all.
+**Root cause**: The display was off, so the activity never came to the front.
+**Fix**: `showWhenLocked` and `turnScreenOn` in the manifest of the test (`lib/ui/src/androidDeviceTest`).
+
+### A test server could not open its port (2026-12-24, R. Welling (with Claude))
+**Problem**: `UploadsOnDatabaseTest` failed once with *Address already in use*.
+**Root cause**: It picks a free port and opens it later; most likely a connection of another test
+had taken it in between.
+**Fix**: Try again for up to 5 seconds.
+
 ### A small build did not find the Kotlin plugin (2026-12-24, R. Welling (with Claude))
 **Problem**: `tools/replay` includes `build-logic`, yet `id("org.jetbrains.kotlin.jvm")` was
 *not found*.

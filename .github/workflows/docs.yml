@@ -24,6 +24,8 @@ jobs:
         run: python3 scripts/check-docs.py
       - name: No services of third parties in the code (TC-UP-19)
         run: python3 scripts/check-addresses.py
+      - name: No texts of the screens in the code (TC-SO-04)
+        run: python3 scripts/check-texts.py
       - name: Whitespace errors in the change
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then

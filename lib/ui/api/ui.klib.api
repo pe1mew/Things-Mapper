@@ -1,0 +1,25 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:ui>
+final val nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop|#static{}nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop|#static{}nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop|#static{}nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop|#static{}nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop|#static{}nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop|#static{}nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop|#static{}nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop|#static{}nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop[0]
+
+final fun nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop_getter|nl_pe1mew_thingsmapper_ui_resources_Res_array$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop_getter|nl_pe1mew_thingsmapper_ui_resources_Res_drawable$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop_getter|nl_pe1mew_thingsmapper_ui_resources_Res_font$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop_getter|nl_pe1mew_thingsmapper_ui_resources_Res_plurals$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui.resources/nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop_getter|nl_pe1mew_thingsmapper_ui_resources_Res_string$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop_getter|nl_pe1mew_thingsmapper_ui_Phrase_Decimal$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop_getter|nl_pe1mew_thingsmapper_ui_Phrase_Known$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop_getter|nl_pe1mew_thingsmapper_ui_Phrase_Verbatim$stableprop_getter(){}[0]

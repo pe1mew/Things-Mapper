@@ -314,6 +314,11 @@ public final class nl/pe1mew/thingsmapper/core/DiscardScope$Switch : nl/pe1mew/t
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/DisplaySettings {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/DisplaySettings;
+	public final fun getTheme ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+}
+
 public final class nl/pe1mew/thingsmapper/core/EndpointAuth : java/lang/Enum {
 	public static final field BASIC Lnl/pe1mew/thingsmapper/core/EndpointAuth;
 	public static final field BEARER Lnl/pe1mew/thingsmapper/core/EndpointAuth;
@@ -1420,6 +1425,19 @@ public final class nl/pe1mew/thingsmapper/core/PayloadPosition {
 	public final fun find (Lkotlinx/serialization/json/JsonElement;)Lnl/pe1mew/thingsmapper/core/NodePosition;
 }
 
+public final class nl/pe1mew/thingsmapper/core/Place {
+	public fun <init> (DD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun copy (DD)Lnl/pe1mew/thingsmapper/core/Place;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/Place;DDILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/Place;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLat ()D
+	public final fun getLon ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class nl/pe1mew/thingsmapper/core/Placement {
 	public static final field Companion Lnl/pe1mew/thingsmapper/core/Placement$Companion;
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/Position;Ljava/lang/Long;Lnl/pe1mew/thingsmapper/core/NoPositionReason;Ljava/lang/Long;Ljava/util/Set;)V
@@ -2228,6 +2246,15 @@ public final class nl/pe1mew/thingsmapper/core/SuccessRule {
 	public final fun classify (Lnl/pe1mew/thingsmapper/core/HttpAnswer;Z)Lnl/pe1mew/thingsmapper/core/UploadResult;
 }
 
+public final class nl/pe1mew/thingsmapper/core/SunKt {
+	public static final fun isNight-WiZp5tk (DDJ)Z
+}
+
+public final class nl/pe1mew/thingsmapper/core/SunTheme {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/SettingsStore;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)V
+	public final fun isDark ()Lkotlinx/coroutines/flow/Flow;
+}
+
 public final class nl/pe1mew/thingsmapper/core/TargetConfig {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/util/List;)V
 	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -2281,6 +2308,15 @@ public final class nl/pe1mew/thingsmapper/core/TargetState {
 public abstract interface class nl/pe1mew/thingsmapper/core/TargetStateStore {
 	public abstract fun save (Lnl/pe1mew/thingsmapper/core/TargetState;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun state (Lnl/pe1mew/thingsmapper/core/TargetId;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/core/Theme : java/lang/Enum {
+	public static final field AUTO Lnl/pe1mew/thingsmapper/core/Theme;
+	public static final field DARK Lnl/pe1mew/thingsmapper/core/Theme;
+	public static final field LIGHT Lnl/pe1mew/thingsmapper/core/Theme;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/Theme;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/Theme;
 }
 
 public abstract interface class nl/pe1mew/thingsmapper/core/TileAnswer {

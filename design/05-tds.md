@@ -88,6 +88,7 @@ Status: **Draft**
 | 0.82 | 2026-12-24 | R. Welling (with Claude) | WP-2.8 built: the ports of the uploads (`UploadTargetPort`, `UploadTargetModule`, `HttpPort.release`, `OutboxStore`, new `TargetStateStore`, TDS-4.2), `UploadWorkers`, `UploadChoices` and `CustomEndpoint` (TDS-4.3), `silent_in_a_row` (TDS-5.1), the names of the settings and secrets (TDS-5.3), a socket timeout for uploads (TDS-6.2), connectivity without confirmation by a connection, with a LAN without default route and on other desktops (TDS-6.3); the ttnmapper.org target is built (upload gate, TDS-3) |
 | 0.83 | 2026-12-24 | R. Welling (with Claude) | New tool `tools/ingress-conformance` (TDS-3.34) for TC-UP-15 |
 | 0.84 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: the replay tool as built (TDS-4.6, TDS-9.4): `Timeline`, a broker of its own for `local` instead of Mosquitto in a container; `FakeBroker` moves to `testing` |
+| 0.85 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: TDS-8 as built: `AppLayout` and `AppFrame` instead of `WindowSizeClass`, `Phrase`, `SunTheme`, `ScreenModel`, a check of its own for texts in the code, approved pictures of the screens; dependency for tests PDFBox |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -287,7 +288,7 @@ both, so every pull request covers every target.
 | `data` (TDS-3.2) | lib | KMP library | android, jvm, iOS | SQLDelight schema and repositories, settings, secret store expect/actual |
 | `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor. So far it holds the tile client `HttpTiles` (WP-2.4) and `MqttTransport` (WP-2.7), in a source set that the JVM and Android share |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
-| `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
+| `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), icons, touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
 | `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
 | `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
 | `tools/replay` (TDS-3.8) | tools | JVM application | jvm | The commands `record`, `publish`, `track` and `local` (TDS-9.4); a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
@@ -1382,30 +1383,37 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 - **Compose Multiplatform** (Material 3), `androidx.lifecycle` `ViewModel`
   and `androidx.navigation` in their multiplatform artefacts; one
   `NavHost` with the destinations of GUI design §3.
-- **State:** each screen has a `ViewModel` exposing a single immutable
+- **State:** each screen has a `ViewModel` (base `ScreenModel`) exposing a single immutable
   `UiState` `StateFlow` built from core flows (`SessionState`,
   `PositionState`, `LinkState`, `OutboxState`, `SessionSnapshot`); events go
   back as sealed `UiEvent`s. The car screens reuse `DriveViewModel`.
-- **Adaptive layout:** `WindowSizeClass` selects phone (bottom navigation),
-  expanded (rail + side panel) or kiosk (`AppMode.KIOSK` from config) scaffolds;
-  the kiosk scaffold has one layout, 800×480.
+- **Adaptive layout:** `AppLayout` selects phone (bottom navigation),
+  desktop (rail + side panel, from 840 × 480 dp) or kiosk (`AppMode.KIOSK` from
+  config); the kiosk has one layout, 800×480. Two numbers do that, so the
+  library with `WindowSizeClass` is not needed. `AppFrame` draws what stands
+  around every screen and hands the screen the room that the bars, the buttons
+  of the system and the camera leave free (TC-MA-20); only the map draws beyond it.
 - **Theme:** tokens of GUI design §2.1 as `ColorScheme`s; `LevelColors`
-  constant object; typography scale; `LocalDensity` overrides for the kiosk
-  (touch targets ≥ 64 px). *Auto* (FDS-12.3) is resolved in one place, from
+  constant object; `Measures` holds what the kiosk has larger: touch targets
+  (≥ 64 px), the letters, icons and the indicator bar. *Auto* (FDS-12.3) is resolved in one place, from
   a flow the shell supplies: the system's setting, in the car
   `CarContext.isDarkMode`, on the kiosk `isNight(position, time)`. That is a
   pure function in `core`: the centre of the sun lower than 0.833° below the
   horizon, the usual definition of sunset. The kiosk evaluates it once a
-  minute, on the GNSS time scale (TDS-10.5), and stores the last result. It
+  minute, on the GNSS time scale (TDS-10.5), and stores the last result (`SunTheme` in `core`). It
   asks no desktop portal for its theme, so WP-3.1 can leave the portal out
   of the session (TDS-9.3).
 - **Resources:** Compose Multiplatform resources for strings (`values/`,
-  `values-nl/`), ICU plurals, no hard-coded user-facing strings (enforced by
-  a lint rule).
+  `values-nl/`), ICU plurals, no hard-coded user-facing strings. The decimal
+  sign is one of the texts, because Kotlin has no number format on iOS. A view
+  model hands over a `Phrase`, the key of a text with its values, and only the
+  screen turns it into words. Android Lint does not see texts in
+  composables, so `scripts/check-texts.py` looks for them (TC-SO-04).
 - **Accessibility:** semantics on every control; content descriptions from
   resources; focus order set explicitly on the map screen.
 - **Secret fields:** one `SecretField` composable for every secret
-  (FDS-1.1): hidden by default through a password visual transformation,
+  (FDS-1.1): hidden by default (`OutlinedSecureTextField`, which also
+  refuses to copy or cut the hidden text),
   a trailing eye icon toggles it (content description *Show* / *Hide*),
   hidden again when the screen leaves composition; keyboard type
   *password* with auto-correction and capitalisation off, which keyboards
@@ -1421,10 +1429,21 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   kiosk and opens the browser elsewhere; `QrEncoder` (`expect`/`actual`:
   ZXing core on Android and JVM, Core Image on iOS) also draws the code of
   *Show QR code* (FDS-1.5).
+- **Indicator bar:** `IndicatorBar` measures the texts and the pure function
+  `shown` decides what each indicator says (04 §2.4). Widths count in steps of 12 dp,
+  so that the bar does not change its texts with every digit of an age.
 - **Session bar and banners:** `SessionBar` in the scaffold, shown on every
   destination without the primary control (04 §3); `BannerHost` with one
-  queue ordered by the kinds of 04 SCR-13.
-- **Map screen:** `MapView` (module `map`) with overlays for chips, controls,
+  queue (`BannerQueue`) ordered by the kinds of 04 SCR-13.
+- **Pictures:** the tests draw the parts of the screens in memory, by day and
+  by night, and compare them with pictures that the maintainer has approved
+  (`lib/ui/src/jvmTest/resources/golden`), with the comparison of the map
+  (`Golden` in `testing/src/pictureTest`, TDS-7.3). The letters are those of
+  Liberation Sans, taken from the test library PDFBox, on every computer. Each system
+  still smooths them in its own way: where a second drawing with a coloured
+  ground shows letters, squares of 8 × 8 pixels are compared by their mean
+  colour, so that an absent or wrongly coloured word is found.
+- **Map screen:** `MapView` (module `map`) with overlays for the indicator bar, controls,
   legend and attribution.
 
 ## 9. Platform shells (TDS-9)
@@ -1791,7 +1810,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | ZXing core | ui (Android, JVM) | Apache-2.0 | QR code for display (`QrEncoder`) |
 | AndroidX Car App Library (`app`, `app-projected`, `app-testing`) | android | Apache-2.0 | |
 | clikt | tools | Apache-2.0 | |
-| Test: kotlin.test, Turbine, kotest-assertions, MockK, `okhttp-tls` (certificates for the tests) | tests | Apache-2.0 / MIT | |
+| Test: kotlin.test, Turbine, kotest-assertions, MockK, `okhttp-tls` (certificates for the tests), PDFBox (only for the letters it holds, Liberation Sans, OFL-1.1) | tests | Apache-2.0 / MIT | |
 | Fallback: MapComposeMP | ui (only if ADR-0003 fallback is triggered) | Apache-2.0 | |
 | cryptography-kotlin (Ed25519 verification) | ads | Apache-2.0 | sponsor catalogue signature |
 | Google Play services location (`play-services-location`) | `position-fused` (android `play` variants) | proprietary (Google terms) | under additional permission (a); absent from `foss` |

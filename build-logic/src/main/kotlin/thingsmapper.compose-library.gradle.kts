@@ -23,4 +23,14 @@ kotlin {
             }
         }
     }
+
+    // The comparison with approved pictures, the same for every library that draws
+    sourceSets.jvmTest {
+        kotlin.srcDir(rootProject.file("testing/src/pictureTest/kotlin"))
+    }
+}
+
+// Draws the approved pictures again: -Pgolden=update
+tasks.withType<Test>().configureEach {
+    systemProperty("golden", providers.gradleProperty("golden").getOrElse("compare"))
 }

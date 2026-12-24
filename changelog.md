@@ -283,6 +283,14 @@ software. Design documents carry their own revision table in their header.
   the messages of a network server, sends them to a broker again at their own
   pace, and writes a track as the sentences of a GPS receiver; `local` does both
   at once on one computer. It is in no app (REQ-C-015).
+- WP-2.10: the foundation of the screens, `lib/ui`: colours for day and night, the
+  letters, the project's own icons, texts in English and Dutch, one low bar with
+  the four live indicators that folds out for the details, the session bar, the banners one at a time in order of
+  importance, the field that hides a key, and the navigation for phone, desktop
+  and kiosk (REQ-F-010, 070, 102, 170, 171, 181; REQ-NF-030, 031). On a phone
+  nothing lies under the bars, the buttons or the camera, upright or
+  sideways. The kiosk has larger letters. *Auto* there turns dark at sunset. The screens themselves
+  follow in WP-2.11 and WP-2.12.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the
