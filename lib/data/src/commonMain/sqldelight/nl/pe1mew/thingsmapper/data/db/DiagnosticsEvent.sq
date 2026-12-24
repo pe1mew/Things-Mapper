@@ -1,0 +1,4 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);

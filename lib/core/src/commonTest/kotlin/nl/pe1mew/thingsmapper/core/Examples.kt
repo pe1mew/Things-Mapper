@@ -60,6 +60,7 @@ internal fun session(experiment: String? = null) =
         installationId = InstallationId("a1b2c3"),
         platform = "test",
         appVersion = "0",
+        userAgent = "ThingsMapper/0 (test)",
         startedAt = start,
         experimentName = experiment,
     )

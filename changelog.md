@@ -242,6 +242,14 @@ software. Design documents carry their own revision table in their header.
   TC-MA-18). A provisional point slides to its final place (REQ-F-180; TC-MA-15).
 - Tests compare the whole map with approved pictures, by day and by night
   (TC-MA-11).
+- WP-2.5: the library `lib/data` keeps measurements, the track, the upload queue
+  and the profiles in one database, and the settings and the installation id in
+  files (REQ-F-050, F-056, F-182, F-101, C-012). An uplink is stored as a whole or
+  not at all, and after a crash a session is closed, its last points settle and
+  the queue goes on (REQ-NF-010, FDS-2.5; TC-ST-01, TC-ST-12, TC-UP-04, 14, 25,
+  TC-RU-08). A process killed at 100 random moments loses nothing. The settings
+  are one text file on every platform, without the library
+  `multiplatform-settings` (TDS-5.3).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

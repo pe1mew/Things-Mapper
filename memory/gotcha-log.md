@@ -5,6 +5,23 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A deletion gave back one page instead of all (2026-12-24, R. Welling (with Claude))
+**Problem**: After deleting a session the database file kept its size, though
+`auto_vacuum` and `incremental_vacuum` were there. On Android `auto_vacuum` was 0.
+**Root cause**: `PRAGMA incremental_vacuum` frees one page for each step of the
+statement, and `execute` makes one step. And `auto_vacuum` counts only before the
+first table: Android has made `android_metadata` by then.
+**Fix**: Step the statement to its end (`executeUpdate` in sqlite-jdbc, reading all
+rows elsewhere), and run `VACUUM` once on a new database on Android. Test pragmas by
+what they do (`freelist_count`), on every platform.
+
+### SQLDelight's driver for the JVM opened the file for every query (2026-12-24, R. Welling (with Claude))
+**Problem**: The settings of a connection (`foreign_keys`, `busy_timeout`) have to be
+set again for each query, and the WAL never lives longer than one.
+**Root cause**: `JdbcSqliteDriver` on a file opens a connection for each query outside a
+transaction and closes it after; SQLite clears the WAL with its last connection.
+**Fix**: A driver of our own, `SqliteFile`, with one connection per thread (TDS-5.1).
+
 ### A test compared the wrong picture of the map (2026-12-24, R. Welling (with Claude))
 **Problem**: The comparison with the approved pictures passed on the Mac and failed
 now and then on a Raspberry Pi. The first night pictures it drew showed the coarse

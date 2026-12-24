@@ -1,0 +1,17 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE fix (
+  session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, fix_time INTEGER NOT NULL,
+  lat REAL NOT NULL, lon REAL NOT NULL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER,
+  speed REAL, bearing REAL, source TEXT NOT NULL,
+  PRIMARY KEY (session_id, fix_time));
+
+insert:
+INSERT OR REPLACE INTO fix VALUES ?;
+
+between:
+SELECT * FROM fix WHERE session_id = :session AND fix_time >= :from AND fix_time <= :to ORDER BY fix_time;
+
+last:
+SELECT max(fix_time) FROM fix WHERE session_id = ?;

@@ -21,6 +21,7 @@ kotlin {
             dependencies {
                 api(project(":core"))
                 api(kotlin("test"))
+                api(libs.coroutines.test)
             }
         }
         jvmMain.dependencies { api(kotlin("test-junit")) }

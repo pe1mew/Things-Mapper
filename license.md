@@ -129,12 +129,13 @@ legal advice; it should be reviewed before the first App Store submission.
 | Compose Multiplatform, Skiko | JetBrains | Apache-2.0 | UI toolkit on Android, Linux desktop and Raspberry Pi |
 | AndroidX (incl. Car App Library) | The Android Open Source Project | Apache-2.0 | Android shell, foreground service, Android Auto |
 | Ktor | JetBrains | Apache-2.0 | HTTP client (uploads, tiles) |
-| OkHttp, Okio | Square and contributors | Apache-2.0 | HTTP engine of Ktor on Android and Linux; files of the tile store |
+| OkHttp, Okio | Square and contributors | Apache-2.0 | HTTP engine of Ktor on Android and Linux; files of the tile store and the settings |
 | SQLDelight | Cash App | Apache-2.0 | Local measurement database |
+| SQLite JDBC (`sqlite-jdbc`) | Xerial and contributors | Apache-2.0 | SQLite for Linux; contains SQLite itself (public domain) |
 | HiveMQ MQTT Client | HiveMQ / dc-square | Apache-2.0 | MQTT 3.1.1/5 client on JVM/Android (candidate, see TDS) |
 | Google Play services location (`play-services-location`) | Google | proprietary (Google terms) | `play` build variants only, under additional permission (a); absent from the `foss` variants |
 | Google Play Billing Library | Google | proprietary (Google terms) | `play` build variants only (supporter subscription and tips), under additional permission (a); absent from the `foss` variants |
-| Koin, Kermit, multiplatform-settings | respective authors | Apache-2.0 | Dependency injection, logging, settings |
+| Koin, Kermit | respective authors | Apache-2.0 | Dependency injection, logging |
 | jSerialComm | Fazecast | LGPL-3.0 / Apache-2.0 (dual) | Serial NMEA GNSS input on Linux (optional) |
 | OpenStreetMap | OpenStreetMap contributors | ODbL (data); tile servers under the [OSMF tile usage policy](https://operations.osmfoundation.org/policies/tiles/) | Base map tiles; attribution is shown on the map |
 

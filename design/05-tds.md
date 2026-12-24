@@ -78,6 +78,7 @@ Status: **Draft**
 | 0.72 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: swipe, double tap and the slide of a settling point, as built; the Pi 3B measured again full-screen |
 | 0.73 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: approved pictures of the map |
 | 0.74 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the map in the direction of travel (REQ-F-200) |
+| 0.75 | 2026-12-24 | R. Welling (with Claude) | WP-2.5, the storage as built: ports for sessions, track and profiles (TDS-4.2); index with the id, `gateway.accuracy`, stored words and flag bits, the drivers (TDS-5.1); switching the override off also withholds given-up rows (TDS-5.2); settings in one file of our own on every platform, without `multiplatform-settings` (TDS-5.3, TDS-12); one file form for the installation id (TDS-5.5) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -436,15 +437,26 @@ interface PowerSource {                    // power-status, with WP-4.8 (documen
 }
 interface MeasurementStore {               // data (SQLDelight)
     suspend fun storeUplink(tx: StoredUplink)      // measurement + receptions + gateway upserts + outbox rows, one transaction
-    fun observeSession(id: SessionId): Flow<SessionSnapshot>
+    suspend fun settle(m: Measurement, outbox: List<OutboxItem>)   // final position + outbox rows, once
     fun measurements(id: SessionId): Flow<Measurement>   // streaming, for export/map
-    // sessions, gateways, statistics queries …
+    suspend fun provisional(id: SessionId): List<Measurement>; suspend fun gateways(): List<Gateway>
 }
+interface SessionStore {                   // data
+    suspend fun start(session: Session); suspend fun end(id, at, by: SessionEnd)
+    fun sessions(): Flow<List<Session>>; fun summary(id: SessionId): Flow<SessionSummary?>   // counts, uploads by target and state
+    suspend fun unfinished(): List<UnfinishedSession>    // with the time of the last record
+    suspend fun delete(ids: Set<SessionId>)
+}
+interface FixStore { suspend fun append(id: SessionId, fix: Fix); suspend fun between(id, from, to): List<Fix> }   // data
+interface ProfileStore { fun profiles(): Flow<List<Profile>>; suspend fun save(profile: Profile); suspend fun delete(id) }   // data
+interface InstallationIdStore { suspend fun get(): InstallationId }   // data (TDS-5.5)
 interface OutboxStore {
     suspend fun nextBatch(target: TargetId, limit: Int): List<OutboxItem>   // marks them IN_FLIGHT
     suspend fun save(item: OutboxItem)               // after its answer, in the state the worker gives it
     suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number for the message
-    suspend fun release(session: SessionId): Int     // Upload again
+    suspend fun release(session: SessionId, targets: Set<TargetId>): Int   // Upload again, for the targets that are on
+    suspend fun withhold(target: TargetId): Int      // the override of the upload check is switched off
+    suspend fun recover(targets: Set<TargetId>): Int // at start-up; returns the number given up
     suspend fun state(target: TargetId): TargetState; suspend fun save(state: TargetState)
 }
 interface UploadTargetPort {               // one per upload target module (TDS-3.22…3.25)
@@ -474,10 +486,10 @@ interface NodeSource {                     // node-unconnected; node-socket, lat
 }
 ```
 
-The ports stand in `core` since WP-2.2, except three that come with the work
-package that first uses them: `fieldSpec` and `create` of `InterfaceModule`
-(WP-2.7), `observeSession` and the further queries of `MeasurementStore`
-(WP-2.5) and `NodeSource` (WP-2.7).
+The ports stand in `core` since WP-2.2, those of the storage since WP-2.5,
+except what comes with the work package that first uses it: `fieldSpec` and
+`create` of `InterfaceModule` and `NodeSource` (WP-2.7), the diagnostics
+events (WP-2.6) and the queries for statistics and devices heard (WP-2.13).
 
 Test doubles for every port live in `testing` (in-memory store, scripted
 link, `ReplayLink`, `ReplayPositionSource`); the app has no such
@@ -604,6 +616,35 @@ before the first table is created, since it cannot be switched on later
 without rebuilding the file; after a deletion `incremental_vacuum` returns
 the space.
 
+As built (WP-2.5, module `data`):
+
+- **JVM:** a driver of our own over `sqlite-jdbc`, `SqliteFile`. The one of
+  SQLDelight opens and closes a connection for every query outside a
+  transaction, and with its last connection SQLite clears the WAL each time.
+  Ours keeps one connection per thread: one for the writer, two for reading.
+  A write starts with `BEGIN IMMEDIATE`. The files have mode `0600`, because
+  they hold where the user has been.
+- **Android:** the system has made the table `android_metadata` before the
+  application can set `auto_vacuum`; a new database is therefore rebuilt once
+  with `VACUUM` while it is still empty.
+- `incremental_vacuum` frees one page for every step of the statement: it is
+  read to its end, or only one page is returned.
+- SQLite 3.18 takes at most 999 values in a statement; measurements are read
+  in pages of 500.
+- A write that finds the file busy for more than the 5 s of `busy_timeout` is
+  tried once more.
+- A database of a newer version than the application is refused and left as it
+  is.
+
+Measured on the Raspberry Pi 3B with its SD card (2026-12-24, TC-ST-12): 3000
+uplinks at 10 in a second, with the track, two upload workers and exports
+without a pause: nothing lost, no *busy* error; half of the uplinks were stored
+within 4 ms, 99 % within 0.7 s, the slowest took 2.0 s, and the run fell behind
+the 10 in a second. With an export every 5 s (600 uplinks): 4 ms, 0.75 s and
+0.9 s. The slow ones are probably those during which SQLite carries the WAL over
+to the card. If they ever matter for REQ-NF-002, do that on a connection of its
+own instead of the writer's.
+
 ```sql
 CREATE TABLE session (
   id TEXT PRIMARY KEY, profile_id TEXT, profile_name TEXT NOT NULL, installation_id TEXT NOT NULL,
@@ -617,7 +658,7 @@ CREATE TABLE measurement (
   lat REAL, lon REAL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER, speed REAL, bearing REAL,
   fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, no_position_reason TEXT, delivery_delay_ms INTEGER,
   best_level REAL, pb_only INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX measurement_session_time ON measurement(session_id, time);
+CREATE INDEX measurement_session_time ON measurement(session_id, time, id);
 CREATE INDEX measurement_provisional ON measurement(session_id) WHERE position_method = 'PROJECTED';
 CREATE TABLE fix (
   session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, fix_time INTEGER NOT NULL,
@@ -638,7 +679,7 @@ CREATE TABLE reception (
 CREATE INDEX reception_gateway ON reception(gateway_id);
 CREATE TABLE gateway (
   network_id TEXT NOT NULL DEFAULT '', gateway_id TEXT NOT NULL, eui TEXT, description TEXT,
-  lat REAL, lon REAL, alt REAL, location_source TEXT, moved INTEGER NOT NULL DEFAULT 0,
+  lat REAL, lon REAL, alt REAL, accuracy REAL, location_source TEXT, moved INTEGER NOT NULL DEFAULT 0,
   first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, receptions INTEGER NOT NULL DEFAULT 0, best_level REAL,
   PRIMARY KEY (network_id, gateway_id));
 CREATE TABLE outbox (
@@ -689,7 +730,16 @@ installation id (TDS-5.5) of the installation that recorded the session; the
 payload builder and the exporters take `userid` / `UserId` from it, never
 from the current installation (FDS §3.8). Migrations are numbered `.sqm`
 files, verified by SQLDelight's schema verification task and by tests that
-open a database of every released version.
+open a database of every released version. Until the first release the schema
+is changed in place; that release adds its schema file, and from then on every
+change is a migration.
+
+The words of the enumerations are stored by name, and `measurement.flags` by
+bits: 1 duplicate, 2 late, 4 time estimated, 8 time at arrival, 16 time
+unsynchronised. `StoredFormTest` guards both: a change needs a migration.
+`check_result` has the form `rule;REASON;value`, and `outbox.created_at` is
+the time at which the measurement was received, so the oldest is sent first
+also after it has settled.
 
 ### 5.2 Transactional outbox (TDS-5.2)
 
@@ -702,8 +752,10 @@ the setting `upload.custom.sendFailingCheck` (default `false`) is on; both
 rows record the verdict in `check_result`, so a sent row still shows why it
 would have been withheld. Switching the setting off turns, in one
 transaction, every custom-endpoint row with a `check_result` in state
-`PENDING`, `RETRY` or `EXPIRED` into `WITHHELD`; an `IN_FLIGHT` row
-completes. The provisioning key `send_failing_check` of `[upload.custom]`
+`PENDING`, `RETRY`, `EXPIRED`, `DISCARDED` or `REJECTED` into `WITHHELD`, the
+last two because *Upload again* would send them after all; an `IN_FLIGHT` row
+completes, and when it fails while the setting is off, the worker saves it as
+`WITHHELD` instead of `RETRY`. The provisioning key `send_failing_check` of `[upload.custom]`
 (FDS §3.7) sets this setting as a read-only value (TDS-5.3). Workers select
 only due `PENDING` and `RETRY` rows, so a withheld row is never sent.
 Workers read `outbox_due`-indexed batches, mark `IN_FLIGHT` in a
@@ -728,7 +780,7 @@ to `DISCARDED` in one transaction and returns their number. The scope is
 everything at *Stop*, then also an `IN_FLIGHT` row whose request got no
 answer within the 10 s (FDS §5.3); for a switch it is the target and, for
 the switch of a profile, its sessions, and then `EXPIRED` and `REJECTED`
-rows too (FDS-10.1). *Upload again* is `release(session)`: `DISCARDED`,
+rows too (FDS-10.1). *Upload again* is `release(session, targets)`: `DISCARDED`,
 `EXPIRED` and `REJECTED` rows of targets that are on become `PENDING` with
 `attempts` and `sendable_ms` at 0. `WITHHELD` rows are touched by neither.
 
@@ -744,18 +796,22 @@ measurement, from the `fix` table (FDS-6.1).
 
 ### 5.3 Settings (TDS-5.3)
 
-`multiplatform-settings`, wrapped by a typed `SettingKey<T>` registry with
-defaults and migration of keys:
+`FileSettings` in `data`, the same on every platform: a text file with a line
+`name=value` per setting, read once at start and written on every change to a
+temporary file in the same folder, then `fsync` and an atomic rename, so a
+power cut on a Pi leaves either the old or the new file, never a truncated
+one. Each value has a typed `SettingKey<T>` with its name and default; a value
+that does not fit its key counts as not set, and names that this version does
+not know are kept. (*Changed 2026-12-24 in WP-2.5*, was: the library
+`multiplatform-settings` over `SharedPreferences` and `java.util.Properties`.
+Its last release is of November 2024, on the JVM the atomic writing had to be
+our own anyway, and every setting is short text.) The shell gives the path:
 
-- **Android:** `SharedPreferences`.
-- **JVM (Linux):** `PropertiesSettings` over `java.util.Properties`,
-  persisted on every change to
-  `$XDG_CONFIG_HOME/thingsmapper/settings.properties` by writing a temporary
-  file in the same directory, `fsync`, and `Files.move(…, ATOMIC_MOVE)`, so
-  a power cut on a Pi leaves either the old or the new file, never a
-  truncated one. `java.util.prefs.Preferences` is not used: its Linux store
-  is `~/.java/.userPrefs` and cannot follow the XDG paths without a custom
-  `PreferencesFactory`.
+- **Android:** `settings.properties` in the app's private files.
+- **Linux:** `$XDG_CONFIG_HOME/thingsmapper/settings.properties`.
+  `java.util.prefs.Preferences` is not used: its Linux store is
+  `~/.java/.userPrefs` and cannot follow the XDG paths.
+- **iOS (phase 4):** in the app container's *Application Support* directory.
 
 **Two levels of detail** (REQ-F-197). Each `SettingKey` and each
 `ProfileFieldRule` carries a `DetailLevel`, `BASIC` or `ALL` (`Level` in
@@ -797,7 +853,7 @@ never writes.
 
 ### 5.5 Installation id (TDS-5.5)
 
-`InstallationIdStore` (port in `core`, `expect`/`actual` in `data`) with one
+`InstallationIdStore` (port in `core`, `FileInstallationId` in `data`) with one
 operation, `get(): InstallationId`, which creates the id on first use and
 returns the stored value afterwards (FDS §3.8, REQ-C-012). The DI graph
 resolves it during application start-up, before onboarding, settings
@@ -805,9 +861,13 @@ defaults (default experiment name) or the pipeline can read it. Creation is
 idempotent and serialised (a mutex in the store), so two first-start code
 paths cannot produce two ids. The id is kept apart from the settings store
 so that no settings mechanism — backup, export, provisioning overlay,
-Free → Paid transfer — can carry it.
+Free → Paid transfer — can carry it. The file has the same form on every
+platform (below, under JVM); the shell gives its path and, on Linux, the
+machine id. A file that cannot be read gives a new id, which is recorded like
+one of another machine; an id made while the machine was unknown takes the
+first machine that is.
 
-- **Android:** file `no_backup/installation-id` in the app's private
+- **Android:** file `no_backup/installation.json` in the app's private
   storage, written with a temporary file and an atomic rename.
   `noBackupFilesDir` is never included in Auto Backup; on Android 12+
   device-to-device transfer ignores `android:allowBackup="false"`, so
@@ -1591,7 +1651,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Toolchain | JDK 21 (Temurin), Kotlin and Compose Multiplatform latest stable at WP-2.1, AGP and Gradle the newest that Kotlin version supports (Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.8.1), pinned in `gradle/libs.versions.toml` and the wrapper; Gradle wrapper with checksum and configuration cache |
 | Static analysis | `ktlint` (Gradle plugin), `detekt` with the project rule set, Android Lint (`warningsAsErrors` for `HardcodedText`, `MissingPermission`, `UnusedResources`), a custom detekt rule forbidding `println`/`Log` outside the logging sink |
 | Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests with a Mosquitto container (Testcontainers) driven by the replay tool, screenshot tests for the wireframe screens |
-| CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a job on the `xcode-27` runner that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 26, 30, 34; API 26 has the oldest SQLite, TDS-5.1), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`) and the packages for test code and recordings (none, REQ-C-015, TC-DS-08); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02). A push that changes only Markdown files starts none of these; a pull request always does. Every job keeps the downloaded libraries in a cache of its own, and Gradle tries a refused download for a minute |
+| CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a job on the `xcode-27` runner that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `lib.yml` also runs the database tests on an emulator with API 26, which has the oldest SQLite (TDS-5.1); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 26, 30, 34), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`) and the packages for test code and recordings (none, REQ-C-015, TC-DS-08); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02). A push that changes only Markdown files starts none of these; a pull request always does. Every job keeps the downloaded libraries in a cache of its own, and Gradle tries a refused download for a minute |
 | Release | Tag → `release.yml` builds signed APK/AAB (the `freePlay` AAB and, from release 1.2 (ADR-0012), the `paidPlay` AAB for the Play listings, `freeFoss` APK for GitHub/F-Droid per OP-9) with signing material from repository secrets, `.deb` x86_64 and arm64, `SHA256SUMS`, licence report (`licensee`), CycloneDX SBOM; changelog section becomes the release notes, which must contain a *Why this update* line (store changelog files in fastlane format per `versionCode`, also read by F-Droid; CI fails without it) |
 | Distribution | GitHub Releases (desktop/Pi `.deb`; Android `freeFoss` per OP-9), Google Play Free and Paid listings (internal → closed → production tracks), F-Droid (reproducible `freeFoss` build, later, OP-9), App Store Free and Paid (phase 4), `.deb` repository (later) |
 
@@ -1602,11 +1662,10 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | Kotlin stdlib, kotlinx.coroutines, serialization, datetime, io | all | Apache-2.0 | |
 | Compose Multiplatform (+ Material 3, resources), androidx.lifecycle, androidx.navigation (multiplatform) | ui, shells | Apache-2.0 | |
 | Skiko | desktop | Apache-2.0 | linux-arm64 artefacts available |
-| SQLDelight + drivers, sqlite-jdbc | data | Apache-2.0 | aarch64 native lib bundled in sqlite-jdbc |
-| multiplatform-settings | data | Apache-2.0 | |
+| SQLDelight + drivers, sqlite-jdbc, androidx.sqlite | data | Apache-2.0 | aarch64 native lib bundled in sqlite-jdbc; androidx.sqlite on Android only |
 | HiveMQ MQTT Client | net | Apache-2.0 | Netty transitively |
 | Ktor client (OkHttp engine), Ktor server CIO (status page) | net, desktop | Apache-2.0 | OkHttp is Apache-2.0 as well |
-| Okio | map | Apache-2.0 | files of the tile store; OkHttp needs it too |
+| Okio | map, data | Apache-2.0 | files of the tile store, settings and installation id; OkHttp needs it too |
 | Koin | ui, shells | Apache-2.0 | `core` and the other libraries do not depend on it (TDS-10.1) |
 | Kermit | shells | Apache-2.0 | behind the `Log` port |
 | tomlkt | desktop | Apache-2.0 | |

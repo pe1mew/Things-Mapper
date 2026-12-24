@@ -1,0 +1,37 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:data>
+final class nl.pe1mew.thingsmapper.data/FileInstallationId : nl.pe1mew.thingsmapper.core/InstallationIdStore { // nl.pe1mew.thingsmapper.data/FileInstallationId|null[0]
+    constructor <init>(kotlin/String, kotlin/Function0<kotlin/String>? = ..., kotlin/Function1<nl.pe1mew.thingsmapper.core/InstallationIdNotice, kotlin/Unit> = ..., kotlinx.coroutines/CoroutineDispatcher = ...) // nl.pe1mew.thingsmapper.data/FileInstallationId.<init>|<init>(kotlin.String;kotlin.Function0<kotlin.String>?;kotlin.Function1<nl.pe1mew.thingsmapper.core.InstallationIdNotice,kotlin.Unit>;kotlinx.coroutines.CoroutineDispatcher){}[0]
+
+    final suspend fun get(): nl.pe1mew.thingsmapper.core/InstallationId // nl.pe1mew.thingsmapper.data/FileInstallationId.get|get(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.data/FileSettings : nl.pe1mew.thingsmapper.core/SettingsStore { // nl.pe1mew.thingsmapper.data/FileSettings|null[0]
+    constructor <init>(kotlin/String, kotlinx.coroutines/CoroutineDispatcher = ...) // nl.pe1mew.thingsmapper.data/FileSettings.<init>|<init>(kotlin.String;kotlinx.coroutines.CoroutineDispatcher){}[0]
+
+    final fun <#A1: kotlin/Any?> observe(nl.pe1mew.thingsmapper.core/SettingKey<#A1>): kotlinx.coroutines.flow/StateFlow<#A1> // nl.pe1mew.thingsmapper.data/FileSettings.observe|observe(nl.pe1mew.thingsmapper.core.SettingKey<0:0>){0§<kotlin.Any?>}[0]
+    final suspend fun <#A1: kotlin/Any?> set(nl.pe1mew.thingsmapper.core/SettingKey<#A1>, #A1) // nl.pe1mew.thingsmapper.data/FileSettings.set|set(nl.pe1mew.thingsmapper.core.SettingKey<0:0>;0:0){0§<kotlin.Any?>}[0]
+}
+
+final class nl.pe1mew.thingsmapper.data/LocalDatabase { // nl.pe1mew.thingsmapper.data/LocalDatabase|null[0]
+    final val fixes // nl.pe1mew.thingsmapper.data/LocalDatabase.fixes|{}fixes[0]
+        final fun <get-fixes>(): nl.pe1mew.thingsmapper.core/FixStore // nl.pe1mew.thingsmapper.data/LocalDatabase.fixes.<get-fixes>|<get-fixes>(){}[0]
+    final val measurements // nl.pe1mew.thingsmapper.data/LocalDatabase.measurements|{}measurements[0]
+        final fun <get-measurements>(): nl.pe1mew.thingsmapper.core/MeasurementStore // nl.pe1mew.thingsmapper.data/LocalDatabase.measurements.<get-measurements>|<get-measurements>(){}[0]
+    final val outbox // nl.pe1mew.thingsmapper.data/LocalDatabase.outbox|{}outbox[0]
+        final fun <get-outbox>(): nl.pe1mew.thingsmapper.core/OutboxStore // nl.pe1mew.thingsmapper.data/LocalDatabase.outbox.<get-outbox>|<get-outbox>(){}[0]
+    final val profiles // nl.pe1mew.thingsmapper.data/LocalDatabase.profiles|{}profiles[0]
+        final fun <get-profiles>(): nl.pe1mew.thingsmapper.core/ProfileStore // nl.pe1mew.thingsmapper.data/LocalDatabase.profiles.<get-profiles>|<get-profiles>(){}[0]
+    final val sessions // nl.pe1mew.thingsmapper.data/LocalDatabase.sessions|{}sessions[0]
+        final fun <get-sessions>(): nl.pe1mew.thingsmapper.core/SessionStore // nl.pe1mew.thingsmapper.data/LocalDatabase.sessions.<get-sessions>|<get-sessions>(){}[0]
+
+    final suspend fun close() // nl.pe1mew.thingsmapper.data/LocalDatabase.close|close(){}[0]
+}
+
+final suspend fun nl.pe1mew.thingsmapper.data/openDatabase(kotlin/String, nl.pe1mew.thingsmapper.core/Clock, kotlin/String = ...): nl.pe1mew.thingsmapper.data/LocalDatabase // nl.pe1mew.thingsmapper.data/openDatabase|openDatabase(kotlin.String;nl.pe1mew.thingsmapper.core.Clock;kotlin.String){}[0]

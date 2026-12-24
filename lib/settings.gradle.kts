@@ -24,6 +24,7 @@ dependencyResolutionManagement {
 rootProject.name = "things-mapper-lib"
 
 include(":core")
+include(":data")
 // Building blocks: message formats that several interface modules share (ADR-0014)
 include(":format-chirpstack")
 include(":format-tts")

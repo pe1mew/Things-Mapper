@@ -13,4 +13,5 @@ dependencies {
     implementation(libs.plugin.kotlin)
     implementation(libs.plugin.kover)
     implementation(libs.plugin.ktlint)
+    implementation(libs.plugin.sqldelight)
 }

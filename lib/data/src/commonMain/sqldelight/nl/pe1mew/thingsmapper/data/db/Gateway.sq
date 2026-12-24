@@ -1,0 +1,14 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE gateway (
+  network_id TEXT NOT NULL DEFAULT '', gateway_id TEXT NOT NULL, eui TEXT, description TEXT,
+  lat REAL, lon REAL, alt REAL, accuracy REAL, location_source TEXT, moved INTEGER NOT NULL DEFAULT 0,
+  first_seen INTEGER NOT NULL, last_seen INTEGER NOT NULL, receptions INTEGER NOT NULL DEFAULT 0, best_level REAL,
+  PRIMARY KEY (network_id, gateway_id));
+
+save:
+INSERT OR REPLACE INTO gateway VALUES ?;
+
+all:
+SELECT * FROM gateway ORDER BY network_id, gateway_id;

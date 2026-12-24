@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE profile (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
+  tls INTEGER NOT NULL, insecure_ack INTEGER NOT NULL DEFAULT 0, ca_pem TEXT, application_id TEXT, tenant_id TEXT, network_name TEXT,
+  device_ids TEXT NOT NULL, all_nodes INTEGER NOT NULL DEFAULT 0, position_modes TEXT NOT NULL DEFAULT '{}',
+  topic_prefix TEXT, topic_override TEXT, username TEXT, contribute INTEGER NOT NULL DEFAULT 1, send_to_custom INTEGER NOT NULL DEFAULT 1,
+  secret_ref TEXT, source TEXT NOT NULL DEFAULT 'user', created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+
+all:
+SELECT * FROM profile ORDER BY created_at, id;
+
+createdAt:
+SELECT created_at FROM profile WHERE id = ?;
+
+save:
+INSERT OR REPLACE INTO profile VALUES ?;
+
+delete:
+DELETE FROM profile WHERE id = ?;

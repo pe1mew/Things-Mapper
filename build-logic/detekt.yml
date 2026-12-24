@@ -6,7 +6,15 @@ naming:
   FunctionNaming:
     # Composable functions are named like the element they show
     ignoreAnnotated: ['Composable']
+# Contract suites are tests, though they stand in the main sources of lib/testing
+complexity:
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Test']
+performance:
+  SpreadOperator:
+    ignoreAnnotated: ['Test']
 style:
   MagicNumber:
+    ignoreAnnotated: ['Test']
     # A named property, such as a colour token, is the name of its number
     ignorePropertyDeclaration: true

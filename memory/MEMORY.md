@@ -142,9 +142,18 @@ disagree about current state, this index wins — then fix the topic file.
     compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
     them). To do: *Follow rotation*, the map in the direction of travel, off
     by default (REQ-F-200, FDS-8.4, TC-MA-19; decided 2026-12-24).
+  - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
+    Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1); the job
+    for Android 8 in `lib.yml` has yet to run for the first time. Still open: the
+    queries for `device_heard` (WP-2.13) and `diagnostics_event` (WP-2.6), and
+    the first released schema (`lib/README.md`).
+    For WP-2.8: a failing item that comes back undelivered while
+    `sendFailingCheck` is off is saved as `WITHHELD`, not `RETRY` (TDS-5.2).
+    For the desktop shell: add `java.sql` to its `modules(...)`, the packaged
+    runtime lacks it and `sqlite-jdbc` needs it.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
-    `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The
+    `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not have it yet. The
     theme is *Light*, *Dark* or *Auto*, with `isNight` in `core` (REQ-NF-031,
     FDS-12.3).
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);

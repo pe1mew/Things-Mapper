@@ -1,0 +1,21 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE reception (
+  measurement_id TEXT NOT NULL REFERENCES measurement(id) ON DELETE CASCADE, idx INTEGER NOT NULL,
+  network_id TEXT, gateway_id TEXT NOT NULL, gateway_eui TEXT, antenna INTEGER,
+  time INTEGER, timestamp INTEGER, fine_timestamp INTEGER, enc_fine_ts TEXT, enc_fine_ts_key TEXT,
+  channel INTEGER, rssi REAL, signal_rssi REAL, snr REAL, level REAL,
+  gw_lat REAL, gw_lon REAL, gw_alt REAL, gw_accuracy REAL, gw_location_source TEXT, description TEXT,
+  via_packet_broker INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (measurement_id, idx));
+
+CREATE INDEX reception_gateway ON reception(gateway_id);
+
+insert:
+INSERT INTO reception VALUES ?;
+
+ofMeasurements:
+SELECT * FROM reception WHERE measurement_id IN ? ORDER BY measurement_id, idx;
+
+countOfSession:
+SELECT count(*) FROM reception WHERE measurement_id IN (SELECT id FROM measurement WHERE session_id = ?);

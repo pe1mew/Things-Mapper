@@ -50,6 +50,7 @@ Status: **Draft**
 | 0.44 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: when gateways are spread and when their ids show |
 | 0.45 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: zooming while the map follows; what ends following; the look of the own position |
 | 0.46 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: rules for *Follow rotation*, off by default (REQ-F-200); FDS-12.2 |
+| 0.47 | 2026-12-24 | R. Welling (with Claude) | FDS-10.5, §5.3: switching the override off also withholds failing items that were discarded or rejected, which *Upload again* would otherwise send |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1681,9 +1682,10 @@ endpoint item of a failing measurement is created *pending* instead of
 reject it anyway, so ttnmapper.org has no override. Like consent, switching
 it on applies to measurements stored after the change; existing withheld
 items stay withheld. Switching it off needs no confirmation and also applies
-to the queue: custom-endpoint items of failing measurements that are not yet
-sent (*pending*, *retry* or *expired*) become *withheld*; an item already in
-flight completes. Settings show the override as on with a warning icon.
+to the queue: custom-endpoint items of failing measurements that were not
+delivered (*pending*, *retry*, *expired*, *discarded* or *rejected*) become
+*withheld*, so that *Upload again* does not send them either; an item already
+in flight completes, and becomes *withheld* when that fails. Settings show the override as on with a warning icon.
 
 On desktop and Raspberry Pi the provisioning file may set the override
 (`send_failing_check`, §3.7). The owner who writes the file makes the
@@ -2374,6 +2376,9 @@ stateDiagram-v2
     Pending --> Withheld : override switched off (custom endpoint, failing measurement)
     Retry --> Withheld : override switched off (custom endpoint, failing measurement)
     Expired --> Withheld : override switched off (custom endpoint, failing measurement)
+    Discarded --> Withheld : override switched off (custom endpoint, failing measurement)
+    Rejected --> Withheld : override switched off (custom endpoint, failing measurement)
+    InFlight --> Withheld : not delivered, and the override was switched off meanwhile
     Pending --> InFlight : worker picks (≤ 2)
     InFlight --> Done : success rule (FDS-10.2) says done
     InFlight --> Retry : transport error, 5xx, 429, 404/405/410 (endpoint not found), 401/403 (access refused), unexpected answer

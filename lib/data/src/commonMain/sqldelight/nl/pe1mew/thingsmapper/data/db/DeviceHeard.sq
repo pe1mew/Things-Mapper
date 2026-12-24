@@ -1,0 +1,7 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE device_heard (
+  session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE, device TEXT NOT NULL,
+  mapped INTEGER NOT NULL, uplinks INTEGER NOT NULL, last_heard INTEGER NOT NULL,
+  PRIMARY KEY (session_id, device));

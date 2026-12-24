@@ -1,0 +1,38 @@
+-- SPDX-License-Identifier: GPL-3.0-only
+-- Additional permission: see license.md (GPLv3 section 7)
+
+CREATE TABLE measurement (
+  id TEXT PRIMARY KEY, session_id TEXT NOT NULL REFERENCES session(id) ON DELETE CASCADE,
+  binding_id TEXT NOT NULL, received_at INTEGER NOT NULL, network_id TEXT, app_id TEXT, dev_id TEXT, dev_eui TEXT,
+  time INTEGER NOT NULL, reception_time INTEGER, f_port INTEGER, f_cnt INTEGER,
+  frequency INTEGER, modulation TEXT, bandwidth INTEGER, spreading_factor INTEGER, bit_rate INTEGER, coding_rate TEXT,
+  lat REAL, lon REAL, alt REAL, accuracy_m REAL, hdop REAL, satellites INTEGER, speed REAL, bearing REAL,
+  fix_time INTEGER, position_source TEXT, position_age_ms INTEGER, position_method TEXT, no_position_reason TEXT, delivery_delay_ms INTEGER,
+  best_level REAL, pb_only INTEGER NOT NULL DEFAULT 0, experiment TEXT, flags INTEGER NOT NULL DEFAULT 0);
+
+CREATE INDEX measurement_session_time ON measurement(session_id, time, id);
+
+CREATE INDEX measurement_provisional ON measurement(session_id) WHERE position_method = 'PROJECTED';
+
+insert:
+INSERT INTO measurement VALUES ?;
+
+settle:
+UPDATE measurement SET
+  lat = :lat, lon = :lon, alt = :alt, accuracy_m = :accuracy_m, hdop = :hdop, satellites = :satellites,
+  speed = :speed, bearing = :bearing, fix_time = :fix_time, position_source = :position_source,
+  position_age_ms = :position_age_ms, position_method = :position_method
+WHERE id = :id AND position_method = 'PROJECTED';
+
+-- A page after the last one read, so that a long session needs neither much memory nor an open transaction
+page:
+SELECT * FROM measurement
+WHERE session_id = :session AND time >= :time AND (time > :time OR id > :id)
+ORDER BY time, id LIMIT :limit;
+
+provisional:
+SELECT * FROM measurement WHERE session_id = ? AND position_method = 'PROJECTED' ORDER BY time, id;
+
+counts:
+SELECT count(*) AS total, count(lat) AS with_position, max(received_at) AS last_received
+FROM measurement WHERE session_id = ?;
