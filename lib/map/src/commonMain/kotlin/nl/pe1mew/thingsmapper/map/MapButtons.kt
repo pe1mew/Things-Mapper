@@ -3,8 +3,6 @@
 
 package nl.pe1mew.thingsmapper.map
 
-import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,12 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import kotlin.math.round
-
-private const val ZOOM_MS = 200
 
 // In dp for a button of 48 dp, as drawn in design/gui
 private const val BUTTON = 48f
@@ -56,10 +48,9 @@ public fun ZoomButtons(
     size: Dp = 48.dp,
 ) {
     val scope = rememberCoroutineScope()
-    val steps = remember(state, scope) { ZoomSteps(state, scope) }
     Column(modifier, Arrangement.spacedBy(GAP)) {
-        ZoomButton(zoomIn, state, size, isPlus = true) { steps.go(1) }
-        ZoomButton(zoomOut, state, size, isPlus = false) { steps.go(-1) }
+        ZoomButton(zoomIn, state, size, isPlus = true) { state.motion.zoom(scope, 1) }
+        ZoomButton(zoomOut, state, size, isPlus = false) { state.motion.zoom(scope, -1) }
     }
 }
 
@@ -114,27 +105,4 @@ private fun MapButton(
             .clickable(onClick != null, role = Role.Button) { onClick?.invoke() }
             .semantics { contentDescription = name },
     ) { icon(if (onClick != null) colours.outline else colours.neutral, this.size.width / BUTTON) }
-}
-
-/** Goes to the next whole zoom level, at which the tiles are sharp; a tap during that adds another one. */
-private class ZoomSteps(
-    private val state: MapState,
-    private val scope: CoroutineScope,
-) {
-    private var target: Double? = null
-    private var job: Job? = null
-
-    fun go(levels: Int) {
-        val to = (round(target ?: state.camera.zoom) + levels).coerceIn(Camera.MIN_ZOOM, Camera.MAX_ZOOM)
-        target = to
-        job?.cancel()
-        job =
-            scope.launch {
-                val from = state.camera.zoom
-                animate(0f, 1f, animationSpec = tween(ZOOM_MS)) { done, _ ->
-                    state.camera = state.camera.zoomed(if (done < 1) from + (to - from) * done else to)
-                }
-                target = null
-            }
-    }
 }

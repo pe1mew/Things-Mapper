@@ -41,7 +41,15 @@ internal fun DrawScope.drawNewer(
     if (!state.layers.points) return
     news.points.forEach { i ->
         val image = symbols.points[data.points.style[i].toInt()]
-        val alpha = if (i in news.scene.provisional) PROVISIONAL_ALPHA else 1f
+        val done =
+            if (i in news.scene.provisional) {
+                state.scene.slides
+                    .done(i, state.slideScale)
+                    .toFloat()
+            } else {
+                1f
+            }
+        val alpha = PROVISIONAL_ALPHA + (1 - PROVISIONAL_ALPHA) * done
         drawImage(image, topLeft = state.camera.place(data.points, i, image.width), alpha = alpha)
     }
     if (state.scene.newest >= 0) {
@@ -118,7 +126,7 @@ internal class News(
 
 private fun MapState.news(symbols: Symbols): News {
     // Read, so that a change to the scene draws a frame
-    check(version >= 0)
+    check(version >= 0 && slideFrames >= 0)
     val now = scene.current()
     val pictures = shown()
     // For the smallest scale of this zoom level, so that zooming does not need another search on every frame

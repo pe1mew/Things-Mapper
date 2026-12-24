@@ -195,6 +195,11 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   all settings*. The switch only shows and hides; a setting that is not at
   its default is always shown. New settings get a `DetailLevel` from the
   start.
+- **No stored maps for now; a connection may be assumed** (maintainer,
+  2026-12-24, REQ-F-068 on hold): OpenStreetMap forbids storing an area for
+  offline use. Connectivity is mandatory for mapping, so sparing data is good
+  but not a reason for much extra work. REQ-NF-007 stays (send nothing useless),
+  and so does riding out a gap in the connection (REQ-F-133).
 - **Day and night on every platform, the Pi included** (maintainer,
   2026-12-23, REQ-NF-031, FDS-12.3): *Light*, *Dark* or *Auto*. *Auto*
   follows the system, in the car the car, on the kiosk sunset and sunrise;

@@ -3,15 +3,9 @@
 
 package nl.pe1mew.thingsmapper.maptrial
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.unit.DpSize
@@ -21,15 +15,13 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.conflate
 import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.MapView
-import nl.pe1mew.thingsmapper.map.RecentreButton
 import nl.pe1mew.thingsmapper.map.TileImages
 import nl.pe1mew.thingsmapper.map.TouchScreen
-import nl.pe1mew.thingsmapper.map.ZoomButtons
 import nl.pe1mew.thingsmapper.map.touched
 import java.awt.Dimension
+import java.awt.Toolkit
 import kotlin.concurrent.thread
 import kotlin.time.Duration.Companion.seconds
 
@@ -37,7 +29,6 @@ private const val POINTS = 20_000
 private const val WIDTH = 800
 private const val HEIGHT = 480
 private const val SECONDS = 10
-private const val STREET_LEVEL = 16.0
 
 /** Arguments: points (and as many lines), width, height, seconds per phase. */
 fun main(args: Array<String>) {
@@ -53,7 +44,9 @@ fun main(args: Array<String>) {
     val style = MapStyle.valueOf(System.getProperty("style") ?: "STANDARD")
     val sampler = if (System.getProperty("sample") != null) Sampler() else null
     val seconds = Integer.getInteger("byHand")
-    val placement = if (seconds == null) WindowPlacement.Floating else WindowPlacement.Fullscreen
+    // On a small display a window of its size would hang over the edge, and what is outside costs nothing to draw
+    val isWhole = Toolkit.getDefaultToolkit().screenSize.run { this.width <= width && this.height <= height }
+    val placement = if (seconds != null || isWhole) WindowPlacement.Fullscreen else WindowPlacement.Floating
     application {
         Window(
             onCloseRequest = ::exitApplication,
@@ -67,7 +60,10 @@ fun main(args: Array<String>) {
             val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder"), style) } }
             val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
             MapView(trial.state, tiles, Modifier.fillMaxSize(), onGateway = { println("gateway $it") })
-            if (seconds != null) ByHand(trial)
+            if (seconds != null) {
+                ByHand(trial, ::println)
+                LaunchedEffect(Unit) { TouchScreen().fingers().collect(trial.state::touched) }
+            }
             LaunchedEffect(Unit) {
                 if (seconds != null) {
                     delay(seconds.seconds)
@@ -80,32 +76,6 @@ fun main(args: Array<String>) {
                 exitApplication()
             }
         }
-    }
-}
-
-/** Zoom buttons as on the kiosk, and two fingers on its touch display; says where the map went. */
-@Composable
-private fun ByHand(trial: Trial) {
-    val state = trial.state
-    LaunchedEffect(Unit) {
-        state.camera = state.camera.zoomed(STREET_LEVEL)
-        while (true) {
-            trial.drive()
-            delay(1.seconds)
-        }
-    }
-    LaunchedEffect(Unit) { TouchScreen().fingers().collect(state::touched) }
-    LaunchedEffect(Unit) {
-        snapshotFlow { state.camera }.conflate().collect {
-            val follows = if (state.following.isOn) "following" else "moved away"
-            println("zoom %.2f at %.6f, %.6f, %s".format(it.zoom, it.x, it.y, follows))
-            delay(1.seconds)
-        }
-    }
-    val controls = Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp)
-    Column(controls, Arrangement.spacedBy(8.dp, Alignment.Bottom), Alignment.End) {
-        RecentreButton(state, "Back to my position", size = 64.dp)
-        ZoomButtons(state, "Zoom in", "Zoom out", size = 64.dp)
     }
 }
 

@@ -57,6 +57,7 @@ Status: **Draft**
 | 0.51 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-198: powers in dBm as the gateway or radio reports them; antenna gain and cable loss are up to the engineer |
 | 0.52 | 2026-12-23 | R. Welling (with Claude) | REQ-NF-031: day and night on every platform, the kiosk by sunset and sunrise; a change interrupts nothing |
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-199: the kiosk may dim its display at night, off by default |
+| 0.54 | 2026-12-24 | R. Welling (with Claude) | REQ-F-068 on hold, with the reason |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -331,7 +332,7 @@ pre-release until then.
 | REQ-F-065 | Previously recorded sessions should be selectable for display on the map. | S | Stakeholder "private network operator" |
 | REQ-F-066 | A legend (colour → level, black for −140 dBm and below or unknown) should be available as an overlay. | S | Accessibility |
 | REQ-F-067 | Map state (centre, zoom, active layers, base map) shall persist across restarts. | M | Kept feature |
-| REQ-F-068 | Pre-downloading tiles for an area for offline use may be offered, within the tile provider's policy. | C | Pi in areas without data |
+| REQ-F-068 | Pre-downloading tiles for an area for offline use may be offered, within the tile provider's policy. *On hold 2026-12-24* (maintainer): the public servers of OpenStreetMap, the source of the presets, forbid storing an area for offline use, and the app may count on a connection. The tile cache (REQ-F-061) stays. | C | Pi in areas without data; [OSMF tile usage policy](https://operations.osmfoundation.org/policies/tiles/), read 2026-12-24 |
 | REQ-F-069 | Satellite or terrain imagery is available only as a user-configured source whose terms the user has accepted in the UI. | S | EVAL-19 |
 | REQ-F-168 | **Gateway markers** shall be compact symbols that cover as little of the map as possible — no network logos — and shall never hide measurement points or the own position; gateways at almost the same place shall stay recognisable one by one (spread apart, or grouped with a count). | M | EVAL-37; maintainer 2026-12-20 |
 | REQ-F-169 | Gateway markers shall be distinct and functional: a marker shows whether its gateway received the latest uplink or only earlier ones of the session, shows the gateway id beside it at zoom levels where the labels do not overlap, and opens the gateway's details when tapped (REQ-F-063). | M | EVAL-37; maintainer 2026-12-20 |

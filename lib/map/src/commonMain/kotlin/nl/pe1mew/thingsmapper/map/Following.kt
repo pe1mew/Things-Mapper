@@ -58,7 +58,11 @@ public class Following internal constructor(
                         .data.points
                 map.scene.newest
                     .takeIf { it >= 0 }
-                    ?.let { Offset64(points.x[it], points.y[it]) }
+                    ?.let { i ->
+                        // The place where a point goes, not where it is on its way
+                        val slide = map.scene.slides.of(i)
+                        Offset64(slide?.toX ?: points.x[i], slide?.toY ?: points.y[i])
+                    }
             }
 
     /** Whether there is something to follow, so that zooming keeps it in the centre. */
@@ -123,6 +127,12 @@ internal fun MapState.zoomBy(
     levels: Double,
     at: Offset,
 ) {
-    val zoom = camera.zoom + levels
+    zoomTo(camera.zoom + levels, at)
+}
+
+internal fun MapState.zoomTo(
+    zoom: Double,
+    at: Offset,
+) {
     camera = if (following.isBusy) camera.zoomed(zoom) else camera.zoomed(zoom, at.x.toDouble(), at.y.toDouble())
 }

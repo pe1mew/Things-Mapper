@@ -43,12 +43,6 @@ import kotlin.test.assertTrue
 
 /** TC-MA-11, TC-MA-12, TC-MA-15: the drawn map, by the colour of its pixels. */
 class MapViewTest : MapImageTest() {
-    /** How much of a pixel is red on the empty map, which has green of its own. */
-    private fun Bitmap.shareOfRed(
-        x: Int,
-        y: Int,
-    ) = 1 - ((getColor(x, y) shr 8) and 0xFF) / ((ground shr 8) and 0xFF).toDouble()
-
     @Test
     fun everyLevelHasTheColourOfTheLegendByDayAndByNight() {
         LevelClass.entries.forEachIndexed { i, level ->
@@ -267,6 +261,7 @@ class MapViewTest : MapImageTest() {
 
         scene.latest(gateways.associateWith { LevelClass.GREEN } - gateways[1])
         scene.settle(moving, lat(60), lon(60))
+        scene.slide(scale = 0f)
         scene.addLine(point(350, 40, LevelClass.RED), gateways[0], LevelClass.RED)
         scene.addLine(0, gateways[3], LevelClass.CYAN)
         val new = picture()

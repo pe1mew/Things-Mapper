@@ -67,6 +67,7 @@ Status: **Draft**
 | 0.61 | 2026-12-23 | R. Welling (with Claude) | TC-MA-12: many gateways at every zoom |
 | 0.62 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-14: zooming on the kiosk |
 | 0.63 | 2026-12-24 | R. Welling (with Claude) | TC-MA-07, 14 and 17 also as unit tests; TC-MA-07 with zooming while following |
+| 0.64 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-18 swipe and double tap; TC-MA-15 with the slide |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -338,9 +339,10 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17; many gateways at every zoom | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo; no symbol covers another, and at the largest zoom each gateway has its own |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
 | TC-MA-14 | First fix zooms in | U, S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
-| TC-MA-15 | Live and late points | U/S | REQ-F-180, F-181 | golden scene with a newest live point, a provisional point and late points; then a settle and a catch-up of 50 late points | the newest point has the ring; the provisional point moves to its settled place; late points have a dashed outline and no ring; the catch-up does not move the map |
+| TC-MA-15 | Live and late points | U/S | REQ-F-180, F-181 | golden scene with a newest live point, a provisional point and late points; then a settle and a catch-up of 50 late points | the newest point has the ring; the provisional point slides to its settled place in 200 ms, with its line, and jumps when the animations of the system are off; late points have a dashed outline and no ring; the catch-up does not move the map |
 | TC-MA-16 | Base map follows the theme | S | REQ-F-061, NF-031 | theme *auto*; for each base map switch the system from light to dark and back, without a network but with cached tiles | *Standard* is drawn in the night rendering while the theme is dark and light again after it, with the tick on *Standard*; *Grey*, *Night* and *Own map* do not change; no tile is requested for the change |
 | TC-MA-17 | Follow without own position | U, S | REQ-F-060, F-191 | session with one node with GPS; then with two of them 30 km apart; pan the map; tap re-centre | no own position on the map; the map follows the newest point, with two nodes only when it lies outside the visible part; panning ends following, re-centre resumes it; GNSS chip `node · n sat`, or `no position` after a message without one |
+| TC-MA-18 | Swipe and double tap | U, S | REQ-F-060 | swipe and lift; swipe, hold still, lift; touch the map while it glides; re-centre while it glides; double tap beside a gateway, and while following; two taps far apart; tap on a gateway; the animations of the system off | the map glides on and slows down, not after holding still and not without animations; a touch and the re-centre control end it; a double tap zooms in one level at its place, or around the followed position; two taps far apart do nothing; a gateway opens at the first tap |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -638,7 +640,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-191 | TC-SE-10, TC-SE-13, TC-MA-17, TC-F-09 |
 | REQ-F-040…047 | TC-RU-01…09, TC-UP-01, TC-SE-13 (REQ-F-046) |
 | REQ-F-050…056 | TC-ST-01…12, TC-SO-10 (REQ-F-051) |
-| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-KI-14, TC-N-06 |
+| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-MA-18, TC-KI-14, TC-N-06 |
 | REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
 | REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |

@@ -75,6 +75,7 @@ Status: **Draft**
 | 0.69 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: zoom buttons, and two fingers on the kiosk; TDS-9.3 refers to it |
 | 0.70 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the own position and following, as built; the map keeps within its edges |
 | 0.71 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: following measured on the phone and both Raspberry Pis; the next picture begins earlier |
+| 0.72 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: swipe, double tap and the slide of a settling point, as built; the Pi 3B measured again full-screen |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1123,6 +1124,20 @@ keeping the position in the part of the map that a sheet leaves free (SCR-02).
 The map draws only within its own edges (`clipRect`): the pictures are larger
 than the map, and on the kiosk the indicators stand beside it.
 
+**Swipe and double tap.** After a swipe the map glides on in a straight line and
+loses speed by a factor e in 0.24 s; it ends at 30 dp/s, after which nobody sees
+it move. The speed is that of the last 150 ms, because a Pi 3B that draws the map
+sees a finger at 15 places a second only. Below 100 dp/s, and when the system's
+animations are off, the map stays where it was left. A double tap zooms in to the
+next whole level. The first tap does not wait for a second one: a gateway opens
+at once.
+
+**Settling points.** A provisional point is drawn on top of the pictures. When it
+settles, `Slides` moves it to its final place in 200 ms, with its line and the
+ring, and only then a picture gets it. The points go by the clock and not by
+frames, so that with the display off, when nothing is drawn, they arrive too.
+With the animations of the system off they jump.
+
 **Two fingers on the kiosk.** Compose for desktop passes on mouse events only,
 so a window gets one finger. `TouchScreen` (JVM) therefore reads the fingers from
 the kernel, `/dev/input/event*`, and `MapState.touched` moves and zooms the map
@@ -1157,11 +1172,16 @@ panned at 23 fps. With the ids of 200 gateways it reaches 27, 13 and 20 fps
 with at most 200 MB.
 
 Following (2026-12-24) at 100 km/h and zoom 16, with a fix each second and 5
-uplinks a second: 35 to 41 fps on the Pi 3B, 59 on the Pi 4 and 59 on the Galaxy
+uplinks a second: 35 to 41 fps on the Pi 3B, 59 on the Pi 4 and 60 on the Galaxy
 S9, without a strip that is missing. That counts every frame; a map that only
 follows draws one a second. Without uplinks that takes 59 % of a core on the Pi 3B
 (20 000 points and lines, half a minute after the start) and 9 % on the Pi 4
-(2000).
+(2000). With a new uplink each second as well, whose point slides when it
+settles, it is 31 % on the Pi 4.
+
+Until 2026-12-24 the window of the trial hung over the right and lower edge of the
+display of the Pi 3B by 48 pixels. Measured again on the whole display it is as
+fast: 26.5, 13.1 and 19.7 fps, and 35.5 while following, with at most 199 MB.
 
 **Warming up.** On the Pi 3B the usual compilers of the JVM take 60 to 125 % of
 a core for the first minutes. With phases of 5 s, and tiles from the card, the

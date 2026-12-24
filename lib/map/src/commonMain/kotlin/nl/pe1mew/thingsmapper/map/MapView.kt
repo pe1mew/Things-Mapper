@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -142,6 +143,11 @@ public class MapState(
     }
 
     internal val pinch = Pinch()
+    internal val motion = Motion(this)
+
+    /** Counts the frames in which points were on their way to their final place. */
+    internal var slideFrames by mutableIntStateOf(0)
+    internal var slideScale = 1f
 
     /** What was drawn on top of the pictures in the latest frame. */
     internal var news: News? = null
@@ -180,7 +186,7 @@ public class MapState(
  *
  * The map names the source of its tiles. A tap on that calls [openPage] with the address of a page; without it the
  * browser of the system opens the page. A tap on a gateway calls [onGateway] with its number in the scene, and one on
- * a group of them zooms in on it.
+ * a group of them zooms in on it. A double tap elsewhere zooms in there.
  */
 @Composable
 public fun MapView(
@@ -228,6 +234,8 @@ public fun MapView(
     }
 
     LoadTiles(state, tiles)
+    LaunchedEffect(state) { state.slidePoints() }
+    val scope = rememberCoroutineScope()
 
     Box(
         modifier
@@ -235,8 +243,8 @@ public fun MapView(
             .onGloballyPositioned {
                 state.pinch.origin = it.positionOnScreen()
                 state.pinch.end = state.pinch.origin + Offset(it.size.width.toFloat(), it.size.height.toFloat())
-            }.mapGestures(state)
-            .gatewayTaps(state, onGateway),
+            }.mapGestures(state, scope)
+            .mapTaps(state, scope, onGateway),
     ) {
         Canvas(Modifier.matchParentSize()) {
             clipRect {

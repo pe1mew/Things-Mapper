@@ -45,8 +45,9 @@ public class MapScene {
     /** The ids of the gateways, which stand beside their symbols. */
     internal val gatewayIds = mutableListOf<String>()
 
-    /** Points whose place may still change; they are drawn on every frame. */
+    /** Points whose place may still change, or that are on their way to it; they are drawn on every frame. */
     internal val provisional = mutableSetOf<Int>()
+    internal val slides = Slides()
 
     public fun addPoint(
         lat: Double,
@@ -71,9 +72,23 @@ public class MapScene {
         lon: Double,
     ) {
         require(point in 0..<pointCount)
-        data.points.x[point] = WebMercator.x(lon)
-        data.points.y[point] = WebMercator.y(lat)
-        if (!provisional.remove(point)) corrections++
+        // Those of before must not wait for a map that is not on the screen
+        slide()
+        if (point in provisional) {
+            slides.add(point, data.points, WebMercator.x(lon), WebMercator.y(lat))
+        } else {
+            data.points.x[point] = WebMercator.x(lon)
+            data.points.y[point] = WebMercator.y(lat)
+            corrections++
+        }
+        version++
+    }
+
+    /** Moves the points that are on their way to their final place. */
+    internal fun slide(scale: Float = 1f) {
+        val arrived = slides.move(data.points, scale)
+        if (arrived.isEmpty()) return
+        provisional -= arrived
         version++
     }
 

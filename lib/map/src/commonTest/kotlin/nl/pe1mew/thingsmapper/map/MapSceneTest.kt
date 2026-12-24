@@ -33,6 +33,7 @@ class MapSceneTest {
         val point = scene.addPoint(52.0, 5.0, LevelClass.RED, provisional = true)
         val before = scene.snapshot()
         scene.settle(point, 52.1, 5.1)
+        scene.slide(scale = 0f)
         scene.addPoint(52.2, 5.2, LevelClass.RED)
         assertEquals(1, before.data.points.count)
         assertEquals(WebMercator.x(5.0), before.data.points.x[0])

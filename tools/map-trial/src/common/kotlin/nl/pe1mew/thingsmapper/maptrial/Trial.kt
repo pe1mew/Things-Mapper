@@ -9,6 +9,7 @@ package nl.pe1mew.thingsmapper.maptrial
 import androidx.compose.runtime.withFrameNanos
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.PositionLabel.GPS
 import nl.pe1mew.thingsmapper.map.Camera
 import nl.pe1mew.thingsmapper.map.MapLayers
@@ -36,6 +37,9 @@ class Trial(
 
     /** Runs around the circle once in 5 s. */
     private var turn = 0.0
+
+    /** The latest point of [uplink], and its final place. */
+    private var provisional: Triple<Int, Double, Double>? = null
 
     /** How far a drag of 360 dp a second moves the map until the next frame: as far on every device. */
     private var step = 0.0
@@ -70,6 +74,16 @@ class Trial(
         val lon = from.lon + m / (111_320 * cos(from.lat * PI / 180))
         state.position =
             from.copy(lat = from.lat + m / 111_320, lon = lon, bearing = 45.0, accuracyM = 5 + 20 * random.nextDouble())
+    }
+
+    /** A measurement at a projected place, a little beside the drive; the one before gets its final place. */
+    fun uplink() {
+        val at = state.position ?: return
+        provisional?.let { (point, lat, lon) -> state.scene.settle(point, lat, lon) }
+        val point = state.scene.addPoint(at.lat + 0.0004, at.lon, LevelClass.RED, provisional = true)
+        state.scene.addLine(point, 0, LevelClass.RED)
+        provisional = Triple(point, at.lat, at.lon)
+        state.changed()
     }
 
     private suspend fun phase(

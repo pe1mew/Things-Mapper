@@ -55,7 +55,7 @@ abstract class MapImageTest {
         fun settled(): Image {
             var image = window.render()
             repeat(2000) {
-                if (state.sharp?.scene?.version == scene.version && it > 2) return image
+                if (state.sharp?.scene?.version == scene.version && scene.slides.isEmpty && it > 2) return image
                 Thread.sleep(5)
                 image = window.render(it * 16_000_000L)
             }
@@ -89,6 +89,12 @@ abstract class MapImageTest {
         x: Int,
         y: Int,
     ) = getColor(x, y) and 0xFFFFFF
+
+    /** How much of a pixel is red on the empty map, which has green of its own. */
+    protected fun Bitmap.shareOfRed(
+        x: Int,
+        y: Int,
+    ) = 1 - ((getColor(x, y) shr 8) and 0xFF) / ((ground shr 8) and 0xFF).toDouble()
 
     protected val ground = MapStyle.STANDARD.ground.toArgb()
 

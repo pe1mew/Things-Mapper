@@ -34,7 +34,7 @@ private const val SECONDS = 10
  * Runs the trial once and then shows the result, which is also in the log under the tag `MapTrial`.
  * The extras `points`, `seconds` and `without` (`overlay,moving`) change it. With `tilePort` the tiles come from
  * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`, and `style`
- * (`GREY`, `NIGHT`) changes them.
+ * (`GREY`, `NIGHT`) changes them. With `byHand` it measures nothing and lets you try the map.
  */
 class TrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,6 +49,7 @@ class TrialActivity : ComponentActivity() {
             }
         val without = intent.getStringExtra("without").orEmpty().split(',')
         val device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
+        val isByHand = intent.getBooleanExtra("byHand", false)
         setContent {
             var result by remember { mutableStateOf("") }
             val port = intent.getIntExtra("tilePort", 0)
@@ -59,11 +60,13 @@ class TrialActivity : ComponentActivity() {
                 }
             Box(Modifier.fillMaxSize()) {
                 MapView(trial.state, tiles, Modifier.fillMaxSize())
+                if (isByHand) ByHand(trial) { Log.i("MapTrial", it) }
                 if (result.isNotEmpty()) {
                     BasicText(result, Modifier.safeDrawingPadding().background(Color.White).padding(12.dp))
                 }
             }
             LaunchedEffect(Unit) {
+                if (isByHand) return@LaunchedEffect
                 trial.run(device, without)
                 result = lines.joinToString("\n")
                 Log.i("MapTrial", "done")

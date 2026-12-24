@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The trial on the Pi 3B hung over the edge of the display (2026-12-24, R. Welling (with Claude)) [RESOLVED]
+**Problem**: Every measurement on the Pi 3B ran in a window that was partly off the
+screen (reported by the maintainer). It stood in the screenshots all along.
+**Root cause**: A window without a frame, as large as the display, is placed by the
+window manager 48 pixels to the right and down. Only the by-hand mode was
+full-screen.
+**Fix**: The trial goes full-screen on a display that is not larger than the size it
+measures. The numbers did not change. Look at a screenshot for what is wrong with
+it, not only for what you want to see.
+
 ### The map drew over what stands beside it (2026-12-24, R. Welling (with Claude))
 **Problem**: A map that fills only a part of the window painted its lines beyond
 its edges. Every trial and test had a map as large as the window, so nobody saw
