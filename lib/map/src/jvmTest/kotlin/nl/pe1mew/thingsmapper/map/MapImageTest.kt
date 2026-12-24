@@ -12,6 +12,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
 import nl.pe1mew.thingsmapper.core.LevelClass
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
@@ -41,34 +44,41 @@ abstract class MapImageTest {
         provisional: Boolean = false,
     ) = scene.addPoint(lat(py), lon(px), level, look, provisional)
 
+    /** On one thread, as in an application: a picture that comes from another one may miss the next frame. */
     protected fun draw(
         name: String,
         style: MapStyle = MapStyle.STANDARD,
         state: MapState = MapState(scene, camera),
+        tiles: TileImages = NoTiles(style),
         change: () -> Unit = {},
-    ): Bitmap {
-        val window =
-            ImageComposeScene(view.width, view.height, Density(1f)) {
-                MapView(state, NoTiles(style), Modifier.fillMaxSize())
-            }
+    ): Bitmap =
+        runBlocking {
+            val here = coroutineContext.minusKey(Job)
+            val window =
+                state.camera.viewport.run {
+                    ImageComposeScene(width, height, Density(density), here) {
+                        MapView(state, tiles, Modifier.fillMaxSize())
+                    }
+                }
 
-        fun settled(): Image {
-            var image = window.render()
-            repeat(2000) {
-                if (state.sharp?.scene?.version == scene.version && scene.slides.isEmpty && it > 2) return image
-                Thread.sleep(5)
-                image = window.render(it * 16_000_000L)
+            suspend fun settled(): Image {
+                repeat(2000) {
+                    val isThere = state.sharp?.scene?.version == scene.version && !state.misses()
+                    // The sharp picture came after the latest frame, so that one does not show it yet
+                    val image = window.render(it * 16_000_000L)
+                    if (isThere && scene.slides.isEmpty && it > 2) return image
+                    delay(5)
+                }
+                error("the picture of lines and points did not come")
             }
-            error("the picture of lines and points did not come")
+            settled()
+            change()
+            state.changed()
+            val image = settled()
+            window.close()
+            save(name, image)
+            Bitmap.makeFromImage(image)
         }
-        settled()
-        change()
-        state.changed()
-        val image = settled()
-        window.close()
-        save(name, image)
-        return Bitmap.makeFromImage(image)
-    }
 
     protected fun save(
         name: String,

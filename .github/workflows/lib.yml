@@ -52,7 +52,10 @@ jobs:
         if: failure()
         with:
           name: reports-jvm-android
-          path: lib/*/build/reports
+          # The drawn maps too: a picture that is not as approved is best looked at
+          path: |
+            lib/*/build/reports
+            lib/map/build/map-images
 
   ios-simulator:
     runs-on: macos-latest

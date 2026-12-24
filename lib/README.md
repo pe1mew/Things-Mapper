@@ -54,6 +54,13 @@ repository root:
 ./gradlew -p lib updateKotlinAbi  # after a deliberate change of a public declaration
 ```
 
+`GoldenTest` in `map` compares the drawn map with the approved pictures in
+`map/src/jvmTest/resources/golden`. When it fails, it writes the drawn map and one
+with the differences marked to `map/build/map-images/golden`. After a wanted
+change of the looks draw them again with `./gradlew -p lib :map:jvmTest --tests
+'*GoldenTest' -Pgolden=update`, look at each picture, and show them to the
+maintainer before they are committed.
+
 Run `updateKotlinAbi` on its own, not together with `check`, and commit the
 changed files in `api/`. On a host without an Android SDK, the Android target
 and the ABI check are skipped; the iOS tests run on macOS only. CI

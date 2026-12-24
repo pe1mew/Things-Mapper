@@ -240,6 +240,8 @@ software. Design documents carry their own revision table in their header.
   for desktop passes on one finger only (REQ-F-060, new TC-KI-14).
 - The map glides on after a swipe, and a double tap zooms in (REQ-F-060, new
   TC-MA-18). A provisional point slides to its final place (REQ-F-180; TC-MA-15).
+- Tests compare the whole map with approved pictures, by day and by night
+  (TC-MA-11).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

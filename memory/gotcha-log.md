@@ -5,6 +5,18 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A test compared the wrong picture of the map (2026-12-24, R. Welling (with Claude))
+**Problem**: The comparison with the approved pictures passed on the Mac and failed
+now and then on a Raspberry Pi. The first night pictures it drew showed the coarse
+draft, and nobody would have seen it.
+**Root cause**: The helper returned the frame from before the sharp picture came, and
+took the one of the day for that of the night. Besides, `ImageComposeScene` without
+a dispatcher resumes effects on the thread of the background work, so the next frame
+can miss their result; an application does it on the thread of the screen.
+**Fix**: `MapImageTest.draw` runs in `runBlocking`, waits until the map misses nothing
+and draws once more. Repeat a new picture test on a slow, busy computer, and make a
+deliberate mistake for each picture: one that goes unnoticed points at such an error.
+
 ### The trial on the Pi 3B hung over the edge of the display (2026-12-24, R. Welling (with Claude)) [RESOLVED]
 **Problem**: Every measurement on the Pi 3B ran in a window that was partly off the
 screen (reported by the maintainer). It stood in the screenshots all along.

@@ -138,8 +138,9 @@ disagree about current state, this index wins — then fix the topic file.
     made-up touches on both Pis. Compare frame rates only between runs with phases
     of the same length: with 9 s instead of 30 the Pi 3B seems 5 fps slower.
     Swipe, double tap (TC-MA-18) and the slide of a settling point (TC-MA-15) are
-    built, tried with made-up touches on both Pis and the S9. To do: golden
-    images (TC-MA-11); heading-up rotation, once GUI-OP-3 is decided.
+    built, tried with made-up touches on both Pis and the S9. The map is
+    compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
+    them). To do: heading-up rotation, once GUI-OP-3 is decided.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

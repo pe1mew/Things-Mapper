@@ -76,6 +76,7 @@ Status: **Draft**
 | 0.70 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the own position and following, as built; the map keeps within its edges |
 | 0.71 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: following measured on the phone and both Raspberry Pis; the next picture begins earlier |
 | 0.72 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: swipe, double tap and the slide of a settling point, as built; the Pi 3B measured again full-screen |
+| 0.73 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: approved pictures of the map |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1137,6 +1138,12 @@ settles, `Slides` moves it to its final place in 200 ms, with its line and the
 ring, and only then a picture gets it. The points go by the clock and not by
 frames, so that with the display off, when nothing is drawn, they arrive too.
 With the animations of the system off they jump.
+
+**Approved pictures.** `GoldenTest` draws a fixed scene and compares it with ten
+pictures that the maintainer has approved (TC-MA-11, 12, 15). Drawn on macOS and
+on Linux (Raspberry Pi 4) they differ by up to 6 of 255 in a colour, along smooth
+edges; 8 is allowed. Letters differ much more, as each system has its own font,
+so the places of names and counts are left out, and other tests look there.
 
 **Two fingers on the kiosk.** Compose for desktop passes on mouse events only,
 so a window gets one finger. `TouchScreen` (JVM) therefore reads the fingers from
