@@ -80,6 +80,28 @@ public final class nl/pe1mew/thingsmapper/map/Finger {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/map/FollowMode : java/lang/Enum {
+	public static final field NEWEST_POINT Lnl/pe1mew/thingsmapper/map/FollowMode;
+	public static final field NEWEST_POINT_OUTSIDE Lnl/pe1mew/thingsmapper/map/FollowMode;
+	public static final field POSITION Lnl/pe1mew/thingsmapper/map/FollowMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/map/FollowMode;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/map/FollowMode;
+}
+
+public final class nl/pe1mew/thingsmapper/map/Following {
+	public static final field $stable I
+	public final fun getMode ()Lnl/pe1mew/thingsmapper/map/FollowMode;
+	public final fun isOn ()Z
+	public final fun resume ()V
+	public final fun setMode (Lnl/pe1mew/thingsmapper/map/FollowMode;)V
+}
+
+public final class nl/pe1mew/thingsmapper/map/MapButtonsKt {
+	public static final fun RecentreButton--jt2gSs (Lnl/pe1mew/thingsmapper/map/MapState;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
+	public static final fun ZoomButtons-FJfuzF0 (Lnl/pe1mew/thingsmapper/map/MapState;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
+}
+
 public final class nl/pe1mew/thingsmapper/map/MapColours : java/lang/Enum {
 	public static final field DAY Lnl/pe1mew/thingsmapper/map/MapColours;
 	public static final field NIGHT Lnl/pe1mew/thingsmapper/map/MapColours;
@@ -124,15 +146,19 @@ public final class nl/pe1mew/thingsmapper/map/MapScene {
 
 public final class nl/pe1mew/thingsmapper/map/MapState {
 	public static final field $stable I
-	public fun <init> (Lnl/pe1mew/thingsmapper/map/MapScene;Lnl/pe1mew/thingsmapper/map/Camera;)V
+	public fun <init> (Lnl/pe1mew/thingsmapper/map/MapScene;Lnl/pe1mew/thingsmapper/map/Camera;Z)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/map/MapScene;Lnl/pe1mew/thingsmapper/map/Camera;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun changed ()V
 	public final fun getCamera ()Lnl/pe1mew/thingsmapper/map/Camera;
 	public final fun getCovered ()D
 	public final fun getDrawings ()I
+	public final fun getFollowing ()Lnl/pe1mew/thingsmapper/map/Following;
 	public final fun getLayers ()Lnl/pe1mew/thingsmapper/map/MapLayers;
+	public final fun getPosition ()Lnl/pe1mew/thingsmapper/core/Fix;
 	public final fun getScene ()Lnl/pe1mew/thingsmapper/map/MapScene;
 	public final fun setCamera (Lnl/pe1mew/thingsmapper/map/Camera;)V
 	public final fun setLayers (Lnl/pe1mew/thingsmapper/map/MapLayers;)V
+	public final fun setPosition (Lnl/pe1mew/thingsmapper/core/Fix;)V
 }
 
 public final class nl/pe1mew/thingsmapper/map/MapStyle : java/lang/Enum {
@@ -273,9 +299,5 @@ public final class nl/pe1mew/thingsmapper/map/WebMercator {
 	public final fun lon (D)D
 	public final fun x (D)D
 	public final fun y (D)D
-}
-
-public final class nl/pe1mew/thingsmapper/map/ZoomButtonsKt {
-	public static final fun ZoomButtons-FJfuzF0 (Lnl/pe1mew/thingsmapper/map/MapState;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLandroidx/compose/runtime/Composer;II)V
 }
 

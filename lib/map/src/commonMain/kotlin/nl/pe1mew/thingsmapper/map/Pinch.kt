@@ -23,9 +23,7 @@ public fun MapState.touched(fingers: List<Finger>) {
     val (before, now) = pinch.move(fingers) ?: return
     val centre = now.centre()
     val moved = centre - before.centre()
-    val at = camera.panned(moved.x.toDouble(), moved.y.toDouble())
-    val zoom = at.zoom + log2(now.distance() / before.distance())
-    camera = at.zoomed(zoom, (centre.x - origin.x).toDouble(), (centre.y - origin.y).toDouble())
+    pinched(moved, log2(now.distance() / before.distance()), centre - origin)
 }
 
 /** What is known of the fingers on a touch display; without [touched] it does nothing. */
@@ -42,7 +40,16 @@ internal class Pinch {
     var isActive = false
         private set
 
+    /** Whether the window itself has had two fingers since the first one came. */
+    var hadTwo = false
+        private set
+
     private var fingers = emptyList<Finger>()
+
+    /** So many fingers, or buttons of the mouse, are down in the window. */
+    fun count(down: Int) {
+        hadTwo = down > 1 || (down == 1 && hadTwo)
+    }
 
     fun press() {
         isPressed = true

@@ -17,6 +17,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -45,6 +46,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import nl.pe1mew.thingsmapper.core.Fix
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -64,10 +66,14 @@ private const val REST_MS = 100L
 /** The sharp picture is kept so many times as long as it took to draw: a tenth of the time of one processor core. */
 private const val PAUSE = 10
 
-/** What the map shows; the screen around it changes the scene and calls [changed]. */
+/**
+ * What the map shows; the screen around it changes the scene and calls [changed]. When the camera [isNew], and not
+ * the one of an earlier use, the first position brings the map to street level.
+ */
 public class MapState(
     public val scene: MapScene,
     camera: Camera,
+    isNew: Boolean = false,
 ) {
     public var camera: Camera by mutableStateOf(camera)
     public var layers: MapLayers by mutableStateOf(MapLayers())
@@ -94,9 +100,22 @@ public class MapState(
     /** The share of the map, 0…1, on which lines, gateways and points are drawn; for measuring. */
     public val covered: Double get() = shown().maxOfOrNull { it.share(camera) } ?: 0.0
 
+    public val following: Following = Following(this, isNew)
+
+    private var fix by mutableStateOf<Fix?>(null)
+
+    /** The own position; null in a session that does not use it, and as long as there is none. */
+    public var position: Fix?
+        get() = fix
+        set(value) {
+            fix = value
+            following.step()
+        }
+
     /** Shows the changes to the scene. */
     public fun changed() {
         version = scene.version
+        if (following.mode != FollowMode.POSITION) following.step()
     }
 
     /** The pictures for this frame, the upper one first. */
@@ -183,7 +202,7 @@ public fun MapView(
     }
     LaunchedEffect(state, symbols) {
         // A map that moves again needs another picture; new points do not, or many of them would never let one finish
-        snapshotFlow { state.camera }.collectLatest {
+        snapshotFlow { state.following.rest }.collectLatest {
             state.rests = false
             if (state.sharp != null) delay(REST_MS)
             state.rests = true
@@ -211,11 +230,12 @@ public fun MapView(
             }.mapGestures(state)
             .gatewayTaps(state, onGateway),
     ) {
-        Canvas(Modifier.matchParentSize()) {
+        Canvas(Modifier.matchParentSize().clipToBounds()) {
             // While the map moves, speed counts more than smooth edges
             drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
             drawPictures(state.shown(), state.camera)
             drawNewer(state, symbols)
+            state.position?.let { drawPosition(it, state.camera, colours) }
         }
         tiles.attribution?.let { Credit(it, colours, Modifier.align(Alignment.BottomCenter), openPage) }
     }

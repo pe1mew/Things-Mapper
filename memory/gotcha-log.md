@@ -5,6 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The map drew over what stands beside it (2026-12-24, R. Welling (with Claude))
+**Problem**: A map that fills only a part of the window painted its lines beyond
+its edges. Every trial and test had a map as large as the window, so nobody saw
+it; on the kiosk the indicators stand beside the map.
+**Root cause**: A `Canvas` of Compose does not clip, and the finished pictures
+are 20 % larger than the map on each side.
+**Fix**: `clipToBounds()`, and a test with a small map in a coloured window
+(`nothingIsDrawnBesideTheMap`).
+
 ### A copy to the Pi went into a local folder, without an error (2026-12-23, R. Welling (with Claude))
 **Problem**: `rsync … "$H:tm-maptrial/"` ended well, but nothing was on the Pi.
 A folder `…m-maptrial` had appeared in the current folder of the Mac.

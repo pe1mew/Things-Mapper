@@ -27,13 +27,14 @@ internal fun Modifier.mapGestures(state: MapState): Modifier =
         .pointerInput(state) {
             detectTransformGestures { centre, pan, zoom, _ ->
                 if (state.pinch.isActive) return@detectTransformGestures
-                val at = state.camera.panned(pan.x.toDouble(), pan.y.toDouble())
-                state.camera = at.zoomed(at.zoom + log2(zoom), centre.x.toDouble(), centre.y.toDouble())
+                // After two fingers the last one still moves a little: that is no drag
+                if (state.pinch.hadTwo) state.pinched(pan, log2(zoom), centre) else state.dragged(pan)
             }
         }.pointerInput(state) {
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent()
+                    state.pinch.count(event.changes.count { it.pressed })
                     when (event.type) {
                         PointerEventType.Scroll -> state.turned(event.changes.first())
                         PointerEventType.Press -> state.pinch.press()
@@ -44,8 +45,7 @@ internal fun Modifier.mapGestures(state: MapState): Modifier =
         }
 
 private fun MapState.turned(wheel: PointerInputChange) {
-    val zoom = camera.zoom - wheel.scrollDelta.y * ZOOM_PER_WHEEL_STEP
-    camera = camera.zoomed(zoom, wheel.position.x.toDouble(), wheel.position.y.toDouble())
+    zoomBy(-wheel.scrollDelta.y * ZOOM_PER_WHEEL_STEP, wheel.position)
 }
 
 /** A tap on the symbol of a gateway, or of a group, which the map then zooms in on (REQ-F-169). */
@@ -67,6 +67,7 @@ internal fun Modifier.gatewayTaps(
 
 /** The group goes to the middle while it falls apart. */
 private suspend fun MapState.zoomInOn(group: Marker) {
+    following.stop()
     val from = camera
     val to = cameraFor(group)
     val way = Offset(from.screenX(to.x, to.y).toFloat(), from.screenY(to.x, to.y).toFloat()) - from.centre()

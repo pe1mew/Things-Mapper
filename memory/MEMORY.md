@@ -15,7 +15,7 @@ disagree about current state, this index wins — then fix the topic file.
 | `memory/kiosk-and-hardware.md` | Working on the Raspberry Pi kiosk, or testing on a real device | The kiosk has a repository of its own; which phones, Pis and displays exist |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
 
-## Current state (2026-12-23)
+## Current state (2026-12-24)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
   MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running** (below). In the
@@ -133,9 +133,10 @@ disagree about current state, this index wins — then fix the topic file.
     two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also tried by the
     maintainer; WP-3.1 puts them on its screen. TC-KI-14 without the group
     `input` is still to be done on a Pi.
-    To do: the own position and follow mode (suggested as the next step;
-    maintainer, 2026-12-23: not now); fling and double-tap (TDS §7.3); the slide
-    of a settling point; golden images (TC-MA-11).
+    The own position and follow mode are built (TC-MA-07, 14, 17), not yet tried
+    or measured on a phone or a Pi: the trial has a phase *follow at 100 km/h*.
+    To do: fling and double-tap (TDS §7.3); the slide of a settling point; golden
+    images (TC-MA-11); heading-up rotation, once GUI-OP-3 is decided.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

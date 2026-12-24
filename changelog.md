@@ -231,6 +231,10 @@ software. Design documents carry their own revision table in their header.
 - Gateways that lie close together are spread around their place when zoomed in,
   and one symbol with a count otherwise; their ids stand beside them where there
   is room, and a tap on a group zooms in on it (REQ-F-168, 169; TC-MA-12, 13).
+- The map shows the own position, with heading and accuracy, and follows it until
+  it is dragged away; a re-centre control resumes that. Without an own position
+  it follows the newest point (REQ-F-060, F-191; TC-MA-07, 14, 17).
+- The map draws only within its own edges.
 - The map can be zoomed on the kiosk: with *plus* and *minus*, and with two
   fingers, which the app reads from the touch display itself, because Compose
   for desktop passes on one finger only (REQ-F-060, new TC-KI-14).

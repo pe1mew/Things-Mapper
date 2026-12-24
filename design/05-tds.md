@@ -73,6 +73,7 @@ Status: **Draft**
 | 0.67 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: the night style and the attribution cost no speed on the Pi 3B and the Galaxy S9; a light edge along blue and black lines at night |
 | 0.68 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: gateways that overlap, their ids and taps, as built |
 | 0.69 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: zoom buttons, and two fingers on the kiosk; TDS-9.3 refers to it |
+| 0.70 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the own position and following, as built; the map keeps within its edges |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1095,7 +1096,7 @@ world coordinates; its order is that of FDS-8.1:
 | `LineLayer` | number of the point and of the gateway, and the `LevelClass`, so that the lines of a point that settles move with it | one `drawLines` call per class; optional "last N minutes" limit |
 | `MarkerLayer` | gateways with valid location, their id and their state (latest uplink / earlier only); `Markers` has the symbols for one zoom | `MarkerPainter`: one small picture per state (no network logos); gateways closer than 16 dp are spread on a small circle with hairlines to their position, or drawn as one symbol with a count (below); label at zoom ≥ 11 where labels do not collide; drawn **below** `PointLayer` (FDS-8.1) |
 | `PointLayer` | place, `LevelClass` and look (live, late, Packet Broker only, earlier session) of each point, by its number, so that a settled point moves in O(1) | copies of one small picture per class and look (late: dashed outline; Packet Broker only: a ring without fill, FDS-8.1; earlier session: 8 dp with a grey outline, below the others, GUI-OP-11); of the points in the same 2 dp only the newest is drawn, so 100 k points stay cheap; the ring of the newest live point drawn last (FDS-8.6) |
-| `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | circle + arrow |
+| `PositionLayer` | current fix, heading, accuracy; empty in a session that does not use the app's position (FDS-4.6) | `MapState.position`, drawn in every frame on top of all else: circle, and an arrow or, without a heading, a dot |
 | attribution | text and page of the source in use | part of `MapView`, so no screen can leave it out; a strip along the lower edge, clear of the system bars. A tap opens the page in the browser, or calls `openPage`, with which the kiosk shows its `LinkCard`; a drag that starts there moves the map |
 | legend | Compose overlay (not drawn by the renderer) | |
 
@@ -1106,6 +1107,19 @@ per FDS-8.4. `ZoomButtons` has *plus* and *minus*, for the desktop and the kiosk
 by the spike in WP-2.4 (`app/desktop`, task `mapTrial`, and `tools/map-trial` on a phone); if the targets are
 missed, `MapComposeMP` takes over for the Compose shells while
 the car keeps the own renderer ([ADR-0003](adr/ADR-0003-map-rendering.md)).
+
+**Following.** `Following` (`MapState.following`) sets the centre of the map at
+every new fix, or in the modes `NEWEST_POINT` and `NEWEST_POINT_OUTSIDE` at a
+new live point (FDS-8.4). The map steps and does not glide between two fixes: a
+glide would draw every frame, all day, on a Pi that can hardly keep up. A step
+does not begin a new picture as a drag does; the one there is reaches 20 % beyond
+the edges and is drawn again when the map leaves it. Otherwise a picture that
+takes longer than a second would never be finished. `isNew` tells a map without a
+stored state, which the first position brings to zoom 16. What is still missing:
+keeping the position in the part of the map that a sheet leaves free (SCR-02).
+
+The map draws only within its own edges (`clipToBounds`): the pictures are larger
+than the map, and on the kiosk the indicators stand beside it.
 
 **Two fingers on the kiosk.** Compose for desktop passes on mouse events only,
 so a window gets one finger. `TouchScreen` (JVM) therefore reads the fingers from

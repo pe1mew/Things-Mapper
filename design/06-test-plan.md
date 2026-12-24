@@ -66,6 +66,7 @@ Status: **Draft**
 | 0.60 | 2026-12-23 | R. Welling (with Claude) | TC-MA-11: light edge along blue and black lines at night |
 | 0.61 | 2026-12-23 | R. Welling (with Claude) | TC-MA-12: many gateways at every zoom |
 | 0.62 | 2026-12-23 | R. Welling (with Claude) | New TC-KI-14: zooming on the kiosk |
+| 0.63 | 2026-12-24 | R. Welling (with Claude) | TC-MA-07, 14 and 17 also as unit tests; TC-MA-07 with zooming while following |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -329,17 +330,17 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-04 | User-Agent and attribution | I/S | REQ-F-061, NF-061 | capture requests; view map | UA `ThingsMapper/…`; attribution visible for every preset and custom source |
 | TC-MA-05 | *Withdrawn 2026-12-22* with REQ-F-062 (ADR-0012 D5). Was: coverage overlay URL follows network id | — | — | — | — |
 | TC-MA-06 | Layers toggles and persistence | S | REQ-F-063, F-067 | toggle each layer of the sheet with the map in view; switch the points off; restart; tap *Show* | every change shows at once without closing the sheet; state restored; *Your points are hidden* is shown as long as they are, also after the restart; *Show* brings them back |
-| TC-MA-07 | Follow mode and re-centre | S | REQ-F-060 | pan → follow off, control visible; tap → follow on | per FDS-8.4 |
+| TC-MA-07 | Follow mode and re-centre | U, S | REQ-F-060 | pan → follow off, control visible; tap → follow on; zoom with wheel, buttons and two fingers while following; tap on a group of gateways. U also: steps as at 100 km/h | per FDS-8.4; zooming keeps the position in the centre and following on, also when the last of two fingers still moves; a step within the finished picture draws no new one |
 | TC-MA-08 | Gateway tap → sheet | S | REQ-F-073 | tap marker | sheet with distance/bearing |
 | TC-MA-09 | Earlier sessions on map | S | REQ-F-065 | during a session select two earlier sessions in the layers sheet | both drawn, smaller and with a grey outline (04 SCR-02); no point of the running session is covered |
 | TC-MA-10 | Legend | S | REQ-F-066 | toggle | seven classes with dBm, the last one black for −140 dBm and below or unknown; the histogram has the same |
 | TC-MA-11 | Renderer golden images | U | REQ-F-063 | render a fixed scene to a bitmap: every legend colour, points live, late, Packet Broker only (rings), of an earlier session, a point that settles with its lines | pixel match within tolerance in light and night mode; at night only blue and black lines have a light edge, also while the map moves; the lines start at the settled place |
 | TC-MA-12 | Gateway markers never hide points | U | REQ-F-168 | golden scene: one point at the position of three gateways, zoom 12 and 17; many gateways at every zoom | point and own position fully visible; at 17 three separate symbols with hairlines, at 12 one symbol with count 3; no logo; no symbol covers another, and at the largest zoom each gateway has its own |
 | TC-MA-13 | Gateway marker looks and labels | U/S | REQ-F-169 | scene with gateways of the latest uplink and earlier-only ones, light and night; tap a marker, tap a group | the two looks are distinguishable in both themes; labels only where they fit; a tap opens the gateway sheet, a tap on a group zooms in |
-| TC-MA-14 | First fix zooms in | S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
+| TC-MA-14 | First fix zooms in | U, S | REQ-F-060 | fresh install; start; first fix | map centred on the fix at zoom 16; on later starts the stored zoom is kept |
 | TC-MA-15 | Live and late points | U/S | REQ-F-180, F-181 | golden scene with a newest live point, a provisional point and late points; then a settle and a catch-up of 50 late points | the newest point has the ring; the provisional point moves to its settled place; late points have a dashed outline and no ring; the catch-up does not move the map |
 | TC-MA-16 | Base map follows the theme | S | REQ-F-061, NF-031 | theme *auto*; for each base map switch the system from light to dark and back, without a network but with cached tiles | *Standard* is drawn in the night rendering while the theme is dark and light again after it, with the tick on *Standard*; *Grey*, *Night* and *Own map* do not change; no tile is requested for the change |
-| TC-MA-17 | Follow without own position | S | REQ-F-060, F-191 | session with one node with GPS; then with two of them 30 km apart; pan the map; tap re-centre | no own position on the map; the map follows the newest point, with two nodes only when it lies outside the visible part; panning ends following, re-centre resumes it; GNSS chip `node · n sat`, or `no position` after a message without one |
+| TC-MA-17 | Follow without own position | U, S | REQ-F-060, F-191 | session with one node with GPS; then with two of them 30 km apart; pan the map; tap re-centre | no own position on the map; the map follows the newest point, with two nodes only when it lies outside the visible part; panning ends following, re-centre resumes it; GNSS chip `node · n sat`, or `no position` after a message without one |
 
 ### 6.8 Indicators and statistics (TC-IS)
 

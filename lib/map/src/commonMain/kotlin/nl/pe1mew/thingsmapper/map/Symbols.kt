@@ -19,14 +19,16 @@ public enum class MapColours(
     outline: Long,
     neutral: Long,
     surface: Long,
+    own: Long,
     /** Levels whose lines are hard to see on the map without an edge. */
     private val faint: Set<LevelClass> = emptySet(),
 ) {
-    DAY(outline = 0xFF1B1F23, neutral = 0xFF6B7280, surface = 0xFFFFFFFF),
+    DAY(outline = 0xFF1B1F23, neutral = 0xFF6B7280, surface = 0xFFFFFFFF, own = 0xFF0E7C86),
     NIGHT(
         outline = 0xFFE6E8EB,
         neutral = 0xFF9AA1AA,
         surface = 0xFF1C1F24,
+        own = 0xFF5FD3D9,
         faint = setOf(LevelClass.BLUE, LevelClass.UNKNOWN),
     ),
     ;
@@ -34,6 +36,9 @@ public enum class MapColours(
     internal val outline = Color(outline)
     internal val neutral = Color(neutral)
     internal val surface = Color(surface)
+
+    /** The own position. */
+    internal val own = Color(own)
 
     /** The colour of the thin edge along a line of this level; null for none. */
     internal fun edge(level: LevelClass): Color? = outline.takeIf { level in faint }

@@ -3,7 +3,8 @@
 
 package nl.pe1mew.thingsmapper.maptrial
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -21,9 +22,9 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
-import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.MapView
+import nl.pe1mew.thingsmapper.map.RecentreButton
 import nl.pe1mew.thingsmapper.map.TileImages
 import nl.pe1mew.thingsmapper.map.TouchScreen
 import nl.pe1mew.thingsmapper.map.ZoomButtons
@@ -36,6 +37,7 @@ private const val POINTS = 20_000
 private const val WIDTH = 800
 private const val HEIGHT = 480
 private const val SECONDS = 10
+private const val STREET_LEVEL = 16.0
 
 /** Arguments: points (and as many lines), width, height, seconds per phase. */
 fun main(args: Array<String>) {
@@ -65,7 +67,7 @@ fun main(args: Array<String>) {
             val fromServer = remember { port?.let { httpTiles(it, System.getProperty("tileFolder"), style) } }
             val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
             MapView(trial.state, tiles, Modifier.fillMaxSize(), onGateway = { println("gateway $it") })
-            if (seconds != null) ByHand(trial.state)
+            if (seconds != null) ByHand(trial)
             LaunchedEffect(Unit) {
                 if (seconds != null) {
                     delay(seconds.seconds)
@@ -83,7 +85,15 @@ fun main(args: Array<String>) {
 
 /** Zoom buttons as on the kiosk, and two fingers on its touch display; says where the map went. */
 @Composable
-private fun ByHand(state: MapState) {
+private fun ByHand(trial: Trial) {
+    val state = trial.state
+    LaunchedEffect(Unit) {
+        state.camera = state.camera.zoomed(STREET_LEVEL)
+        while (true) {
+            trial.drive()
+            delay(1.seconds)
+        }
+    }
     LaunchedEffect(Unit) { TouchScreen().fingers().collect(state::touched) }
     LaunchedEffect(Unit) {
         snapshotFlow { state.camera }.conflate().collect {
@@ -91,7 +101,9 @@ private fun ByHand(state: MapState) {
             delay(1.seconds)
         }
     }
-    Box(Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp), Alignment.BottomEnd) {
+    val controls = Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp)
+    Column(controls, Arrangement.spacedBy(8.dp, Alignment.Bottom), Alignment.End) {
+        RecentreButton(state, "Back to my position", size = 64.dp)
         ZoomButtons(state, "Zoom in", "Zoom out", size = 64.dp)
     }
 }

@@ -40,6 +40,7 @@ Status: **Draft**
 | 0.34 | 2026-12-23 | R. Welling (with Claude) | SCR-30: dimming at night in the settings sheet (FDS-15.5) |
 | 0.35 | 2026-12-23 | R. Welling (with Claude) | §2.1: a light edge along blue and black lines on the night map |
 | 0.36 | 2026-12-23 | R. Welling (with Claude) | SCR-30: *plus* and *minus* on the map, and zooming with two fingers |
+| 0.37 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: the re-centre control |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -293,7 +294,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 |---|---|
 | Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden; the chips never scroll. They are 40 dp high in rows 48 dp apart; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
 | Map | Layers of FDS-8.1; pinch/drag; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12 |
-| Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4) |
+| Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4); a tap brings the own position to the centre at once, without an animation |
 | Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Opens the *Map layers* sheet (below) |
 | Legend (bottom-left, optional) | Seven colour swatches with dBm labels, the last one black: *≤ −140, unknown*; collapsible |
 | Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page; the tap target reaches 48 dp up |
@@ -680,7 +681,8 @@ and clock, and on the battery of a UPS a battery symbol with the time
 a finger. The gear is a round control of 64 px at the lower left of the map
 (opens the settings sheet), the layers control one at the lower right. Above
 that stand *plus* and *minus*, also of 64 px, which go to the next whole zoom
-level; two fingers zoom the map too (TDS-7.3). All
+level; two fingers zoom the map too (TDS-7.3). The re-centre control, when it
+shows, stands above *plus*. All
 targets ≥ 64 px; tiles and rows are displays, not controls. Night theme
 automatically between sunset and sunrise or by setting (FDS-12.3); by day the
 same layout in the light colours. After release 1.1 the group *Display* of

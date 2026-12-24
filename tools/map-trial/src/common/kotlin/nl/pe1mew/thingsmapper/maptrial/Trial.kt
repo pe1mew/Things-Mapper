@@ -7,10 +7,14 @@
 package nl.pe1mew.thingsmapper.maptrial
 
 import androidx.compose.runtime.withFrameNanos
+import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.PositionLabel.GPS
 import nl.pe1mew.thingsmapper.map.Camera
 import nl.pe1mew.thingsmapper.map.MapLayers
 import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.Viewport
+import nl.pe1mew.thingsmapper.map.WebMercator
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
@@ -52,13 +56,26 @@ class Trial(
             phase("pan") { it.panned(-step * cos(turn), step * sin(turn)) }
             phase("zoom") { it.zoomed(ZOOM + 1.5 * sin(turn)) }
             phase("pan, 5 uplinks a second", uplinks = true) { it.panned(-step * cos(turn), 0.0) }
+            state.camera = state.camera.zoomed(16.0)
+            phase("follow at 100 km/h", uplinks = true, drives = true) { it }
         }
         report("drawn: ${state.camera.viewport.run { "$width x $height at $density" }}; ${memory()}")
+    }
+
+    /** Another second to the north-east, with a position of which the accuracy changes. */
+    fun drive() {
+        val from =
+            state.position ?: state.camera.run { Fix(EpochNanos(0), WebMercator.lat(y), WebMercator.lon(x), GPS) }
+        val m = 100 / 3.6 * sin(PI / 4)
+        val lon = from.lon + m / (111_320 * cos(from.lat * PI / 180))
+        state.position =
+            from.copy(lat = from.lat + m / 111_320, lon = lon, bearing = 45.0, accuracyM = 5 + 20 * random.nextDouble())
     }
 
     private suspend fun phase(
         name: String,
         uplinks: Boolean = false,
+        drives: Boolean = false,
         move: (Camera) -> Camera,
     ) {
         val times = ArrayList<Long>()
@@ -68,9 +85,14 @@ class Trial(
         val start = withFrameNanos { it }
         var last = start
         var uplink = start
+        var fix = 0L
         while (last - start < seconds * NANOS) {
             turn = (last - start) / NANOS * 2 * PI / 5
             state.camera = move(state.camera)
+            if (drives && last - fix > NANOS) {
+                fix = last
+                drive()
+            }
             if (uplinks && last - uplink > NANOS / 5) {
                 uplink = last
                 state.scene.addMeasurement(random, state.camera)

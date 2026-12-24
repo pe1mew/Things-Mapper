@@ -48,6 +48,7 @@ Status: **Draft**
 | 0.42 | 2026-12-23 | R. Welling (with Claude) | New FDS-15.5: the kiosk dims its display at night, off by default (REQ-F-199) |
 | 0.43 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: a light edge along blue and black lines on the night map |
 | 0.44 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: when gateways are spread and when their ids show |
+| 0.45 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: zooming while the map follows; what ends following; the look of the own position |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1386,7 +1387,11 @@ REQ-C-007.
 #### FDS-8.4 Follow mode
 *Follow* keeps the current fix centred (with an optional heading-up
 rotation on phone/car); any manual pan disables follow and shows the
-re-centre control; the control re-enables it. Zoom does not disable follow.
+re-centre control; the control re-enables it. Zoom does not disable follow:
+while the map follows, buttons, wheel and two fingers zoom around what it
+follows. A tap on a group of gateways (FDS-8.1) leads the map elsewhere, so it
+disables follow. The own position is an arrow in the direction of travel, or a
+dot while that is unknown, in a circle as wide as the reported accuracy.
 Map state persists (REQ-F-067). While no map state is stored yet (first
 run), the first fix centres the map at zoom 16, so that the first
 measurements are visible without zooming. In a session that does not use the

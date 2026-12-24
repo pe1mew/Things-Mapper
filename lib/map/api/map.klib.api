@@ -20,6 +20,18 @@ final enum class nl.pe1mew.thingsmapper.map/BaseMap : kotlin/Enum<nl.pe1mew.thin
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/BaseMap> // nl.pe1mew.thingsmapper.map/BaseMap.values|values#static(){}[0]
 }
 
+final enum class nl.pe1mew.thingsmapper.map/FollowMode : kotlin/Enum<nl.pe1mew.thingsmapper.map/FollowMode> { // nl.pe1mew.thingsmapper.map/FollowMode|null[0]
+    enum entry NEWEST_POINT // nl.pe1mew.thingsmapper.map/FollowMode.NEWEST_POINT|null[0]
+    enum entry NEWEST_POINT_OUTSIDE // nl.pe1mew.thingsmapper.map/FollowMode.NEWEST_POINT_OUTSIDE|null[0]
+    enum entry POSITION // nl.pe1mew.thingsmapper.map/FollowMode.POSITION|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.map/FollowMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.map/FollowMode> // nl.pe1mew.thingsmapper.map/FollowMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.map/FollowMode // nl.pe1mew.thingsmapper.map/FollowMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/FollowMode> // nl.pe1mew.thingsmapper.map/FollowMode.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.map/MapColours : kotlin/Enum<nl.pe1mew.thingsmapper.map/MapColours> { // nl.pe1mew.thingsmapper.map/MapColours|null[0]
     enum entry DAY // nl.pe1mew.thingsmapper.map/MapColours.DAY|null[0]
     enum entry NIGHT // nl.pe1mew.thingsmapper.map/MapColours.NIGHT|null[0]
@@ -147,6 +159,16 @@ final class nl.pe1mew.thingsmapper.map/Finger { // nl.pe1mew.thingsmapper.map/Fi
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.map/Finger.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.map/Following { // nl.pe1mew.thingsmapper.map/Following|null[0]
+    final var isOn // nl.pe1mew.thingsmapper.map/Following.isOn|{}isOn[0]
+        final fun <get-isOn>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/Following.isOn.<get-isOn>|<get-isOn>(){}[0]
+    final var mode // nl.pe1mew.thingsmapper.map/Following.mode|{}mode[0]
+        final fun <get-mode>(): nl.pe1mew.thingsmapper.map/FollowMode // nl.pe1mew.thingsmapper.map/Following.mode.<get-mode>|<get-mode>(){}[0]
+        final fun <set-mode>(nl.pe1mew.thingsmapper.map/FollowMode) // nl.pe1mew.thingsmapper.map/Following.mode.<set-mode>|<set-mode>(nl.pe1mew.thingsmapper.map.FollowMode){}[0]
+
+    final fun resume() // nl.pe1mew.thingsmapper.map/Following.resume|resume(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.map/MapLayers { // nl.pe1mew.thingsmapper.map/MapLayers|null[0]
     constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/MapLayers.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
 
@@ -187,10 +209,12 @@ final class nl.pe1mew.thingsmapper.map/MapScene { // nl.pe1mew.thingsmapper.map/
 }
 
 final class nl.pe1mew.thingsmapper.map/MapState { // nl.pe1mew.thingsmapper.map/MapState|null[0]
-    constructor <init>(nl.pe1mew.thingsmapper.map/MapScene, nl.pe1mew.thingsmapper.map/Camera) // nl.pe1mew.thingsmapper.map/MapState.<init>|<init>(nl.pe1mew.thingsmapper.map.MapScene;nl.pe1mew.thingsmapper.map.Camera){}[0]
+    constructor <init>(nl.pe1mew.thingsmapper.map/MapScene, nl.pe1mew.thingsmapper.map/Camera, kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/MapState.<init>|<init>(nl.pe1mew.thingsmapper.map.MapScene;nl.pe1mew.thingsmapper.map.Camera;kotlin.Boolean){}[0]
 
     final val covered // nl.pe1mew.thingsmapper.map/MapState.covered|{}covered[0]
         final fun <get-covered>(): kotlin/Double // nl.pe1mew.thingsmapper.map/MapState.covered.<get-covered>|<get-covered>(){}[0]
+    final val following // nl.pe1mew.thingsmapper.map/MapState.following|{}following[0]
+        final fun <get-following>(): nl.pe1mew.thingsmapper.map/Following // nl.pe1mew.thingsmapper.map/MapState.following.<get-following>|<get-following>(){}[0]
     final val scene // nl.pe1mew.thingsmapper.map/MapState.scene|{}scene[0]
         final fun <get-scene>(): nl.pe1mew.thingsmapper.map/MapScene // nl.pe1mew.thingsmapper.map/MapState.scene.<get-scene>|<get-scene>(){}[0]
 
@@ -202,6 +226,9 @@ final class nl.pe1mew.thingsmapper.map/MapState { // nl.pe1mew.thingsmapper.map/
     final var layers // nl.pe1mew.thingsmapper.map/MapState.layers|{}layers[0]
         final fun <get-layers>(): nl.pe1mew.thingsmapper.map/MapLayers // nl.pe1mew.thingsmapper.map/MapState.layers.<get-layers>|<get-layers>(){}[0]
         final fun <set-layers>(nl.pe1mew.thingsmapper.map/MapLayers) // nl.pe1mew.thingsmapper.map/MapState.layers.<set-layers>|<set-layers>(nl.pe1mew.thingsmapper.map.MapLayers){}[0]
+    final var position // nl.pe1mew.thingsmapper.map/MapState.position|{}position[0]
+        final fun <get-position>(): nl.pe1mew.thingsmapper.core/Fix? // nl.pe1mew.thingsmapper.map/MapState.position.<get-position>|<get-position>(){}[0]
+        final fun <set-position>(nl.pe1mew.thingsmapper.core/Fix?) // nl.pe1mew.thingsmapper.map/MapState.position.<set-position>|<set-position>(nl.pe1mew.thingsmapper.core.Fix?){}[0]
 
     final fun changed() // nl.pe1mew.thingsmapper.map/MapState.changed|changed(){}[0]
 }
@@ -311,6 +338,7 @@ final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stab
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop|#static{}nl_pe1mew_thingsmapper_map_Camera$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Captions_Count$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Captions_Count$stableprop|#static{}nl_pe1mew_thingsmapper_map_Captions_Count$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Finger$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Finger$stableprop|#static{}nl_pe1mew_thingsmapper_map_Finger$stableprop[0]
+final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Following$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Following$stableprop|#static{}nl_pe1mew_thingsmapper_map_Following$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapLayers$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapScene$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapState$stableprop[0]
@@ -325,11 +353,13 @@ final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_WebMercator$stab
 final fun (nl.pe1mew.thingsmapper.map/Camera).nl.pe1mew.thingsmapper.map/visibleTiles(kotlin/Int = ..., kotlin/Int = ...): kotlin.collections/List<nl.pe1mew.thingsmapper.map/VisibleTile> // nl.pe1mew.thingsmapper.map/visibleTiles|visibleTiles@nl.pe1mew.thingsmapper.map.Camera(kotlin.Int;kotlin.Int){}[0]
 final fun (nl.pe1mew.thingsmapper.map/MapState).nl.pe1mew.thingsmapper.map/touched(kotlin.collections/List<nl.pe1mew.thingsmapper.map/Finger>) // nl.pe1mew.thingsmapper.map/touched|touched@nl.pe1mew.thingsmapper.map.MapState(kotlin.collections.List<nl.pe1mew.thingsmapper.map.Finger>){}[0]
 final fun nl.pe1mew.thingsmapper.map/MapView(nl.pe1mew.thingsmapper.map/MapState, nl.pe1mew.thingsmapper.map/TileImages, androidx.compose.ui/Modifier?, kotlin/Function1<kotlin/String, kotlin/Unit>?, kotlin/Function1<kotlin/Int, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/MapView|MapView(nl.pe1mew.thingsmapper.map.MapState;nl.pe1mew.thingsmapper.map.TileImages;androidx.compose.ui.Modifier?;kotlin.Function1<kotlin.String,kotlin.Unit>?;kotlin.Function1<kotlin.Int,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+final fun nl.pe1mew.thingsmapper.map/RecentreButton(nl.pe1mew.thingsmapper.map/MapState, kotlin/String, androidx.compose.ui/Modifier?, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/RecentreButton|RecentreButton(nl.pe1mew.thingsmapper.map.MapState;kotlin.String;androidx.compose.ui.Modifier?;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun nl.pe1mew.thingsmapper.map/ZoomButtons(nl.pe1mew.thingsmapper.map/MapState, kotlin/String, kotlin/String, androidx.compose.ui/Modifier?, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/ZoomButtons|ZoomButtons(nl.pe1mew.thingsmapper.map.MapState;kotlin.String;kotlin.String;androidx.compose.ui.Modifier?;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter|nl_pe1mew_thingsmapper_map_Attribution$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Camera$stableprop_getter|nl_pe1mew_thingsmapper_map_Camera$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Captions_Count$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Captions_Count$stableprop_getter|nl_pe1mew_thingsmapper_map_Captions_Count$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Finger$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Finger$stableprop_getter|nl_pe1mew_thingsmapper_map_Finger$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Following$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Following$stableprop_getter|nl_pe1mew_thingsmapper_map_Following$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter|nl_pe1mew_thingsmapper_map_MapLayers$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter|nl_pe1mew_thingsmapper_map_MapScene$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop_getter|nl_pe1mew_thingsmapper_map_MapState$stableprop_getter(){}[0]
