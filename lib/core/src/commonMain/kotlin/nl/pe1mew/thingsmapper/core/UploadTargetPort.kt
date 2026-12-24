@@ -23,20 +23,25 @@ public sealed interface HttpAnswer {
         val contentType: String?,
         val body: String,
         val retryAfterSeconds: Long? = null,
+        /** Where a redirect points to: scheme and host only, the rest may hold a token. */
+        val redirectTo: String? = null,
     ) : HttpAnswer
 
-    /** Timeout, or no connection. */
+    /** Timeout, or no connection; [error] never holds the address, which may be a secret. */
     public data class NoAnswer(
         val error: String,
     ) : HttpAnswer
 }
 
-/** Sends the POST requests of the uploads; follows no redirect (FDS-10.2). */
+/** Sends the POST requests of the uploads; follows no redirect (FDS-10.2). Throws nothing. */
 public interface HttpPort {
     public suspend fun send(request: HttpRequest): HttpAnswer
+
+    /** Nothing is to be sent for now: closes the connections that are kept for a next request. */
+    public suspend fun release()
 }
 
-/** The settings of a target with their secrets, read when a request is built. */
+/** Where the requests of a target go, with the secrets; read when a request is built. */
 public data class TargetConfig(
     val url: Secret,
     val headers: List<HttpHeader> = emptyList(),
@@ -47,8 +52,13 @@ public interface UploadTargetPort {
     public val target: TargetId
     public val format: PayloadFormat
 
-    public fun accepts(type: NetworkServerType): Boolean
+    /** What the network ids start with that this target can carry; null when it carries every measurement. */
+    public val networks: String?
 
+    /** The address of a service that is always the same; null when the user gives it. */
+    public val address: String?
+
+    /** The upload check (FDS-10.5): the same verdict for every target. */
     public fun check(measurement: Measurement): CheckResult
 
     /** The [session] gives the installation id of the recording, and the app version (REQ-C-012). */
@@ -59,4 +69,14 @@ public interface UploadTargetPort {
     ): HttpRequest
 
     public fun classify(answer: HttpAnswer): UploadResult
+}
+
+public fun UploadTargetPort.accepts(measurement: Measurement): Boolean =
+    networks?.let { measurement.networkId?.startsWith(it) == true } ?: true
+
+/** A module that brings measurements to one target, in one format (ADR-0014). */
+public interface UploadTargetModule : InterfaceModule {
+    override val kind: InterfaceKind get() = InterfaceKind.UPLOAD_TARGET
+
+    public val port: UploadTargetPort
 }

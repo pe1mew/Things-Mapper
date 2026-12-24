@@ -22,5 +22,7 @@ internal fun httpClient(): HttpClient =
         install(HttpTimeout) {
             connectTimeoutMillis = CONNECT_TIMEOUT.inWholeMilliseconds
             requestTimeoutMillis = REQUEST_TIMEOUT.inWholeMilliseconds
+            // Without it the engine gives up earlier by itself: OkHttp after 10 s of silence
+            socketTimeoutMillis = REQUEST_TIMEOUT.inWholeMilliseconds
         }
     }

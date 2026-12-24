@@ -124,6 +124,7 @@ only for that release.
 
   *Outcome so far (maintainer, 2026-12-22):* (b) is built, so (c) no longer
   applies; (a) stays open until its endpoint answers.
+  *Outcome 2026-12-24:* it answers, so (a) applies too.
 - **D5 — Upload is the only connection to ttnmapper.org** (maintainer,
   2026-12-22). Things Mapper is a tool that collects data. What
   ttnmapper.org makes of that data is shown on ttnmapper.org, not in the

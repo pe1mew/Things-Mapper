@@ -5,6 +5,7 @@
 // the four targets, common tests on each of them, lint, ABI dump, coverage.
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
@@ -62,4 +63,9 @@ kotlin {
     sourceSets.commonTest.dependencies {
         implementation(kotlin("test"))
     }
+}
+
+// The log of CI is then enough to see why a test failed
+tasks.withType<AbstractTestTask>().configureEach {
+    testLogging.exceptionFormat = TestExceptionFormat.FULL
 }

@@ -1,0 +1,51 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:format-ingress-v4>
+final class nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget : nl.pe1mew.thingsmapper.core/UploadTargetPort { // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget|null[0]
+    final val address // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.address|{}address[0]
+        final fun <get-address>(): kotlin/String? // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.address.<get-address>|<get-address>(){}[0]
+    final val format // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.format|{}format[0]
+        final fun <get-format>(): nl.pe1mew.thingsmapper.core/PayloadFormat // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.format.<get-format>|<get-format>(){}[0]
+    final val networks // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.networks|{}networks[0]
+        final fun <get-networks>(): kotlin/String? // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.networks.<get-networks>|<get-networks>(){}[0]
+    final val target // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.target|{}target[0]
+        final fun <get-target>(): nl.pe1mew.thingsmapper.core/TargetId // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.target.<get-target>|<get-target>(){}[0]
+
+    final fun build(nl.pe1mew.thingsmapper.core/Measurement, nl.pe1mew.thingsmapper.core/Session, nl.pe1mew.thingsmapper.core/TargetConfig): nl.pe1mew.thingsmapper.core/HttpRequest // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.build|build(nl.pe1mew.thingsmapper.core.Measurement;nl.pe1mew.thingsmapper.core.Session;nl.pe1mew.thingsmapper.core.TargetConfig){}[0]
+    final fun check(nl.pe1mew.thingsmapper.core/Measurement): nl.pe1mew.thingsmapper.core/CheckResult // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.check|check(nl.pe1mew.thingsmapper.core.Measurement){}[0]
+    final fun classify(nl.pe1mew.thingsmapper.core/HttpAnswer): nl.pe1mew.thingsmapper.core/UploadResult // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.classify|classify(nl.pe1mew.thingsmapper.core.HttpAnswer){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.Companion|null[0]
+        final const val TTNMAPPER_URL // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.Companion.TTNMAPPER_URL|{}TTNMAPPER_URL[0]
+            final fun <get-TTNMAPPER_URL>(): kotlin/String // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.Companion.TTNMAPPER_URL.<get-TTNMAPPER_URL>|<get-TTNMAPPER_URL>(){}[0]
+
+        final fun custom(): nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.Companion.custom|custom(){}[0]
+        final fun ttnMapper(kotlin/String, kotlin/String = ...): nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget // nl.pe1mew.thingsmapper.format.ingress.v4/IngressTarget.Companion.ttnMapper|ttnMapper(kotlin.String;kotlin.String){}[0]
+    }
+}
+
+final class nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers { // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.<init>|<init>(){}[0]
+
+    final fun child(kotlin/String, kotlin/Function1<nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers, kotlin/Unit>) // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.child|child(kotlin.String;kotlin.Function1<nl.pe1mew.thingsmapper.format.ingress.v4.JsonMembers,kotlin.Unit>){}[0]
+    final fun element(kotlin/String, kotlinx.serialization.json/JsonElement) // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.element|element(kotlin.String;kotlinx.serialization.json.JsonElement){}[0]
+    final fun integer(kotlin/String, kotlin/Long?, kotlin.ranges/LongRange = ...) // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.integer|integer(kotlin.String;kotlin.Long?;kotlin.ranges.LongRange){}[0]
+    final fun number(kotlin/String, kotlin/Double?) // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.number|number(kotlin.String;kotlin.Double?){}[0]
+    final fun text(kotlin/String, kotlin/String?) // nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers.text|text(kotlin.String;kotlin.String?){}[0]
+}
+
+final object nl.pe1mew.thingsmapper.format.ingress.v4/IngressCheck { // nl.pe1mew.thingsmapper.format.ingress.v4/IngressCheck|null[0]
+    final fun evaluate(kotlinx.serialization.json/JsonObject): nl.pe1mew.thingsmapper.core/CheckResult // nl.pe1mew.thingsmapper.format.ingress.v4/IngressCheck.evaluate|evaluate(kotlinx.serialization.json.JsonObject){}[0]
+}
+
+final object nl.pe1mew.thingsmapper.format.ingress.v4/IngressPayloadBuilder { // nl.pe1mew.thingsmapper.format.ingress.v4/IngressPayloadBuilder|null[0]
+    final fun build(nl.pe1mew.thingsmapper.core/Measurement, nl.pe1mew.thingsmapper.core/Session): kotlinx.serialization.json/JsonObject // nl.pe1mew.thingsmapper.format.ingress.v4/IngressPayloadBuilder.build|build(nl.pe1mew.thingsmapper.core.Measurement;nl.pe1mew.thingsmapper.core.Session){}[0]
+    final fun values(nl.pe1mew.thingsmapper.core/Measurement): kotlinx.serialization.json/JsonObject // nl.pe1mew.thingsmapper.format.ingress.v4/IngressPayloadBuilder.values|values(nl.pe1mew.thingsmapper.core.Measurement){}[0]
+}
+
+final fun nl.pe1mew.thingsmapper.format.ingress.v4/jsonOf(kotlin/Function1<nl.pe1mew.thingsmapper.format.ingress.v4/JsonMembers, kotlin/Unit>): kotlinx.serialization.json/JsonObject // nl.pe1mew.thingsmapper.format.ingress.v4/jsonOf|jsonOf(kotlin.Function1<nl.pe1mew.thingsmapper.format.ingress.v4.JsonMembers,kotlin.Unit>){}[0]

@@ -50,7 +50,8 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   position (REQ-F-173, FDS-10.6); no third-party presets without the
   operator's agreement (REQ-C-013, OP-14). **Upload gate**
   (07 §3): the custom endpoint is built for release 1.0 (maintainer
-  2026-12-22); ttnmapper.org stays *open* until its endpoint answers.
+  2026-12-22), and so is ttnmapper.org, whose endpoint answers again since
+  2026-12-24; it is checked before each release.
 - **Upload is the only connection to ttnmapper.org** (maintainer
   2026-12-22, ADR-0012 D5, REQ-C-014). The app is a data collection tool:
   no coverage overlay (REQ-F-062 withdrawn) and no other data from that

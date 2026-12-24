@@ -24,6 +24,8 @@ public abstract class SessionStoreContract : StorageContract() {
             sessions.start(running)
             sessions.start(imported)
             assertEquals(listOf(imported, running), sessions.sessions().first())
+            assertEquals(imported, sessions.session(imported.id))
+            assertNull(sessions.session(SessionId("another")))
         }
 
     @Test

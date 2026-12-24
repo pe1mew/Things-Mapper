@@ -1,0 +1,43 @@
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/IngressCheck {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressCheck;
+	public final fun evaluate (Lkotlinx/serialization/json/JsonObject;)Lnl/pe1mew/thingsmapper/core/CheckResult;
+}
+
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/IngressPayloadBuilder {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressPayloadBuilder;
+	public final fun build (Lnl/pe1mew/thingsmapper/core/Measurement;Lnl/pe1mew/thingsmapper/core/Session;)Lkotlinx/serialization/json/JsonObject;
+	public final fun values (Lnl/pe1mew/thingsmapper/core/Measurement;)Lkotlinx/serialization/json/JsonObject;
+}
+
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget : nl/pe1mew/thingsmapper/core/UploadTargetPort {
+	public static final field Companion Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget$Companion;
+	public static final field TTNMAPPER_URL Ljava/lang/String;
+	public fun build (Lnl/pe1mew/thingsmapper/core/Measurement;Lnl/pe1mew/thingsmapper/core/Session;Lnl/pe1mew/thingsmapper/core/TargetConfig;)Lnl/pe1mew/thingsmapper/core/HttpRequest;
+	public fun check (Lnl/pe1mew/thingsmapper/core/Measurement;)Lnl/pe1mew/thingsmapper/core/CheckResult;
+	public fun classify (Lnl/pe1mew/thingsmapper/core/HttpAnswer;)Lnl/pe1mew/thingsmapper/core/UploadResult;
+	public fun getAddress ()Ljava/lang/String;
+	public fun getFormat ()Lnl/pe1mew/thingsmapper/core/PayloadFormat;
+	public fun getNetworks ()Ljava/lang/String;
+	public fun getTarget ()Lnl/pe1mew/thingsmapper/core/TargetId;
+}
+
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget$Companion {
+	public final fun custom ()Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget;
+	public final fun ttnMapper (Ljava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget;
+	public static synthetic fun ttnMapper$default (Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget$Companion;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/format/ingress/v4/IngressTarget;
+}
+
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/JsonMembers {
+	public fun <init> ()V
+	public final fun child (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun element (Ljava/lang/String;Lkotlinx/serialization/json/JsonElement;)V
+	public final fun integer (Ljava/lang/String;Ljava/lang/Long;Lkotlin/ranges/LongRange;)V
+	public static synthetic fun integer$default (Lnl/pe1mew/thingsmapper/format/ingress/v4/JsonMembers;Ljava/lang/String;Ljava/lang/Long;Lkotlin/ranges/LongRange;ILjava/lang/Object;)V
+	public final fun number (Ljava/lang/String;Ljava/lang/Double;)V
+	public final fun text (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public final class nl/pe1mew/thingsmapper/format/ingress/v4/JsonMembersKt {
+	public static final fun jsonOf (Lkotlin/jvm/functions/Function1;)Lkotlinx/serialization/json/JsonObject;
+}
+

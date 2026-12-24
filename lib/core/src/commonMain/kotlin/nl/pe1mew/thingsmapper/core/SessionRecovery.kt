@@ -7,14 +7,14 @@ import kotlinx.coroutines.flow.first
 
 /** Decides which upload items a measurement gets once its position is final (FDS-10.1). */
 public fun interface OutboxPlan {
-    public fun itemsFor(
+    public suspend fun itemsFor(
         measurement: Measurement,
         session: Session,
     ): List<OutboxItem>
 }
 
 /** Nothing is sent of a measurement without a position, or with one that is a guess. */
-internal fun OutboxPlan.finalItems(
+internal suspend fun OutboxPlan.finalItems(
     measurement: Measurement,
     session: Session,
 ): List<OutboxItem> {

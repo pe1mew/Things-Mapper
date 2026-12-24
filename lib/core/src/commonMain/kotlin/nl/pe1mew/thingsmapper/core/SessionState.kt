@@ -78,6 +78,9 @@ public sealed interface SessionEvent {
 
 /** The upload workers as a session sees them (TDS-2.3); they live longer than a session. */
 public interface UploadControl {
+    /** The first item of a session may try a target that is paused (FDS-10.2). */
+    public fun sessionStarted()
+
     /** There are new items. */
     public fun wake()
 

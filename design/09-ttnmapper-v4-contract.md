@@ -17,6 +17,7 @@ TTN Mapper maintainer (OP-1)
 | 0.10 | 2026-12-22 | R. Welling (with Claude) | §4: the position may be the node's own, with `accuracy_source` `node` (REQ-F-190) |
 | 0.11 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): network id for ChirpStack settled, name from the profile, no default (§10, OP-2); `time` is the top-level `received_at`; `gateways` may be empty; `accuracy_source` `manual`; obligations 1, 5, 6 and 7: switching off and *Stop* discard, 429 counts as no answer, no demo or replayed data |
 | 0.12 | 2026-12-22 | R. Welling (with Claude) | `accuracy_source` no longer lists `gpsd` (ADR-0014 D6) |
+| 0.13 | 2026-12-24 | R. Welling (with Claude) | §1, §13: the endpoint answered again on 2026-12-24 (`405` to a `GET` on `/android/v4`, as the code answers it) |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -53,7 +54,9 @@ documentation (`docs/ingress-api.md`) still describes `/android/v2` and
 `/android/v3` only. On the same day `integrations.ttnmapper.org` answered
 `404` to every request, the uploads of the original app included
 ([01 Evaluation](01-evaluation.md) EVAL-33); the question is with the TTN
-Mapper maintainer (OP-1).
+Mapper maintainer (OP-1). On 2026-12-24 a `GET` on `/android/v4` got `405`
+again, as this code answers it, and an unknown path `404`; whether it accepts
+an upload has not been tried.
 
 How to read it:
 
@@ -403,7 +406,8 @@ Sent with the message of OP-1:
 5. Is `success:true` followed by further filtering that clients should know
    about, for example per `userid`?
 6. Where is `/android/v4` served now? `integrations.ttnmapper.org` answered
-   `404` on 2026-12-20 (EVAL-33).
+   `404` on 2026-12-20 (EVAL-33) and serves the route again on 2026-12-24.
+   Will it stay?
 7. Under which licence is `ttnmapper-services` published? Only the MIT
    notice of the imported `ingress-api` code is in the repository (§11,
    TC-UP-15).

@@ -105,10 +105,11 @@ again before handing over, because work is done on more than one computer.
 
 ```sh
 python3 scripts/check-docs.py   # tables, links and anchors, duplicate ids, revision tables, conflict markers
+python3 scripts/check-addresses.py   # web addresses in the shipped code (REQ-C-013)
 git diff --check                # whitespace errors
 ```
 
-CI (`.github/workflows/docs.yml`) runs both on every push and pull request.
+CI (`.github/workflows/docs.yml`) runs them on every push and pull request.
 
 For code in `lib/` and `app/` (tools and further tasks: their `README.md`):
 

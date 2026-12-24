@@ -50,6 +50,13 @@ internal class FakeUploads : UploadControl {
     /** Ends at once unless a test does something else. */
     var underWay: suspend (limit: Duration) -> Unit = {}
 
+    /** How many wakes there had been when a session started. */
+    val sessions = mutableListOf<Int>()
+
+    override fun sessionStarted() {
+        sessions += wakes
+    }
+
     override fun wake() {
         wakes++
     }

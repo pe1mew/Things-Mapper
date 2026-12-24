@@ -85,6 +85,7 @@ Status: **Draft**
 | 0.79 | 2026-12-24 | R. Welling (with Claude) | TDS-6.4: the channels of a connected node come from its last *state* (REQ-F-201) |
 | 0.80 | 2026-12-24 | R. Welling (with Claude) | WP-2.6 built: `CurrentPosition`, `SessionEvent`, `UploadControl`, `EventStore`, `merge` and `update` (TDS-2.3, 4.2, 4.3); `messages` ends after `disconnect` (TDS-6.1); which fixes set the GNSS time scale (TDS-10.5) |
 | 0.81 | 2026-12-24 | R. Welling (with Claude) | WP-2.7 built: `ReconnectingLink` in `core` on the new port `LinkTransport`, which `MqttTransport` in `net` implements with HiveMQ (was `MqttLink`; TDS-3.3, 3.16, 3.17, 6.1); `NetworkSourceModule`, `NodeModule` and `NodeSource` instead of `fieldSpec` and `create` (TDS-4.2); `ConnectionTest` (TDS-4.3); the tests have a small broker of their own and in CI a Mosquitto, without Testcontainers (TDS-11) |
+| 0.82 | 2026-12-24 | R. Welling (with Claude) | WP-2.8 built: the ports of the uploads (`UploadTargetPort`, `UploadTargetModule`, `HttpPort.release`, `OutboxStore`, new `TargetStateStore`, TDS-4.2), `UploadWorkers`, `UploadChoices` and `CustomEndpoint` (TDS-4.3), `silent_in_a_row` (TDS-5.1), the names of the settings and secrets (TDS-5.3), a socket timeout for uploads (TDS-6.2), connectivity without confirmation by a connection, with a LAN without default route and on other desktops (TDS-6.3); the ttnmapper.org target is built (upload gate, TDS-3) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -365,12 +366,12 @@ both, so every pull request covers every target.
 - **Tests.** Each module carries its own tests and fixtures; the contract
   suites of `testing` run against every module that implements a port.
 
-Interfaces per build (whether the ttnmapper.org target is built is still
-open at the upload gate of 07 §3):
+Interfaces per build (the ttnmapper.org target is built since the outcome of
+the upload gate, 07 §3, and can be left out of a release again):
 
 | Build | Network sources | Nodes | Position sources | Upload targets |
 |---|---|---|---|---|
-| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `position-android`; in the variants `play` also `position-fused` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as the upload gate decides |
+| Android, release 1.0 | `source-tts-mqtt`, `source-chirpstack-mqtt` | `node-unconnected` | `position-android`; in the variants `play` also `position-fused` | `target-custom-v3`, `target-custom-v4`; `target-ttnmapper-tts` and `target-ttnmapper-chirpstack` as long as the endpoint answers (07 §3) |
 | Desktop and Pi, release 1.1 | as Android | as Android; `node-socket` when WP-4.5 is done | `position-serial` | as Android |
 | Any build, from WP-4.6 (ADR-0013, phase 4) | adds `source-tts-proxy`, `source-chirpstack-proxy` | — | — | — |
 | iOS (phase 4) | with WP-4.1 | `node-unconnected` | a module for the iPhone's own GNSS | with WP-4.1 |
@@ -462,23 +463,31 @@ interface EventStore { suspend fun append(event: DiagnosticsEvent); fun events()
 interface InstallationIdStore { suspend fun get(): InstallationId }   // data (TDS-5.5)
 interface OutboxStore {
     suspend fun nextBatch(target: TargetId, limit: Int): List<OutboxItem>   // marks them IN_FLIGHT
+    suspend fun waiting(target: TargetId): Waiting   // how many, and when the next one is due
     suspend fun save(item: OutboxItem)               // after its answer, in the state the worker gives it
-    suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number of measurements for the message
-    suspend fun release(session: SessionId, targets: Set<TargetId>): Int   // Upload again, for the targets that are on
+    suspend fun hasten(target: TargetId)             // what waits for its next attempt is due now
+    suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard, a format that cannot carry them; returns the number of measurements
+    suspend fun wouldDiscard(scope: DiscardScope): Int   // the same number, for the question before it
+    suspend fun release(session: SessionId, targets: Set<TargetId>, states: Set<OutboxState>): Int   // Upload again and retry now, for the targets that are on
     suspend fun withhold(target: TargetId): Int      // the override of the upload check is switched off
     suspend fun recover(targets: Set<TargetId>): Int // at start-up; returns the number given up
-    suspend fun state(target: TargetId): TargetState; suspend fun save(state: TargetState)
 }
+interface TargetStateStore { suspend fun state(target: TargetId): TargetState; suspend fun save(state: TargetState) }   // pauses and counts (FDS-10.2)
 interface UploadTargetPort {               // one per upload target module (TDS-3.22…3.25)
     val target: TargetId                             // TTNMAPPER or CUSTOM: names the queue
     val format: PayloadFormat                        // INGRESS_V4 or TTS_UPLINK
-    fun accepts(type: NetworkServerType): Boolean    // can this module carry the measurement?
+    val networks: String?                            // how the network ids begin that this module carries; null: any, also none
+    val address: String?                             // of the service; null: the user gives it
     fun check(m: Measurement): CheckResult           // FDS-10.5: Pass or Withheld(rule, reason, value)
     fun build(m: Measurement, session: Session, config: TargetConfig): HttpRequest   // session: installation id of the recording
     fun classify(answer: HttpAnswer): UploadResult   // success rule of FDS-10.2
 }
+interface UploadTargetModule : InterfaceModule { val port: UploadTargetPort }
 interface TilePort { suspend fun get(url: String, validators: TileValidators): TileAnswer }   // implemented by net (TDS-7.2)
-interface HttpPort { suspend fun send(request: HttpRequest): HttpAnswer }   // implemented by net; no redirects for uploads
+interface HttpPort {                       // implemented by net; no redirects for uploads
+    suspend fun send(request: HttpRequest): HttpAnswer
+    suspend fun release()                            // closes every connection, after a Stop
+}
 interface SecretStore { suspend fun put(ref: SecretRef, value: Secret); suspend fun get(ref): Secret?; suspend fun delete(ref) }
 interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; suspend fun <T> set(key, value) }
 interface Clock { fun now(): EpochNanos; fun monotonicNanos(): Long }
@@ -504,14 +513,16 @@ except what comes with the work package that first uses it: the queries for
 statistics and devices heard (WP-2.13).
 
 Each kind of interface module has an interface of its own, because their
-factories make different things; those of the upload targets and position
-sources come with WP-2.8, 2.11 and 2.12. `InterfaceDeps` holds what a shell
+factories make different things; that of the position sources comes with
+WP-2.11 and 2.12. An upload target needs nothing from a shell, so its module
+only holds its port. `InterfaceDeps` holds what a shell
 hands to its modules, so far the `Clock` and the `LinkTransport`. An expected
 send interval, planned for `NodeIdentity`, is left out: no function uses it.
 
 Test doubles for every port live in `testing` (`MemoryStorage`, which passes
 the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
-`ScriptedPositionSource`, `VirtualClock`; later `ReplayLink`,
+`ScriptedPositionSource`, `ScriptedHttp`, `ScriptedConnectivity`,
+`MemorySettings`, `MemorySecrets`, `VirtualClock`; later `ReplayLink`,
 `ReplayPositionSource`); the app has no such implementation (REQ-C-015).
 
 ### 4.3 Use cases (TDS-4.3)
@@ -528,7 +539,9 @@ the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
 | `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; the pipeline emits a `SessionEvent` for each new and settled point | FDS-4.3, FDS-4.6, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
-| `UploadWorker` | Per target: batch, choose the `UploadTargetPort` for the row (by network type or by the format set now), build the request, send it through `HttpPort`, let the port classify the answer by the success rule of FDS-10.2 and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that; 429 counts as no answer; count these 24 h and the 24 h until *expired* only while sending is possible — a usable network (with *Wi-Fi only*: `WIFI` or `WIRED`) and no pause — and store them as elapsed time, so that a restart or a clock jump does not change them; end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
+| `UploadWorkers`, with a `TargetWorker` for each target | Implements `UploadControl`; made after `SessionRecovery` and started once. Per target: batch, choose the `UploadTargetPort` for the row (by the network id of the measurement or by the format set now), build the request, send it through `HttpPort`, let the port classify the answer by the success rule of FDS-10.2 and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that; 429 counts as no answer; count these 24 h and the 24 h until *expired* only while sending is possible — a usable network (with *Wi-Fi only*: `WIFI` or `WIRED`) and no pause — and store them as elapsed time, so that a restart or a clock jump does not change them; end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `TargetStateStore`); keep an answer that the database could not store and store it later, instead of sending again; after a *Stop* close the connections (`HttpPort.release`); write a pause, its end and every rejected item to the diagnostics (kind `UPLOAD`), without the address of the custom endpoint beyond scheme and host | FDS-10 |
+| `UploadChoices` | What the user decides about uploads: a change of a switch, the format or the override, with the number for the question before it, *Discard*, *retry now* and *Upload again*; changes the setting or profile first and the queue after it, so that nothing is queued in between | FDS-10.1, FDS-10.2, FDS-10.4 |
+| `CustomEndpoint` | Reads and stores the address, authorisation and headers of the custom endpoint; says what is wrong with an input; gives nothing, so nothing is sent, while a secret cannot be read | FDS-10.4 |
 | `UplinkMessagePayloadBuilder` | In `target-custom-v3`. Builds the uplink-message body of FDS-10.6 from the stored measurement for the custom endpoint; `CustomEndpointConfig`, in `core` because both formats use it, holds `url: SecretRef`, `format: PayloadFormat` (`INGRESS_V4`, `TTS_UPLINK`) and `headers: List<HeaderSpec>` (name, `valueRef: SecretRef`), expands `{experiment}` at send time, and has no service presets (REQ-C-013) | FDS-10.4, FDS-10.6 |
 | `Statistics` | Session statistics, per-gateway aggregates and the devices heard (`device_heard`) from the store; the distance per group of FDS-9.2: the devices in mode `APP` together, each device in mode `NODE` by itself | FDS-9.2 |
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
@@ -603,7 +616,9 @@ Pure functions with exhaustive tests: `Level`, `LevelClass`,
 `DeliveryDelay.isLate(delay, liveThreshold)`,
 `FixSelector.choose(candidates, now, window)`; `Placement.onTrack`, the rule
 table of FDS-4.3, and `Placement.byNode` (FDS-4.6), which `GeoTagger` calls;
-`NodeMode.after`, the choice of the mode in FDS-4.6; `Gateway.updatedBy`
+`NodeMode.after`, the choice of the mode in FDS-4.6; `SuccessRule`, the table
+of FDS-10.2, which every upload target uses; `TargetHealth`, when a target
+pauses and when it is tried again; `Gateway.updatedBy`
 (FDS-5.3); and `Measurement.of`, which joins a `ParsedUplink`, its placement
 and the session. `IngressCheck.evaluate(payload)`, in the
 building block `format-ingress-v4` (TDS-3.15), is the upload check of
@@ -712,7 +727,7 @@ CREATE TABLE outbox (
   check_result TEXT, last_error TEXT, last_response TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (measurement_id, target));
 CREATE INDEX outbox_due ON outbox(target, state, next_attempt_at);
 CREATE TABLE target_state (
-  target TEXT PRIMARY KEY, failures_in_a_row INTEGER NOT NULL DEFAULT 0, silent_ms INTEGER NOT NULL DEFAULT 0,
+  target TEXT PRIMARY KEY, failures_in_a_row INTEGER NOT NULL DEFAULT 0, silent_in_a_row INTEGER NOT NULL DEFAULT 0, silent_ms INTEGER NOT NULL DEFAULT 0,
   paused_since INTEGER, pause_reason TEXT, last_status TEXT, last_attempt_at INTEGER, next_probe_at INTEGER);
 CREATE TABLE profile (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT NOT NULL, host TEXT NOT NULL, port INTEGER NOT NULL,
@@ -757,6 +772,11 @@ files, verified by SQLDelight's schema verification task and by tests that
 open a database of every released version. Until the first release the schema
 is changed in place; that release adds its schema file, and from then on every
 change is a migration.
+
+`target_state` counts refusals (`failures_in_a_row`) and requests without an
+answer (`silent_in_a_row`) apart, because they pause a target after three in a
+row and after a day (FDS-10.2). After a restart a target that did not answer
+gets one request at once.
 
 The words of the enumerations are stored by name, and `measurement.flags` by
 bits: 1 duplicate, 2 late, 4 time estimated, 8 time at arrival, 16 time
@@ -836,6 +856,13 @@ our own anyway, and every setting is short text.) The shell gives the path:
   `java.util.prefs.Preferences` is not used: its Linux store is
   `~/.java/.userPrefs` and cannot follow the XDG paths.
 - **iOS (phase 4):** in the app container's *Application Support* directory.
+
+**Uploads** (`UploadSettings`): `upload.consent`, `upload.wifiOnly`,
+`upload.custom.enabled`, `.format`, `.auth` (`NONE`, `BEARER`, `BASIC`),
+`.headers` (the names, with a comma between them), `.insecureAcknowledged` and
+`.sendFailingCheck`, all off or empty by default. The address, the credentials
+and the value of each header are secrets (TDS-5.4): `upload.custom.url`,
+`upload.custom.credentials`, `upload.custom.header.<name>`.
 
 **Two levels of detail** (REQ-F-197). Each `SettingKey` and each
 `ProfileFieldRule` carries a `DetailLevel`, `BASIC` or `ALL` (`Level` in
@@ -950,9 +977,12 @@ pipeline as byte arrays without copying into strings until parsing.
 ### 6.2 HTTP (TDS-6.2)
 
 Ktor client 3.x with the OkHttp engine on Android/JVM (Darwin later),
-`HttpTimeout` (connect 10 s, request 30 s), `UserAgent` plugin with
+`HttpTimeout` (connect 10 s, request 30 s, and for uploads the socket 30 s
+too: without it OkHttp gives up after 10 s of silence), `UserAgent` plugin with
 `ThingsMapper/<version> (<platform>; <os>)`, for tiles the text of FDS-8.2, `ContentNegotiation` with
-`kotlinx.serialization`. Used by `UploadWorker` (POST JSON), the tile
+`kotlinx.serialization`. Used by `HttpUploads` (POST JSON; reads at most 64 000
+characters of an answer, reports the kind of an error and never its text,
+which could hold the address), the tile
 fetcher (GET with `If-None-Match`/`If-Modified-Since`, `Cache-Control`
 honoured, ≤ 2 concurrent per host through a per-host semaphore, no cookies,
 redirects within the same host only, at most 1 MB per tile), the
@@ -963,7 +993,8 @@ in a timeout each time.
 
 ### 6.3 Connectivity (TDS-6.3)
 
-`expect` `ConnectivityMonitor`, the `Connectivity` port. It never contacts a
+`AndroidConnectivity` and `DesktopConnectivity` in `net` implement the
+`Connectivity` port. They never contact a
 host to find out whether there is a network: a probe of ttnmapper.org would
 reach that service without consent (REQ-C-014), and any other host would
 learn when somebody maps.
@@ -974,10 +1005,14 @@ learn when somebody maps.
   as the network below it.
 - **JVM (Linux):** the interfaces and the default route, read from the
   system every 10 s (`NetworkInterface`, `/proc/net/route`,
-  `/sys/class/net`): *online* when an interface that is up has a default
-  route; the kind from the interface (`wireless` → `WIFI`, Ethernet →
-  `WIRED`, `wwan` → `CELLULAR`). A connected MQTT link and a successful
-  upload confirm it at once.
+  `/sys/class/net`): *online* when an interface that is up and has a carrier
+  has a default route, or an address in a network without one, because a
+  custom endpoint may stand in the same LAN; the kind from the interface
+  (`wireless` → `WIFI`, Ethernet → `WIRED`, `wwan` → `CELLULAR`), for a VPN from
+  the physical interface below it. On another desktop than Linux, which only
+  developers use, the kind is `OTHER`. (*Changed 2026-12-24 in WP-2.8*, was
+  also: a connected MQTT link and a successful upload confirm it at once. The
+  system knows it as fast, and the port stays independent of its users.)
 
 *Wi-Fi only* (FDS-10.2) lets the upload workers wait unless the kind is
 `WIFI` or `WIRED`. Whether the network is *metered* is not looked at: a
@@ -1802,7 +1837,7 @@ exact versions.
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
 | REQ-F-200 | TDS-7.3 (*Follow rotation*), TDS-5.3 |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
-| REQ-F-080…089, 172…174 | TDS-4.2 `UploadTargetPort`, TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
+| REQ-F-080…089, 172…174 | TDS-4.2 `UploadTargetPort`, TDS-4.3 `UploadWorkers`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds, vibration, notification |
 | REQ-F-100…103, REQ-F-197 | TDS-8 (onboarding, resources), TDS-5.3 |
 | REQ-F-110…112 | TDS-4.3 `Diagnostics`, TDS-10.2 |
@@ -1828,4 +1863,4 @@ exact versions.
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |
 | REQ-C-012 | TDS-5.5, TDS-5.1 (`session.installation_id`), TDS-9.5 edition transfer, TDS-10.4 |
 | REQ-C-013 | TDS-4.3 `CustomEndpointConfig` (no service presets) |
-| REQ-C-014 | TDS-3.22 and TDS-3.23 target modules (left out of a build), TDS-4.3 `UploadWorker`, TDS-5.2 |
+| REQ-C-014 | TDS-3.22 and TDS-3.23 target modules (left out of a build), TDS-4.3 `UploadWorkers`, TDS-5.2 |

@@ -6,8 +6,16 @@ public abstract class nl/pe1mew/thingsmapper/testing/EventStoreContract : nl/pe1
 public final class nl/pe1mew/thingsmapper/testing/Fixtures {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/testing/Fixtures;
 	public final fun getChirpstack ()Ljava/util/Map;
+	public final fun getGoldenIngress ()Ljava/util/Map;
+	public final fun getGoldenIngressChirpstack ()Ljava/util/Map;
+	public final fun getGoldenTtnmapperV3 ()Ljava/util/Map;
+	public final fun getGoldenUplink ()Ljava/util/Map;
 	public final fun getTts ()Ljava/util/Map;
 	public final fun getUpstreamFixtures ()Ljava/util/Map;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/GoldenMeasurementKt {
+	public static final fun goldenMeasurement (Lnl/pe1mew/thingsmapper/core/UplinkAdapter;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/Measurement;
 }
 
 public abstract class nl/pe1mew/thingsmapper/testing/InstallationIdStoreContract {
@@ -26,6 +34,10 @@ public abstract class nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {
 	public final fun objectIsNamedAfterTheId ()V
 }
 
+public final class nl/pe1mew/thingsmapper/testing/JsonDifferencesKt {
+	public static final fun jsonDifferences (Ljava/lang/String;Ljava/lang/String;)Ljava/util/List;
+}
+
 public abstract class nl/pe1mew/thingsmapper/testing/MeasurementStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
 	public final fun aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent ()V
@@ -37,6 +49,22 @@ public abstract class nl/pe1mew/thingsmapper/testing/MeasurementStoreContract : 
 	public final fun anUplinkIsStoredAsAWholeOrNotAtAll ()V
 	public final fun theGatewayRegistryKeepsTheLatest ()V
 	public final fun theTrackComesBackAsItWas ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/MemorySecrets : nl/pe1mew/thingsmapper/core/SecretStore {
+	public fun <init> ()V
+	public fun delete-j0cgakg (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun get-j0cgakg (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getNames ()Ljava/util/Set;
+	public fun put-5b-E3fU (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Secret;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/MemorySettings : nl/pe1mew/thingsmapper/core/SettingsStore {
+	public fun <init> ()V
+	public fun <init> (Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun observe (Lnl/pe1mew/thingsmapper/core/SettingKey;)Lkotlinx/coroutines/flow/StateFlow;
+	public fun set (Lnl/pe1mew/thingsmapper/core/SettingKey;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/testing/MemoryStorage {
@@ -59,18 +87,23 @@ public abstract class nl/pe1mew/thingsmapper/testing/NetworkSourceContract : nl/
 public abstract class nl/pe1mew/thingsmapper/testing/OutboxStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
 	public final fun aMeasurementForTwoTargetsCountsOnce ()V
+	public final fun aNewFormatGivesUpWhatItCannotCarry ()V
 	public final fun aSwitchGivesUpWhatIsNotDone ()V
 	public final fun aWrongClockDelaysAnItemByAnHourAtMost ()V
 	public final fun afterACrashWhatWasUnderWayIsSentAgain ()V
 	public final fun anItemIsStoredAfterItsAnswer ()V
+	public final fun anItemOfADeletedMeasurementStaysAway ()V
 	public final fun anItemWaitsForItsTimeAndItsTarget ()V
 	public final fun itemsAreTakenOldestFirstAndOnlyOnce ()V
 	public final fun itemsOfAMissingTargetAreGivenUp ()V
 	public final fun onlyWaitingItemsAreTaken ()V
+	public final fun retryNowTakesWhatExpiredOrWasRejectedInThisSession ()V
 	public final fun stopGivesUpAllThatWaits ()V
 	public final fun theStateOfATargetIsKept ()V
 	public final fun uploadAgainTakesWhatWasNotDelivered ()V
 	public final fun whatFailedTheCheckIsWithheldAgain ()V
+	public final fun whatWaitsIsCountedWithItsNextAttempt ()V
+	public final fun whatWaitsIsDueAtOnceWhenTheNetworkIsBack ()V
 }
 
 public abstract class nl/pe1mew/thingsmapper/testing/ProfileStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
@@ -78,6 +111,25 @@ public abstract class nl/pe1mew/thingsmapper/testing/ProfileStoreContract : nl/p
 	public final fun aProfileIsChangedAsItIsStored ()V
 	public final fun aSessionOutlivesItsProfile ()V
 	public final fun profilesComeBackAsTheyWereInTheOrderOfMaking ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ScriptedConnectivity : nl/pe1mew/thingsmapper/core/Connectivity {
+	public fun <init> ()V
+	public final fun change (Lnl/pe1mew/thingsmapper/core/NetworkKind;)V
+	public fun getNetwork ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getNetwork ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ScriptedHttp : nl/pe1mew/thingsmapper/core/HttpPort {
+	public fun <init> ()V
+	public final fun getMostAtOnce ()I
+	public final fun getOnRequest ()Lkotlin/jvm/functions/Function2;
+	public final fun getReleases ()I
+	public final fun getRequests ()Ljava/util/List;
+	public final fun getUnderWay ()I
+	public fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun send (Lnl/pe1mew/thingsmapper/core/HttpRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOnRequest (Lkotlin/jvm/functions/Function2;)V
 }
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedLink : nl/pe1mew/thingsmapper/core/LinkPort {
@@ -132,6 +184,11 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedTransport$Connection :
 	public fun unsubscribe (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class nl/pe1mew/thingsmapper/testing/ScriptedUploadsKt {
+	public static final fun uploadAnswer (ILjava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/HttpAnswer$Response;
+	public static synthetic fun uploadAnswer$default (ILjava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/HttpAnswer$Response;
+}
+
 public abstract class nl/pe1mew/thingsmapper/testing/SessionRecoveryContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
 	public final fun aGuessIsNeverSent ()V
@@ -161,14 +218,27 @@ public abstract class nl/pe1mew/thingsmapper/testing/SettingsStoreContract {
 }
 
 public final class nl/pe1mew/thingsmapper/testing/Storage {
-	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;Lnl/pe1mew/thingsmapper/core/EventStore;)V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/TargetStateStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;Lnl/pe1mew/thingsmapper/core/EventStore;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/SessionStore;
+	public final fun component2 ()Lnl/pe1mew/thingsmapper/core/MeasurementStore;
+	public final fun component3 ()Lnl/pe1mew/thingsmapper/core/FixStore;
+	public final fun component4 ()Lnl/pe1mew/thingsmapper/core/OutboxStore;
+	public final fun component5 ()Lnl/pe1mew/thingsmapper/core/TargetStateStore;
+	public final fun component6 ()Lnl/pe1mew/thingsmapper/core/ProfileStore;
+	public final fun component7 ()Lnl/pe1mew/thingsmapper/core/EventStore;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/TargetStateStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;Lnl/pe1mew/thingsmapper/core/EventStore;)Lnl/pe1mew/thingsmapper/testing/Storage;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/testing/Storage;Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/TargetStateStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;Lnl/pe1mew/thingsmapper/core/EventStore;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/testing/Storage;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getEvents ()Lnl/pe1mew/thingsmapper/core/EventStore;
 	public final fun getFixes ()Lnl/pe1mew/thingsmapper/core/FixStore;
 	public final fun getMeasurements ()Lnl/pe1mew/thingsmapper/core/MeasurementStore;
 	public final fun getOutbox ()Lnl/pe1mew/thingsmapper/core/OutboxStore;
 	public final fun getProfiles ()Lnl/pe1mew/thingsmapper/core/ProfileStore;
 	public final fun getSessions ()Lnl/pe1mew/thingsmapper/core/SessionStore;
+	public final fun getTargets ()Lnl/pe1mew/thingsmapper/core/TargetStateStore;
+	public fun hashCode ()I
 	public final fun store (Lnl/pe1mew/thingsmapper/core/Measurement;[Lnl/pe1mew/thingsmapper/core/OutboxItem;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
 }
 
 public abstract class nl/pe1mew/thingsmapper/testing/StorageContract {
@@ -203,6 +273,17 @@ public final class nl/pe1mew/thingsmapper/testing/TestClock : nl/pe1mew/thingsma
 	public fun monotonicNanos ()J
 	public fun now-SJkQx40 ()J
 	public final fun setTime-XPFOh88 (J)V
+}
+
+public abstract class nl/pe1mew/thingsmapper/testing/UploadTargetContract : nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {
+	public fun <init> ()V
+	protected abstract fun getCarries ()Ljava/util/Set;
+	public synthetic fun getModule ()Lnl/pe1mew/thingsmapper/core/InterfaceModule;
+	protected abstract fun getModule ()Lnl/pe1mew/thingsmapper/core/UploadTargetModule;
+	public final fun takesOnlyWhatItCanCarry ()V
+	public final fun theCheckIsThatOfTheServer ()V
+	public final fun theRequestGoesWhereTheConfigSays ()V
+	public final fun understandsAnAnswer ()V
 }
 
 public final class nl/pe1mew/thingsmapper/testing/VirtualClock : nl/pe1mew/thingsmapper/core/Clock {

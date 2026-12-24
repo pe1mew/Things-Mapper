@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.testing
 
 import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.SettingsStore
 
 class MemorySessionStoreTest : SessionStoreContract() {
     override suspend fun withStorage(
@@ -45,4 +46,10 @@ class MemoryEventStoreTest : EventStoreContract() {
         clock: Clock,
         test: suspend (Storage) -> Unit,
     ) = test(MemoryStorage(clock).stores)
+}
+
+class MemorySettingsTest : SettingsStoreContract() {
+    private val stored = mutableMapOf<String, String>()
+
+    override fun open(): SettingsStore = MemorySettings(stored)
 }

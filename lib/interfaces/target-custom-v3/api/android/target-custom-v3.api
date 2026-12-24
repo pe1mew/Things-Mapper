@@ -1,0 +1,7 @@
+public final class nl/pe1mew/thingsmapper/target/custom/v3/TargetCustomV3Module : nl/pe1mew/thingsmapper/core/UploadTargetModule {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/target/custom/v3/TargetCustomV3Module;
+	public fun getId-iwCC9cU ()Ljava/lang/String;
+	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public fun getPort ()Lnl/pe1mew/thingsmapper/core/UploadTargetPort;
+}
+

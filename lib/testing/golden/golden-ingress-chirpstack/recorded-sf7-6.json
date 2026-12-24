@@ -1,0 +1,67 @@
+{
+  "network_id": "NS_CHIRP://test",
+  "app_id": "Application",
+  "dev_id": "Node",
+  "dev_eui": "70B3D57ED0000001",
+  "time": 1796119200000000000,
+  "port": 4,
+  "counter": 1000,
+  "frequency": 868100000,
+  "modulation": "LORA",
+  "bandwidth": 125000,
+  "spreading_factor": 7,
+  "coding_rate": "4/5",
+  "gateways": [
+    {
+      "network_id": "NS_CHIRP://test",
+      "gtw_id": "eui-00000000000000a1",
+      "gtw_eui": "00000000000000A1",
+      "antenna_index": 0,
+      "time": 1796119200475351092,
+      "rssi": -58,
+      "snr": 14.0
+    },
+    {
+      "network_id": "NS_CHIRP://test",
+      "gtw_id": "eui-00000000000000a2",
+      "gtw_eui": "00000000000000A2",
+      "antenna_index": 0,
+      "time": 1796119200467941624,
+      "rssi": -59,
+      "snr": 9.25,
+      "latitude": 52.11,
+      "longitude": 5.11
+    },
+    {
+      "network_id": "NS_CHIRP://test",
+      "gtw_id": "eui-00000000000000a3",
+      "gtw_eui": "00000000000000A3",
+      "antenna_index": 0,
+      "time": 1796119200000000000,
+      "rssi": -108,
+      "snr": 8.0,
+      "latitude": 52.12,
+      "longitude": 5.12
+    },
+    {
+      "network_id": "NS_CHIRP://test",
+      "gtw_id": "eui-00000000000000a4",
+      "gtw_eui": "00000000000000A4",
+      "antenna_index": 0,
+      "time": 1796119200467733044,
+      "rssi": -69,
+      "snr": 13.75,
+      "latitude": 52.13,
+      "longitude": 5.13
+    }
+  ],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

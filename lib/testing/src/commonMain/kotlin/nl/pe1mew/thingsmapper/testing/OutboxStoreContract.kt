@@ -13,6 +13,7 @@ import nl.pe1mew.thingsmapper.core.ProfileId
 import nl.pe1mew.thingsmapper.core.SessionId
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.TargetState
+import nl.pe1mew.thingsmapper.core.Waiting
 import nl.pe1mew.thingsmapper.core.WithheldReason
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -97,17 +98,103 @@ public abstract class OutboxStoreContract : StorageContract() {
             assertEquals(0, outbox.discard(DiscardScope.Switch(TargetId.TTNMAPPER)))
             assertEquals(0, outbox.discard(DiscardScope.Switch(TargetId.CUSTOM, ProfileId("another"))))
             assertStates()
-            assertEquals(4, outbox.discard(DiscardScope.Switch(TargetId.CUSTOM, ProfileId("profile-1"))))
+            val scope = DiscardScope.Switch(TargetId.CUSTOM, ProfileId("profile-1"))
+            assertEquals(4, outbox.wouldDiscard(scope))
+            assertEquals(4, outbox.wouldDiscard(DiscardScope.Switch(TargetId.CUSTOM)))
+            assertStates()
+            assertEquals(4, outbox.discard(scope))
             assertStates(OutboxState.DISCARDED, "PENDING", "RETRY", "EXPIRED", "REJECTED")
+            assertEquals(0, outbox.wouldDiscard(scope))
+        }
+
+    /** The format of an endpoint may be one that carries the uplinks of The Things Stack only. */
+    @Test
+    public fun aNewFormatGivesUpWhatItCannotCarry(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            listOf(
+                "tts" to "NS_TTS_V3://ttn@000013",
+                "small" to "ns_tts_v3://x",
+                "chirp" to "NS_CHIRP://x",
+                "none" to null,
+            ).forEach { (id, network) -> store(exampleMeasurement(id).copy(networkId = network), exampleItem(id)) }
+            store(exampleMeasurement("done").copy(networkId = null), exampleItem("done", state = OutboxState.DONE))
+            val scope = DiscardScope.OtherNetworks(TargetId.CUSTOM, "NS_TTS_V3://")
+            assertEquals(0, outbox.discard(scope.copy(target = TargetId.TTNMAPPER)))
+            assertEquals(3, outbox.wouldDiscard(scope))
+            assertEquals(3, outbox.discard(scope))
+            assertEquals(listOf("tts"), take(9))
+        }
+
+    @Test
+    public fun whatWaitsIsCountedWithItsNextAttempt(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            assertEquals(Waiting(0, null), outbox.waiting(TargetId.CUSTOM))
+            store(exampleMeasurement("a"), exampleItem("a", nextAttemptAt = exampleTime(9), state = OutboxState.RETRY))
+            store(exampleMeasurement("b"), exampleItem("b", nextAttemptAt = exampleTime(7)))
+            store(
+                exampleMeasurement("c"),
+                exampleItem("c", nextAttemptAt = exampleTime(1), state = OutboxState.IN_FLIGHT),
+            )
+            store(exampleMeasurement("d"), exampleItem("d", state = OutboxState.EXPIRED))
+            assertEquals(Waiting(3, exampleTime(7)), outbox.waiting(TargetId.CUSTOM))
+            assertEquals(Waiting(0, null), outbox.waiting(TargetId.TTNMAPPER))
+        }
+
+    @Test
+    public fun whatWaitsIsDueAtOnceWhenTheNetworkIsBack(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            store(
+                exampleMeasurement("a"),
+                exampleItem("a", nextAttemptAt = clock.time + 1.hours, state = OutboxState.RETRY),
+            )
+            store(
+                exampleMeasurement("b"),
+                exampleItem("b", nextAttemptAt = clock.time + 1.hours, state = OutboxState.EXPIRED),
+            )
+            outbox.hasten(TargetId.TTNMAPPER)
+            assertEquals(emptyList(), take(9))
+            outbox.hasten(TargetId.CUSTOM)
+            assertEquals(listOf("a"), take(9))
+        }
+
+    @Test
+    public fun retryNowTakesWhatExpiredOrWasRejectedInThisSession(): TestResult =
+        test {
+            storeOneOfEveryState()
+            val states = setOf(OutboxState.EXPIRED, OutboxState.REJECTED)
+            assertEquals(0, outbox.release(SessionId("session-1"), setOf(TargetId.TTNMAPPER), states))
+            assertEquals(0, outbox.release(SessionId("another"), setOf(TargetId.CUSTOM), states))
+            assertStates()
+            assertEquals(2, outbox.release(SessionId("session-1"), setOf(TargetId.CUSTOM), states))
+            assertStates(OutboxState.PENDING, "EXPIRED", "REJECTED")
+            assertEquals(
+                0,
+                outbox.nextBatch(TargetId.CUSTOM, 99).single { it.measurementId.value == "EXPIRED" }.attempts,
+            )
+        }
+
+    @Test
+    public fun anItemOfADeletedMeasurementStaysAway(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            store(exampleMeasurement(), exampleItem())
+            val taken = outbox.nextBatch(TargetId.CUSTOM, 1).single()
+            sessions.delete(setOf(SessionId("session-1")))
+            outbox.save(taken.copy(state = OutboxState.RETRY))
+            assertEquals(Waiting(0, null), outbox.waiting(TargetId.CUSTOM))
         }
 
     @Test
     public fun uploadAgainTakesWhatWasNotDelivered(): TestResult =
         test {
             storeOneOfEveryState()
-            assertEquals(0, outbox.release(SessionId("session-1"), setOf(TargetId.TTNMAPPER)))
-            assertEquals(0, outbox.release(SessionId("another"), setOf(TargetId.CUSTOM)))
-            assertEquals(3, outbox.release(SessionId("session-1"), TargetId.entries.toSet()))
+            val again = setOf(OutboxState.DISCARDED, OutboxState.EXPIRED, OutboxState.REJECTED)
+            assertEquals(0, outbox.release(SessionId("session-1"), setOf(TargetId.TTNMAPPER), again))
+            assertEquals(0, outbox.release(SessionId("another"), setOf(TargetId.CUSTOM), again))
+            assertEquals(3, outbox.release(SessionId("session-1"), TargetId.entries.toSet(), again))
             assertStates(OutboxState.PENDING, "DISCARDED", "EXPIRED", "REJECTED")
             val released = outbox.nextBatch(TargetId.CUSTOM, 99).filter { it.measurementId.value == "EXPIRED" }
             assertEquals(listOf(0 to 0L), released.map { it.attempts to it.sendableMs })
@@ -157,11 +244,12 @@ public abstract class OutboxStoreContract : StorageContract() {
     @Test
     public fun theStateOfATargetIsKept(): TestResult =
         test {
-            assertEquals(TargetState(TargetId.CUSTOM), outbox.state(TargetId.CUSTOM))
+            assertEquals(TargetState(TargetId.CUSTOM), targets.state(TargetId.CUSTOM))
             val paused =
                 TargetState(
                     TargetId.CUSTOM,
                     failuresInARow = 3,
+                    silentInARow = 2,
                     silentMs = 99,
                     pausedSince = exampleTime(1),
                     pauseReason = PauseReason.ACCESS_REFUSED,
@@ -169,10 +257,10 @@ public abstract class OutboxStoreContract : StorageContract() {
                     lastAttemptAt = exampleTime(2),
                     nextProbeAt = exampleTime(3),
                 )
-            outbox.save(paused.copy(failuresInARow = 1))
-            outbox.save(paused)
-            assertEquals(paused, outbox.state(TargetId.CUSTOM))
-            assertEquals(TargetState(TargetId.TTNMAPPER), outbox.state(TargetId.TTNMAPPER))
+            targets.save(paused.copy(failuresInARow = 1))
+            targets.save(paused)
+            assertEquals(paused, targets.state(TargetId.CUSTOM))
+            assertEquals(TargetState(TargetId.TTNMAPPER), targets.state(TargetId.TTNMAPPER))
         }
 
     private suspend fun Storage.take(limit: Int) =

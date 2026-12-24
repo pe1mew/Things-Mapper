@@ -1,0 +1,14 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:target-custom-v3>
+final object nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module : nl.pe1mew.thingsmapper.core/UploadTargetModule { // nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module|null[0]
+    final val id // nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module.id|{}id[0]
+        final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module.id.<get-id>|<get-id>(){}[0]
+    final val port // nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module.port|{}port[0]
+        final fun <get-port>(): nl.pe1mew.thingsmapper.core/UploadTargetPort // nl.pe1mew.thingsmapper.target.custom.v3/TargetCustomV3Module.port.<get-port>|<get-port>(){}[0]
+}

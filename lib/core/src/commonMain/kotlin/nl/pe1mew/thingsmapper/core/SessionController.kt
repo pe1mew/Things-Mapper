@@ -137,6 +137,7 @@ public class SessionController(
     private suspend fun open(life: Life): SessionRun {
         val stores = services.stores
         storing { stores.sessions.start(life.session) }
+        services.uploads.sessionStarted()
         val gateways = GatewayRegistry(storing { stores.measurements.gateways() })
         val track = TrackStore(life.session.id, stores.fixes)
         val pipeline = MeasurementPipeline(life.session, services, track, gateways) { mutableEvents.tryEmit(it) }

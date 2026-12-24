@@ -59,6 +59,9 @@ ingress-api `4e93ff6`) and the original app at commit `be325ba`.
   uploads and to a `GET` on every path, `/metrics` included, which the code
   serves (EVAL-33). Cause unknown; asked under OP-1. Check the endpoint
   before concluding that Things Mapper's own uploads are wrong.
+  **On 2026-12-24 it answered again**: `405` to a `GET` on `/android/v4` and
+  `/android/v3/`, as the code does, and `404` on unknown paths. No upload was
+  tried.
 - **The service may close (recorded 2026-12-20).** JP Meijers asked on The
   Things Network forum whether to shut ttnmapper.org down
   (<https://www.thethingsnetwork.org/forum/t/ttn-mapper-time-to-shut-down/72749>,

@@ -261,7 +261,7 @@ software. Design documents carry their own revision table in their header.
   positions, keeps nodes with and without a position of their own apart,
   joins or marks copies, and stops within 10 seconds. Diagnostics events are
   kept in the database, the counters in memory. There is no link to a network
-  server yet and nothing is uploaded (WP-2.8).
+  server yet and nothing is uploaded.
 - WP-2.7: the connection to The Things Stack and ChirpStack over MQTT, for
   Android and Linux (REQ-F-025, REQ-F-027, REQ-NF-011, REQ-NF-020). It comes back
   by itself after a loss, ends only when the server refuses the login or a topic,
@@ -270,6 +270,15 @@ software. Design documents carry their own revision table in their header.
   one's own can stand in the profile or, on Linux, in the list of the system. A
   profile can be tried before it is saved, which lists the nodes heard
   (REQ-F-004). There is no screen for it yet.
+- WP-2.8: uploads to ttnmapper.org and to a server of the user's own, in the
+  format of TTN Mapper or as uplinks of The Things Stack (REQ-F-080…089,
+  172…174). A measurement that the server would refuse is not sent
+  (REQ-F-089). What cannot be delivered is tried again, more and more slowly,
+  for 24 hours in which sending was possible; a server that is not there or
+  refuses gets three requests and after that one a day. *Stop* ends the
+  uploads, *Wi-Fi only* waits for Wi-Fi or a cable, and switching an upload off
+  gives up what waits. There is no screen for it yet, and nothing was uploaded
+  to ttnmapper.org.
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

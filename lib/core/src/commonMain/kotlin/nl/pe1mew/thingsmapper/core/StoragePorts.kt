@@ -32,6 +32,8 @@ public interface SessionStore {
     /** Null when the session is not there, or no more. */
     public fun summary(session: SessionId): Flow<SessionSummary?>
 
+    public suspend fun session(id: SessionId): Session?
+
     /** Sessions without an end, oldest first; imported ones are never among them. */
     public suspend fun unfinished(): List<UnfinishedSession>
 
@@ -62,6 +64,8 @@ public interface MeasurementStore {
 
     /** Streams a session in the order of time, for the map and for exports. */
     public fun measurements(session: SessionId): Flow<Measurement>
+
+    public suspend fun measurement(id: MeasurementId): Measurement?
 
     /** The measurements of [session] whose position is still provisional. */
     public suspend fun provisional(session: SessionId): List<Measurement>
@@ -120,7 +124,19 @@ public sealed interface DiscardScope {
         val target: TargetId,
         val profile: ProfileId? = null,
     ) : DiscardScope
+
+    /** What a new payload format of [target] cannot carry: all but the network ids that start with [networks]. */
+    public data class OtherNetworks(
+        val target: TargetId,
+        val networks: String,
+    ) : DiscardScope
 }
+
+/** What waits for a target or is under way to it, and when the next one is due; null when none waits. */
+public data class Waiting(
+    val items: Int,
+    val nextAttemptAt: EpochNanos?,
+)
 
 public interface OutboxStore {
     /** Takes at most [limit] items that are due, oldest first, and marks them as under way. */
@@ -129,16 +145,25 @@ public interface OutboxStore {
         limit: Int,
     ): List<OutboxItem>
 
-    /** Stores an item after its answer. */
+    public suspend fun waiting(target: TargetId): Waiting
+
+    /** Stores an item after its answer; nothing when its measurement was deleted. */
     public suspend fun save(item: OutboxItem)
+
+    /** What waits for its next attempt is due now. */
+    public suspend fun hasten(target: TargetId)
 
     /** Returns the number of measurements that will not be sent, also when several targets waited for one. */
     public suspend fun discard(scope: DiscardScope): Int
 
-    /** *Upload again* for the [targets] that are on; returns the number of items that wait again. */
+    /** What [discard] would return now, for the question before it. */
+    public suspend fun wouldDiscard(scope: DiscardScope): Int
+
+    /** The items of [session] in one of the [states] wait again; returns their number. */
     public suspend fun release(
         session: SessionId,
         targets: Set<TargetId>,
+        states: Set<OutboxState>,
     ): Int
 
     /**
@@ -153,7 +178,10 @@ public interface OutboxStore {
      * Returns the number of items given up.
      */
     public suspend fun recover(targets: Set<TargetId>): Int
+}
 
+/** Keeps whether a target is paused, and why, over a restart (REQ-F-172). */
+public interface TargetStateStore {
     public suspend fun state(target: TargetId): TargetState
 
     public suspend fun save(state: TargetState)

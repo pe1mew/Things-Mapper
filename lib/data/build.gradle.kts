@@ -54,7 +54,9 @@ kotlin {
         // A session with real messages on a real database
         jvmTest.dependencies {
             implementation(project(":format-chirpstack"))
+            implementation(project(":format-ingress-v4"))
             implementation(project(":format-tts"))
+            implementation(project(":net"))
         }
         matching { it.name == "androidDeviceTest" }.configureEach {
             dependencies {

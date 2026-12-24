@@ -27,14 +27,32 @@ UPDATE outbox SET
 WHERE measurement_id = :measurement_id AND target = :target;
 
 waiting:
+SELECT count(*) AS items, min(CASE WHEN state != 'IN_FLIGHT' THEN next_attempt_at END) AS next_attempt_at
+FROM outbox WHERE target = ? AND state IN ('PENDING', 'RETRY', 'IN_FLIGHT');
+
+hasten:
+UPDATE outbox SET next_attempt_at = :now
+WHERE target = :target AND state IN ('PENDING', 'RETRY') AND next_attempt_at > :now;
+
+-- Of all targets
+waitingMeasurements:
 SELECT count(DISTINCT measurement_id) FROM outbox WHERE state IN ('PENDING', 'RETRY', 'IN_FLIGHT');
 
 discardAll:
 UPDATE outbox SET state = 'DISCARDED' WHERE state IN ('PENDING', 'RETRY', 'IN_FLIGHT');
 
+countTarget:
+SELECT count(*) FROM outbox WHERE target = ? AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED');
+
 discardTarget:
 UPDATE outbox SET state = 'DISCARDED'
 WHERE target = ? AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED');
+
+countProfile:
+SELECT count(*) FROM outbox
+WHERE target = :target AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED') AND measurement_id IN (
+  SELECT measurement.id FROM measurement JOIN session ON session.id = measurement.session_id
+  WHERE session.profile_id = :profile);
 
 discardProfile:
 UPDATE outbox SET state = 'DISCARDED'
@@ -42,9 +60,20 @@ WHERE target = :target AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED') 
   SELECT measurement.id FROM measurement JOIN session ON session.id = measurement.session_id
   WHERE session.profile_id = :profile);
 
+-- instr and not LIKE, which does not tell capitals from small letters
+countOtherNetworks:
+SELECT count(*) FROM outbox
+WHERE target = :target AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED') AND measurement_id IN (
+  SELECT id FROM measurement WHERE network_id IS NULL OR instr(network_id, :networks) != 1);
+
+discardOtherNetworks:
+UPDATE outbox SET state = 'DISCARDED'
+WHERE target = :target AND state IN ('PENDING', 'RETRY', 'EXPIRED', 'REJECTED') AND measurement_id IN (
+  SELECT id FROM measurement WHERE network_id IS NULL OR instr(network_id, :networks) != 1);
+
 release:
 UPDATE outbox SET state = 'PENDING', attempts = 0, sendable_ms = 0, next_attempt_at = :now
-WHERE target IN :targets AND state IN ('DISCARDED', 'EXPIRED', 'REJECTED')
+WHERE target IN :targets AND state IN :states
   AND measurement_id IN (SELECT id FROM measurement WHERE session_id = :session);
 
 withhold:

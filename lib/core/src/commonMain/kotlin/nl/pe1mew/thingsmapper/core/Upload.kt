@@ -18,7 +18,7 @@ public enum class PayloadFormat {
 public sealed interface CheckResult {
     public data object Pass : CheckResult
 
-    /** [rule] is the number in doc 09 §6; [value] is what broke it, as the screen shows it. */
+    /** [rule] is the number in doc 09 §6; [value] is what broke it, as it would have been sent. */
     public data class Withheld(
         val rule: Int,
         val reason: WithheldReason,
@@ -85,7 +85,10 @@ public enum class PauseReason {
 /** What is remembered of a target between requests, also over a restart (FDS-10.2). */
 public data class TargetState(
     val target: TargetId,
+    /** Answers that say that nobody takes uploads there: not found, access refused, unexpected. */
     val failuresInARow: Int = 0,
+    /** Requests without an answer; from the third one on only the oldest item is tried. */
+    val silentInARow: Int = 0,
     /** Elapsed time without any answer in which sending was possible. */
     val silentMs: Long = 0,
     val pausedSince: EpochNanos? = null,

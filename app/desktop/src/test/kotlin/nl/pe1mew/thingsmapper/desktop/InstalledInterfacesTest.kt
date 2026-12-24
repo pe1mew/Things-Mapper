@@ -10,7 +10,9 @@ import kotlin.test.assertEquals
 class InstalledInterfacesTest {
     @Test
     fun holdsTheListOfTheBuildFile() {
-        val expected = listOf("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt")
+        val expected =
+            listOf("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt") +
+                listOf("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
         assertEquals(expected, InstalledInterfaces.all.map { it.id.value })
     }
 }

@@ -55,6 +55,7 @@ Status: **Draft**
 | 0.49 | 2026-12-24 | R. Welling (with Claude) | FDS-4.1: the serial receiver by the new document 13, read by the app alone; height is above mean sea level on every platform; §3.6: GeoJSON gives the height as a property |
 | 0.50 | 2026-12-24 | R. Welling (with Claude) | REQ-F-201 (channel choice and channel test) is among the requirements without a function yet (WP-4.7) |
 | 0.51 | 2026-12-24 | R. Welling (with Claude) | FDS-1.4: a Mosquitto with an access list does not refuse a topic, so a wrong right looks like *nothing heard yet* (WP-2.7) |
+| 0.52 | 2026-12-24 | R. Welling (with Claude) | WP-2.8: which network id a measurement needs for each target (FDS-10.1); one request at a time after a first failure, `Retry-After` holds the target for at most a day, what counts as *in a row* (FDS-10.2); which headers can be set and how `{experiment}` is written in them (FDS-10.4); the location of a gateway in the uplink-message format (FDS-10.6) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1508,7 +1509,7 @@ when:
 
 | Target | Conditions |
 |---|---|
-| ttnmapper.org | the upload consent is on, the profile's *contribute* is on (for ChirpStack this needs the network name, FDS-1.3), and the session is not *imported* |
+| ttnmapper.org | the upload consent is on, the profile's *contribute* is on (for ChirpStack this needs the network name, FDS-1.3), the measurement has a network id (§3.3), without which the server could not tell the networks apart, and the session is not *imported* |
 | Custom endpoint | the endpoint is switched on — that is its consent (REQ-F-081) — the profile's *send to my server* is on, the endpoint's format can carry the measurement (FDS-10.6), and the session is not *imported* |
 
 The item is created in state *pending* when the measurement passes the
@@ -1516,7 +1517,9 @@ upload check (FDS-10.5) and in state *withheld* when it fails; a withheld
 item is never sent. For the custom endpoint a failing measurement is
 *pending* too while the endpoint's override is on (FDS-10.5). An uplink
 whose metadata names no gateway counts like any other (REQ-F-044). Switching
-an upload on applies to the measurements stored after that.
+an upload on applies to the measurements stored after that. The switches are
+looked at again right before an item is sent; one of a profile that was
+deleted since then counts as switched off.
 
 **Switching an upload off** — the consent, *contribute* or *send to my
 server* of a profile, or the custom endpoint — means that nothing more is
@@ -1538,7 +1541,9 @@ exported. Nothing else changes; the custom endpoint keeps its queue.
 *Realises* REQ-F-081, REQ-F-086, REQ-F-089, REQ-C-014.
 
 #### FDS-10.2 Queue and retry
-A worker per target sends items in order (per session), at most 2 in flight.
+A worker per target sends items in order (per session), at most 2 in flight,
+and one at a time from the first failure until the target answers as it
+should, so that an endpoint that is not there gets three requests, not more.
 Each answer is classified by the success rule below. *Retry* waits with
 backoff 5 s, 30 s, 2 min, 10 min, 30 min, 1 h (then hourly); after 24 h the
 item is *expired* (kept, visible, manually retryable). The 24 h count only
@@ -1547,7 +1552,8 @@ target neither paused nor held back. *Rejected* items keep the server
 message and are not retried automatically. The queue survives restarts: an
 item that was under way when the process ended goes back to *pending*
 (FDS-2.5), so that a measurement may arrive twice but is never forgotten. A
-network-available signal triggers an immediate attempt.
+network-available signal triggers an immediate attempt. A failure while the
+device has no network counts neither against the item nor against the target.
 
 **When the workers send.** While a session runs; after an interruption, what
 that session left (FDS-2.5); and after *Upload again*. *Stop* ends it: every
@@ -1599,8 +1605,8 @@ that the endpoint does not accept the request — a wrong or expired token,
 a wrong header value (TTN Mapper's webhook answers `403` to an invalid
 e-mail header), or a proxy that blocks the client — and the next
 measurement would get the same answer. All three send the item to *retry*
-with the backoff above and count against the target, in any mix; any other
-answer resets the count. After **three in a row** the target is *paused*:
+with the backoff above and count against the target, in any mix; an answer from an upload endpoint (*done* or *rejected*)
+resets the count, no answer at all (below) leaves it as it is. After **three in a row** the target is *paused*:
 
 - the worker sends no requests to it; its items keep their state and do not
   expire; new measurements are queued as usual, until the session stops
@@ -1633,7 +1639,8 @@ answer releases the queue. After 24 h without another answer the target is
 then says that the service has not answered for a day. Time without a usable
 network does not count. HTTP 429 is on this list because a server that asks
 for fewer requests must not get the whole queue as the answer; a
-`Retry-After` header is respected. So a service that is switched off costs
+`Retry-After` header is respected: until then nothing goes to that target, at
+most for 24 h, so that a server cannot end the uploads for good. So a service that is switched off costs
 about one small request an hour on the first day and one a day after it,
 however many measurements wait.
 
@@ -1668,6 +1675,11 @@ Settings of the endpoint ([ADR-0012](adr/ADR-0012-standalone-survey-tool.md) D3)
 - **Headers:** any number of name/value pairs sent with every request. A
   value may contain `{experiment}`, replaced by the session's experiment
   name (empty when there is none) — the way TTN Mapper's webhook passes it.
+  A header carries plain ASCII only: other characters of the name are written
+  as in a URL (`%C3%A9`), and a value with one is refused in the settings. A
+  name can stand there once, and the headers of the connection itself
+  (`Host`, `Content-Type`, `Content-Length`, `User-Agent` and the like) cannot
+  be set.
 - **Secrets:** the URL (some services put a token in its path) and the
   header values are kept in secure storage and shown as secret fields
   (REQ-F-170); logs and error texts show the scheme and the host only
@@ -1755,7 +1767,7 @@ value is unknown are omitted.
 | `uplink_message.received_at` | the reception time (FDS §3.2.1), RFC 3339 |
 | `uplink_message.f_port`, `.f_cnt` | measurement |
 | `uplink_message.settings.frequency`, `.settings.data_rate` (`lora`: `bandwidth`, `spreading_factor`, `coding_rate`; `fsk`: `bit_rate`) | measurement |
-| `uplink_message.rx_metadata[]`: `gateway_ids.gateway_id`, `gateway_ids.eui`, `time`, `timestamp`, `rssi` and `channel_rssi` (both the stored RSSI), `signal_rssi`, `snr`, `channel_index`, `location` (`latitude`, `longitude`, `altitude`, `source`) | one entry per stored reception |
+| `uplink_message.rx_metadata[]`: `gateway_ids.gateway_id`, `gateway_ids.eui`, `time`, `timestamp`, `rssi` and `channel_rssi` (both the stored RSSI), `signal_rssi`, `snr`, `channel_index`, `location` (`latitude`, `longitude`, `altitude` in whole metres, as The Things Stack writes it, `source`) | one entry per stored reception |
 | `uplink_message.network_ids` (`net_id`, `tenant_id`, `cluster_id`) | when known (FDS §3.3) |
 | `uplink_message.decoded_payload`: `latitude`, `longitude`, `altitude`, `hdop`, `sats`, `accuracy` | the measurement's position, from the app or from the node (FDS-4.3, FDS-4.6), always under these names; `accuracy` is the horizontal accuracy in metres |
 

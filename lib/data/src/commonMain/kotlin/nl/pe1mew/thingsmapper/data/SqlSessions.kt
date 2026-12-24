@@ -38,6 +38,9 @@ internal class SqlSessions(
             sessionQueries.byId(session.value).executeAsOneOrNull()?.let { summary(it.toModel()) }
         }
 
+    override suspend fun session(id: SessionId): Session? =
+        access.read { sessionQueries.byId(id.value).executeAsOneOrNull()?.toModel() }
+
     override suspend fun unfinished(): List<UnfinishedSession> =
         access.read { sessionQueries.unfinished().executeAsList().map { unfinished(it.toModel()) } }
 

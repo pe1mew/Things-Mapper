@@ -15,13 +15,15 @@ import nl.pe1mew.thingsmapper.core.OutboxStore
 import nl.pe1mew.thingsmapper.core.ProfileStore
 import nl.pe1mew.thingsmapper.core.SessionStore
 import nl.pe1mew.thingsmapper.core.StoredUplink
+import nl.pe1mew.thingsmapper.core.TargetStateStore
 
 /** The stores of one database. */
-public class Storage(
+public data class Storage(
     public val sessions: SessionStore,
     public val measurements: MeasurementStore,
     public val fixes: FixStore,
     public val outbox: OutboxStore,
+    public val targets: TargetStateStore,
     public val profiles: ProfileStore,
     public val events: EventStore,
 ) {

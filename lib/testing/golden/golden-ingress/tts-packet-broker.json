@@ -1,0 +1,48 @@
+{
+  "app_id": "rfsee-lorawan-tester",
+  "dev_id": "rfsee-lorawan-tester-01",
+  "dev_eui": "0018B20000021613",
+  "time": 1612106894577192435,
+  "port": 1,
+  "counter": 1,
+  "frequency": 867900000,
+  "modulation": "LORA",
+  "bandwidth": 125000,
+  "spreading_factor": 7,
+  "coding_rate": "4/5",
+  "gateways": [
+    {
+      "gtw_id": "rfsee-dev-gateway-01",
+      "gtw_eui": "AF5EE01293673410",
+      "antenna_index": 0,
+      "time": 1612106894338848000,
+      "timestamp": 3500029692,
+      "channel": 7,
+      "rssi": -76,
+      "snr": 9
+    },
+    {
+      "gtw_id": "ttn-apeldoorn-kadaster",
+      "gtw_eui": "0031552048001A06",
+      "antenna_index": 0,
+      "time": 1612106894577192435,
+      "timestamp": 2124460052,
+      "channel": 7,
+      "rssi": -111,
+      "snr": 6.5,
+      "latitude": 52.211792995963776,
+      "longitude": 5.962387025356293,
+      "altitude": 65,
+      "location_source": "SOURCE_REGISTRY"
+    }
+  ],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

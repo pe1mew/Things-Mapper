@@ -1,0 +1,56 @@
+{
+  "end_device_ids": {
+    "device_id": "mapper-1",
+    "dev_eui": "70B3D57ED0000001",
+    "application_ids": {
+      "application_id": "coverage-test"
+    }
+  },
+  "received_at": "2026-12-01T10:00:00.987654321Z",
+  "uplink_message": {
+    "received_at": "2026-12-01T10:00:00.781234567Z",
+    "f_port": 1,
+    "f_cnt": 42,
+    "settings": {
+      "frequency": "868100000",
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 9,
+          "coding_rate": "4/6"
+        }
+      }
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "test-gateway-1",
+          "eui": "0000000000000001"
+        },
+        "time": "2026-12-01T10:00:00.712345678Z",
+        "timestamp": 4294967295,
+        "rssi": -97,
+        "channel_rssi": -97,
+        "snr": 7.5,
+        "location": {
+          "latitude": 52.1,
+          "longitude": 5.2,
+          "altitude": 30,
+          "source": "SOURCE_REGISTRY"
+        }
+      }
+    ],
+    "network_ids": {
+      "net_id": "000013",
+      "tenant_id": "ttn"
+    },
+    "decoded_payload": {
+      "latitude": 52.123456,
+      "longitude": 5.654321,
+      "altitude": 12.5,
+      "hdop": 0.9,
+      "sats": 9,
+      "accuracy": 4.2
+    }
+  }
+}

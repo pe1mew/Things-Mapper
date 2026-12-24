@@ -5,6 +5,31 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Mosquitto installed in CI, but every test with it failed (2026-12-24, R. Welling (with Claude))
+**Problem**: On the runner with Ubuntu 26.04 Mosquitto did not start with the
+configuration of the tests, which lies in a temporary folder.
+**Root cause**: Most likely AppArmor: this release has a profile for `/usr/sbin/mosquitto`
+(file list of its package `apparmor`), which limits the files it may read.
+**Fix**: `lib.yml` runs a copy in `/usr/local/bin`, for which no profile holds. Proven only
+when a run of `lib` on GitHub is green.
+
+### Uploads gave up after 10 seconds instead of 30 (2026-12-24, R. Welling (with Claude))
+**Problem**: With a request timeout of 30 s in Ktor, a slow server was given up after 10 s.
+**Root cause**: OkHttp has a read timeout of its own, 10 s, which Ktor leaves alone
+unless `socketTimeoutMillis` is set.
+**Fix**: Set all three timeouts (`HttpClients.kt`), and test each with a server that stays silent.
+
+### Connections stayed open after the last request (2026-12-24, R. Welling (with Claude))
+**Problem**: After a *Stop* the connection to the upload server was still there.
+**Root cause**: OkHttp keeps idle connections for 5 minutes.
+**Fix**: `HttpPort.release()` closes the client after a *Stop*; the next request makes a new one.
+
+### `./gradlew` did nothing and looked like a success (2026-12-24, R. Welling (with Claude))
+**Problem**: A check run inside `lib/` ended at once, and its filtered output showed no error.
+**Root cause**: The wrapper stands in the root of the repository only.
+**Fix**: Always `./gradlew -p lib …` from the root, and look for `BUILD SUCCESSFUL`, not for
+the absence of errors.
+
 ### The MQTT client spoke without TLS, though it was told to use it (2026-12-24, R. Welling (with Claude))
 **Problem**: With `sslConfig` set, HiveMQ sent its login in plain text to the TLS port.
 **Root cause**: The builder of the client forgets its `sslConfig` when it also gets a

@@ -65,13 +65,15 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val TOPIC = "v3/coverage-test@ttn/devices/mapper-1/up"
 
-private object SystemClock : Clock {
+internal object SystemClock : Clock {
     override fun now() = Instant.now().run { EpochNanos(epochSecond * 1_000_000_000 + nano) }
 
     override fun monotonicNanos(): Long = System.nanoTime()
 }
 
 private object NoUploads : UploadControl {
+    override fun sessionStarted() = Unit
+
     override fun wake() = Unit
 
     override suspend fun <T> pause(

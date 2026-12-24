@@ -32,6 +32,8 @@ final class nl.pe1mew.thingsmapper.data/LocalDatabase { // nl.pe1mew.thingsmappe
         final fun <get-profiles>(): nl.pe1mew.thingsmapper.core/ProfileStore // nl.pe1mew.thingsmapper.data/LocalDatabase.profiles.<get-profiles>|<get-profiles>(){}[0]
     final val sessions // nl.pe1mew.thingsmapper.data/LocalDatabase.sessions|{}sessions[0]
         final fun <get-sessions>(): nl.pe1mew.thingsmapper.core/SessionStore // nl.pe1mew.thingsmapper.data/LocalDatabase.sessions.<get-sessions>|<get-sessions>(){}[0]
+    final val targets // nl.pe1mew.thingsmapper.data/LocalDatabase.targets|{}targets[0]
+        final fun <get-targets>(): nl.pe1mew.thingsmapper.core/TargetStateStore // nl.pe1mew.thingsmapper.data/LocalDatabase.targets.<get-targets>|<get-targets>(){}[0]
 
     final suspend fun close() // nl.pe1mew.thingsmapper.data/LocalDatabase.close|close(){}[0]
 }

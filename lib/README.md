@@ -4,11 +4,13 @@ Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
 model, the ports, the rules (WP-2.2) and the session (WP-2.6), `format-tts` and `format-chirpstack`
 read the messages of the network servers (WP-2.3), `map` draws the map and
 keeps its tiles, `net` downloads them (WP-2.4) and connects to the MQTT brokers
-(WP-2.7), `data` keeps measurements,
+(WP-2.7), sends the uploads and knows whether there is a network (WP-2.8),
+`format-ingress-v4` makes and checks the payload of ttnmapper.org, `data` keeps measurements,
 upload queue, profiles, settings and installation id (WP-2.5), `testing` holds
 the test messages, the contract suites and stand-ins for the ports, and
-`interfaces/` the modules for a node without a connection and for The Things Stack
-and ChirpStack over MQTT; the other modules follow.
+`interfaces/` the modules for a node without a connection, for The Things Stack
+and ChirpStack over MQTT, and for the uploads to ttnmapper.org and to a custom
+endpoint; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells
@@ -75,6 +77,12 @@ The MQTT tests of `net` have a small broker of their own (`src/brokerTest`), and
 run on a phone too: `./gradlew -p lib :net:connectedAndroidDeviceTest`. Where
 `mosquitto` and `mosquitto_passwd` are installed, the same tests also run with
 that; with `REQUIRE_MOSQUITTO` set, as in CI, they fail without it.
+
+**Changing a payload.** The expected uploads in `testing/golden` are not written by
+the app: `python3 lib/testing/golden.py` makes them from the test messages, after
+the design (FDS §3.4, FDS-10.6, document 09). Change the design, then the script and
+the app apart from each other, and compare. An upload in a test goes to a server in
+that test, never to ttnmapper.org (document 09, obligation 7).
 
 **Changing the database.** Until the first release, change the `.sq` files in
 `data/src/commonMain/sqldelight` in place. That release runs

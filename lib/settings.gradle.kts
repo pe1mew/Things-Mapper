@@ -27,13 +27,22 @@ include(":core")
 include(":data")
 // Building blocks: message formats that several interface modules share (ADR-0014)
 include(":format-chirpstack")
+include(":format-ingress-v4")
 include(":format-tts")
 include(":map")
 include(":net")
 include(":testing")
 
 // One module per interface (ADR-0014 D1); a folder here is what makes it an interface module
-listOf("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt").forEach {
+listOf(
+    "node-unconnected",
+    "source-chirpstack-mqtt",
+    "source-tts-mqtt",
+    "target-custom-v3",
+    "target-custom-v4",
+    "target-ttnmapper-chirpstack",
+    "target-ttnmapper-tts",
+).forEach {
     include(":$it")
     project(":$it").projectDir = file("interfaces/$it")
 }

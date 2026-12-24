@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import nl.pe1mew.thingsmapper.core.Gateway
 import nl.pe1mew.thingsmapper.core.Measurement
+import nl.pe1mew.thingsmapper.core.MeasurementId
 import nl.pe1mew.thingsmapper.core.MeasurementStore
 import nl.pe1mew.thingsmapper.core.OutboxItem
 import nl.pe1mew.thingsmapper.core.SessionId
@@ -75,6 +76,9 @@ internal class SqlMeasurements(
                 last = page.lastOrNull()
             } while (page.size == PAGE)
         }
+
+    override suspend fun measurement(id: MeasurementId): Measurement? =
+        access.read { withReceptions(measurementQueries.byId(id.value).executeAsList()).singleOrNull() }
 
     override suspend fun provisional(session: SessionId): List<Measurement> =
         access.read {

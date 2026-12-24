@@ -10,6 +10,7 @@ import nl.pe1mew.thingsmapper.core.MeasurementStore
 import nl.pe1mew.thingsmapper.core.OutboxStore
 import nl.pe1mew.thingsmapper.core.ProfileStore
 import nl.pe1mew.thingsmapper.core.SessionStore
+import nl.pe1mew.thingsmapper.core.TargetStateStore
 
 /** The local database (TDS-5.1, ADR-0005); every platform has its own `openDatabase`. */
 public class LocalDatabase internal constructor(
@@ -20,6 +21,7 @@ public class LocalDatabase internal constructor(
     public val measurements: MeasurementStore = SqlMeasurements(access)
     public val fixes: FixStore = SqlFixes(access)
     public val outbox: OutboxStore = SqlOutbox(access, clock)
+    public val targets: TargetStateStore = SqlTargetStates(access)
     public val profiles: ProfileStore = SqlProfiles(access, clock)
 
     public val events: EventStore = SqlEvents(access)

@@ -1,0 +1,23 @@
+{
+  "app_id": "izinto-globalsat-lt100",
+  "dev_id": "eui-000db5360a6b366c",
+  "dev_eui": "000DB5360A6B366C",
+  "time": 1625209829127370414,
+  "port": 2,
+  "counter": 1,
+  "frequency": 867300000,
+  "modulation": "LORA",
+  "bandwidth": 125000,
+  "spreading_factor": 12,
+  "coding_rate": "4/5",
+  "gateways": [],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

@@ -51,6 +51,7 @@ internal fun TargetState.toRow() =
     Target_state(
         target = target.name,
         failures_in_a_row = failuresInARow.toLong(),
+        silent_in_a_row = silentInARow.toLong(),
         silent_ms = silentMs,
         paused_since = pausedSince?.value,
         pause_reason = pauseReason?.name,
@@ -63,6 +64,7 @@ internal fun Target_state.toModel() =
     TargetState(
         target = TargetId.valueOf(target),
         failuresInARow = failures_in_a_row.toInt(),
+        silentInARow = silent_in_a_row.toInt(),
         silentMs = silent_ms,
         pausedSince = paused_since?.let(::EpochNanos),
         pauseReason = pause_reason?.let(PauseReason::valueOf),

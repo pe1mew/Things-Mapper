@@ -1,0 +1,38 @@
+{
+  "network_id": "NS_TTS_V3://ttn@000013",
+  "app_id": "jpm-crickets",
+  "dev_id": "cricket-002",
+  "time": 1638970584998294048,
+  "counter": 37121,
+  "frequency": 868300000,
+  "modulation": "LORA",
+  "bandwidth": 125000,
+  "spreading_factor": 7,
+  "coding_rate": "4/5",
+  "gateways": [
+    {
+      "network_id": "NS_TTS_V3://ttn@000013",
+      "gtw_id": "eui-60c5a8fffe71a964",
+      "gtw_eui": "60C5A8FFFE71A964",
+      "antenna_index": 0,
+      "time": 1638970584998294048,
+      "timestamp": 2488393588,
+      "channel": 6,
+      "rssi": -64,
+      "snr": 9,
+      "latitude": -33.936644228282525,
+      "longitude": 18.87102216482163,
+      "altitude": 190,
+      "location_source": "SOURCE_REGISTRY"
+    }
+  ],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

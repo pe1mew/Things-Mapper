@@ -10,7 +10,7 @@ disagree about current state, this index wins — then fix the topic file.
 
 | File | When to load | Key insight |
 |---|---|---|
-| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Oral permission with one condition, which is enough; clean-implementation rule still holds; the server contract is reconstructed and pinned; the endpoint answered `404` on 2026-12-20 |
+| `memory/ttnmapper-upstream.md` | Upload behaviour, licence, anything involving ttnmapper.org or the original app | Oral permission with one condition, which is enough; clean-implementation rule still holds; the server contract is reconstructed and pinned; the endpoint answered `404` on 2026-12-20 and again as it should on 2026-12-24 |
 | `memory/settled-decisions.md` | Before proposing a feature or a change, or asking the maintainer a question | What is decided, where it is recorded, and what one would not expect |
 | `memory/kiosk-and-hardware.md` | Working on the Raspberry Pi kiosk, or testing on a real device | The kiosk has a repository of its own; which phones, Pis and displays exist |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
@@ -18,10 +18,10 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-24)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
-  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.7 are
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.8 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
-  `lib/format-chirpstack`, `lib/map`, `lib/net` (tiles and MQTT),
-  three modules in `lib/interfaces` and `tools/map-trial`; `app/desktop` is a
+  `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
+  MQTT, uploads), seven modules in `lib/interfaces` and `tools/map-trial`; `app/desktop` is a
   bare window, `app/ios` a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
@@ -38,7 +38,8 @@ disagree about current state, this index wins — then fix the topic file.
     Mapper maintainer has not yet reviewed doc 09 (its §13 lists the
     questions).
   - **OP-1, the endpoint** — `integrations.ttnmapper.org` answered `404` on
-    2026-12-20 and the service may close (`memory/ttnmapper-upstream.md`).
+    2026-12-20 and `/android/v4` again on 2026-12-24, so its target is built
+    (07 §3); the service may still close (`memory/ttnmapper-upstream.md`).
     Since ADR-0012 OP-1 is off the critical path.
   - **OP-14** — no community service has agreed to a preset, and whether
     `ttnmapper.live` or `ttn-mapper.org` accepts the uplink-message format
@@ -110,7 +111,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, now in WP-2.4, next WP-2.8 — `design/07-implementation-plan.md`.
+- Phase 2, now in WP-2.4, next WP-2.9 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -160,18 +161,12 @@ disagree about current state, this index wins — then fix the topic file.
     on Android 8 by a job in `lib.yml`. Still open: the
     queries for `device_heard` (WP-2.13) and the first released schema
     (`lib/README.md`).
-    For WP-2.8: a failing item that comes back undelivered while
-    `sendFailingCheck` is off is saved as `WITHHELD`, not `RETRY` (TDS-5.2).
     For the desktop shell: add `java.sql` to its `modules(...)`, the packaged
     runtime lacks it and `sqlite-jdbc` needs it.
   - **WP-2.6 is built:** `SessionController` with its pipeline (TDS-2.3, 4.3),
     tested with stores in memory and scripted links in virtual time
     (`SessionBed` in the tests of `core`), and with real messages on the real
     database (`SessionOnDatabaseTest` in `data`), its load also on the Pi 3B.
-    For WP-2.8: the workers implement `UploadControl`: `wake` after new rows;
-    `pause` starts no new request, lets those under way finish within its
-    limit, then runs the block, and goes on after it. The real `OutboxPlan`
-    (upload check, switches) comes there too, and TC-SE-11 with real requests.
     For WP-3.1: the retry of the kiosk every 10 minutes is not built.
   - **WP-2.7 is built:** `ReconnectingLink` and `ConnectionTest` in `core`,
     `MqttTransport` in `net` (TDS-4.2, 4.3, 6.1), tested on the JVM, on the S9
@@ -185,6 +180,20 @@ disagree about current state, this index wins — then fix the topic file.
     For the proxy (WP-4.6): `LinkPort.messages` ends after `disconnect`, once all
     that arrived is handed over; a proxy that never answers is
     `LinkError.NoAnswer`.
+  - **WP-2.8 is built:** `UploadWorkers`, `UploadRules`, `UploadChoices` and
+    `CustomEndpoint` in `core` (TDS-4.3), `HttpUploads` and the connectivity in
+    `net`, four modules `target-…`; tested in virtual time (`UploadBed`) and with
+    a real server and database (`UploadsOnDatabaseTest`), `net` and `data` also
+    on the S9. Not done: TC-UP-15 against the real ingress API, which needs
+    Docker; TC-UP-25, the process killed while sending; and no upload went to
+    ttnmapper.org: the first one needs the maintainer's word and an experiment
+    name (doc 09, obligation 7).
+    For the shells (WP-2.10 to 2.12): make `UploadWorkers` after
+    `SessionRecovery`, in the scope of the application, then `start()`; the
+    switches go through `UploadChoices`, which also gives the number for the
+    question. The custom endpoint needs a `SecretStore`, of which there is only
+    the port (TDS-5.4). Plain HTTP on Android needs a network security
+    configuration.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not
@@ -192,8 +201,8 @@ disagree about current state, this index wins — then fix the topic file.
     `core` (REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
     behind the GNSS chip are drawn in `design/gui/phone-screens-4.svg`; 04
     §2.4 has the texts.
-  - TC-LB-05 is only complete when its three modules exist (WP-2.8);
-    listing a module for one Android variant only comes with WP-2.12.
+  - TC-LB-05: the build with three modules works (WP-2.8); its screens and the
+    refused import come with the shells. Listing a module for one Android variant only comes with WP-2.12.
   - For WP-3.1: the kiosk turns dark by sunset and sunrise and needs no
     desktop portal for its theme. That portal makes the first start after
     booting wait 25 s (TDS §9.3, gotcha log): leave it out of the session. The

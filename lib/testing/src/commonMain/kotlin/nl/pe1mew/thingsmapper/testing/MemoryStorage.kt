@@ -34,7 +34,9 @@ import nl.pe1mew.thingsmapper.core.SessionSummary
 import nl.pe1mew.thingsmapper.core.StoredUplink
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.TargetState
+import nl.pe1mew.thingsmapper.core.TargetStateStore
 import nl.pe1mew.thingsmapper.core.UnfinishedSession
+import nl.pe1mew.thingsmapper.core.Waiting
 import kotlin.time.Duration.Companion.hours
 
 /**
@@ -59,6 +61,7 @@ public class MemoryStorage(
             MemoryMeasurements(tables),
             MemoryFixes(tables),
             MemoryOutbox(tables, clock),
+            MemoryTargets(tables),
             MemoryProfiles(tables),
             MemoryEvents(tables),
         )
@@ -145,6 +148,8 @@ private class MemorySessions(
             }
         }
 
+    override suspend fun session(id: SessionId): Session? = tables.sessions[id]
+
     override suspend fun unfinished(): List<UnfinishedSession> =
         tables.sessions.values.filter { it.endedAt == null && !it.imported }.sortedBy { it.startedAt }.map { session ->
             val received = tables.ofSession(session.id).map { it.receivedAt }
@@ -208,6 +213,8 @@ private class MemoryMeasurements(
     override fun measurements(session: SessionId): Flow<Measurement> =
         flow { tables.ofSession(session).forEach { emit(it) } }
 
+    override suspend fun measurement(id: MeasurementId): Measurement? = tables.measurements[id]
+
     override suspend fun provisional(session: SessionId): List<Measurement> =
         tables.ofSession(session).filter { it.position?.method == PositionMethod.PROJECTED }
 
@@ -238,13 +245,33 @@ private class MemoryFixes(
             .sortedBy { it.time }
 }
 
+private val waiting = setOf(OutboxState.PENDING, OutboxState.RETRY)
+private val given = setOf(OutboxState.EXPIRED, OutboxState.REJECTED)
+
+private fun Tables.itemsIn(scope: DiscardScope): List<OutboxItem> =
+    outbox.values.filter { item ->
+        val measurement = measurements.getValue(item.measurementId)
+        when (scope) {
+            DiscardScope.Everything -> {
+                item.state in waiting + OutboxState.IN_FLIGHT
+            }
+
+            is DiscardScope.Switch -> {
+                val profile = sessions.getValue(measurement.sessionId).profileId
+                item.target == scope.target && (scope.profile ?: profile) == profile && item.state in waiting + given
+            }
+
+            is DiscardScope.OtherNetworks -> {
+                item.target == scope.target && item.state in waiting + given &&
+                    measurement.networkId?.startsWith(scope.networks) != true
+            }
+        }
+    }
+
 private class MemoryOutbox(
     private val tables: Tables,
     private val clock: Clock,
 ) : OutboxStore {
-    private val waiting = setOf(OutboxState.PENDING, OutboxState.RETRY)
-    private val given = setOf(OutboxState.EXPIRED, OutboxState.REJECTED)
-
     override suspend fun nextBatch(
         target: TargetId,
         limit: Int,
@@ -261,34 +288,44 @@ private class MemoryOutbox(
 
     override suspend fun save(item: OutboxItem) =
         tables.write {
-            val verdict = outbox[item.measurementId to item.target]?.checkResult
-            queue(listOf(item.copy(checkResult = verdict)))
+            outbox[item.measurementId to item.target]?.let { queue(listOf(item.copy(checkResult = it.checkResult))) }
+                ?: Unit
         }
+
+    override suspend fun waiting(target: TargetId): Waiting {
+        val items = tables.outbox.values.filter { it.target == target }
+        val open = items.filter { it.state in waiting }
+        val underWay = items.count { it.state == OutboxState.IN_FLIGHT }
+        return Waiting(open.size + underWay, open.minOfOrNull { it.nextAttemptAt })
+    }
+
+    override suspend fun hasten(target: TargetId) {
+        tables.write {
+            val now = clock.now()
+            change({ it.target == target && it.state in waiting && it.nextAttemptAt > now }) {
+                it.copy(nextAttemptAt = now)
+            }
+        }
+    }
 
     override suspend fun discard(scope: DiscardScope): Int =
         tables.write {
-            val matches: (OutboxItem) -> Boolean =
-                when (scope) {
-                    DiscardScope.Everything -> { item -> item.state in waiting + OutboxState.IN_FLIGHT }
-                    is DiscardScope.Switch -> { item -> item.isOf(scope) && item.state in waiting + given }
-                }
-            val measurements = outbox.values.filter(matches).distinctBy { it.measurementId }
-            change(matches) { it.copy(state = OutboxState.DISCARDED) }
-            measurements.size
+            val items = itemsIn(scope)
+            change({ it in items }) { it.copy(state = OutboxState.DISCARDED) }
+            items.distinctBy { it.measurementId }.size
         }
 
-    private fun OutboxItem.isOf(scope: DiscardScope.Switch): Boolean {
-        val session = tables.sessions.getValue(tables.measurements.getValue(measurementId).sessionId)
-        return target == scope.target && (scope.profile == null || session.profileId == scope.profile)
-    }
+    override suspend fun wouldDiscard(scope: DiscardScope): Int =
+        tables.itemsIn(scope).distinctBy { it.measurementId }.size
 
     override suspend fun release(
         session: SessionId,
         targets: Set<TargetId>,
+        states: Set<OutboxState>,
     ): Int =
         tables.write {
             change({
-                it.target in targets && it.state in given + OutboxState.DISCARDED &&
+                it.target in targets && it.state in states &&
                     measurements.getValue(it.measurementId).sessionId == session
             }) { it.copy(state = OutboxState.PENDING, attempts = 0, sendableMs = 0, nextAttemptAt = clock.now()) }
         }
@@ -310,7 +347,11 @@ private class MemoryOutbox(
                 it.copy(state = OutboxState.DISCARDED)
             }
         }
+}
 
+private class MemoryTargets(
+    private val tables: Tables,
+) : TargetStateStore {
     override suspend fun state(target: TargetId): TargetState = tables.targets[target] ?: TargetState(target)
 
     override suspend fun save(state: TargetState) = tables.write { targets[state.target] = state }

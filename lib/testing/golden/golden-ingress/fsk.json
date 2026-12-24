@@ -1,0 +1,36 @@
+{
+  "network_id": "NS_TTS_V3://ttn@000013",
+  "app_id": "coverage-test",
+  "dev_id": "mapper-1",
+  "dev_eui": "70B3D57ED0000001",
+  "time": 1796119200987654321,
+  "port": 1,
+  "counter": 42,
+  "frequency": 868100000,
+  "modulation": "FSK",
+  "bit_rate": 50000,
+  "gateways": [
+    {
+      "network_id": "NS_TTS_V3://ttn@000013",
+      "gtw_id": "test-gateway-1",
+      "gtw_eui": "0000000000000001",
+      "antenna_index": 0,
+      "time": 1796119200712345678,
+      "timestamp": 4294967295,
+      "rssi": -97,
+      "latitude": 52.1,
+      "longitude": 5.2,
+      "altitude": 30,
+      "location_source": "SOURCE_REGISTRY"
+    }
+  ],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

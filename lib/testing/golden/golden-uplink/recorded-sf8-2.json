@@ -1,0 +1,188 @@
+{
+  "end_device_ids": {
+    "device_id": "node-1",
+    "dev_eui": "70B3D57ED0000001",
+    "application_ids": {
+      "application_id": "application-1"
+    }
+  },
+  "received_at": "2026-12-01T10:00:00.372708515Z",
+  "uplink_message": {
+    "received_at": "2026-12-01T10:00:00.164837005Z",
+    "f_port": 1,
+    "f_cnt": 1000,
+    "settings": {
+      "frequency": "867900000",
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 8,
+          "coding_rate": "4/5"
+        }
+      }
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-1",
+          "eui": "00000000000000A1"
+        },
+        "time": "2026-12-01T10:00:00.157730985Z",
+        "timestamp": 4000000000,
+        "rssi": -107,
+        "channel_rssi": -107,
+        "snr": -1.5,
+        "location": {
+          "latitude": 52.11,
+          "longitude": 5.11,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-2"
+        },
+        "time": "2026-12-01T10:00:00.165203806Z",
+        "timestamp": 4000000000,
+        "rssi": -115,
+        "channel_rssi": -115,
+        "snr": -3.75,
+        "location": {
+          "latitude": 52.12,
+          "longitude": 5.12,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-3"
+        },
+        "time": "2026-12-01T10:00:00.150050144Z",
+        "timestamp": 4000000000,
+        "rssi": -28,
+        "channel_rssi": -28,
+        "snr": 11.5
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-4",
+          "eui": "00000000000000A2"
+        },
+        "time": "2026-12-01T10:00:00.149379884Z",
+        "rssi": -28,
+        "channel_rssi": -28,
+        "snr": 11.5,
+        "location": {
+          "latitude": 52.13,
+          "longitude": 5.13,
+          "altitude": 10
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-5",
+          "eui": "00000000000000A3"
+        },
+        "time": "2026-12-01T10:00:00.161713560Z",
+        "timestamp": 4000000000,
+        "rssi": -43,
+        "channel_rssi": -43,
+        "snr": 14.5,
+        "location": {
+          "latitude": 52.14,
+          "longitude": 5.14,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-6",
+          "eui": "00000000000000A4"
+        },
+        "time": "2026-12-01T10:00:00.135903891Z",
+        "timestamp": 4000000000,
+        "rssi": -111,
+        "channel_rssi": -111,
+        "snr": 11
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-7",
+          "eui": "00000000000000A5"
+        },
+        "time": "2026-12-01T10:00:00.372708515Z",
+        "timestamp": 4000000000,
+        "rssi": -103,
+        "channel_rssi": -103,
+        "snr": 5.8,
+        "channel_index": 7,
+        "location": {
+          "latitude": 52.15,
+          "longitude": 5.15,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-8",
+          "eui": "00000000000000A6"
+        },
+        "time": "2026-12-01T10:00:00.151148Z",
+        "timestamp": 4000000000,
+        "rssi": -112,
+        "channel_rssi": -112,
+        "snr": 1.2,
+        "channel_index": 4,
+        "location": {
+          "latitude": 52.16,
+          "longitude": 5.16,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-9",
+          "eui": "00000000000000A7"
+        },
+        "time": "2026-12-01T10:00:00.148169096Z",
+        "timestamp": 4000000000,
+        "rssi": -22,
+        "channel_rssi": -22,
+        "snr": 12.25
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "gateway-10"
+        },
+        "time": "2026-12-01T10:00:00Z",
+        "timestamp": 4000000000,
+        "rssi": -73,
+        "channel_rssi": -73,
+        "snr": 11.5,
+        "location": {
+          "latitude": 52.17,
+          "longitude": 5.17,
+          "altitude": 10,
+          "source": "SOURCE_REGISTRY"
+        }
+      }
+    ],
+    "network_ids": {
+      "net_id": "000013",
+      "tenant_id": "ttn"
+    },
+    "decoded_payload": {
+      "latitude": 52.123456,
+      "longitude": 5.654321,
+      "altitude": 12.5,
+      "hdop": 0.9,
+      "sats": 9,
+      "accuracy": 4.2
+    }
+  }
+}

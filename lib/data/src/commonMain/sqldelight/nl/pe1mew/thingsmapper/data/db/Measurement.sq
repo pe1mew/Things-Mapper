@@ -36,6 +36,9 @@ SELECT * FROM measurement
 WHERE session_id = :session AND time >= :time AND (time > :time OR id > :id)
 ORDER BY time, id LIMIT :limit;
 
+byId:
+SELECT * FROM measurement WHERE id = ?;
+
 provisional:
 SELECT * FROM measurement WHERE session_id = ? AND position_method = 'PROJECTED' ORDER BY time, id;
 

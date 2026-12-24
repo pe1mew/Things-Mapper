@@ -22,6 +22,8 @@ jobs:
           submodules: false
       - name: Document consistency
         run: python3 scripts/check-docs.py
+      - name: No services of third parties in the code (TC-UP-19)
+        run: python3 scripts/check-addresses.py
       - name: Whitespace errors in the change
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then

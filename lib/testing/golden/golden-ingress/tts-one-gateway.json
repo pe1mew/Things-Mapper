@@ -1,0 +1,33 @@
+{
+  "app_id": "app-adeunis-field-testing",
+  "dev_id": "dev-adeunis",
+  "dev_eui": "0018B20000022799",
+  "time": 1610808076587539527,
+  "port": 1,
+  "counter": 1354,
+  "frequency": 868100000,
+  "modulation": "LORA",
+  "bandwidth": 125000,
+  "spreading_factor": 7,
+  "coding_rate": "4/5",
+  "gateways": [
+    {
+      "gtw_id": "dingnet-gw-ucll-2",
+      "gtw_eui": "1DEE161B2852537B",
+      "antenna_index": 0,
+      "time": 1610808076587539527,
+      "timestamp": 2036135331,
+      "rssi": -69,
+      "snr": 10.2
+    }
+  ],
+  "latitude": 52.123456,
+  "longitude": 5.654321,
+  "altitude": 12.5,
+  "accuracy_meters": 4.2,
+  "satellites": 9,
+  "hdop": 0.9,
+  "accuracy_source": "gps",
+  "userid": "0b0f6b1e-6f0b-4c55-9d0a-0f5a3a3f1d11",
+  "useragent": "ThingsMapper/0.1.0 (test)"
+}

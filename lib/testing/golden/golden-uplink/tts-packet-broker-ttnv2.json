@@ -1,0 +1,34 @@
+{
+  "end_device_ids": {
+    "device_id": "eui-000db5360a6b366c",
+    "dev_eui": "000DB5360A6B366C",
+    "application_ids": {
+      "application_id": "izinto-globalsat-lt100"
+    }
+  },
+  "received_at": "2021-07-02T07:10:29.127370414Z",
+  "uplink_message": {
+    "received_at": "2021-07-02T07:10:28.910738416Z",
+    "f_port": 2,
+    "f_cnt": 1,
+    "settings": {
+      "frequency": "867300000",
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 12,
+          "coding_rate": "4/5"
+        }
+      }
+    },
+    "rx_metadata": [],
+    "decoded_payload": {
+      "latitude": 52.123456,
+      "longitude": 5.654321,
+      "altitude": 12.5,
+      "hdop": 0.9,
+      "sats": 9,
+      "accuracy": 4.2
+    }
+  }
+}

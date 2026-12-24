@@ -18,4 +18,9 @@ public object Rfc3339 {
             .parseOrNull(text)
             ?.takeIf { it.epochSeconds in seconds }
             ?.let { EpochNanos(it.epochSeconds * NANOS_PER_SECOND + it.nanosecondsOfSecond) }
+
+    public fun format(time: EpochNanos): String =
+        Instant
+            .fromEpochSeconds(time.value.floorDiv(NANOS_PER_SECOND), time.value.mod(NANOS_PER_SECOND))
+            .toString()
 }

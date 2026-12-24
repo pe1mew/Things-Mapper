@@ -158,4 +158,4 @@ private fun Headers.expiresIn(): Duration? {
     return (expires.timestamp - now.timestamp).milliseconds
 }
 
-private fun Headers.date(name: String): GMTDate? = runCatching { get(name)?.fromHttpToGmtDate() }.getOrNull()
+internal fun Headers.date(name: String): GMTDate? = runCatching { get(name)?.fromHttpToGmtDate() }.getOrNull()

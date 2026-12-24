@@ -12,6 +12,7 @@ import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Gateway
 import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.Measurement
+import nl.pe1mew.thingsmapper.core.MeasurementId
 import nl.pe1mew.thingsmapper.core.NoPositionReason
 import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionLabel
@@ -24,6 +25,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val MANY = 1203
@@ -39,6 +41,8 @@ public abstract class MeasurementStoreContract : StorageContract() {
             store(full)
             store(bare)
             assertEquals(listOf(full, bare), measurements.measurements(session).toList())
+            assertEquals(full, measurements.measurement(full.id))
+            assertNull(measurements.measurement(MeasurementId("another")))
         }
 
     /** More than one page, and pages that end amid measurements of one time. */

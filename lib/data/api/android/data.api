@@ -19,6 +19,7 @@ public final class nl/pe1mew/thingsmapper/data/LocalDatabase {
 	public final fun getOutbox ()Lnl/pe1mew/thingsmapper/core/OutboxStore;
 	public final fun getProfiles ()Lnl/pe1mew/thingsmapper/core/ProfileStore;
 	public final fun getSessions ()Lnl/pe1mew/thingsmapper/core/SessionStore;
+	public final fun getTargets ()Lnl/pe1mew/thingsmapper/core/TargetStateStore;
 }
 
 public final class nl/pe1mew/thingsmapper/data/LocalDatabase_androidKt {

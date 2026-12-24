@@ -1,0 +1,65 @@
+{
+  "end_device_ids": {
+    "device_id": "rfsee-lorawan-tester-01",
+    "dev_eui": "0018B20000021613",
+    "application_ids": {
+      "application_id": "rfsee-lorawan-tester"
+    }
+  },
+  "received_at": "2021-01-31T15:31:12.713986158Z",
+  "uplink_message": {
+    "received_at": "2021-01-31T15:31:12.501557886Z",
+    "f_port": 1,
+    "f_cnt": 2,
+    "settings": {
+      "frequency": "867500000",
+      "data_rate": {
+        "lora": {
+          "bandwidth": 125000,
+          "spreading_factor": 7,
+          "coding_rate": "4/5"
+        }
+      }
+    },
+    "rx_metadata": [
+      {
+        "gateway_ids": {
+          "gateway_id": "rfsee-dev-gateway-01",
+          "eui": "AF5EE01293673410"
+        },
+        "time": "2021-01-31T15:31:12.471248Z",
+        "timestamp": 3678161924,
+        "rssi": -81,
+        "channel_rssi": -81,
+        "snr": 8,
+        "channel_index": 5
+      },
+      {
+        "gateway_ids": {
+          "gateway_id": "ttn-apeldoorn-kadaster",
+          "eui": "0031552048001A06"
+        },
+        "time": "2021-01-31T15:31:12.713986158Z",
+        "timestamp": 2302592444,
+        "rssi": -93,
+        "channel_rssi": -93,
+        "snr": 8,
+        "channel_index": 5,
+        "location": {
+          "latitude": 52.211792995963776,
+          "longitude": 5.962387025356293,
+          "altitude": 65,
+          "source": "SOURCE_REGISTRY"
+        }
+      }
+    ],
+    "decoded_payload": {
+      "latitude": 52.123456,
+      "longitude": 5.654321,
+      "altitude": 12.5,
+      "hdop": 0.9,
+      "sats": 9,
+      "accuracy": 4.2
+    }
+  }
+}
