@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.data
 
 import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.EventStore
 import nl.pe1mew.thingsmapper.core.FixStore
 import nl.pe1mew.thingsmapper.core.MeasurementStore
 import nl.pe1mew.thingsmapper.core.OutboxStore
@@ -20,6 +21,8 @@ public class LocalDatabase internal constructor(
     public val fixes: FixStore = SqlFixes(access)
     public val outbox: OutboxStore = SqlOutbox(access, clock)
     public val profiles: ProfileStore = SqlProfiles(access, clock)
+
+    public val events: EventStore = SqlEvents(access)
 
     /** After the last write; nothing can be used any more. */
     public suspend fun close() {

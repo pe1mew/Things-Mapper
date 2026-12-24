@@ -5,4 +5,4 @@ package nl.pe1mew.thingsmapper.data
 
 import nl.pe1mew.thingsmapper.testing.Storage
 
-internal fun LocalDatabase.storage() = Storage(sessions, measurements, fixes, outbox, profiles)
+internal fun LocalDatabase.storage() = Storage(sessions, measurements, fixes, outbox, profiles, events)

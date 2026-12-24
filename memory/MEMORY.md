@@ -18,8 +18,8 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-24)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
-  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running** (below). In the
-  code so far: `lib/core`, `lib/testing`, `lib/format-tts`,
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 and WP-2.6 are
+  built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/map`, `lib/net` (tiles only),
   `lib/interfaces/node-unconnected` and `tools/map-trial`; `app/desktop` is a
   bare window, `app/ios` a skeleton
@@ -110,7 +110,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, now in WP-2.4 — `design/07-implementation-plan.md`.
+- Phase 2, now in WP-2.4, next WP-2.7 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -158,12 +158,23 @@ disagree about current state, this index wins — then fix the topic file.
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
     Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
     on Android 8 by a job in `lib.yml`. Still open: the
-    queries for `device_heard` (WP-2.13) and `diagnostics_event` (WP-2.6), and
-    the first released schema (`lib/README.md`).
+    queries for `device_heard` (WP-2.13) and the first released schema
+    (`lib/README.md`).
     For WP-2.8: a failing item that comes back undelivered while
     `sendFailingCheck` is off is saved as `WITHHELD`, not `RETRY` (TDS-5.2).
     For the desktop shell: add `java.sql` to its `modules(...)`, the packaged
     runtime lacks it and `sqlite-jdbc` needs it.
+  - **WP-2.6 is built:** `SessionController` with its pipeline (TDS-2.3, 4.3),
+    tested with stores in memory and scripted links in virtual time
+    (`SessionBed` in the tests of `core`), and with real messages on the real
+    database (`SessionOnDatabaseTest` in `data`), its load also on the Pi 3B.
+    For WP-2.7: `LinkPort.messages` ends after `disconnect`, once all that
+    arrived is handed over; a proxy that never answers is `LinkError.NoAnswer`.
+    For WP-2.8: the workers implement `UploadControl`: `wake` after new rows;
+    `pause` starts no new request, lets those under way finish within its
+    limit, then runs the block, and goes on after it. The real `OutboxPlan`
+    (upload check, switches) comes there too, and TC-SE-11 with real requests.
+    For WP-3.1: the retry of the kiosk every 10 minutes is not built.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not

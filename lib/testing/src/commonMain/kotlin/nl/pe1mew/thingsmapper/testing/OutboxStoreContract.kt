@@ -80,6 +80,16 @@ public abstract class OutboxStoreContract : StorageContract() {
             assertStates(OutboxState.DISCARDED, "PENDING", "RETRY", "IN_FLIGHT")
         }
 
+    /** The summary counts points, not requests. */
+    @Test
+    public fun aMeasurementForTwoTargetsCountsOnce(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            store(exampleMeasurement(), exampleItem(), exampleItem(target = TargetId.TTNMAPPER))
+            assertEquals(1, outbox.discard(DiscardScope.Everything))
+            assertEquals(emptyList(), take(9) + outbox.nextBatch(TargetId.TTNMAPPER, 9))
+        }
+
     @Test
     public fun aSwitchGivesUpWhatIsNotDone(): TestResult =
         test {

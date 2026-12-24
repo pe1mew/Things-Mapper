@@ -11,6 +11,9 @@ CREATE TABLE profile (
 all:
 SELECT * FROM profile ORDER BY created_at, id;
 
+byId:
+SELECT * FROM profile WHERE id = ?;
+
 createdAt:
 SELECT created_at FROM profile WHERE id = ?;
 

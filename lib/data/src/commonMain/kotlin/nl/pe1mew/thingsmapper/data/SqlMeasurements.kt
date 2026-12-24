@@ -39,6 +39,22 @@ internal class SqlMeasurements(
         access.write { if (settle(measurement.toRow()) > 0) queue(measurement, outbox) }
     }
 
+    override suspend fun merge(
+        measurement: Measurement,
+        gateways: List<Gateway>,
+    ): Boolean =
+        access.write {
+            val row = measurement.toRow()
+            val isOpen = measurementQueries.merge(row.best_level, row.pb_only, row.id).value > 0
+            if (isOpen) {
+                measurement.receptions.forEachIndexed { index, reception ->
+                    receptionQueries.save(reception.toRow(measurement.id, index))
+                }
+                gateways.forEach { gatewayQueries.save(it.toRow()) }
+            }
+            isOpen
+        }
+
     override fun measurements(session: SessionId): Flow<Measurement> =
         flow {
             var last: MeasurementRow? = null

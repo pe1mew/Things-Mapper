@@ -255,6 +255,13 @@ software. Design documents carry their own revision table in their header.
   TC-RU-08). A process killed at 100 random moments loses nothing. The settings
   are one text file on every platform, without the library
   `multiplatform-settings` (TDS-5.3).
+- WP-2.6: a session from its start to its end, in `lib/core`
+  (`SessionController`): it takes the uplinks of one or more network servers,
+  places them on the track at their reception time, settles provisional
+  positions, keeps nodes with and without a position of their own apart,
+  joins or marks copies, and stops within 10 seconds. Diagnostics events are
+  kept in the database, the counters in memory. There is no link to a network
+  server yet (WP-2.7) and nothing is uploaded (WP-2.8).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

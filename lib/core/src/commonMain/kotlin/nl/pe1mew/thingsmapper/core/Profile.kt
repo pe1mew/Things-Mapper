@@ -34,4 +34,20 @@ public data class Profile(
     val contribute: Boolean = true,
     val sendToCustom: Boolean = true,
     val secretRef: SecretRef? = null,
-)
+) {
+    /** False when every node sends a position of its own: then no receiver is needed (REQ-F-191). */
+    public val usesAppPosition: Boolean
+        get() = allNodes || deviceIds.isEmpty() || deviceIds.any { NodeMode.effective(modeOf(it)) == PositionMode.APP }
+
+    /** The mode of a [device], whose name may be written with other capitals; null while it has none. */
+    public fun modeOf(device: String): NodeMode? =
+        positionModes.entries.firstOrNull { it.key.equals(device, ignoreCase = true) }?.value
+
+    public fun withMode(
+        device: String,
+        mode: NodeMode,
+    ): Profile {
+        val name = (positionModes.keys + deviceIds).firstOrNull { it.equals(device, ignoreCase = true) } ?: device
+        return copy(positionModes = positionModes + (name to mode))
+    }
+}

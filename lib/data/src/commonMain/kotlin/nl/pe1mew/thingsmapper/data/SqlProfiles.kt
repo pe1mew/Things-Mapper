@@ -24,6 +24,17 @@ internal class SqlProfiles(
         }
     }
 
+    override suspend fun update(
+        profile: ProfileId,
+        change: (Profile) -> Profile,
+    ) {
+        access.write {
+            profileQueries.byId(profile.value).executeAsOneOrNull()?.let { row ->
+                profileQueries.save(change(row.toModel()).toRow(row.created_at, updatedAt = clock.now().value))
+            }
+        }
+    }
+
     override suspend fun delete(profile: ProfileId) {
         access.write { profileQueries.delete(profile.value) }
     }

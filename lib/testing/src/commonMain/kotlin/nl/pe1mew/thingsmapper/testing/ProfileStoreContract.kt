@@ -56,6 +56,18 @@ public abstract class ProfileStoreContract : StorageContract() {
         }
 
     @Test
+    public fun aProfileIsChangedAsItIsStored(): TestResult =
+        test {
+            profiles.save(bare)
+            profiles.save(full)
+            profiles.save(bare.copy(name = "Changed"))
+            profiles.update(bare.id) { it.copy(host = it.name) }
+            profiles.update(ProfileId("another")) { error("there is none") }
+            val expected = setOf(bare.copy(name = "Changed", host = "Changed"), full)
+            assertEquals(expected, profiles.profiles().first().toSet())
+        }
+
+    @Test
     public fun aSessionOutlivesItsProfile(): TestResult =
         test {
             profiles.save(full)

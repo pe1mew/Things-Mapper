@@ -6,6 +6,7 @@ package nl.pe1mew.thingsmapper.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.testing.EventStoreContract
 import nl.pe1mew.thingsmapper.testing.MeasurementStoreContract
 import nl.pe1mew.thingsmapper.testing.OutboxStoreContract
 import nl.pe1mew.thingsmapper.testing.ProfileStoreContract
@@ -49,6 +50,13 @@ class SessionRecoveryTest : SessionRecoveryContract() {
 }
 
 class ProfileStoreTest : ProfileStoreContract() {
+    override suspend fun withStorage(
+        clock: Clock,
+        test: suspend (Storage) -> Unit,
+    ) = onTestDatabase(clock) { test(it.storage()) }
+}
+
+class EventStoreTest : EventStoreContract() {
     override suspend fun withStorage(
         clock: Clock,
         test: suspend (Storage) -> Unit,

@@ -62,6 +62,9 @@ public enum class ParseError {
     /** JSON, but not a message of this network server. */
     NO_DEVICE,
     CHIRPSTACK_V3,
+
+    /** More than a network server ever sends for an uplink; not read at all. */
+    TOO_LARGE,
 }
 
 /** Finds the adapter of a profile; filled from the interfaces of the build (ADR-0014). */

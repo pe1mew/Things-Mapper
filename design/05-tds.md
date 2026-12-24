@@ -83,6 +83,7 @@ Status: **Draft**
 | 0.77 | 2026-12-24 | R. Welling (with Claude) | TDS-3.31, §9.1, §9.3: the serial receiver by document 13: only read, with the lock on, `IN_USE`; height above mean sea level on Android |
 | 0.78 | 2026-12-24 | R. Welling (with Claude) | TDS-9.1: controls and texts take the `safeDrawing` insets |
 | 0.79 | 2026-12-24 | R. Welling (with Claude) | TDS-6.4: the channels of a connected node come from its last *state* (REQ-F-201) |
+| 0.80 | 2026-12-24 | R. Welling (with Claude) | WP-2.6 built: `CurrentPosition`, `SessionEvent`, `UploadControl`, `EventStore`, `merge` and `update` (TDS-2.3, 4.2, 4.3); `messages` ends after `disconnect` (TDS-6.1); which fixes set the GNSS time scale (TDS-10.5) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -232,10 +233,12 @@ a broker and a GPS receiver; no app package contains it (REQ-C-015).
 - **Pipeline actor:** `MeasurementPipeline` owns a
   `Channel<RawMessage>(capacity = 1000, onBufferOverflow = DROP_OLDEST)`
   with an `onUndeliveredElement` hook that increments the *dropped* counter;
-  a single coroutine consumes it, so processing is strictly ordered.
-- **Fix selection** runs in the position source's coroutine and publishes an
-  immutable `PositionState` via `StateFlow`; the pipeline reads a snapshot.
-  It also appends the current fix to the `TrackStore` (FDS-4.5), which the
+  a single coroutine consumes it, so processing is strictly ordered. A
+  session has one pipeline for all its bindings.
+- **Fix selection** (`CurrentPosition`) runs in a coroutine of its own and
+  publishes an immutable `PositionState` via `StateFlow`. The sources run
+  while somebody collects its fixes: a session, or the map with the own
+  position. The session puts them in the `TrackStore` (FDS-4.5), which the
   pipeline reads. Provisional measurements settle inside the pipeline actor,
   woken by a new fix or a 2 s timer.
 - **One writer:** every write transaction of the process — pipeline, track,
@@ -428,7 +431,7 @@ antenna gain or cable loss.
 ```kotlin
 interface LinkPort {                       // implemented by net (MQTT) and proxy-client (HTTPS)
     val state: StateFlow<LinkState>
-    val messages: Flow<RawMessage>          // topic (null from a proxy), payload bytes, receivedAt
+    val messages: Flow<RawMessage>          // topic (null from a proxy), payload bytes, receivedAt; ends after disconnect, when all that arrived is handed over
     suspend fun connect(config: LinkConfig, secret: Secret)
     suspend fun disconnect()
 }
@@ -442,6 +445,7 @@ interface PowerSource {                    // power-status, with WP-4.8 (documen
 interface MeasurementStore {               // data (SQLDelight)
     suspend fun storeUplink(tx: StoredUplink)      // measurement + receptions + gateway upserts + outbox rows, one transaction
     suspend fun settle(m: Measurement, outbox: List<OutboxItem>)   // final position + outbox rows, once
+    suspend fun merge(m: Measurement, gateways): Boolean   // more receptions (FDS-3.5); false once an upload has begun
     fun measurements(id: SessionId): Flow<Measurement>   // streaming, for export/map
     suspend fun provisional(id: SessionId): List<Measurement>; suspend fun gateways(): List<Gateway>
 }
@@ -452,12 +456,13 @@ interface SessionStore {                   // data
     suspend fun delete(ids: Set<SessionId>)
 }
 interface FixStore { suspend fun append(id: SessionId, fix: Fix); suspend fun between(id, from, to): List<Fix> }   // data
-interface ProfileStore { fun profiles(): Flow<List<Profile>>; suspend fun save(profile: Profile); suspend fun delete(id) }   // data
+interface ProfileStore { fun profiles(): Flow<List<Profile>>; suspend fun save(profile: Profile); suspend fun update(id, change); suspend fun delete(id) }   // data; update reads and writes in one transaction
+interface EventStore { suspend fun append(event: DiagnosticsEvent); fun events(): Flow<List<DiagnosticsEvent>> }   // data; the last 500
 interface InstallationIdStore { suspend fun get(): InstallationId }   // data (TDS-5.5)
 interface OutboxStore {
     suspend fun nextBatch(target: TargetId, limit: Int): List<OutboxItem>   // marks them IN_FLIGHT
     suspend fun save(item: OutboxItem)               // after its answer, in the state the worker gives it
-    suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number for the message
+    suspend fun discard(scope: DiscardScope): Int    // stop, switch off, Discard; returns the number of measurements for the message
     suspend fun release(session: SessionId, targets: Set<TargetId>): Int   // Upload again, for the targets that are on
     suspend fun withhold(target: TargetId): Int      // the override of the upload check is switched off
     suspend fun recover(targets: Set<TargetId>): Int // at start-up; returns the number given up
@@ -492,23 +497,24 @@ interface NodeSource {                     // node-unconnected; node-socket, lat
 
 The ports stand in `core` since WP-2.2, those of the storage since WP-2.5,
 except what comes with the work package that first uses it: `fieldSpec` and
-`create` of `InterfaceModule` and `NodeSource` (WP-2.7), the diagnostics
-events (WP-2.6) and the queries for statistics and devices heard (WP-2.13).
+`create` of `InterfaceModule` and `NodeSource` (WP-2.7) and the queries for
+statistics and devices heard (WP-2.13).
 
-Test doubles for every port live in `testing` (in-memory store, scripted
-link, `ReplayLink`, `ReplayPositionSource`); the app has no such
-implementation (REQ-C-015).
+Test doubles for every port live in `testing` (`MemoryStorage`, which passes
+the same contracts as the database, `ScriptedLink`,
+`ScriptedPositionSource`, `VirtualClock`; later `ReplayLink`,
+`ReplayPositionSource`); the app has no such implementation (REQ-C-015).
 
 ### 4.3 Use cases (TDS-4.3)
 
 | Component | Responsibility | FDS |
 |---|---|---|
-| `SessionController` | State machine FDS §5.1; owns the session scope; starts and stops link, position source and pipeline; publishes `SessionState`; *Stopping* runs the steps of FDS-2.1 within 10 s: disconnect, drain the channel, `settle` with the fixes at hand, let the upload workers finish what is under way, discard the rest, close the session; an error closes the session without discarding; on the kiosk tries again after 10 minutes (FDS-2.4); starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
+| `SessionController` | State machine FDS §5.1; owns the session scope; starts and stops link, position source and pipeline; publishes `SessionState`; *Stopping* runs the steps of FDS-2.1 within 10 s: disconnect, drain the channel, `settle` with the fixes at hand, let the upload workers finish what is under way, discard the rest, close the session; an error closes the session without discarding; when closing fails too, because the database cannot be written, the session keeps no end and `SessionRecovery` closes it at the next start; it asks the upload workers through `UploadControl` (`wake`, `pause`), runs one or more `Binding`s side by side and stops them one by one (ADR-0014); on the kiosk tries again after 10 minutes (FDS-2.4); starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
 | `SessionRecovery` | The start-up step of FDS-2.5, before anything else uses the database: upload rows (TDS-5.2), `settle` for provisional measurements, open sessions closed with the time of their last record and `ended_by = INTERRUPTED`; returns what the notice says. The kiosk then starts a new session | FDS-2.5 |
 | `StorageMonitor` | Compares the pages in use (`page_count − freelist_count`, times the page size) with the limit at start-up and once an hour in a session; raises the hint | FDS-6.3 |
-| `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `MeasurementEvent` | FDS-3.2–3.5, FDS-5 |
-| `FixSelector` | Implements FDS-4.2 from one or more `PositionSource`s; publishes `PositionState` (current fix, quality, age) and feeds the `TrackStore` | FDS-4.2, FDS-4.4 |
-| `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; emits `MeasurementEvent`s for new and settled points | FDS-4.3, FDS-4.6, FDS-8.6 |
+| `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `SessionEvent`. Also sets a node's position mode from its uplinks, with `ProfileStore.update` (FDS-4.6) | FDS-3.2–3.5, FDS-5 |
+| `CurrentPosition` | Follows one or more `PositionSource`s and applies the rule `FixSelector` (TDS-4.5); publishes `PositionState` (no source with its problem, searching, current, stale) and the fixes for the `TrackStore`; keeps the GNSS time scale (TDS-10.5) | FDS-4.2, FDS-4.4 |
+| `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; the pipeline emits a `SessionEvent` for each new and settled point | FDS-4.3, FDS-4.6, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
 | `GatewayRegistry` | In-memory cache of the gateway table for the session; validation; *moved* detection | FDS-5.3 |
 | `UploadWorker` | Per target: batch, choose the `UploadTargetPort` for the row (by network type or by the format set now), build the request, send it through `HttpPort`, let the port classify the answer by the success rule of FDS-10.2 and apply the FDS §5.3 state machine with backoff schedule; pause a target after three consecutive 404/405/410, 401/403 or unexpected answers, record the kind of the last one for the notice, probe it; while a target gives no answer at all, send only its oldest item, and pause the target after 24 h of that; 429 counts as no answer; count these 24 h and the 24 h until *expired* only while sending is possible — a usable network (with *Wi-Fi only*: `WIFI` or `WIRED`) and no pause — and store them as elapsed time, so that a restart or a clock jump does not change them; end the pause when the target's settings change (FDS-10.2: `TargetState` with count, silent-since, paused-since and next probe, stored through `OutboxStore`) | FDS-10 |
@@ -517,8 +523,8 @@ implementation (REQ-C-015).
 | `Exporters` | Streaming CSV (RFC 4180) and GeoJSON writers over `kotlinx.io` sinks; GeoJSON with the optional track per session, streamed from the `fix` table in time order (FDS §3.6) | FDS-7 |
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet, and the uplinks in a row without a position per device in mode `NODE` (FDS-4.6) | FDS-11, FDS-4.6 |
-| `Diagnostics` | Ring buffer of events, counters of REQ-NF-050 with the delay figures, redacted samples, bundle builder | FDS-13 |
-| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode from its first uplink with a decoded payload, changes an app-set `APP` to `NODE` at the first valid position, and records whether the app or the user set it (FDS-4.6); decides which changes are allowed during a session (FDS-1.1); reports a secret that cannot be read as *not set* | FDS-1, FDS-4.6 |
+| `Diagnostics` | Events in the `EventStore`; counters of REQ-NF-050 with the delay figures, for the session that runs or ran last; the last 20 redacted samples, in memory; bundle builder (with the diagnostics screen) | FDS-13 |
+| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode when the user chooses it (FDS-4.6; what an uplink changes is up to the pipeline); decides which changes are allowed during a session (FDS-1.1); reports a secret that cannot be read as *not set* | FDS-1, FDS-4.6 |
 | `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` once per key and host, and again only after `Unreachable` when the user asks (FDS-1.2) | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
@@ -648,6 +654,9 @@ the 10 in a second. With an export every 5 s (600 uplinks): 4 ms, 0.75 s and
 0.9 s. The slow ones are probably those during which SQLite carries the WAL over
 to the card. If they ever matter for REQ-NF-002, do that on a connection of its
 own instead of the writer's.
+Through the whole session — adapter, geo-tagging, settling, database — 600
+uplinks at 10 in a second lost nothing on the same Pi, and at most 18 messages
+waited (TC-IN-15, TC-P-05).
 
 ```sql
 CREATE TABLE session (
@@ -917,7 +926,9 @@ of the bundled Java runtime and, when the file exists, those of the system
 read the system's list and an authority that the administrator installed
 would otherwise be refused; plus the profile's own CA (PEM), all in one
 trust manager. A refused certificate is reported as
-`LinkError.Certificate(subject, issuer)`, which is transient (FDS-3.1);
+`LinkError.Certificate(subject, issuer)`, which is transient (FDS-3.1); after
+`disconnect` the flow `messages` hands over what had arrived and then ends,
+because a *Stop* waits for that (at most 2 s);
 plaintext only with `insecure_ack`. Message payloads are handed to the
 pipeline as byte arrays without copying into strings until parsing.
 
@@ -1172,7 +1183,7 @@ world coordinates; its order is that of FDS-8.1:
 | attribution | text and page of the source in use | part of `MapView`, so no screen can leave it out; a strip along the lower edge, clear of the system bars. A tap opens the page in the browser, or calls `openPage`, with which the kiosk shows its `LinkCard`; a drag that starts there moves the map |
 | legend | Compose overlay (not drawn by the renderer) | |
 
-Incremental updates: `MeasurementEvent`s append to the arrays (O(1)).
+Incremental updates: `SessionEvent`s append to the arrays (O(1)).
 Gestures (`MapView`
 composable): drag, pinch, wheel, double-tap, fling with decay; follow mode
 per FDS-8.4. `ZoomButtons` has *plus* and *minus*, for the desktop and the kiosk. Performance is validated
@@ -1383,7 +1394,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | `ProfilesCarScreen` | `ListTemplate` of saved profiles; selecting one activates it (stops a running session with a confirmation `MessageTemplate`); last row: *Sound for each packet* with a `Toggle` |
 | Fallback screens | `GridCarScreen` (`GridTemplate`, six tiles: RSSI, SNR, gateways, age, GNSS, link) and `RecentPacketsCarScreen` (`ListTemplate`), same view model |
 | Session coupling | Start from the car → `MappingService` starts; the car screen observes the same `SessionState`; the phone UI shows a "controlled from car" hint. A start while the phone is locked works too (REQ-F-120; confirmed by the maintainer 2026-12-22, not yet measured with this app): WP-3.3 proves it first (TC-CA-07). A refused start of the `location` service is caught, and the car screen says "Start on the phone" |
-| Location | `CarHardwareLocation` via `CarSensors` when `CarAppPermission` granted, wrapped as `CarPositionSource` and fed to `FixSelector` with the same gating |
+| Location | `CarHardwareLocation` via `CarSensors` when `CarAppPermission` granted, wrapped as `CarPositionSource` and fed to `CurrentPosition` with the same gating |
 | Testing | Desktop Head Unit (DHU) with the `car-app-testing` library; distraction rules checked against the car app quality checklist |
 
 ### 9.3 Desktop / Raspberry Pi (TDS-9.3)
@@ -1660,8 +1671,13 @@ a `TIME_UNSYNCED` flag is set on measurements when they differ by > 5 s
 (REQ-F-132). The arrival of a message (FDS-4.3) is put on the GNSS time
 scale: the latest fix's time plus the monotonic time since that fix (without
 a fix, the wall clock), so that a phone or Pi clock that is off does not
-shift positions. Reception times come from the network server's clock, which
-is assumed to be NTP-synchronised (TDS-R-18).
+shift positions. GPS, the fused source, a serial receiver and the car set
+this scale; the mobile network and a position set by hand do not, because
+they take their time from the phone. A fix with an earlier time than the
+latest one counts only after 10 s without a later one, so that a fix that was
+long under way changes nothing and a receiver that began with a wrong date
+recovers. Reception times come from the network server's clock, which is
+assumed to be NTP-synchronised (TDS-R-18).
 
 ### 10.6 Versioning
 SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
@@ -1760,9 +1776,9 @@ exact versions.
 | REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
 | REQ-F-010…015 | TDS-4.3 `SessionController`, `SessionRecovery`, TDS-9.1 `MappingService` and screen, TDS-9.3 kiosk, TDS-8 (`SessionBar`) |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
-| REQ-F-030…036 | TDS-3.29…3.31 `position-*`, TDS-4.3 `FixSelector`, TDS-9.1/9.2/9.3, document 13 |
+| REQ-F-030…036 | TDS-3.29…3.31 `position-*`, TDS-4.3 `CurrentPosition`, TDS-4.5 `FixSelector`, TDS-9.1/9.2/9.3, document 13 |
 | REQ-F-179, 182 | TDS-4.3 `GeoTagger`, `TrackStore`, `Exporters`, TDS-4.5 `PositionAt`, TDS-5.1 (`fix`), TDS-10.5 |
-| REQ-F-190, 191 | TDS-4.4 `PayloadPosition`, TDS-4.3 `GeoTagger`, `ProfileService`, `SessionController`, `AlertEngine`, TDS-5.1 (`position_modes`, `no_position_reason`), TDS-9.1 (service types, permissions) |
+| REQ-F-190, 191 | TDS-4.4 `PayloadPosition`, TDS-4.3 `GeoTagger`, `MeasurementPipeline`, `ProfileService`, `SessionController`, `AlertEngine`, TDS-5.1 (`position_modes`, `no_position_reason`), TDS-9.1 (service types, permissions) |
 | REQ-F-180, 181 | TDS-4.3 `GeoTagger`, TDS-5.2 (`settle`), TDS-7.3 `PointLayer`, TDS-8 view models |
 | REQ-F-183 | TDS-4.4 `DevicesHeard`, TDS-5.1 (`device_heard`), TDS-4.3 `Statistics`, TDS-8 view models |
 | REQ-F-184, 185 | TDS-3.18, 3.19, TDS-3.26 `proxy-client`, TDS-4.4 (adapters, `accepts` on each item), TDS-4.3 `GeoTagger` |

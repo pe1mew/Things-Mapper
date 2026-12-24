@@ -20,6 +20,8 @@ final class nl.pe1mew.thingsmapper.data/FileSettings : nl.pe1mew.thingsmapper.co
 }
 
 final class nl.pe1mew.thingsmapper.data/LocalDatabase { // nl.pe1mew.thingsmapper.data/LocalDatabase|null[0]
+    final val events // nl.pe1mew.thingsmapper.data/LocalDatabase.events|{}events[0]
+        final fun <get-events>(): nl.pe1mew.thingsmapper.core/EventStore // nl.pe1mew.thingsmapper.data/LocalDatabase.events.<get-events>|<get-events>(){}[0]
     final val fixes // nl.pe1mew.thingsmapper.data/LocalDatabase.fixes|{}fixes[0]
         final fun <get-fixes>(): nl.pe1mew.thingsmapper.core/FixStore // nl.pe1mew.thingsmapper.data/LocalDatabase.fixes.<get-fixes>|<get-fixes>(){}[0]
     final val measurements // nl.pe1mew.thingsmapper.data/LocalDatabase.measurements|{}measurements[0]

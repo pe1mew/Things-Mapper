@@ -49,18 +49,20 @@ internal class SqlOutbox(
         access.write {
             when (scope) {
                 DiscardScope.Everything -> {
+                    val measurements = outboxQueries.waiting().executeAsOne()
                     outboxQueries.discardAll()
+                    measurements
                 }
 
                 is DiscardScope.Switch -> {
                     val profile = scope.profile
                     if (profile == null) {
-                        outboxQueries.discardTarget(scope.target.name)
+                        outboxQueries.discardTarget(scope.target.name).value
                     } else {
-                        outboxQueries.discardProfile(scope.target.name, profile.value)
+                        outboxQueries.discardProfile(scope.target.name, profile.value).value
                     }
                 }
-            }.value.toInt()
+            }.toInt()
         }
 
     override suspend fun release(

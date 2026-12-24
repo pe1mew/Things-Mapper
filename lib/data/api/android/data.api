@@ -13,6 +13,7 @@ public final class nl/pe1mew/thingsmapper/data/FileSettings : nl/pe1mew/thingsma
 
 public final class nl/pe1mew/thingsmapper/data/LocalDatabase {
 	public final fun close (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getEvents ()Lnl/pe1mew/thingsmapper/core/EventStore;
 	public final fun getFixes ()Lnl/pe1mew/thingsmapper/core/FixStore;
 	public final fun getMeasurements ()Lnl/pe1mew/thingsmapper/core/MeasurementStore;
 	public final fun getOutbox ()Lnl/pe1mew/thingsmapper/core/OutboxStore;

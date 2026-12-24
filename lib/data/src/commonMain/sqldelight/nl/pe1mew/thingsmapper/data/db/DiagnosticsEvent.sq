@@ -2,3 +2,13 @@
 -- Additional permission: see license.md (GPLv3 section 7)
 
 CREATE TABLE diagnostics_event (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, message TEXT NOT NULL);
+
+insert:
+INSERT INTO diagnostics_event(at, kind, message) VALUES (:at, :kind, :message);
+
+-- The ids go up by one, so this keeps the last ones
+trim:
+DELETE FROM diagnostics_event WHERE id <= (SELECT max(id) FROM diagnostics_event) - :keep;
+
+all:
+SELECT * FROM diagnostics_event ORDER BY id;

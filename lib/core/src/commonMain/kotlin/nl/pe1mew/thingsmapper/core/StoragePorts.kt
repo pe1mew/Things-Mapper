@@ -51,6 +51,15 @@ public interface MeasurementStore {
         outbox: List<OutboxItem>,
     )
 
+    /**
+     * Adds what a copy of the same uplink brought to [measurement], which has it already, and stores
+     * the [gateways]. False, and nothing changes, when the measurement was uploaded or is under way.
+     */
+    public suspend fun merge(
+        measurement: Measurement,
+        gateways: List<Gateway>,
+    ): Boolean
+
     /** Streams a session in the order of time, for the map and for exports. */
     public fun measurements(session: SessionId): Flow<Measurement>
 
@@ -84,7 +93,21 @@ public interface ProfileStore {
     /** Adds a profile, or replaces the one with the same id. */
     public suspend fun save(profile: Profile)
 
+    /** Changes a profile as it is stored now, in one transaction; nothing when it is not there. */
+    public suspend fun update(
+        profile: ProfileId,
+        change: (Profile) -> Profile,
+    )
+
     public suspend fun delete(profile: ProfileId)
+}
+
+/** The last 500 events (FDS-13.1). */
+public interface EventStore {
+    public suspend fun add(event: DiagnosticsEvent)
+
+    /** Oldest first. */
+    public fun events(): Flow<List<DiagnosticsEvent>>
 }
 
 /** Which waiting items are given up (TDS-5.2). */
@@ -109,7 +132,7 @@ public interface OutboxStore {
     /** Stores an item after its answer. */
     public suspend fun save(item: OutboxItem)
 
-    /** Returns the number of items given up. */
+    /** Returns the number of measurements that will not be sent, also when several targets waited for one. */
     public suspend fun discard(scope: DiscardScope): Int
 
     /** *Upload again* for the [targets] that are on; returns the number of items that wait again. */

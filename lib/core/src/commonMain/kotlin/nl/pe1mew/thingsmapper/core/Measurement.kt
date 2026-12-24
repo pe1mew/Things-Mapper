@@ -100,6 +100,16 @@ public data class Measurement(
     val experiment: String?,
     val flags: Set<MeasurementFlag>,
 ) {
+    /** This measurement with its final place; what does not depend on the track stays as it is. */
+    internal fun settledBy(placement: Placement): Measurement =
+        copy(position = placement.position, positionAgeMs = placement.positionAgeMs)
+
+    /** This measurement with the [receptions] of a copy of the same uplink (FDS-3.5). */
+    internal fun with(receptions: List<Reception>): Measurement {
+        val all = this.receptions + receptions
+        return copy(receptions = all, bestLevel = all.bestLevel(), pbOnly = all.allThroughPacketBroker())
+    }
+
     public companion object {
         /** Joins an [uplink] with its [placement] and applies the rules for level, Packet Broker and experiment. */
         public fun of(
@@ -125,8 +135,8 @@ public data class Measurement(
                 noPositionReason = placement.noPositionReason,
                 deliveryDelayMs = placement.deliveryDelayMs,
                 receptions = uplink.receptions,
-                bestLevel = uplink.receptions.mapNotNull { it.level }.maxOrNull(),
-                pbOnly = uplink.receptions.isNotEmpty() && uplink.receptions.all { it.viaPacketBroker },
+                bestLevel = uplink.receptions.bestLevel(),
+                pbOnly = uplink.receptions.allThroughPacketBroker(),
                 experiment = session.experimentName,
                 flags =
                     buildSet {
@@ -143,3 +153,7 @@ public data class Measurement(
         val receivedAt: EpochNanos,
     )
 }
+
+private fun List<Reception>.bestLevel() = mapNotNull { it.level }.maxOrNull()
+
+private fun List<Reception>.allThroughPacketBroker() = isNotEmpty() && all { it.viaPacketBroker }

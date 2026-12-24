@@ -63,13 +63,19 @@ public sealed interface LinkError {
     public data object NotAuthorised : Terminal
 
     public data object SubscriptionRefused : Terminal
+
+    /** A proxy that has never answered in this session (FDS-3.6). */
+    public data object NoAnswer : Terminal
 }
 
 /** The connection of a session to a network server or a proxy. */
 public interface LinkPort {
     public val state: StateFlow<LinkState>
+
+    /** Of one session. It completes after [disconnect], when all that has arrived is handed over. */
     public val messages: Flow<RawMessage>
 
+    /** Keeps trying by itself until [disconnect], except after a [LinkState.Failed]. */
     public suspend fun connect(
         config: LinkConfig,
         secret: Secret,

@@ -14,6 +14,9 @@ CREATE INDEX reception_gateway ON reception(gateway_id);
 insert:
 INSERT INTO reception VALUES ?;
 
+save:
+INSERT OR REPLACE INTO reception VALUES ?;
+
 ofMeasurements:
 SELECT * FROM reception WHERE measurement_id IN ? ORDER BY measurement_id, idx;
 

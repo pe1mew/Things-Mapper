@@ -26,6 +26,9 @@ UPDATE outbox SET
   last_error = :last_error, last_response = :last_response
 WHERE measurement_id = :measurement_id AND target = :target;
 
+waiting:
+SELECT count(DISTINCT measurement_id) FROM outbox WHERE state IN ('PENDING', 'RETRY', 'IN_FLIGHT');
+
 discardAll:
 UPDATE outbox SET state = 'DISCARDED' WHERE state IN ('PENDING', 'RETRY', 'IN_FLIGHT');
 

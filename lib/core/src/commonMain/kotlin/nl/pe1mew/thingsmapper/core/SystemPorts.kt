@@ -9,7 +9,7 @@ public interface Clock {
     /** The wall clock; it may jump, on a Raspberry Pi without network above all. */
     public fun now(): EpochNanos
 
-    /** Only for the time between two calls; it never jumps. */
+    /** Only for the time between two calls; it never jumps, and goes on while the device sleeps. */
     public fun monotonicNanos(): Long
 }
 

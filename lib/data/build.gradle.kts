@@ -51,6 +51,11 @@ kotlin {
             implementation(project(":testing"))
             implementation(libs.coroutines.test)
         }
+        // A session with real messages on a real database
+        jvmTest.dependencies {
+            implementation(project(":format-chirpstack"))
+            implementation(project(":format-tts"))
+        }
         matching { it.name == "androidDeviceTest" }.configureEach {
             dependencies {
                 implementation(libs.androidx.test.core)

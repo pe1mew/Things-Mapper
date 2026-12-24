@@ -6,6 +6,7 @@ package nl.pe1mew.thingsmapper.testing
 import kotlinx.coroutines.test.TestResult
 import kotlinx.coroutines.test.runTest
 import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.EventStore
 import nl.pe1mew.thingsmapper.core.FixStore
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementStore
@@ -22,6 +23,7 @@ public class Storage(
     public val fixes: FixStore,
     public val outbox: OutboxStore,
     public val profiles: ProfileStore,
+    public val events: EventStore,
 ) {
     public suspend fun store(
         measurement: Measurement,

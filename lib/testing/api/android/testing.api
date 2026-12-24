@@ -1,3 +1,8 @@
+public abstract class nl/pe1mew/thingsmapper/testing/EventStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
+	public fun <init> ()V
+	public final fun theLast500EventsStay ()V
+}
+
 public final class nl/pe1mew/thingsmapper/testing/Fixtures {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/testing/Fixtures;
 	public final fun getChirpstack ()Ljava/util/Map;
@@ -23,6 +28,7 @@ public abstract class nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {
 
 public abstract class nl/pe1mew/thingsmapper/testing/MeasurementStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
+	public final fun aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent ()V
 	public final fun aLongSessionComesInTheOrderOfTime ()V
 	public final fun aMeasurementComesBackAsItWas ()V
 	public final fun aMeasurementMaySettleWithoutAPosition ()V
@@ -33,8 +39,16 @@ public abstract class nl/pe1mew/thingsmapper/testing/MeasurementStoreContract : 
 	public final fun theTrackComesBackAsItWas ()V
 }
 
+public final class nl/pe1mew/thingsmapper/testing/MemoryStorage {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/Clock;)V
+	public final fun getBeforeWrite ()Lkotlin/jvm/functions/Function1;
+	public final fun getStores ()Lnl/pe1mew/thingsmapper/testing/Storage;
+	public final fun setBeforeWrite (Lkotlin/jvm/functions/Function1;)V
+}
+
 public abstract class nl/pe1mew/thingsmapper/testing/OutboxStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
+	public final fun aMeasurementForTwoTargetsCountsOnce ()V
 	public final fun aSwitchGivesUpWhatIsNotDone ()V
 	public final fun aWrongClockDelaysAnItemByAnHourAtMost ()V
 	public final fun afterACrashWhatWasUnderWayIsSentAgain ()V
@@ -51,8 +65,37 @@ public abstract class nl/pe1mew/thingsmapper/testing/OutboxStoreContract : nl/pe
 
 public abstract class nl/pe1mew/thingsmapper/testing/ProfileStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
+	public final fun aProfileIsChangedAsItIsStored ()V
 	public final fun aSessionOutlivesItsProfile ()V
 	public final fun profilesComeBackAsTheyWereInTheOrderOfMaking ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ScriptedLink : nl/pe1mew/thingsmapper/core/LinkPort {
+	public fun <init> ()V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/LinkState;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/LinkState;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun connect (Lnl/pe1mew/thingsmapper/core/LinkConfig;Lnl/pe1mew/thingsmapper/core/Secret;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun deliver (Lnl/pe1mew/thingsmapper/core/RawMessage;)V
+	public fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getBeforeDisconnect ()Lkotlin/jvm/functions/Function1;
+	public final fun getConfig ()Lnl/pe1mew/thingsmapper/core/LinkConfig;
+	public fun getMessages ()Lkotlinx/coroutines/flow/Flow;
+	public fun getState ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun setBeforeDisconnect (Lkotlin/jvm/functions/Function1;)V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ScriptedPositionSource : nl/pe1mew/thingsmapper/core/PositionSource {
+	public fun <init> ()V
+	public final fun getAtStart ()Lnl/pe1mew/thingsmapper/core/SourceStatus;
+	public synthetic fun getFixes ()Lkotlinx/coroutines/flow/Flow;
+	public fun getFixes ()Lkotlinx/coroutines/flow/MutableSharedFlow;
+	public final fun getStarts ()I
+	public fun getStatus ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun setAtStart (Lnl/pe1mew/thingsmapper/core/SourceStatus;)V
+	public fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public abstract class nl/pe1mew/thingsmapper/testing/SessionRecoveryContract : nl/pe1mew/thingsmapper/testing/StorageContract {
@@ -84,7 +127,8 @@ public abstract class nl/pe1mew/thingsmapper/testing/SettingsStoreContract {
 }
 
 public final class nl/pe1mew/thingsmapper/testing/Storage {
-	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;)V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/ProfileStore;Lnl/pe1mew/thingsmapper/core/EventStore;)V
+	public final fun getEvents ()Lnl/pe1mew/thingsmapper/core/EventStore;
 	public final fun getFixes ()Lnl/pe1mew/thingsmapper/core/FixStore;
 	public final fun getMeasurements ()Lnl/pe1mew/thingsmapper/core/MeasurementStore;
 	public final fun getOutbox ()Lnl/pe1mew/thingsmapper/core/OutboxStore;
@@ -125,5 +169,15 @@ public final class nl/pe1mew/thingsmapper/testing/TestClock : nl/pe1mew/thingsma
 	public fun monotonicNanos ()J
 	public fun now-SJkQx40 ()J
 	public final fun setTime-XPFOh88 (J)V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/VirtualClock : nl/pe1mew/thingsmapper/core/Clock {
+	public synthetic fun <init> (Lkotlinx/coroutines/test/TestCoroutineScheduler;JILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lkotlinx/coroutines/test/TestCoroutineScheduler;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getOffset-UwyO8pc ()J
+	public final fun getTime-SJkQx40 ()J
+	public fun monotonicNanos ()J
+	public fun now-SJkQx40 ()J
+	public final fun setOffset-LRDsOJo (J)V
 }
 

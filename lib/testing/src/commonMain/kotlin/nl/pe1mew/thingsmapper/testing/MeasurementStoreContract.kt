@@ -6,12 +6,14 @@ package nl.pe1mew.thingsmapper.testing
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.TestResult
+import nl.pe1mew.thingsmapper.core.Dbm
 import nl.pe1mew.thingsmapper.core.DeviceIds
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Gateway
 import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.NoPositionReason
+import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.RadioParams
@@ -21,6 +23,8 @@ import nl.pe1mew.thingsmapper.core.TargetId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 private const val MANY = 1203
 
@@ -96,6 +100,29 @@ public abstract class MeasurementStoreContract : StorageContract() {
             assertEquals(final, measurements.measurements(session).toList().first())
             assertEquals(emptyList(), measurements.provisional(session))
             assertEquals(1, outbox.nextBatch(TargetId.CUSTOM, 9).size)
+        }
+
+    /** FDS-3.5; the position settles after it, so the merge leaves that alone. */
+    @Test
+    public fun aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent(): TestResult =
+        test {
+            sessions.start(exampleSession())
+            val first = exampleMeasurement(position = examplePosition(PositionMethod.PROJECTED))
+            store(first)
+            val more = first.receptions + exampleReception("gw-3").copy(rssi = Dbm(-50.0), viaPacketBroker = false)
+            val merged = first.copy(receptions = more, bestLevel = Dbm(-57.25), pbOnly = false)
+            val gateway = Gateway.of(more.last(), exampleTime(1))
+            assertTrue(measurements.merge(merged.copy(position = examplePosition()), listOf(gateway)))
+            assertEquals(listOf(merged), measurements.measurements(session).toList())
+            assertEquals(listOf(gateway), measurements.gateways())
+            listOf(OutboxState.IN_FLIGHT, OutboxState.DONE).forEach { state ->
+                val sent = exampleMeasurement(state.name, seconds = 2)
+                store(sent, exampleItem(state.name, state = state))
+                val changed = sent.copy(receptions = more, bestLevel = null)
+                assertFalse(measurements.merge(changed, listOf(gateway.copy(receptions = 9))))
+                assertEquals(sent, measurements.measurements(session).toList().single { it.id == sent.id })
+            }
+            assertEquals(listOf(gateway), measurements.gateways())
         }
 
     @Test

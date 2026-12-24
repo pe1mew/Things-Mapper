@@ -24,6 +24,12 @@ UPDATE measurement SET
   position_age_ms = :position_age_ms, position_method = :position_method
 WHERE id = :id AND position_method = 'PROJECTED';
 
+-- The position is left alone: it may be provisional still
+merge:
+UPDATE measurement SET best_level = :best_level, pb_only = :pb_only
+WHERE id = :id AND NOT EXISTS (
+  SELECT 1 FROM outbox WHERE outbox.measurement_id = measurement.id AND outbox.state IN ('IN_FLIGHT', 'DONE'));
+
 -- A page after the last one read, so that a long session needs neither much memory nor an open transaction
 page:
 SELECT * FROM measurement

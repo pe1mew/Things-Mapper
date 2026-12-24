@@ -13,6 +13,15 @@ public fun interface OutboxPlan {
     ): List<OutboxItem>
 }
 
+/** Nothing is sent of a measurement without a position, or with one that is a guess. */
+internal fun OutboxPlan.finalItems(
+    measurement: Measurement,
+    session: Session,
+): List<OutboxItem> {
+    val method = measurement.position?.method
+    return if (method == null || method == PositionMethod.PROJECTED) emptyList() else itemsFor(measurement, session)
+}
+
 /** What the notice about an interruption says. */
 public data class Recovery(
     val sessions: List<InterruptedSession>,
@@ -59,8 +68,8 @@ public class SessionRecovery(
         val track = fixes.between(session.id, received + -settings.freshnessWindow, received + settings.freshnessWindow)
         val placement = Placement.onTrack(received, received, track, settings, settle = true)
         // Without a fix near it the measurement has no position; the guess is never sent
-        val settled = measurement.copy(position = placement.position, positionAgeMs = placement.positionAgeMs)
-        measurements.settle(settled, plan.itemsFor(settled, session))
+        val settled = measurement.settledBy(placement)
+        measurements.settle(settled, plan.finalItems(settled, session))
     }
 
     private suspend fun waiting(session: SessionId): Long =

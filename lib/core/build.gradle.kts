@@ -18,6 +18,8 @@ kotlin {
         // The adapters hand the payload that the network server decoded to PayloadPosition (TDS-4.4)
         api(libs.serialization.json)
     }
+    // Stores in memory and ports that follow a script; it depends on this module's main code only
+    sourceSets.commonTest.dependencies { implementation(project(":testing")) }
 }
 
 // REQ-NF-041: line coverage of the core at least 80 %

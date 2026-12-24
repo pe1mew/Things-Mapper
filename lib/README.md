@@ -1,11 +1,11 @@
 # lib/
 
 Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
-model, the ports and the rules (WP-2.2), `format-tts` and `format-chirpstack`
+model, the ports, the rules (WP-2.2) and the session (WP-2.6), `format-tts` and `format-chirpstack`
 read the messages of the network servers (WP-2.3), `map` draws the map and
 keeps its tiles, `net` downloads them (WP-2.4), `data` keeps measurements,
 upload queue, profiles, settings and installation id (WP-2.5), `testing` holds
-the test messages and the contract suites, and `interfaces/` the first interface
+the test messages, the contract suites and stand-ins for the ports, and `interfaces/` the first interface
 module; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
@@ -65,7 +65,9 @@ maintainer before they are committed.
 The tests of `data` also run on a phone or an emulator, because Android brings a
 SQLite of its own: `./gradlew -p lib :data:connectedAndroidDeviceTest`. CI does
 it on Android 8, the oldest one. The load of TC-ST-12 in full, 5 minutes:
-`./gradlew -p lib :data:jvmTest --tests '*LoadTest' -Pload=10x300`.
+`./gradlew -p lib :data:jvmTest --tests '*LoadTest' -Pload=10x300`; that of
+TC-IN-15, a minute through the whole session:
+`./gradlew -p lib :data:jvmTest --tests '*SessionOnDatabaseTest' -Pload=10x60`.
 
 **Changing the database.** Until the first release, change the `.sq` files in
 `data/src/commonMain/sqldelight` in place. That release runs

@@ -6,6 +6,12 @@
 // - Show declarations: true
 
 // Library unique name: <nl.pe1mew.thingsmapper:testing>
+abstract class nl.pe1mew.thingsmapper.testing/EventStoreContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/EventStoreContract|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/EventStoreContract.<init>|<init>(){}[0]
+
+    final fun theLast500EventsStay() // nl.pe1mew.thingsmapper.testing/EventStoreContract.theLast500EventsStay|theLast500EventsStay(){}[0]
+}
+
 abstract class nl.pe1mew.thingsmapper.testing/InstallationIdStoreContract { // nl.pe1mew.thingsmapper.testing/InstallationIdStoreContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/InstallationIdStoreContract.<init>|<init>(){}[0]
 
@@ -29,6 +35,7 @@ abstract class nl.pe1mew.thingsmapper.testing/InterfaceModuleContract { // nl.pe
 abstract class nl.pe1mew.thingsmapper.testing/MeasurementStoreContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.<init>|<init>(){}[0]
 
+    final fun aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent|aCopyOfAnUplinkAddsItsReceptionsUntilItIsSent(){}[0]
     final fun aLongSessionComesInTheOrderOfTime() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.aLongSessionComesInTheOrderOfTime|aLongSessionComesInTheOrderOfTime(){}[0]
     final fun aMeasurementComesBackAsItWas() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.aMeasurementComesBackAsItWas|aMeasurementComesBackAsItWas(){}[0]
     final fun aMeasurementMaySettleWithoutAPosition() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.aMeasurementMaySettleWithoutAPosition|aMeasurementMaySettleWithoutAPosition(){}[0]
@@ -42,6 +49,7 @@ abstract class nl.pe1mew.thingsmapper.testing/MeasurementStoreContract : nl.pe1m
 abstract class nl.pe1mew.thingsmapper.testing/OutboxStoreContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/OutboxStoreContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.<init>|<init>(){}[0]
 
+    final fun aMeasurementForTwoTargetsCountsOnce() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.aMeasurementForTwoTargetsCountsOnce|aMeasurementForTwoTargetsCountsOnce(){}[0]
     final fun aSwitchGivesUpWhatIsNotDone() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.aSwitchGivesUpWhatIsNotDone|aSwitchGivesUpWhatIsNotDone(){}[0]
     final fun aWrongClockDelaysAnItemByAnHourAtMost() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.aWrongClockDelaysAnItemByAnHourAtMost|aWrongClockDelaysAnItemByAnHourAtMost(){}[0]
     final fun afterACrashWhatWasUnderWayIsSentAgain() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.afterACrashWhatWasUnderWayIsSentAgain|afterACrashWhatWasUnderWayIsSentAgain(){}[0]
@@ -59,6 +67,7 @@ abstract class nl.pe1mew.thingsmapper.testing/OutboxStoreContract : nl.pe1mew.th
 abstract class nl.pe1mew.thingsmapper.testing/ProfileStoreContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/ProfileStoreContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/ProfileStoreContract.<init>|<init>(){}[0]
 
+    final fun aProfileIsChangedAsItIsStored() // nl.pe1mew.thingsmapper.testing/ProfileStoreContract.aProfileIsChangedAsItIsStored|aProfileIsChangedAsItIsStored(){}[0]
     final fun aSessionOutlivesItsProfile() // nl.pe1mew.thingsmapper.testing/ProfileStoreContract.aSessionOutlivesItsProfile|aSessionOutlivesItsProfile(){}[0]
     final fun profilesComeBackAsTheyWereInTheOrderOfMaking() // nl.pe1mew.thingsmapper.testing/ProfileStoreContract.profilesComeBackAsTheyWereInTheOrderOfMaking|profilesComeBackAsTheyWereInTheOrderOfMaking(){}[0]
 }
@@ -104,9 +113,59 @@ abstract class nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thi
     final fun test(kotlin.coroutines/SuspendFunction1<nl.pe1mew.thingsmapper.testing/Storage, kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/StorageContract.test|test(kotlin.coroutines.SuspendFunction1<nl.pe1mew.thingsmapper.testing.Storage,kotlin.Unit>){}[0]
 }
 
-final class nl.pe1mew.thingsmapper.testing/Storage { // nl.pe1mew.thingsmapper.testing/Storage|null[0]
-    constructor <init>(nl.pe1mew.thingsmapper.core/SessionStore, nl.pe1mew.thingsmapper.core/MeasurementStore, nl.pe1mew.thingsmapper.core/FixStore, nl.pe1mew.thingsmapper.core/OutboxStore, nl.pe1mew.thingsmapper.core/ProfileStore) // nl.pe1mew.thingsmapper.testing/Storage.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionStore;nl.pe1mew.thingsmapper.core.MeasurementStore;nl.pe1mew.thingsmapper.core.FixStore;nl.pe1mew.thingsmapper.core.OutboxStore;nl.pe1mew.thingsmapper.core.ProfileStore){}[0]
+final class nl.pe1mew.thingsmapper.testing/MemoryStorage { // nl.pe1mew.thingsmapper.testing/MemoryStorage|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/Clock) // nl.pe1mew.thingsmapper.testing/MemoryStorage.<init>|<init>(nl.pe1mew.thingsmapper.core.Clock){}[0]
 
+    final val stores // nl.pe1mew.thingsmapper.testing/MemoryStorage.stores|{}stores[0]
+        final fun <get-stores>(): nl.pe1mew.thingsmapper.testing/Storage // nl.pe1mew.thingsmapper.testing/MemoryStorage.stores.<get-stores>|<get-stores>(){}[0]
+
+    final var beforeWrite // nl.pe1mew.thingsmapper.testing/MemoryStorage.beforeWrite|{}beforeWrite[0]
+        final fun <get-beforeWrite>(): kotlin.coroutines/SuspendFunction0<kotlin/Unit> // nl.pe1mew.thingsmapper.testing/MemoryStorage.beforeWrite.<get-beforeWrite>|<get-beforeWrite>(){}[0]
+        final fun <set-beforeWrite>(kotlin.coroutines/SuspendFunction0<kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/MemoryStorage.beforeWrite.<set-beforeWrite>|<set-beforeWrite>(kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/ScriptedLink : nl.pe1mew.thingsmapper.core/LinkPort { // nl.pe1mew.thingsmapper.testing/ScriptedLink|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/LinkState? = ...) // nl.pe1mew.thingsmapper.testing/ScriptedLink.<init>|<init>(nl.pe1mew.thingsmapper.core.LinkState?){}[0]
+
+    final val messages // nl.pe1mew.thingsmapper.testing/ScriptedLink.messages|{}messages[0]
+        final fun <get-messages>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/RawMessage> // nl.pe1mew.thingsmapper.testing/ScriptedLink.messages.<get-messages>|<get-messages>(){}[0]
+    final val state // nl.pe1mew.thingsmapper.testing/ScriptedLink.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/MutableStateFlow<nl.pe1mew.thingsmapper.core/LinkState> // nl.pe1mew.thingsmapper.testing/ScriptedLink.state.<get-state>|<get-state>(){}[0]
+
+    final var beforeDisconnect // nl.pe1mew.thingsmapper.testing/ScriptedLink.beforeDisconnect|{}beforeDisconnect[0]
+        final fun <get-beforeDisconnect>(): kotlin.coroutines/SuspendFunction0<kotlin/Unit> // nl.pe1mew.thingsmapper.testing/ScriptedLink.beforeDisconnect.<get-beforeDisconnect>|<get-beforeDisconnect>(){}[0]
+        final fun <set-beforeDisconnect>(kotlin.coroutines/SuspendFunction0<kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/ScriptedLink.beforeDisconnect.<set-beforeDisconnect>|<set-beforeDisconnect>(kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
+    final var config // nl.pe1mew.thingsmapper.testing/ScriptedLink.config|{}config[0]
+        final fun <get-config>(): nl.pe1mew.thingsmapper.core/LinkConfig? // nl.pe1mew.thingsmapper.testing/ScriptedLink.config.<get-config>|<get-config>(){}[0]
+
+    final fun deliver(nl.pe1mew.thingsmapper.core/RawMessage) // nl.pe1mew.thingsmapper.testing/ScriptedLink.deliver|deliver(nl.pe1mew.thingsmapper.core.RawMessage){}[0]
+    final suspend fun connect(nl.pe1mew.thingsmapper.core/LinkConfig, nl.pe1mew.thingsmapper.core/Secret) // nl.pe1mew.thingsmapper.testing/ScriptedLink.connect|connect(nl.pe1mew.thingsmapper.core.LinkConfig;nl.pe1mew.thingsmapper.core.Secret){}[0]
+    final suspend fun disconnect() // nl.pe1mew.thingsmapper.testing/ScriptedLink.disconnect|disconnect(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.<init>|<init>(){}[0]
+
+    final val fixes // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.fixes|{}fixes[0]
+        final fun <get-fixes>(): kotlinx.coroutines.flow/MutableSharedFlow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.fixes.<get-fixes>|<get-fixes>(){}[0]
+    final val status // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.status|{}status[0]
+        final fun <get-status>(): kotlinx.coroutines.flow/MutableStateFlow<nl.pe1mew.thingsmapper.core/SourceStatus> // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.status.<get-status>|<get-status>(){}[0]
+
+    final var atStart // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.atStart|{}atStart[0]
+        final fun <get-atStart>(): nl.pe1mew.thingsmapper.core/SourceStatus // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.atStart.<get-atStart>|<get-atStart>(){}[0]
+        final fun <set-atStart>(nl.pe1mew.thingsmapper.core/SourceStatus) // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.atStart.<set-atStart>|<set-atStart>(nl.pe1mew.thingsmapper.core.SourceStatus){}[0]
+    final var starts // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.starts|{}starts[0]
+        final fun <get-starts>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.starts.<get-starts>|<get-starts>(){}[0]
+
+    final suspend fun start() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.start|start(){}[0]
+    final suspend fun stop() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.stop|stop(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/Storage { // nl.pe1mew.thingsmapper.testing/Storage|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/SessionStore, nl.pe1mew.thingsmapper.core/MeasurementStore, nl.pe1mew.thingsmapper.core/FixStore, nl.pe1mew.thingsmapper.core/OutboxStore, nl.pe1mew.thingsmapper.core/ProfileStore, nl.pe1mew.thingsmapper.core/EventStore) // nl.pe1mew.thingsmapper.testing/Storage.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionStore;nl.pe1mew.thingsmapper.core.MeasurementStore;nl.pe1mew.thingsmapper.core.FixStore;nl.pe1mew.thingsmapper.core.OutboxStore;nl.pe1mew.thingsmapper.core.ProfileStore;nl.pe1mew.thingsmapper.core.EventStore){}[0]
+
+    final val events // nl.pe1mew.thingsmapper.testing/Storage.events|{}events[0]
+        final fun <get-events>(): nl.pe1mew.thingsmapper.core/EventStore // nl.pe1mew.thingsmapper.testing/Storage.events.<get-events>|<get-events>(){}[0]
     final val fixes // nl.pe1mew.thingsmapper.testing/Storage.fixes|{}fixes[0]
         final fun <get-fixes>(): nl.pe1mew.thingsmapper.core/FixStore // nl.pe1mew.thingsmapper.testing/Storage.fixes.<get-fixes>|<get-fixes>(){}[0]
     final val measurements // nl.pe1mew.thingsmapper.testing/Storage.measurements|{}measurements[0]
@@ -130,6 +189,20 @@ final class nl.pe1mew.thingsmapper.testing/TestClock : nl.pe1mew.thingsmapper.co
 
     final fun monotonicNanos(): kotlin/Long // nl.pe1mew.thingsmapper.testing/TestClock.monotonicNanos|monotonicNanos(){}[0]
     final fun now(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/TestClock.now|now(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/VirtualClock : nl.pe1mew.thingsmapper.core/Clock { // nl.pe1mew.thingsmapper.testing/VirtualClock|null[0]
+    constructor <init>(kotlinx.coroutines.test/TestCoroutineScheduler, kotlin.time/Duration = ...) // nl.pe1mew.thingsmapper.testing/VirtualClock.<init>|<init>(kotlinx.coroutines.test.TestCoroutineScheduler;kotlin.time.Duration){}[0]
+
+    final val time // nl.pe1mew.thingsmapper.testing/VirtualClock.time|{}time[0]
+        final fun <get-time>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/VirtualClock.time.<get-time>|<get-time>(){}[0]
+
+    final var offset // nl.pe1mew.thingsmapper.testing/VirtualClock.offset|{}offset[0]
+        final fun <get-offset>(): kotlin.time/Duration // nl.pe1mew.thingsmapper.testing/VirtualClock.offset.<get-offset>|<get-offset>(){}[0]
+        final fun <set-offset>(kotlin.time/Duration) // nl.pe1mew.thingsmapper.testing/VirtualClock.offset.<set-offset>|<set-offset>(kotlin.time.Duration){}[0]
+
+    final fun monotonicNanos(): kotlin/Long // nl.pe1mew.thingsmapper.testing/VirtualClock.monotonicNanos|monotonicNanos(){}[0]
+    final fun now(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/VirtualClock.now|now(){}[0]
 }
 
 final object nl.pe1mew.thingsmapper.testing/Fixtures { // nl.pe1mew.thingsmapper.testing/Fixtures|null[0]

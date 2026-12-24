@@ -5,6 +5,14 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A database in a test with virtual time: the clock runs ahead (2026-12-24, R. Welling (with Claude))
+**Problem**: With `runTest` and the real database a wait of 2 s was over before the first
+row was written.
+**Root cause**: Virtual time jumps to the next timer as soon as the test's own scheduler
+is idle, and it is idle while a real thread writes.
+**Fix**: Tests with timers use `MemoryStorage` of `lib/testing`; tests with the real
+database run in real time (`runBlocking`) and wait for a condition.
+
 ### The desktop map trial did not compile, and every check passed (2026-12-24, R. Welling (with Claude))
 **Problem**: A new parameter in `tools/map-trial/src/common` broke the call in
 `app/desktop/src/mapTrial`; `app check` and CI said nothing (`cec1828`).
