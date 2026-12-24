@@ -81,6 +81,7 @@ Status: **Draft**
 | 0.75 | 2026-12-24 | R. Welling (with Claude) | WP-2.8: GOLD-INGRESS and GOLD-UPLINK come from a generator of their own; TC-UP-02 compares with what the code of TTN Mapper v3 makes of the messages, because no recorded uploads exist, and names every difference; TC-UP-15 not run yet; TC-UP-19 by a script in CI; TC-LB-05: which half waits for the shells |
 | 0.76 | 2026-12-24 | R. Welling (with Claude) | TC-UP-15: the Windows PC has Docker (maintainer), so the test can run there |
 | 0.77 | 2026-12-24 | R. Welling (with Claude) | TC-UP-15 passed on 2026-12-24; its tool is `tools/ingress-conformance` |
+| 0.78 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: TC-RT-01, TC-RT-02 and TC-PO-09 say what every build checks; TC-PO-09: an uplink delivered before the first fix after the tunnel has no position (FDS-4.3) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -291,7 +292,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again; hold its lock with a second program, then release it | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s; while locked the status is *port in use by another program*; the app has written nothing to the port |
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors, and a phone with Android 14 or later, at a place of known height | satellites count shown; 1 Hz fixes; the height is the one above sea level within 15 m, or left out |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s; open the *Position* sheet in every state of 04 §2.4, also with location refused, and leave it open while the state changes | `poor`, `stale` states, warning banner after 30 s; the sheet has the texts of 04 §2.4 and follows the change within 1 s; no row for a value the source does not give; *Allow location* leads to the permission |
-| TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
+| TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap; every build does so with a track made up for it, the recorded one follows | no measurement interpolated across the gap; those within the freshness window of the last fix before it take that fix (`NEAREST`), and so do those before the first fix after it when they are delivered after that fix; the rest are stored without position and none of them is uploaded |
 | TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, with the larger accuracy, the larger HDOP and the fewer satellites of the two fixes, so that the upload check withholds it when either fix would fail — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
 | TC-PO-11 | Reception time per source | U | REQ-F-179 | with the adapters of WP-2.3: FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack: with GPS time of a gateway the event time, else the earliest `nsTime`; nodes as FDS-4.3; `time` of the upload stays the top-level `received_at` for The Things Stack |
 | TC-PO-12 | Provisional position settles | U | REQ-F-180, F-179 | an uplink arrives before any fix later than its reception time; then (a) the next fix 0.8 s later, (b) no fix for 3 s | at once a `PROJECTED` point and no outbox rows; (a) settles `INTERPOLATED`, (b) after 2 s `NEAREST`; upload check and outbox rows only after settling |
@@ -481,8 +482,8 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-RT-01 | Record → publish round trip | I | REQ-F-140 | record from Mosquitto; publish back; compare | identical payloads and relative timing (± 50 ms) |
-| TC-RT-02 | Track as a GPS receiver | I | REQ-F-140 | `track` through `socat` into the module `position-serial` | valid GGA, RMC and GSA; the fixes have the places and times of the track |
+| TC-RT-01 | Record → publish round trip | I | REQ-F-140 | record from Mosquitto; publish back; compare. Runs in CI, and with the broker of the MQTT tests in every build | identical payloads and relative timing (± 50 ms) |
+| TC-RT-02 | Track as a GPS receiver | I | REQ-F-140 | `track` through `socat` into the module `position-serial`. Every build compares the sentences with those of document 13 §8; the rest follows with that module (WP-2.11) | valid GGA, RMC and GSA; the fixes have the places and times of the track |
 | TC-RT-03 | *Withdrawn 2026-12-22* with REQ-F-141 (REQ-C-015). Was: in-app demo mode | — | — | — | — |
 
 ### 6.16 Network/tiles (TC-N)

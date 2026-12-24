@@ -87,6 +87,7 @@ Status: **Draft**
 | 0.81 | 2026-12-24 | R. Welling (with Claude) | WP-2.7 built: `ReconnectingLink` in `core` on the new port `LinkTransport`, which `MqttTransport` in `net` implements with HiveMQ (was `MqttLink`; TDS-3.3, 3.16, 3.17, 6.1); `NetworkSourceModule`, `NodeModule` and `NodeSource` instead of `fieldSpec` and `create` (TDS-4.2); `ConnectionTest` (TDS-4.3); the tests have a small broker of their own and in CI a Mosquitto, without Testcontainers (TDS-11) |
 | 0.82 | 2026-12-24 | R. Welling (with Claude) | WP-2.8 built: the ports of the uploads (`UploadTargetPort`, `UploadTargetModule`, `HttpPort.release`, `OutboxStore`, new `TargetStateStore`, TDS-4.2), `UploadWorkers`, `UploadChoices` and `CustomEndpoint` (TDS-4.3), `silent_in_a_row` (TDS-5.1), the names of the settings and secrets (TDS-5.3), a socket timeout for uploads (TDS-6.2), connectivity without confirmation by a connection, with a LAN without default route and on other desktops (TDS-6.3); the ttnmapper.org target is built (upload gate, TDS-3) |
 | 0.83 | 2026-12-24 | R. Welling (with Claude) | New tool `tools/ingress-conformance` (TDS-3.34) for TC-UP-15 |
+| 0.84 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: the replay tool as built (TDS-4.6, TDS-9.4): `Timeline`, a broker of its own for `local` instead of Mosquitto in a container; `FakeBroker` moves to `testing` |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -271,7 +272,7 @@ Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
 TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
 TDS-3.13…3.31 (ADR-0014) — and **`app/`** holds the shells TDS-3.6, 3.7 and
 3.12. The replay tool (TDS-3.8) is no shell and has a small build of its
-own, **`tools/replay/`**, that includes `lib/` in the same way; the map
+own, **`tools/replay/`** (convention `thingsmapper.jvm-tool`), that includes `lib/` in the same way; the map
 trial (TDS-3.32) stands in `tools/` too and is built with `app/`;
 `tools/ingress-conformance` (TDS-3.34) is a script without a build. The
 Xcode project of the iOS shell, `app/ios/`, is not a Gradle module
@@ -289,7 +290,7 @@ both, so every pull request covers every target.
 | `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
 | `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
 | `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
-| `tools/replay` (TDS-3.8) | tools | JVM application | jvm | Record, publish and track modes; a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
+| `tools/replay` (TDS-3.8) | tools | JVM application | jvm | The commands `record`, `publish`, `track` and `local` (TDS-9.4); a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
 | `tools/map-trial` (TDS-3.32) | tools | Android application | android | Measures the map renderer on a phone (WP-2.4, TC-P-03): the same scene and movements as the task `mapTrial` of `desktop`, which uses its folder `src/common`; tiles made up, or from `tile-server.py` on the computer at the cable, for which it has the network permission; a developer tool, outside the applications (REQ-C-015). Built and checked with `app/`, where an Android SDK is configured |
 | `tools/ingress-conformance` (TDS-3.34) | tools | Python script, no build | any computer with Docker | Asks the real ingress API, built from its source in a container, what it answers to our uploads (TC-UP-15); reaches this computer only, and nothing of the server's code is in the repository; a developer tool, outside the applications (REQ-C-015) |
 | `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
@@ -525,7 +526,7 @@ send interval, planned for `NodeIdentity`, is left out: no function uses it.
 Test doubles for every port live in `testing` (`MemoryStorage`, which passes
 the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
 `ScriptedPositionSource`, `ScriptedHttp`, `ScriptedConnectivity`,
-`MemorySettings`, `MemorySecrets`, `VirtualClock`; later `ReplayLink`,
+`MemorySettings`, `MemorySecrets`, `VirtualClock`, `ReplayLink`,
 `ReplayPositionSource`); the app has no such implementation (REQ-C-015).
 
 ### 4.3 Use cases (TDS-4.3)
@@ -633,9 +634,16 @@ server commit pinned in doc 09 §11.
 ### 4.6 Replay and recording format (TDS-4.6)
 
 JSON Lines: `{"t": <epoch ms>, "topic": "...", "payload": "<base64>"}` for
-messages; GPX 1.1 or raw NMEA for tracks. `ReplayLink : LinkPort` and
-`ReplayPositionSource : PositionSource` live in `testing`, read them with a
-speed factor and are used by tests and the replay tool only.
+messages (`RecordedMessage`); GPX 1.1 or raw NMEA for tracks. `ReplayLink :
+LinkPort` and `ReplayPositionSource : PositionSource` live in `testing` and are
+used by tests only: they take a list of messages or fixes and a `Timeline`,
+which says when what was recorded happens again, how fast, and whether the times
+inside the messages move along. The replay tool uses the same format and
+`Timeline`, and reads the track files.
+
+A moved payload has every RFC 3339 timestamp in its text replaced. That serves
+the JSON of both network servers; numbers such as `timeSinceGpsEpoch` and
+Protobuf payloads stay as they are.
 
 ## 5. Data (TDS-5)
 
@@ -1471,15 +1479,29 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 
 ### 9.4 Replay tool (TDS-9.4)
 
-`thingsmapper-replay record|publish|track` built with `clikt`; `record` uses
-`MqttLink` and writes JSON Lines; `publish` uses a publisher variant of the
-MQTT client; `track` writes NMEA sentences from GPX/NMEA with `--speed` and
-`--loop` to its output, which `socat` turns into a serial port that the app
-opens like a receiver's; a `local` sub-command starts a Mosquitto container
-(docker) and runs publish and track together from a recording that the
-developer names. The tool stands outside the applications: it has its own
-build (`tools/replay/`) and distribution (`installDist`) and is in no app
-package (REQ-C-015).
+`thingsmapper-replay record|publish|track|local`, built with `clikt`:
+
+- `record` uses `ReconnectingLink` on `MqttTransport`, as the app does, and
+  writes JSON Lines, each line at once, so that Ctrl-C loses nothing. The time
+  is that of arrival.
+- `publish` has a small publisher of its own on the same MQTT client (QoS 0), so
+  that `net` keeps no code that the app does not use.
+- `track` writes `RMC`, `GGA` and `GSA` (document 13 §3) from GPX to stdout,
+  which `socat` turns into a serial port that the app opens like a receiver's.
+  Speed and course follow from the neighbouring point when the file has none.
+  The log of a receiver is passed on line by line, wrong lines too; only its
+  times change, when they have to.
+- `local` publishes and writes the track on one timeline. Its broker is the
+  `FakeBroker` of the MQTT tests, which stands in `testing` for that and listens
+  on `127.0.0.1` only. A Mosquitto in a container, as planned before, would ask
+  for Docker and add nothing for one app on one computer; for another computer
+  there is `publish`.
+
+`--speed`, `--loop`, `--rewrite` and `--now` as in FDS-16. A password comes from
+the environment or is typed, never from the command line. The tool stands outside
+the applications: it has its own build (`tools/replay/`) and distribution
+(`installDist`) and is in no app package (REQ-C-015). Its checks run in the CI
+job of the libraries, with Mosquitto.
 
 ### 9.5 Editions and advertising (TDS-9.5)
 

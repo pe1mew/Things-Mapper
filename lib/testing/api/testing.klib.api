@@ -174,6 +174,48 @@ final class nl.pe1mew.thingsmapper.testing/MemoryStorage { // nl.pe1mew.thingsma
         final fun <set-beforeWrite>(kotlin.coroutines/SuspendFunction0<kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/MemoryStorage.beforeWrite.<set-beforeWrite>|<set-beforeWrite>(kotlin.coroutines.SuspendFunction0<kotlin.Unit>){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.testing/RecordedMessage { // nl.pe1mew.thingsmapper.testing/RecordedMessage|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/EpochNanos, kotlin/String, kotlin/ByteArray) // nl.pe1mew.thingsmapper.testing/RecordedMessage.<init>|<init>(nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.String;kotlin.ByteArray){}[0]
+
+    final val payload // nl.pe1mew.thingsmapper.testing/RecordedMessage.payload|{}payload[0]
+        final fun <get-payload>(): kotlin/ByteArray // nl.pe1mew.thingsmapper.testing/RecordedMessage.payload.<get-payload>|<get-payload>(){}[0]
+    final val time // nl.pe1mew.thingsmapper.testing/RecordedMessage.time|{}time[0]
+        final fun <get-time>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/RecordedMessage.time.<get-time>|<get-time>(){}[0]
+    final val topic // nl.pe1mew.thingsmapper.testing/RecordedMessage.topic|{}topic[0]
+        final fun <get-topic>(): kotlin/String // nl.pe1mew.thingsmapper.testing/RecordedMessage.topic.<get-topic>|<get-topic>(){}[0]
+
+    final fun toLine(): kotlin/String // nl.pe1mew.thingsmapper.testing/RecordedMessage.toLine|toLine(){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.testing/RecordedMessage.Companion|null[0]
+        final fun parse(kotlin.sequences/Sequence<kotlin/String>): kotlin.collections/List<nl.pe1mew.thingsmapper.testing/RecordedMessage> // nl.pe1mew.thingsmapper.testing/RecordedMessage.Companion.parse|parse(kotlin.sequences.Sequence<kotlin.String>){}[0]
+    }
+}
+
+final class nl.pe1mew.thingsmapper.testing/ReplayLink : nl.pe1mew.thingsmapper.core/LinkPort { // nl.pe1mew.thingsmapper.testing/ReplayLink|null[0]
+    constructor <init>(kotlin.collections/List<nl.pe1mew.thingsmapper.testing/RecordedMessage>, nl.pe1mew.thingsmapper.testing/Timeline, nl.pe1mew.thingsmapper.core/Clock) // nl.pe1mew.thingsmapper.testing/ReplayLink.<init>|<init>(kotlin.collections.List<nl.pe1mew.thingsmapper.testing.RecordedMessage>;nl.pe1mew.thingsmapper.testing.Timeline;nl.pe1mew.thingsmapper.core.Clock){}[0]
+
+    final val messages // nl.pe1mew.thingsmapper.testing/ReplayLink.messages|{}messages[0]
+        final fun <get-messages>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/RawMessage> // nl.pe1mew.thingsmapper.testing/ReplayLink.messages.<get-messages>|<get-messages>(){}[0]
+    final val state // nl.pe1mew.thingsmapper.testing/ReplayLink.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/MutableStateFlow<nl.pe1mew.thingsmapper.core/LinkState> // nl.pe1mew.thingsmapper.testing/ReplayLink.state.<get-state>|<get-state>(){}[0]
+
+    final fun changeTopics(kotlin.collections/List<kotlin/String>) // nl.pe1mew.thingsmapper.testing/ReplayLink.changeTopics|changeTopics(kotlin.collections.List<kotlin.String>){}[0]
+    final suspend fun connect(nl.pe1mew.thingsmapper.core/LinkConfig, nl.pe1mew.thingsmapper.core/Secret) // nl.pe1mew.thingsmapper.testing/ReplayLink.connect|connect(nl.pe1mew.thingsmapper.core.LinkConfig;nl.pe1mew.thingsmapper.core.Secret){}[0]
+    final suspend fun disconnect() // nl.pe1mew.thingsmapper.testing/ReplayLink.disconnect|disconnect(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/ReplayPositionSource : nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.testing/ReplayPositionSource|null[0]
+    constructor <init>(kotlin.collections/List<nl.pe1mew.thingsmapper.core/Fix>, nl.pe1mew.thingsmapper.testing/Timeline, nl.pe1mew.thingsmapper.core/Clock, kotlinx.coroutines/CoroutineScope) // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.<init>|<init>(kotlin.collections.List<nl.pe1mew.thingsmapper.core.Fix>;nl.pe1mew.thingsmapper.testing.Timeline;nl.pe1mew.thingsmapper.core.Clock;kotlinx.coroutines.CoroutineScope){}[0]
+
+    final val fixes // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.fixes|{}fixes[0]
+        final fun <get-fixes>(): kotlinx.coroutines.flow/MutableSharedFlow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.fixes.<get-fixes>|<get-fixes>(){}[0]
+    final val status // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.status|{}status[0]
+        final fun <get-status>(): kotlinx.coroutines.flow/MutableStateFlow<nl.pe1mew.thingsmapper.core/SourceStatus> // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.status.<get-status>|<get-status>(){}[0]
+
+    final suspend fun start() // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.start|start(){}[0]
+    final suspend fun stop() // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.stop|stop(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.testing/ScriptedConnectivity : nl.pe1mew.thingsmapper.core/Connectivity { // nl.pe1mew.thingsmapper.testing/ScriptedConnectivity|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedConnectivity.<init>|<init>(){}[0]
 
@@ -318,6 +360,18 @@ final class nl.pe1mew.thingsmapper.testing/TestClock : nl.pe1mew.thingsmapper.co
 
     final fun monotonicNanos(): kotlin/Long // nl.pe1mew.thingsmapper.testing/TestClock.monotonicNanos|monotonicNanos(){}[0]
     final fun now(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/TestClock.now|now(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/Timeline { // nl.pe1mew.thingsmapper.testing/Timeline|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/EpochNanos, nl.pe1mew.thingsmapper.core/EpochNanos, kotlin/Double = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.testing/Timeline.<init>|<init>(nl.pe1mew.thingsmapper.core.EpochNanos;nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.Double;kotlin.Boolean){}[0]
+
+    final val isMoved // nl.pe1mew.thingsmapper.testing/Timeline.isMoved|{}isMoved[0]
+        final fun <get-isMoved>(): kotlin/Boolean // nl.pe1mew.thingsmapper.testing/Timeline.isMoved.<get-isMoved>|<get-isMoved>(){}[0]
+
+    final fun again(kotlin.time/Duration): nl.pe1mew.thingsmapper.testing/Timeline // nl.pe1mew.thingsmapper.testing/Timeline.again|again(kotlin.time.Duration){}[0]
+    final fun due(nl.pe1mew.thingsmapper.core/EpochNanos): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/Timeline.due|due(nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
+    final fun shown(kotlin/ByteArray): kotlin/ByteArray // nl.pe1mew.thingsmapper.testing/Timeline.shown|shown(kotlin.ByteArray){}[0]
+    final fun shown(nl.pe1mew.thingsmapper.core/EpochNanos): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/Timeline.shown|shown(nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.testing/VirtualClock : nl.pe1mew.thingsmapper.core/Clock { // nl.pe1mew.thingsmapper.testing/VirtualClock|null[0]

@@ -279,6 +279,10 @@ software. Design documents carry their own revision table in their header.
   uploads, *Wi-Fi only* waits for Wi-Fi or a cable, and switching an upload off
   gives up what waits. There is no screen for it yet, and nothing was uploaded
   to ttnmapper.org.
+- WP-2.9: the replay tool for developers, `tools/replay` (REQ-F-140). It records
+  the messages of a network server, sends them to a broker again at their own
+  pace, and writes a track as the sentences of a GPS receiver; `local` does both
+  at once on one computer. It is in no app (REQ-C-015).
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

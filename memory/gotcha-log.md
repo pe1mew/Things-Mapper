@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A small build did not find the Kotlin plugin (2026-12-24, R. Welling (with Claude))
+**Problem**: `tools/replay` includes `build-logic`, yet `id("org.jetbrains.kotlin.jvm")` was
+*not found*.
+**Root cause**: An included build offers only the plugins it defines itself, not those it
+depends on.
+**Fix**: A convention plugin in `build-logic` applies them: `thingsmapper.jvm-tool`.
+
+### Ctrl-C did not end a program in a test script (2026-12-24, R. Welling (with Claude))
+**Problem**: `kill -INT` had no effect on a Java program that a script had started with `&`.
+**Root cause**: A shell without job control starts background programs with SIGINT ignored,
+and Java leaves that as it is.
+**Fix**: Start it from Python (`subprocess.Popen`, `send_signal(SIGINT)`) to try Ctrl-C.
+
 ### Mosquitto installed in CI, but every test with it failed (2026-12-24, R. Welling (with Claude))
 **Problem**: On the runner with Ubuntu 26.04 Mosquitto did not start with the
 configuration of the tests, which lies in a temporary folder.

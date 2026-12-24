@@ -54,14 +54,12 @@ kotlin {
             kotlin.srcDir("src/brokerTest/kotlin")
             dependencies {
                 implementation(project(":format-tts"))
-                implementation(libs.okhttp.tls)
             }
         }
         matching { it.name == "androidDeviceTest" }.configureEach {
             kotlin.srcDir("src/brokerTest/kotlin")
             dependencies {
                 implementation(project(":format-tts"))
-                implementation(libs.okhttp.tls)
                 implementation(libs.androidx.test.core)
                 implementation(libs.androidx.test.runner)
             }

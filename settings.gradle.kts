@@ -7,3 +7,4 @@ rootProject.name = "things-mapper"
 
 includeBuild("lib")
 includeBuild("app")
+includeBuild("tools/replay")

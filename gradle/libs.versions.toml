@@ -14,6 +14,7 @@ androidx-test = "1.7.0"
 android-compileSdk = "37.2"
 android-minSdk = "26"
 android-targetSdk = "36"
+clikt = "5.2.1"
 compose = "1.13.0"
 coroutines = "1.11.0"
 detekt = "1.23.8"
@@ -36,6 +37,7 @@ androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", versi
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "clikt" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }

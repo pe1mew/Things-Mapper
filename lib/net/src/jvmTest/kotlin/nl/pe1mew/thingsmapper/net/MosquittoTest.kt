@@ -4,6 +4,8 @@
 package nl.pe1mew.thingsmapper.net
 
 import com.hivemq.client.mqtt.mqtt3.Mqtt3Client
+import nl.pe1mew.thingsmapper.testing.BrokerSettings
+import nl.pe1mew.thingsmapper.testing.TestBroker
 import org.junit.AssumptionViolatedException
 import java.io.File
 import java.io.IOException

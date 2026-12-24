@@ -36,7 +36,9 @@ import nl.pe1mew.thingsmapper.core.ReconnectingLink
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.mqttConfig
 import nl.pe1mew.thingsmapper.format.tts.TtsV3Adapter
+import nl.pe1mew.thingsmapper.testing.BrokerSettings
 import nl.pe1mew.thingsmapper.testing.Fixtures
+import nl.pe1mew.thingsmapper.testing.TestBroker
 import okhttp3.tls.HeldCertificate
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList

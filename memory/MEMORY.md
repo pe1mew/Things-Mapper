@@ -18,10 +18,10 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-24)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
-  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.8 are
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.9 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
-  MQTT, uploads), seven modules in `lib/interfaces` and `tools/map-trial`; `app/desktop` is a
+  MQTT, uploads), seven modules in `lib/interfaces`, `tools/map-trial` and `tools/replay`; `app/desktop` is a
   bare window, `app/ios` a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
@@ -111,7 +111,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, now in WP-2.4, next WP-2.9 — `design/07-implementation-plan.md`.
+- Phase 2, now in WP-2.4, next WP-2.10 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -197,6 +197,12 @@ disagree about current state, this index wins — then fix the topic file.
     question. The custom endpoint needs a `SecretStore`, of which there is only
     the port (TDS-5.4). Plain HTTP on Android needs a network security
     configuration.
+  - **WP-2.9 is built:** the replay tool (`tools/replay/README.md`, TDS-9.4),
+    a Gradle build of its own that the CI job `lib` checks. Not done: a run with
+    Mosquitto on a developer's computer (CI has it), the serial half of TC-RT-02
+    (needs `position-serial`, WP-2.11), and the recordings TRACK-URBAN,
+    TRACK-HIGHWAY, TRACK-WALK and REC-SESSION of 06 §5: they need real drives
+    and must be anonymised before they are committed.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not

@@ -56,6 +56,7 @@ Status: **Draft**
 | 0.50 | 2026-12-24 | R. Welling (with Claude) | REQ-F-201 (channel choice and channel test) is among the requirements without a function yet (WP-4.7) |
 | 0.51 | 2026-12-24 | R. Welling (with Claude) | FDS-1.4: a Mosquitto with an access list does not refuse a topic, so a wrong right looks like *nothing heard yet* (WP-2.7) |
 | 0.52 | 2026-12-24 | R. Welling (with Claude) | WP-2.8: which network id a measurement needs for each target (FDS-10.1); one request at a time after a first failure, `Retry-After` holds the target for at most a day, what counts as *in a row* (FDS-10.2); which headers can be set and how `{experiment}` is written in them (FDS-10.4); the location of a gateway in the uplink-message format (FDS-10.6) |
+| 0.53 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: FDS-16 describes the replay tool as built: four modes, `local` with a broker of its own, times as recorded or as if it happens now |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -2087,19 +2088,31 @@ whatever the theme.
 *After release 1.1.* *Realises* REQ-F-199.
 
 ### FDS-16 Replay tool
-Command-line tool `thingsmapper-replay` with: a *recording* mode that
-subscribes to a profile's topics and writes messages with receipt timestamps
-to a JSON-lines file (redacting nothing — recordings are the user's own
-data, but the tool warns that they contain device ids); a *publish* mode
-that replays a recording to a broker (topic rewrite option, speed factor,
-loop); a *track* mode that writes a GPX/NMEA track as NMEA sentences, in
-step with the recording, to a port that the app reads like a receiver. The
-tool is for developers: it is built and distributed apart from the app, and
+Command-line tool `thingsmapper-replay` with four modes:
+
+- *record* subscribes to the given topics of a network server and writes each
+  message with its time of arrival to a JSON-lines file. It hides nothing —
+  recordings are the user's own data — but warns that they contain the ids and
+  positions of nodes and gateways, and never overwrites a file.
+- *publish* sends a recording to a broker with its original timing. The start
+  of the topics can be replaced, for another application.
+- *track* writes a GPX or NMEA track as NMEA sentences, for a port that the app
+  reads like a receiver.
+- *local* does both in step, from a broker of its own that only this computer
+  can reach, and starts when the app listens to the topics.
+
+All three that replay have a speed factor and can go on in a loop. The messages
+stay as they were recorded, unless the user asks for times as if it happens now;
+*local* always does that, because the app refuses positions from before the day
+it was built (document 13 §4).
+
+The tool is for developers: it is built and distributed apart from the app, and
 no app package contains it or recorded data. The app has no demo mode and no
 source that replays a recording (REQ-C-015); it sees a replay as an ordinary
 broker and an ordinary receiver. Because it cannot tell the difference,
 tests with replayed data run without upload consent or against a stub server
-(doc 09 §9 obligation 7). *Realises* REQ-F-140, REQ-C-015.
+(doc 09 §9 obligation 7); the tool says so each time. *Realises* REQ-F-140,
+REQ-C-015.
 
 ### FDS-17 Editions and advertising
 

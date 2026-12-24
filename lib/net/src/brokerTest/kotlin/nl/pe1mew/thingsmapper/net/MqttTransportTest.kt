@@ -13,6 +13,9 @@ import nl.pe1mew.thingsmapper.core.LinkConfig
 import nl.pe1mew.thingsmapper.core.LinkError
 import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.TransportProblem
+import nl.pe1mew.thingsmapper.testing.BrokerSettings
+import nl.pe1mew.thingsmapper.testing.FakeBroker
+import nl.pe1mew.thingsmapper.testing.TestBroker
 import java.net.InetAddress
 import java.net.ServerSocket
 import kotlin.test.Test

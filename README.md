@@ -139,7 +139,7 @@ Design goals of the remake:
 | `lib/` | Shared Kotlin Multiplatform libraries (core, data, net, map, ui, ads, support, testing) — a Gradle build of their own, tested on every target and reused by all shells ([ADR-0009](design/adr/ADR-0009-shared-libraries.md)); so far `core`, `testing` and the interface module `node-unconnected` |
 | `gradle/`, `build-logic/`, `gradlew` | Versions, shared build rules and the Gradle wrapper for all builds; how to build: [lib/README.md](lib/README.md) |
 | `app/` | Application shells (Android, Linux desktop / Raspberry Pi, iOS) built on `lib/`; so far a bare desktop window and an iOS skeleton ([how to build](app/README.md)); the iOS app's Xcode side is in `app/ios/` ([guide for Mac developers](app/ios/README.md)) |
-| `tools/` | Tools for developers, outside the applications, such as the replay tool; lands in phase 2 |
+| `tools/` | Tools for developers, outside the applications, such as the [replay tool](tools/replay/README.md) |
 | `documentation/` | End-user documentation — written alongside the implementation |
 | `AGENTS.md`, `CLAUDE.md` | Project file for AI coding agents: constraints and where to read before a task (`CLAUDE.md` imports `AGENTS.md`) |
 | `memory/` | What was learned working on the project: current state, topic notes, gotcha log — shared by all contributors and their agents |

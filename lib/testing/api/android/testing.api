@@ -1,6 +1,55 @@
+public final class nl/pe1mew/thingsmapper/testing/BrokerSettings {
+	public fun <init> ()V
+	public fun <init> (Lokhttp3/tls/HeldCertificate;Lkotlin/Pair;I)V
+	public synthetic fun <init> (Lokhttp3/tls/HeldCertificate;Lkotlin/Pair;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lokhttp3/tls/HeldCertificate;
+	public final fun component2 ()Lkotlin/Pair;
+	public final fun component3 ()I
+	public final fun copy (Lokhttp3/tls/HeldCertificate;Lkotlin/Pair;I)Lnl/pe1mew/thingsmapper/testing/BrokerSettings;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/testing/BrokerSettings;Lokhttp3/tls/HeldCertificate;Lkotlin/Pair;IILjava/lang/Object;)Lnl/pe1mew/thingsmapper/testing/BrokerSettings;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCertificate ()Lokhttp3/tls/HeldCertificate;
+	public final fun getLogin ()Lkotlin/Pair;
+	public final fun getPort ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract class nl/pe1mew/thingsmapper/testing/EventStoreContract : nl/pe1mew/thingsmapper/testing/StorageContract {
 	public fun <init> ()V
 	public final fun theLast500EventsStay ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/FakeBroker : nl/pe1mew/thingsmapper/testing/TestBroker {
+	public fun <init> (Lnl/pe1mew/thingsmapper/testing/BrokerSettings;)V
+	public fun close ()V
+	public final fun getAdmitted ()I
+	public final fun getAnswer ()I
+	public final fun getGuests ()I
+	public final fun getLogins ()Ljava/util/List;
+	public final fun getPatience ()J
+	public fun getPort ()I
+	public final fun getRefusedTopic ()Ljava/lang/String;
+	public final fun getTopics ()Ljava/util/List;
+	public fun publish (Ljava/lang/String;[B)V
+	public final fun setAnswer (I)V
+	public final fun setPatience (J)V
+	public final fun setRefusedTopic (Ljava/lang/String;)V
+	public fun start ()V
+	public fun stop ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/FakeBroker$Login {
+	public final fun getClientId ()Ljava/lang/String;
+	public final fun getKeepAlive ()I
+	public final fun getPassword ()Ljava/lang/String;
+	public final fun getProtocol ()I
+	public final fun getUser ()Ljava/lang/String;
+	public final fun isClean ()Z
+}
+
+public final class nl/pe1mew/thingsmapper/testing/FakeBrokerKt {
+	public static final fun hasListener (Lnl/pe1mew/thingsmapper/testing/FakeBroker;Ljava/lang/String;)Z
 }
 
 public final class nl/pe1mew/thingsmapper/testing/Fixtures {
@@ -111,6 +160,39 @@ public abstract class nl/pe1mew/thingsmapper/testing/ProfileStoreContract : nl/p
 	public final fun aProfileIsChangedAsItIsStored ()V
 	public final fun aSessionOutlivesItsProfile ()V
 	public final fun profilesComeBackAsTheyWereInTheOrderOfMaking ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/RecordedMessage {
+	public static final field Companion Lnl/pe1mew/thingsmapper/testing/RecordedMessage$Companion;
+	public synthetic fun <init> (JLjava/lang/String;[BLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getPayload ()[B
+	public final fun getTime-SJkQx40 ()J
+	public final fun getTopic ()Ljava/lang/String;
+	public final fun toLine ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/RecordedMessage$Companion {
+	public final fun parse (Lkotlin/sequences/Sequence;)Ljava/util/List;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ReplayLink : nl/pe1mew/thingsmapper/core/LinkPort {
+	public fun <init> (Ljava/util/List;Lnl/pe1mew/thingsmapper/testing/Timeline;Lnl/pe1mew/thingsmapper/core/Clock;)V
+	public fun changeTopics (Ljava/util/List;)V
+	public fun connect (Lnl/pe1mew/thingsmapper/core/LinkConfig;Lnl/pe1mew/thingsmapper/core/Secret;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun disconnect (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun getMessages ()Lkotlinx/coroutines/flow/Flow;
+	public fun getState ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ReplayPositionSource : nl/pe1mew/thingsmapper/core/PositionSource {
+	public fun <init> (Ljava/util/List;Lnl/pe1mew/thingsmapper/testing/Timeline;Lnl/pe1mew/thingsmapper/core/Clock;Lkotlinx/coroutines/CoroutineScope;)V
+	public synthetic fun getFixes ()Lkotlinx/coroutines/flow/Flow;
+	public fun getFixes ()Lkotlinx/coroutines/flow/MutableSharedFlow;
+	public fun getStatus ()Lkotlinx/coroutines/flow/MutableStateFlow;
+	public synthetic fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedConnectivity : nl/pe1mew/thingsmapper/core/Connectivity {
@@ -265,6 +347,18 @@ public final class nl/pe1mew/thingsmapper/testing/StorageExamplesKt {
 	public static final fun getEXAMPLE_START ()J
 }
 
+public abstract interface class nl/pe1mew/thingsmapper/testing/TestBroker : java/lang/AutoCloseable {
+	public fun close ()V
+	public abstract fun getPort ()I
+	public abstract fun publish (Ljava/lang/String;[B)V
+	public abstract fun start ()V
+	public abstract fun stop ()V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/TestBroker$DefaultImpls {
+	public static fun close (Lnl/pe1mew/thingsmapper/testing/TestBroker;)V
+}
+
 public final class nl/pe1mew/thingsmapper/testing/TestClock : nl/pe1mew/thingsmapper/core/Clock {
 	public fun <init> ()V
 	public synthetic fun <init> (JILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -273,6 +367,16 @@ public final class nl/pe1mew/thingsmapper/testing/TestClock : nl/pe1mew/thingsma
 	public fun monotonicNanos ()J
 	public fun now-SJkQx40 ()J
 	public final fun setTime-XPFOh88 (J)V
+}
+
+public final class nl/pe1mew/thingsmapper/testing/Timeline {
+	public synthetic fun <init> (JJDZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (JJDZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun again-LRDsOJo (J)Lnl/pe1mew/thingsmapper/testing/Timeline;
+	public final fun due-5zZywx0 (J)J
+	public final fun isMoved ()Z
+	public final fun shown ([B)[B
+	public final fun shown-5zZywx0 (J)J
 }
 
 public abstract class nl/pe1mew/thingsmapper/testing/UploadTargetContract : nl/pe1mew/thingsmapper/testing/InterfaceModuleContract {

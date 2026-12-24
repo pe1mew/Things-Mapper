@@ -17,6 +17,8 @@ val fixtures =
     }
 
 kotlin {
+    applyDefaultHierarchyTemplate()
+
     sourceSets {
         commonMain {
             kotlin.srcDir(fixtures)
@@ -26,9 +28,17 @@ kotlin {
                 api(libs.coroutines.test)
             }
         }
-        jvmMain.dependencies { api(kotlin("test-junit")) }
+        // The broker of the MQTT tests, on the JVM and on a phone; the replay tool uses it too
+        val jvmAndAndroidMain by creating {
+            dependsOn(commonMain.get())
+            dependencies {
+                api(kotlin("test-junit"))
+                api(libs.okhttp.tls)
+            }
+        }
+        jvmMain { dependsOn(jvmAndAndroidMain) }
         matching { it.name == "androidMain" }.configureEach {
-            dependencies { api(kotlin("test-junit")) }
+            dependsOn(jvmAndAndroidMain)
         }
     }
 }

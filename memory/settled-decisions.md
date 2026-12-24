@@ -152,7 +152,7 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   servers and targets (REQ-F-178) are *Could*. Position sources (D6,
   maintainer): the phone's own GPS; on the Pi and the desktop a receiver on
   a shield or on USB, both a serial port with NMEA. No gpsd. The replay tool
-  is outside the applications, in `tools/replay/` (not built yet).
+  is outside the applications, in `tools/replay/`.
 - **ADR-0014 D7 (maintainer, 2026-12-23): various nodes, GNSS receivers, UPS
   boards and so on are welcome**, each kind behind a port and a contract,
   with the hardware side in a program outside the mapper. The contract with

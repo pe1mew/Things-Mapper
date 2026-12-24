@@ -18,6 +18,9 @@ ktlint {
 
 detekt {
     buildUponDefaultConfig = true
-    config.setFrom(rootDir.resolve("../build-logic/detekt.yml"))
+    // One folder up for lib/ and app/, two for a tool with a build of its own
+    config.setFrom(
+        generateSequence(rootDir) { it.parentFile }.map { it.resolve("build-logic/detekt.yml") }.first { it.isFile },
+    )
     source.setFrom(files("src"))
 }

@@ -60,6 +60,11 @@ jobs:
         env:
           REQUIRE_MOSQUITTO: 1
         run: ./gradlew -p lib check --console=plain
+      # A build of its own beside the applications (TDS-9.4, TC-RT-01)
+      - name: Replay tool
+        env:
+          REQUIRE_MOSQUITTO: 1
+        run: ./gradlew -p tools/replay check installDist --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -68,6 +73,7 @@ jobs:
           path: |
             lib/*/build/reports
             lib/map/build/map-images
+            tools/replay/build/reports
 
   android-8:
     runs-on: ubuntu-latest

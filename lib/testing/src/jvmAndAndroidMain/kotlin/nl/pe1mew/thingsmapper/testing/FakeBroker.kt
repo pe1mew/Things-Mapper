@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
-package nl.pe1mew.thingsmapper.net
+@file:Suppress("MagicNumber") // MQTT is made of them
+
+package nl.pe1mew.thingsmapper.testing
 
 import okhttp3.tls.HandshakeCertificates
 import java.io.DataInputStream
@@ -14,17 +16,20 @@ import java.util.concurrent.CopyOnWriteArrayList
 import javax.net.ssl.SSLSocket
 import kotlin.concurrent.thread
 
-/** As much of MQTT 3.1.1 as the tests need; it can also refuse what Mosquitto takes. */
-class FakeBroker(
+/**
+ * As much of MQTT 3.1.1 as the tests and the replay tool need, for this computer only; it can also refuse
+ * what Mosquitto takes.
+ */
+public class FakeBroker(
     private val settings: BrokerSettings,
 ) : TestBroker {
-    class Login(
-        val protocol: Int,
-        val isClean: Boolean,
-        val keepAlive: Int,
-        val clientId: String,
-        val user: String?,
-        val password: String?,
+    public class Login internal constructor(
+        public val protocol: Int,
+        public val isClean: Boolean,
+        public val keepAlive: Int,
+        public val clientId: String,
+        public val user: String?,
+        public val password: String?,
     )
 
     private class Client(
@@ -52,33 +57,36 @@ class FakeBroker(
     }
 
     private val clients = CopyOnWriteArrayList<Client>()
-    val logins = CopyOnWriteArrayList<Login>()
-    val topics: List<String> get() = clients.flatMap { it.topics }
+    private val accepted = CopyOnWriteArrayList<Login>()
+
+    /** Also those that were refused. */
+    public val logins: List<Login> get() = accepted
+    public val topics: List<String> get() = clients.flatMap { it.topics }
 
     /** With another number than 0 it refuses every login, such as 3 for a server that is not available. */
     @Volatile
-    var answer = 0
+    public var answer: Int = 0
 
     /** How long it thinks about a login, in milliseconds. */
     @Volatile
-    var patience = 0L
+    public var patience: Long = 0L
 
     /** How many logins it has accepted, one at a time. */
     @Volatile
-    var admitted = 0
+    public var admitted: Int = 0
         private set
 
     /** How many are connected now. */
-    val guests: Int get() = clients.size
+    public val guests: Int get() = clients.size
 
     @Volatile
-    var refusedTopic: String? = null
+    public var refusedTopic: String? = null
 
     private var server = ServerSocket()
     override val port: Int
 
     init {
-        open(0)
+        open(settings.port)
         port = server.localPort
     }
 
@@ -96,7 +104,7 @@ class FakeBroker(
         }
     }
 
-    override fun start() = open(port)
+    override fun start(): Unit = open(port)
 
     override fun stop() {
         server.close()
@@ -144,6 +152,11 @@ class FakeBroker(
                 welcome(client, login(input))
             }
 
+            // Without a confirmation: whoever publishes here asks for none
+            PUBLISH -> {
+                publish(input.readUTF(), input.readBytes())
+            }
+
             SUBSCRIBE -> {
                 subscribe(client, input)
             }
@@ -169,7 +182,7 @@ class FakeBroker(
         client: Client,
         login: Login,
     ) {
-        logins += login
+        accepted += login
         Thread.sleep(patience)
         val isKnown = settings.login?.let { it == login.user to login.password } ?: true
         val code = if (isKnown) answer else BAD_LOGIN
@@ -209,6 +222,7 @@ class FakeBroker(
 
     private companion object {
         const val CONNECT = 1
+        const val PUBLISH = 3
         const val SUBSCRIBE = 8
         const val UNSUBSCRIBE = 10
         const val PING = 12
@@ -218,12 +232,16 @@ class FakeBroker(
     }
 }
 
+/** Whether somebody listens to [topic] now. */
+public fun FakeBroker.hasListener(topic: String): Boolean = topics.any { matches(it, topic) }
+
 private fun matches(
     filter: String,
     topic: String,
 ): Boolean {
     val parts = topic.split('/')
     val wanted = filter.split('/')
+    if (wanted.last() == "#") return wanted.dropLast(1).zip(parts).all { (a, b) -> a == "+" || a == b }
     return parts.size == wanted.size && wanted.zip(parts).all { (a, b) -> a == "+" || a == b }
 }
 

@@ -24,7 +24,7 @@ app/
 ```
 
 Tools for developers are no applications and stand outside this folder: the
-replay tool in `tools/replay/`, and the map trial for a phone in
+[replay tool](../tools/replay/README.md) in `tools/replay/`, and the map trial for a phone in
 `tools/map-trial/`. The latter is built from here, where an Android SDK is
 configured; it runs once after the start, shows the frame rates and logs them
 under the tag `MapTrial`. Both trials make up their tiles, or take them from

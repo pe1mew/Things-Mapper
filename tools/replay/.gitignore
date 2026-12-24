@@ -1,0 +1,4 @@
+# Recordings hold ids and positions of real nodes: never by accident in the repository
+*.jsonl
+*.gpx
+*.nmea

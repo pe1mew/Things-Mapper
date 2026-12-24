@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.core
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -74,6 +75,8 @@ internal class FakeUploads : UploadControl {
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SessionBed(
     private val scope: TestScope,
+    /** Another receiver than [source]. */
+    receiver: ((Clock, CoroutineScope) -> PositionSource)? = null,
 ) {
     val clock = VirtualClock(scope.testScheduler)
     val memory = MemoryStorage(clock)
@@ -82,7 +85,12 @@ internal class SessionBed(
     val uploads = FakeUploads()
     val diagnostics = Diagnostics(stores.events, clock)
     var settings = SessionSettings()
-    val position = CurrentPosition(listOf(source), clock, scope.backgroundScope) { settings.position }
+    val position =
+        CurrentPosition(
+            listOf(receiver?.invoke(clock, scope.backgroundScope) ?: source),
+            clock,
+            scope.backgroundScope,
+        ) { settings.position }
     val controller =
         SessionController(
             SessionServices(
@@ -204,6 +212,9 @@ internal class SessionBed(
             .map { "${it.kind} ${it.message}" }
 }
 
-internal fun onBed(test: suspend SessionBed.() -> Unit): TestResult = runTest { SessionBed(this).test() }
+internal fun onBed(
+    receiver: ((Clock, CoroutineScope) -> PositionSource)? = null,
+    test: suspend SessionBed.() -> Unit,
+): TestResult = runTest { SessionBed(this, receiver).test() }
 
 internal val aMoment: Duration = 100.milliseconds
