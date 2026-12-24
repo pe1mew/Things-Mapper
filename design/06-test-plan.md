@@ -73,6 +73,7 @@ Status: **Draft**
 | 0.67 | 2026-12-24 | R. Welling (with Claude) | TC-UP-16: discarded and rejected items follow the override too; TC-ST-02 from the first release on; TC-ST-12: 6 s instead of 2 s for the foreign transaction |
 | 0.68 | 2026-12-24 | R. Welling (with Claude) | TC-PO-08: the *Position* sheet; TC-SO-02: the pages of the settings |
 | 0.69 | 2026-12-24 | R. Welling (with Claude) | New TC-PO-20 (NMEA sentences, document 13); TC-PO-06: lock and nothing written; TC-PO-07: height; TC-ST-06: height as a property |
+| 0.70 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-20: map controls clear of the buttons of the system, upright and sideways |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -350,6 +351,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-17 | Follow without own position | U, S | REQ-F-060, F-191 | session with one node with GPS; then with two of them 30 km apart; pan the map; tap re-centre | no own position on the map; the map follows the newest point, with two nodes only when it lies outside the visible part; panning ends following, re-centre resumes it; GNSS chip `node · n sat`, or `no position` after a message without one |
 | TC-MA-18 | Swipe and double tap | U, S | REQ-F-060 | swipe and lift; swipe, hold still, lift; touch the map while it glides; re-centre while it glides; double tap beside a gateway, and while following; two taps far apart; tap on a gateway; the animations of the system off | the map glides on and slows down, not after holding still and not without animations; a touch and the re-centre control end it; a double tap zooms in one level at its place, or around the followed position; two taps far apart do nothing; a gateway opens at the first tap |
 | TC-MA-19 | Follow rotation | U, S (Android) | REQ-F-200 | fresh install, drive; switch *Follow rotation* on; drive round a bend, stop for a minute, drive on; pan; tap re-centre; switch it off; also with a session that follows the newest point | north is up until the setting is on; then the direction of travel points up, with the arrow of the own position; the map does not turn while standing still or without a bearing; after a pan it keeps its direction, and re-centre turns it again; symbols and ids stay upright; north is up at once when the setting is off, and always in the session that follows the newest point |
+| TC-MA-20 | Controls clear of the system's buttons | S (Android) | REQ-P-006, REQ-F-060 | phone with navigation buttons and one with a camera cutout; the map upright and turned to either side; drag the map | re-centre, *plus*, *minus*, the primary control, chips and the attribution are whole, and none lies under a bar, a button of the system or the camera; each can be tapped |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -631,7 +633,7 @@ Things Mapper; read `batterystats` for phone A.
 
 | Requirement | Test cases |
 |---|---|
-| REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PO-19, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01 |
+| REQ-P-001…010 | TC-SE-03, TC-CA-*, TC-KI-01, TC-KI-08, TC-PO-19, TC-PK-01, 02, TC-CX-05, TC-LB-02, TC-IO-01…03, CI matrix (TDS-11), TC-DS-05, TC-ED-01, TC-MA-20 |
 | REQ-F-001…009 | TC-PR-01…07, 09, 10, TC-PR-16 (REQ-F-006), TC-PR-19, TC-PR-21…23, TC-SE-13 (REQ-F-007), TC-F-06 (REQ-F-003) |
 | REQ-F-175 | TC-PR-14 |
 | REQ-F-176 | TC-PR-15 |
@@ -647,7 +649,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-191 | TC-SE-10, TC-SE-13, TC-MA-17, TC-F-09 |
 | REQ-F-040…047 | TC-RU-01…09, TC-UP-01, TC-SE-13 (REQ-F-046) |
 | REQ-F-050…056 | TC-ST-01…12, TC-SO-10 (REQ-F-051) |
-| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-MA-18, TC-KI-14, TC-N-06 |
+| REQ-F-060…069 | TC-MA-01…11, TC-MA-14, TC-MA-16, TC-MA-17, TC-MA-18, TC-MA-20, TC-KI-14, TC-N-06 |
 | REQ-F-180 | TC-PO-12, TC-MA-15, TC-P-02, TC-F-08 |
 | REQ-F-181 | TC-PO-14, TC-MA-15, TC-IS-06 |
 | REQ-F-070…073 | TC-IS-01…05, TC-MA-08 |

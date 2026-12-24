@@ -70,6 +70,12 @@ fun Drive(trial: Trial) {
     }
     Column(Modifier.safeDrawingPadding().background(Color.White)) {
         BasicText(if (isAllowed) status else "Needs the permission for the location", Modifier.padding(12.dp))
+        if (!state.following.isOn) {
+            BasicText(
+                "The map does NOT follow you: tap the round button",
+                Modifier.background(Color.Yellow).padding(12.dp),
+            )
+        }
         val change = Modifier.clickable { turns = !turns }.padding(horizontal = 12.dp, vertical = 20.dp)
         BasicText(if (turns) "Map turns: ON (tap to change)" else "Map turns: OFF (tap to change)", change)
     }

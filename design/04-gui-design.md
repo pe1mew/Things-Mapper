@@ -45,6 +45,7 @@ Status: **Draft**
 | 0.39 | 2026-12-24 | R. Welling (with Claude) | GUI-OP-3 settled: the map turns with the direction of travel only when the user switches that on; SCR-02 |
 | 0.40 | 2026-12-24 | R. Welling (with Claude) | New drawing `phone-screens-4.svg`: SCR-09 with *Show all settings* and its pages, and the new sheet *Position* behind the GNSS chip (§2.4); SCR-10 without HDOP on a phone; *My server* also on the kiosk |
 | 0.41 | 2026-12-24 | R. Welling (with Claude) | *Position source*: the text for a port that another program uses; the altitude is above sea level (document 13) |
+| 0.42 | 2026-12-24 | R. Welling (with Claude) | §3, phone: controls keep clear of the buttons of the system, also in landscape (TC-MA-20) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -254,7 +255,9 @@ flowchart TB
 ```
 
 - **Phone (portrait):** bottom navigation with four destinations (Map,
-  Drive, Sessions, More); the primary control floats above it.
+  Drive, Sessions, More); the primary control floats above it. Upright and
+  sideways, everything that can be read or tapped keeps clear of the system's bars,
+  its navigation buttons and the camera; only the map itself runs on under them.
 - **Tablet / desktop:** navigation rail on the left, map in the centre, a
   persistent side panel with indicators and statistics on the right
   (`SCR-20`).

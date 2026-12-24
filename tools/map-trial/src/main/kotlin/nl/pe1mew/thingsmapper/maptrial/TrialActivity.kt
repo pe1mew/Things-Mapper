@@ -36,12 +36,13 @@ private const val SECONDS = 10
  * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`, and `style`
  * (`GREY`, `NIGHT`) changes them. With `byHand` it measures nothing and lets you try the map,
  * which turns with the direction of travel with `turns`. *Map by hand* and *Map drive*, with the receiver of the
- * phone, have icons of their own.
+ * phone, have icons of their own. `orientation` 0 and 8 are the two sideways ones, 1 is upright.
  */
 class TrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        requestedOrientation = intent.getIntExtra("orientation", requestedOrientation)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val icon = intent.component?.shortClassName
         val isDrive = icon == ".Drive"

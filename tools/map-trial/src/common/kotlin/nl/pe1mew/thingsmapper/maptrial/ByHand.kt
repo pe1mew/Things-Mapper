@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
@@ -53,10 +54,10 @@ fun ByHand(
     Controls(state)
 }
 
-/** The controls that the apps have too. */
+/** The controls that the apps have too, clear of the bars and the buttons of the system, upright and sideways. */
 @Composable
 fun Controls(state: MapState) {
-    val controls = Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp)
+    val controls = Modifier.fillMaxSize().safeDrawingPadding().padding(end = 12.dp, bottom = 52.dp)
     Column(controls, Arrangement.spacedBy(8.dp, Alignment.Bottom), Alignment.End) {
         RecentreButton(state, "Back to my position", size = 64.dp)
         ZoomButtons(state, "Zoom in", "Zoom out", size = 64.dp)

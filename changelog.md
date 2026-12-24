@@ -243,6 +243,8 @@ software. Design documents carry their own revision table in their header.
 - The map can turn with the direction of travel while it follows the own position,
   with symbols and ids upright; the switch comes with the settings (REQ-F-200,
   TC-MA-19).
+- Controls on a phone keep clear of the buttons of the system, also in landscape
+  (04 §3, new TC-MA-20); the map trial does so already.
 - Tests compare the whole map with approved pictures, by day and by night
   (TC-MA-11).
 - WP-2.5: the library `lib/data` keeps measurements, the track, the upload queue

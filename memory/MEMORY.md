@@ -148,8 +148,11 @@ disagree about current state, this index wins — then fix the topic file.
     them). *Follow rotation* (REQ-F-200, TC-MA-19) is built and measured on the
     S9 with a made-up drive (TDS §7.3); while the phone stood still with its own
     receiver for 11 minutes the map did not turn. A real drive is still to be done
-    with *Map drive* of `tools/map-trial`: are 10 degrees right? The switch comes
-    with the settings (WP-2.10).
+    with *Map drive* of `tools/map-trial`: are 10 degrees right? On the first try,
+    a walk, the map had been dragged away and did not follow. Its directions say
+    that at walking speed 10 degrees would turn the map 10 times a minute, and one
+    turn in four back within 5 s; 20 degrees 3 times, hardly ever back. The switch
+    comes with the settings (WP-2.10).
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
     Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
     on Android 8 by a job in `lib.yml`. Still open: the
