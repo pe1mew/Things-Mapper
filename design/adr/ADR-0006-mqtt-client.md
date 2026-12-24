@@ -51,7 +51,7 @@ client).
 - Integration tests run against a small broker in the tests themselves, on
   the JVM and on Android, and in CI also against an installed Mosquitto
   (TC-IN-09…13; *changed 2026-12-24*, was: a Mosquitto container. The
-  computers of the project have no Docker, and an Android device cannot run it).
+  MacBook, on which the apps are built, has no Docker, and an Android device cannot run it).
 
 ## Links
 
