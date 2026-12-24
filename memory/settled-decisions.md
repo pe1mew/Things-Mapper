@@ -107,10 +107,10 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
 - **ADR-0016 (accepted 2026-12-22): the mapper is independent of the node.**
   The maintainer's foundation principle: `AGENTS.md`, hard constraint 9. It
   holds on the phone first and on the kiosk too.
-  The contract is `design/11-node-interface.md`, interface version 0.2, built
-  on neither side yet; the RadioLib test node of the kiosk repository does not
-  speak it. Its example lines are test data. Accepted with it (maintainer,
-  2026-12-22 and 2026-12-23), so do not ask again:
+  The contract is `design/11-node-interface.md`, now interface version 0.3;
+  the mapper's side is not built yet. Its example lines are test data.
+  Accepted with it (maintainer, 2026-12-22 and 2026-12-23), so do not ask
+  again:
   - An uplink carries one byte; a position only when the user switches that
     on.
   - The mapper composes the payload, or asks the node to send the position of
@@ -129,6 +129,10 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
     first USB node. USB stays in the contract, its first board is open.
   - Pairing over Bluetooth LE uses a six-digit number, as Meshtastic and
     MeshCore do, but not one number for all nodes.
+  - The mapper can name the channel of an uplink and test the channels of a
+    gateway (maintainer, 2026-12-24, REQ-F-201, ADR-0015 D14), after release
+    1.0. The network can change the channels with any downlink, so the list
+    comes from the node, never from a channel plan in the mapper.
   - The node sends at once or refuses; there is no queue.
   - The node keeps the region's radio rules; the mapper plans the fair use
     policy, because only the mapper knows the network.

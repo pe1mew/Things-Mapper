@@ -1,7 +1,9 @@
 # 11 — Interface contract: node interface
 
-Status: **Draft** — interface version **0.2**, accepted by the maintainer on
-2026-12-23, not yet built on either side
+Status: **Draft** — interface version **0.3**. Version 0.2 was accepted by the
+maintainer on 2026-12-23; the channel choice of 0.3 was asked for by the
+maintainer on 2026-12-24 and waits for their review. The mapper's side is not
+built yet
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
@@ -11,13 +13,15 @@ Status: **Draft** — interface version **0.2**, accepted by the maintainer on
 | 0.4 | 2026-12-23 | R. Welling (with Claude) | Powers are those of the radio, in dBm, without antenna gain and cable loss (REQ-F-198; §3, §5.1, §5.3, §5.5, §5.6, §8, §11). The lines do not change, so the interface version stays 0.2 |
 | 0.5 | 2026-12-23 | R. Welling (with Claude) | Accepted by the maintainer; no change to the content |
 | 0.6 | 2026-12-24 | R. Welling (with Claude) | §8, new duty 11: a node program leaves the mapper's GNSS receiver alone (document 13). The lines do not change, so the interface version stays 0.2 |
+| 0.7 | 2026-12-24 | R. Welling (with Claude) | Interface version **0.3**: the mapper can name the channel of an uplink, and *state* lists the channels the network allows now (§4, §5.2, §5.3, §5.5, new §5.13, §9, §10, §11; REQ-F-201) |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
-[ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);
-[02 Requirements](02-requirements.md) REQ-NF-048, REQ-F-177, REQ-F-186…189,
-REQ-F-193…196, REQ-F-198, OP-16, OP-17; [05 TDS](05-tds.md) TDS-3.27,
-TDS-3.28, §6.4; [06 Test plan](06-test-plan.md) TC-LB-08, TC-LB-09;
-[07 Implementation plan](07-implementation-plan.md) WP-4.5, WP-4.7.
+[ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it); [02
+Requirements](02-requirements.md) REQ-NF-048, REQ-F-177, REQ-F-186…189,
+REQ-F-193…196, REQ-F-198, REQ-F-201, OP-16, OP-17; [05 TDS](05-tds.md)
+TDS-3.27, TDS-3.28, §6.4; [06 Test plan](06-test-plan.md) TC-LB-08,
+TC-LB-09; [07 Implementation plan](07-implementation-plan.md) WP-4.5,
+WP-4.7.
 
 ---
 
@@ -142,6 +146,7 @@ only what is listed:
 |---|---|
 | `send` | Sends an uplink when the mapper asks. A node without it sends by itself, and the mapper only listens |
 | `data_rate`, `power`, `confirmed`, `link_check` | The option of the same name in *send* works |
+| `frequency` | *send* can name the channel, and *state* lists the channels (§5.13) |
 | `own_position` | Has a GNSS receiver of its own and sends its position as the payload when asked |
 | `commission` | Takes its identity and keys from the mapper (§5.8) |
 | `join` | Starts a join when the mapper asks |
@@ -172,7 +177,7 @@ to the mapper (§4).
 
 | Member | From | | Content |
 |---|---|---|---|
-| `version` | both | M | Interface version, `"0.2"` |
+| `version` | both | M | Interface version, `"0.3"` |
 | `dev_eui` | node | O | 16 hexadecimal digits; left out while the node has none |
 | `region` | node | O | Channel plan, such as `EU868`, `US915`, `AS923-1`; left out while none is set |
 | `can` | node | M | List of abilities (§4); may be empty |
@@ -201,6 +206,7 @@ soon as its receive windows are closed.
 | `adr` | O | `true` when the network may change data rate and power |
 | `data_rate`, `power_dbm` | O | What the next uplink uses when *send* names nothing else |
 | `duty_cycle` | O | `false` while the duty cycle limit is switched off (§5.12) |
+| `frequencies_hz` | O | The channels on which the node may send its next data uplink, as the network has left them (§5.13); M with the ability `frequency` when joined. Only in *state* itself, not in the object `state` below |
 | `wait_ms` | O | Time until the region's rules allow the next uplink; 0 = now |
 | `airtime_ms`, `downlinks`, `over_s` | O | Airtime sent and downlinks received in the last `over_s` seconds, joins included; `over_s` is at most 86 400, and less when the node has not counted that long |
 | `supply_mv`, `temperature_c` | O | Supply voltage and temperature of the node |
@@ -228,6 +234,7 @@ on demand.
 | `port` | O | LoRaWAN port, 1 to 223; M with `payload`. With `own_position` the node takes its own port when none is named |
 | `data_rate` | O | One of `data_rates`; without it the setting of the node applies, or ADR |
 | `power_dbm` | O | Output power of the radio (§3), within the range of *hello*; the node takes the nearest lower step it has |
+| `frequency_hz` | O | The channel, one of `frequencies_hz` in the last *state* (§5.13); without it the node picks one, as LoRaWAN prescribes |
 | `confirmed` | O | `true`: ask the network for an acknowledgement; default `false` |
 | `link_check` | O | `true`: ask the network for a link check; default `false` |
 
@@ -281,7 +288,7 @@ place, and a later uplink would belong to another one. There is no queue.
 | `no_keys` | The node has no keys to join with |
 | `no_position` | `own_position` was asked, but the receiver has no valid fix |
 | `limit` | The region's rules forbid it now (duty cycle, dwell time, listen before talk) |
-| `not_possible` | An option, setting, data rate or power the node does not have, or a payload too long for the data rate |
+| `not_possible` | An option, setting, data rate or power the node does not have, a payload too long for the data rate, or a channel that is not in `frequencies_hz` or does not allow the data rate |
 | `radio` | The radio does not answer or reports an error |
 | `unreadable` | The line is no JSON object, or a member that is always present is missing |
 
@@ -299,7 +306,7 @@ One message per frame counter, also for uplinks the node sent by itself.
 | `dev_addr`, `fcnt` | O | Session and frame counter, all 32 bits; M for `data` |
 | `data_rate` | M | As in §5.1 |
 | `airtime_ms` | M | Of all transmissions of this frame together; calculated from length and data rate when the stack does not tell it |
-| `frequency_hz` | O | |
+| `frequency_hz` | O | The channel; M when *send* named it |
 | `power_dbm` | O | Output power of the radio at this uplink (§3) |
 | `confirmed` | O | Default `false` |
 | `port`, `payload` | O | What was sent; M for `data`, unless the frame carried only MAC commands |
@@ -411,6 +418,56 @@ radio rules, and whoever switches it off answers for that.
   `"duty_cycle":false`.
 - The fair use policy of The Things Network is no radio rule. The mapper
   keeps planning by it (§9).
+
+### 5.13 Choosing the channel
+
+Normally the node picks a channel for each uplink at random. To find out how
+a gateway receives on each channel, for example where one suffers from
+interference, the mapper can name it.
+
+**The channels belong to the network.** A node begins with the channels of
+its region, and the network changes them whenever it wants:
+
+| Command of the network | What it does to the channels |
+|---|---|
+| Channel list in the answer to a join (CFList) | Adds channels, or switches a part of them on |
+| `NewChannelReq` | Adds, moves or removes a channel and sets its data rates |
+| `LinkADRReq` | Switches channels on and off, and says how often an uplink is repeated |
+
+Switching ADR off does not prevent this. ChirpStack asks for its channels in
+steps of their own, apart from ADR
+(`_request_custom_channel_reconfiguration` and
+`_request_channel_mask_reconfiguration` in `downlink/data.rs` at `fbdd5bf`),
+and LoRaMac-node takes over a new set of channels with ADR off
+(`RegionCommonLinkAdrReqVerifyParams` in `RegionCommon.c` at `dcbcfb3`).
+Therefore:
+
+1. **The node obeys the network.** It carries these commands out and answers
+   them as its stack does. What the mapper asks changes neither the channels
+   nor that answer.
+2. **The list is always fresh.** A class A node gets such commands only at a
+   join and in the receive windows after an uplink. *State*, which closes
+   both, lists the channels that apply from then on. The mapper uses the
+   last list only and has no channel plans of its own.
+3. **The choice holds for one uplink.** A stack that can only switch
+   channels on and off switches the others off for that uplink. Afterwards
+   the node restores what the network wants, including a change that came
+   with the answer.
+4. **An uplink on a named channel is sent once**, also when the network has
+   asked for repeats. A stack picks a new channel for each repeat (RadioLib:
+   `selectChannels()` in the loop over `nbTrans`, `LoRaWAN.cpp` at
+   `72be77d`), and that would hide a loss on the channel that is tested. The
+   network misses nothing: repeats only make it more likely that an uplink
+   arrives. For all other uplinks its number holds.
+5. **The region's rules stay.** The duty cycle counts as always. Where a
+   region limits the time on one channel or demands that a node changes
+   channels, the node keeps to that and answers *refused* with `limit`.
+   Joins are not affected by the choice.
+
+A channel outside the list is never used. The Things Stack ignores an uplink
+on a frequency that it has not given to the node (`searchUplinkChannel()` in
+`networkserver/utils.go` at `v3.36`), and the mapper would take that for a
+loss on the air.
 
 ## 6. The course of an uplink
 
@@ -527,6 +584,10 @@ A node may keep reports while no mapper is connected and deliver them after
 10. It offers only what `can` and `settable` list. Before the duty cycle
     limit is switched off it shows a brief warning, and as long as it is off
     this is visible with the node and stored with the session.
+11. In a channel test (REQ-F-201) it takes the channels from the list and
+    compares the list after every uplink. A channel that has disappeared
+    gets no more uplinks, and the result says so; a new one is not added to
+    a running test.
 
 ## 10. Example
 
@@ -535,20 +596,27 @@ keys are examples.
 
 A node program on the Raspberry Pi: one uplink of one byte with a link
 check, answered with a downlink that also carries data; then a request that
-comes too early.
+comes too early. After that an uplink on a chosen channel: with the answer the
+network switches off another one, 867.9 MHz, so the next request is refused.
 
 ```
-> {"type":"hello","version":"0.2"}
-< {"type":"hello","version":"0.2","dev_eui":"0011223344556677","region":"EU868","can":["send","data_rate","power","confirmed","link_check","join","snr"],"settable":["adr","data_rate","power_dbm","duty_cycle"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"],"power_min_dbm":2,"power_max_dbm":14,"program":"example-node 0.2","stack":"RadioLib 8.0.0","radio":"SX1276"}
-< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":117,"fcnt_down":41,"wait_ms":0,"airtime_ms":4210,"downlinks":2,"over_s":36000}
+> {"type":"hello","version":"0.3"}
+< {"type":"hello","version":"0.3","dev_eui":"0011223344556677","region":"EU868","can":["send","data_rate","power","frequency","confirmed","link_check","join","snr"],"settable":["adr","data_rate","power_dbm","duty_cycle"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"],"power_min_dbm":2,"power_max_dbm":14,"program":"example-node 0.2","stack":"RadioLib 8.0.0","radio":"SX1276"}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":117,"fcnt_down":41,"wait_ms":0,"airtime_ms":4210,"downlinks":2,"over_s":36000,"frequencies_hz":[868100000,868300000,868500000,867100000,867300000,867500000,867700000,867900000]}
 < {"type":"settings","keys":true,"join_eui":"8899AABBCCDDEEFF","region":"EU868","adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true}
 > {"type":"send","id":17,"port":1,"payload":"00","data_rate":"SF7BW125","power_dbm":14,"link_check":true}
 < {"type":"sent","id":17,"kind":"data","age_ms":1180,"dev_addr":"260B1A2C","fcnt":118,"data_rate":"SF7BW125","airtime_ms":46,"frequency_hz":868300000,"power_dbm":14,"port":1,"payload":"00","state":{"fcnt":118,"fcnt_down":41,"adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true,"airtime_ms":4256,"downlinks":2,"over_s":36003,"supply_mv":5080,"temperature_c":31}}
 < {"type":"received","kind":"data","age_ms":130,"port":10,"payload":"0164","fcnt":42,"fcnt_up":118,"window":1,"rssi_dbm":-97,"snr_db":7.5,"data_rate":"SF7BW125","frequency_hz":868300000,"state":{"fcnt":118,"fcnt_down":42,"adr":false,"data_rate":"SF7BW125","power_dbm":14,"duty_cycle":true,"airtime_ms":4256,"downlinks":3,"over_s":36004,"supply_mv":5080,"temperature_c":31}}
 < {"type":"link_check","fcnt_up":118,"margin_db":12,"gateways":3}
-< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":118,"fcnt_down":42,"wait_ms":3400,"airtime_ms":4256,"downlinks":3,"over_s":36004}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":118,"fcnt_down":42,"wait_ms":3400,"airtime_ms":4256,"downlinks":3,"over_s":36004,"frequencies_hz":[868100000,868300000,868500000,867100000,867300000,867500000,867700000,867900000]}
 > {"type":"send","id":18,"port":1,"payload":"00","data_rate":"SF7BW125"}
 < {"type":"refused","id":18,"reason":"limit","wait_ms":2900,"text":"duty cycle"}
+> {"type":"send","id":19,"port":1,"payload":"00","data_rate":"SF7BW125","power_dbm":14,"frequency_hz":867100000}
+< {"type":"sent","id":19,"kind":"data","age_ms":1160,"dev_addr":"260B1A2C","fcnt":119,"data_rate":"SF7BW125","airtime_ms":46,"frequency_hz":867100000,"power_dbm":14,"port":1,"payload":"00","state":{"fcnt":119,"fcnt_down":42,"adr":false,"duty_cycle":true}}
+< {"type":"received","kind":"data","age_ms":110,"fcnt":43,"fcnt_up":119,"window":1,"rssi_dbm":-99,"snr_db":6.5,"data_rate":"SF7BW125","frequency_hz":867100000,"state":{"fcnt":119,"fcnt_down":43,"adr":false,"duty_cycle":true}}
+< {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C","fcnt":119,"fcnt_down":43,"wait_ms":3400,"airtime_ms":4302,"downlinks":4,"over_s":36012,"frequencies_hz":[868100000,868300000,868500000,867100000,867300000,867500000,867700000]}
+> {"type":"send","id":20,"port":1,"payload":"00","data_rate":"SF7BW125","power_dbm":14,"frequency_hz":867900000}
+< {"type":"refused","id":20,"reason":"not_possible","text":"channel switched off by the network"}
 ```
 
 A new node over Bluetooth LE that is set up through the mapper and joins.
@@ -557,8 +625,8 @@ position of the node's own receiver, and then lifts the duty cycle limit, as
 the user chose:
 
 ```
-> {"type":"hello","version":"0.2"}
-< {"type":"hello","version":"0.2","dev_eui":"0011223344556688","region":"EU868","can":["send","data_rate","own_position","commission","join","snr"],"settable":["region","adr","data_rate","duty_cycle"],"regions":["EU868","US915"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"]}
+> {"type":"hello","version":"0.3"}
+< {"type":"hello","version":"0.3","dev_eui":"0011223344556688","region":"EU868","can":["send","data_rate","own_position","commission","join","snr"],"settable":["region","adr","data_rate","duty_cycle"],"regions":["EU868","US915"],"data_rates":["SF12BW125","SF11BW125","SF10BW125","SF9BW125","SF8BW125","SF7BW125"]}
 < {"type":"state","join":"not_joined","busy":false}
 < {"type":"settings","keys":false,"region":"EU868","adr":true,"duty_cycle":true}
 > {"type":"commission","id":1,"join_eui":"8899AABBCCDDEEFF","app_key":"00112233445566778899AABBCCDDEEFF"}
@@ -578,7 +646,7 @@ the user chose:
 The smallest useful node only reports what it sends by itself:
 
 ```
-< {"type":"hello","version":"0.2","dev_eui":"0011223344556677","region":"EU868","can":[]}
+< {"type":"hello","version":"0.3","dev_eui":"0011223344556677","region":"EU868","can":[]}
 < {"type":"state","join":"joined","busy":false,"dev_addr":"260B1A2C"}
 < {"type":"settings","keys":true}
 < {"type":"sent","kind":"data","age_ms":20,"dev_addr":"260B1A2C","fcnt":5,"data_rate":"SF9BW125","airtime_ms":165,"port":1,"payload":"00","state":{"adr":true}}
@@ -604,6 +672,8 @@ RN2483, DS40001784G, for the node program in front of a LoStik.
 | Link check | `sendMacCommandReq()`, `getMacLinkCheckAns()` | `LMIC_requestLinkCheck()` | `mac set linkchk`, `mac get mrgn`, `mac get gwnb`: at an interval in seconds, not per uplink |
 | Time until the next uplink | `timeUntilUplink()` | `LMIC.globalDutyAvail` | No command, only the refusal `no_free_ch` |
 | Duty cycle limit off | `setDutyCycle(false)` | `LMIC_setupChannelGroup()` with `txcap` 1 | `mac set ch dcycle <channel> 0` for each channel |
+| Channels allowed now | `channelMasks` and the channel tables, `protected` | `LMIC.channelMap`, `LMIC.channelFreq` | `mac get ch status`, `mac get ch freq` for each channel |
+| Naming the channel | No function; `channelFlags`, the channels that are next, is `protected` and does not touch the network's masks | `LMIC_disableChannel()`, `LMIC_enableChannel()` | `mac set ch status` for each channel |
 | Keys | `beginOTAA()` | supplied by the node's own code | `mac set appkey`; there is no command to read them |
 | Device address | `getDevAddr()` | `LMIC.devaddr` | `mac get devaddr` |
 
@@ -612,6 +682,15 @@ therefore reports *sent* late, which §6 allows. The RN2483 reports the least
 of the three; that is why the frequency, the receive window and the RSSI are
 optional. A LoStik suits the search for places without coverage, but it says
 less about the downlink than the other two.
+
+**Channels.** The two rows on channels were read on 2026-12-24: RadioLib at
+`72be77d`, arduino-lmic at `v6.1.0`, and for the RN2483 the commands that
+the LoStik program of the kiosk repository uses (`things_mapper_lostik.py`
+at `d9dfbe4`). *Protected* means that a node program reaches it in a class
+derived from `LoRaWANNode`. With the other two, rule 3 of §5.13 needs care:
+the choice and the network's command change the same switches. A LoStik
+gains something: it cannot report which channel it took, but knows the one
+the mapper named.
 
 **Power.** RadioLib hands its value to the radio, limited only to what the
 radio can do (`setPhyProperties()` in `LoRaWAN.cpp`): it is the output

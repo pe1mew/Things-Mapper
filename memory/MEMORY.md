@@ -59,14 +59,16 @@ disagree about current state, this index wins — then fix the topic file.
   by the maintainer (2026-12-23). The mapper speaks neither yet, and nothing
   of them is part of release 1.0 (ADR-0014 D7: every kind of device behind a
   port and a contract).
-  - *Node* (`design/11-node-interface.md`, interface version 0.2): set-up
+  - *Node* (`design/11-node-interface.md`, interface version 0.3): set-up
     through the mapper, content and radio state with every uplink and
-    downlink, ADR off by default, powers in dBm at the radio without antenna
-    and cable (REQ-F-198). Whoever changes a message changes the text,
+    downlink, ADR off by default, the channel by choice (0.3, waits for the
+    maintainer's review), powers in dBm at the radio without antenna and
+    cable (REQ-F-198). Whoever changes a message changes the text,
     `design/node-interface.schema.json` and
-    `design/node-interface.examples.txt` together; the examples are the lines
-    of §10. Mapper side: WP-4.5 and WP-4.7. Node programs in the kiosk
-    repository: RadioLib (exists, does not speak it yet), LoStik (planned).
+    `design/node-interface.examples.txt` together; the examples are the
+    lines of §10. Mapper side: WP-4.5 and WP-4.7. Node programs in the kiosk
+    repository: the LoStik speaks 0.2, one on RadioLib is being written;
+    below 1.0 both numbers must be equal, so both need 0.3.
   - *UPS* (`design/12-power-status.md`): the battery monitor of the kiosk
     repository already writes the file. Mapper side: WP-4.8, once the UPS has
     run on its battery.

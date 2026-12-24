@@ -59,6 +59,7 @@ Status: **Draft**
 | 0.53 | 2026-12-23 | R. Welling (with Claude) | New REQ-F-199: the kiosk may dim its display at night, off by default |
 | 0.54 | 2026-12-24 | R. Welling (with Claude) | REQ-F-068 on hold, with the reason |
 | 0.55 | 2026-12-24 | R. Welling (with Claude) | New REQ-F-200: the map may turn with the direction of travel, off by default (GUI-OP-3) |
+| 0.56 | 2026-12-24 | R. Welling (with Claude) | New REQ-F-201: channel choice and channel test for a connected node (*Could*, after release 1.0; ADR-0015 D14) |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -308,6 +309,7 @@ pre-release until then.
 | REQ-F-046 | **Experiment** mode is a per-session setting (flag and name, default `experiment_<installation-id>`) applied to stored and uploaded data. It is set before a session, applies to that session only and is off again after it; in a provisioning file (REQ-F-131) it applies to every session. | M | EVAL-17 |
 | REQ-F-047 | Units and formats: frequency and bandwidth in Hz, times in UTC nanoseconds since epoch, EUIs as 16 upper-case hex characters, gateway ids as delivered (lower-case `eui-…` form kept), coding rate as delivered (`4/5`, `CR_4_5` normalised to `4/5`). | M | EVAL-24 |
 | REQ-F-198 | **Power as reported:** the app shall show, store, export and upload every signal strength and every transmit power in dBm, as the gateway or the node's radio reports it. A transmit power, also one the user sets, is the output power of the radio. Antenna gain and the loss in cables and connectors are the responsibility of the engineer who set up the equipment: the app shall not ask for them, not correct for them, and not present a value as radiated power. The level of REQ-F-040 adds the SNR and nothing else. | M | Maintainer 2026-12-23: the mapper is a tool for engineers |
+| REQ-F-201 | **Channel choice and channel test:** for a connected node that allows it the user may choose the channel of the uplinks, and may run a *channel test* at a fixed place: the same number of uplinks on each channel the network allows, in turn, with one data rate and one power. The app shows per channel, for one gateway of the user's choice, how many uplinks were sent and received, and RSSI and SNR. It takes the channels from the node, because the network may change them at any time, and says so when that happened during a test. The uplinks of a test count within the airtime budget (REQ-F-189); they stay in the app and its exports and are not uploaded. *After release 1.0.* | C | Maintainer 2026-12-24 (finding interference on single channels of a gateway); [ADR-0015](adr/ADR-0015-controlled-node.md) D14; REQ-NF-007 |
 
 ### 6.6 Storage, sessions, export and import
 
@@ -666,8 +668,9 @@ applications (2026-12-21). REQ-F-186…189 and OP-17 follow from the
 maintainer's question about a node controlled from the app (2026-12-22,
 ADR-0015), REQ-F-193…198 from the maintainer's review of document 11
 (2026-12-23), REQ-F-199 from the day and night mode of the kiosk
-(2026-12-23), REQ-F-200 from the open point GUI-OP-3 (2026-12-24); REQ-F-190
-and REQ-F-191 from the maintainer's two position modes, by what the node can
-do (2026-12-22); REQ-C-015 from the maintainer's answers to the design
-review of 2026-12-22
+(2026-12-23), REQ-F-200 from the open point GUI-OP-3 (2026-12-24), REQ-F-201
+from the maintainer's question about interference on single channels
+(2026-12-24); REQ-F-190 and REQ-F-191 from the maintainer's two position
+modes, by what the node can do (2026-12-22); REQ-C-015 from the maintainer's
+answers to the design review of 2026-12-22
 ([review](reviews/2026-12-22-design-review.md)).

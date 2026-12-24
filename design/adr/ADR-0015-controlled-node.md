@@ -175,11 +175,33 @@ Facts checked on 2026-12-22:
   and whether ADR was on are stored with every uplink, because points
   measured in the two ways cannot be compared.
 
+- **D14 — The channel can be chosen, and tested** (maintainer, 2026-12-24).
+  Interference often hits single channels, and an average over all of them
+  hides it. For a node that allows it the app may name the channel of an
+  uplink. A *channel test* at a fixed place sends on each channel in turn,
+  with one data rate and one power, so that whatever changes meanwhile
+  affects all channels alike. The result is per gateway, because another
+  gateway may hear what the tested one misses. An uplink with the outcome
+  *unknown* (D5) does not count.
+
+  The network decides which channels there are and can change them with any
+  downlink, also with ADR off. The app therefore takes the list from the node
+  after every uplink (document 11 §5.13).
+
+  Twenty uplinks on each of eight channels in EU868 are 7 s of airtime at SF7
+  and 3 min at SF12, more than The Things Network allows in a day. With the
+  duty cycle they take about 8 min and 3 h. The app shows the time beforehand,
+  and in the result the numbers and not only shares: with twenty uplinks a
+  difference of two or three means nothing.
+
+  The uplinks of a test are not uploaded: many points at one place, made to
+  examine a gateway, add nothing to a coverage map (REQ-NF-007).
+
 ## Consequences
 
 - 02: new REQ-F-186…189, and REQ-F-193…196 from the review of 2026-12-23,
-  all *Could* and after release 1.0; OP-17; §4.2 names the logging of
-  downlinks as the exception to "no downlinks".
+  and REQ-F-201 (D14), all *Could* and after release 1.0; OP-17; §4.2 names
+  the logging of downlinks as the exception to "no downlinks".
 - 03: the help sheet of FDS-1.7 says what a network server of one's own
   changes. The functions follow when WP-4.7 is planned.
 - 07: new WP-4.7; WP-4.5 waits for its trial.

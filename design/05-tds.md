@@ -82,6 +82,7 @@ Status: **Draft**
 | 0.76 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3, *Follow rotation* as built: from 10 degrees on; the last sharp picture stands in after a bend; turned tiles overlap by a pixel; measured on the Galaxy S9 |
 | 0.77 | 2026-12-24 | R. Welling (with Claude) | TDS-3.31, §9.1, §9.3: the serial receiver by document 13: only read, with the lock on, `IN_USE`; height above mean sea level on Android |
 | 0.78 | 2026-12-24 | R. Welling (with Claude) | TDS-9.1: controls and texts take the `safeDrawing` insets |
+| 0.79 | 2026-12-24 | R. Welling (with Claude) | TDS-6.4: the channels of a connected node come from its last *state* (REQ-F-201) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -997,6 +998,10 @@ flowchart LR
   after 30 s (*unknown*). It sends *hello* after connecting and every 30 s
   when it has nothing else to say. It turns the `age_ms` of a report into a
   time on the scale of the positions (TDS-10.5).
+- **Channels** (REQ-F-201). `node-link` offers the list of the last *state*
+  and nothing else; the mapper has no channel plans. The list is empty until
+  the node has joined, and again when the node says *hello* without being
+  asked.
 - **Observations.** Per uplink what was sent (content, frame counter,
   frequency, data rate, power, airtime, age), per downlink what was received
   (content, port, receive window, RSSI, SNR), with each the state of the
@@ -1786,7 +1791,7 @@ exact versions.
 | REQ-NF-048 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-6.4, ADR-0016, document 11 |
 | REQ-F-177 | TDS-3.27 `node-link`, TDS-3.28 `node-socket`, TDS-4.2 (`NodeSource`), TDS-6.4 |
 | REQ-F-178 | TDS-3 (*Interface modules*: instances per binding), TDS-4.2 |
-| REQ-F-186…189, REQ-F-193…196 | TDS-6.4, document 11 (the interface); the rest with WP-4.7, after its trial (ADR-0015; port TDS-4.2 `NodeSource`) |
+| REQ-F-186…189, REQ-F-193…196, REQ-F-201 | TDS-6.4, document 11 (the interface); the rest with WP-4.7, after its trial (ADR-0015; port TDS-4.2 `NodeSource`) |
 | REQ-NF-050 | TDS-4.3 `Diagnostics`, TDS-10.2 |
 | REQ-NF-060…062 | TDS-9.1 permissions, TDS-7.2, TDS-8 privacy page |
 | REQ-C-001…011 | TDS-12, TDS-9.1 build variants, TDS-9.5, TDS-9.6, TDS-11, TDS-7.2 |

@@ -53,6 +53,7 @@ Status: **Draft**
 | 0.47 | 2026-12-24 | R. Welling (with Claude) | FDS-10.5, §5.3: switching the override off also withholds failing items that were discarded or rejected, which *Upload again* would otherwise send |
 | 0.48 | 2026-12-24 | R. Welling (with Claude) | FDS-4.4: a tap on the GNSS indicator shows the details (04 §2.4) |
 | 0.49 | 2026-12-24 | R. Welling (with Claude) | FDS-4.1: the serial receiver by the new document 13, read by the app alone; height is above mean sea level on every platform; §3.6: GeoJSON gives the height as a property |
+| 0.50 | 2026-12-24 | R. Welling (with Claude) | REQ-F-201 (channel choice and channel test) is among the requirements without a function yet (WP-4.7) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -2478,5 +2479,5 @@ REQ-C-012, realised by §3.8, REQ-C-007, REQ-C-013, REQ-C-014 and REQ-C-015,
 realised above). Not built in the releases planned so far, or without a
 function yet: REQ-F-028 (*Could*, WP-4.2), REQ-F-036 and REQ-F-068 (*Could*,
 no work package), REQ-F-124 (*Could*), REQ-F-177 and REQ-F-178 (OP-16,
-WP-4.3 and WP-4.5), REQ-F-186…189 and
-REQ-F-193…196 (OP-17, WP-4.7).
+WP-4.3 and WP-4.5), REQ-F-186…189,
+REQ-F-193…196 and REQ-F-201 (OP-17, WP-4.7).
