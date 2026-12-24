@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.conflate
+import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.RecentreButton
 import nl.pe1mew.thingsmapper.map.ZoomButtons
 import kotlin.time.Duration.Companion.seconds
@@ -35,6 +36,7 @@ fun ByHand(
     LaunchedEffect(Unit) {
         state.camera = state.camera.zoomed(STREET_LEVEL)
         state.following.turns = turns
+        trial.addGatewaysAlongTheRoad()
         while (true) {
             trial.drive(bends = turns)
             trial.uplink()
@@ -48,6 +50,12 @@ fun ByHand(
             delay(1.seconds)
         }
     }
+    Controls(state)
+}
+
+/** The controls that the apps have too. */
+@Composable
+fun Controls(state: MapState) {
     val controls = Modifier.fillMaxSize().padding(end = 12.dp, bottom = 100.dp)
     Column(controls, Arrangement.spacedBy(8.dp, Alignment.Bottom), Alignment.End) {
         RecentreButton(state, "Back to my position", size = 64.dp)

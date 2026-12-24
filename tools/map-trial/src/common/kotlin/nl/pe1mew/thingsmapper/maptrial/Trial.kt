@@ -94,6 +94,36 @@ class Trial(
             )
     }
 
+    /** To tap on: every 300 m of the straight road one gateway, or three so close together that they share a symbol. */
+    fun addGatewaysAlongTheRoad() {
+        repeat(20) { i ->
+            val lat = LAT + 0.0019 * (i + 1)
+            val lon = LON + 0.0031 * (i + 1) + 0.0008
+            repeat(if (i % 2 == 0) 1 else 3) { state.scene.addGateway(lat, lon + 0.00005 * it, "road-$i-$it") }
+        }
+        state.changed()
+    }
+
+    /** A position of a receiver; under way each brings a point, with a line to one of five gateways near the start. */
+    fun arrive(fix: Fix) {
+        if (state.position == null) {
+            state.camera = state.camera.zoomed(16.0)
+            nearby =
+                List(5) { i ->
+                    val angle = 2 * PI * i / 5
+                    state.scene.addGateway(fix.lat + 0.004 * cos(angle), fix.lon + 0.006 * sin(angle), "start-$i")
+                }
+        }
+        state.position = fix
+        if ((fix.speed ?: 0.0) < 1) return
+        val level = LevelClass.entries[driven % LevelClass.entries.size]
+        val point = state.scene.addPoint(fix.lat, fix.lon, level)
+        state.scene.addLine(point, nearby[driven++ % nearby.size], level)
+        state.changed()
+    }
+
+    private var nearby = emptyList<Int>()
+
     /** A measurement at a projected place, a little beside the drive; the one before gets its final place. */
     fun uplink() {
         val at = state.position ?: return

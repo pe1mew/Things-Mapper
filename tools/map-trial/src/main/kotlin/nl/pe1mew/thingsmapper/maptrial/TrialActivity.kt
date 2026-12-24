@@ -35,23 +35,31 @@ private const val SECONDS = 10
  * The extras `points`, `seconds` and `without` (`overlay,moving`) change it. With `tilePort` the tiles come from
  * `tile-server.py` on the computer, after `adb reverse tcp:<port> tcp:<port>`, and `style`
  * (`GREY`, `NIGHT`) changes them. With `byHand` it measures nothing and lets you try the map,
- * which turns with the direction of travel with `turns`.
+ * which turns with the direction of travel with `turns`. *Map by hand* and *Map drive*, with the receiver of the
+ * phone, have icons of their own.
  */
 class TrialActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val icon = intent.component?.shortClassName
+        val isDrive = icon == ".Drive"
+        val isByHand = icon == ".ByHand" || intent.getBooleanExtra("byHand", false)
+        val isMeasuring = !isDrive && !isByHand
         val lines = mutableListOf<String>()
         val trial =
-            Trial(intent.getIntExtra("points", POINTS), intent.getIntExtra("seconds", SECONDS)) {
+            Trial(
+                intent.getIntExtra("points", if (isMeasuring) POINTS else 0),
+                intent.getIntExtra("seconds", SECONDS),
+            ) {
                 lines += it
                 Log.i("MapTrial", it)
             }
         val without = intent.getStringExtra("without").orEmpty().split(',')
         val device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
-        val isByHand = intent.getBooleanExtra("byHand", false)
         setContent {
+            var tapped by remember { mutableStateOf("Tap a gateway") }
             var result by remember { mutableStateOf("") }
             val port = intent.getIntExtra("tilePort", 0)
             val style = MapStyle.valueOf(intent.getStringExtra("style") ?: "STANDARD")
@@ -60,14 +68,19 @@ class TrialActivity : ComponentActivity() {
                     if (port > 0) httpTiles(port, "$cacheDir/tiles", style) else SyntheticTiles { it.prepareToDraw() }
                 }
             Box(Modifier.fillMaxSize()) {
-                MapView(trial.state, tiles, Modifier.fillMaxSize())
+                MapView(trial.state, tiles, Modifier.fillMaxSize(), onGateway = {
+                    tapped = "Gateway $it tapped"
+                    Log.i("MapTrial", tapped)
+                })
+                if (isDrive) Drive(trial)
+                if (isByHand) BasicText(tapped, Modifier.safeDrawingPadding().background(Color.White).padding(12.dp))
                 if (isByHand) ByHand(trial, intent.getBooleanExtra("turns", false)) { Log.i("MapTrial", it) }
                 if (result.isNotEmpty()) {
                     BasicText(result, Modifier.safeDrawingPadding().background(Color.White).padding(12.dp))
                 }
             }
             LaunchedEffect(Unit) {
-                if (isByHand) return@LaunchedEffect
+                if (!isMeasuring) return@LaunchedEffect
                 trial.run(device, without)
                 result = lines.joinToString("\n")
                 Log.i("MapTrial", "done")

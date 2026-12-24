@@ -132,20 +132,24 @@ disagree about current state, this index wins — then fix the topic file.
     night styles and the attribution, tried on the S9 and both
     Pis, are built. Compare two versions on the Pi 3B from the same temperature.
     Gateways that overlap are spread or counted, with their ids (TC-MA-12, 13);
-    taps on them were tried with made-up clicks only. Zoom buttons and
-    two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also tried by the
-    maintainer; WP-3.1 puts them on its screen. TC-KI-14 without the group
-    `input` is still to be done on a Pi.
+    the maintainer tapped them on the S9. Zoom buttons and two-finger zoom on the
+    kiosk (TC-KI-14) work on the Pi 3B, and without the group `input` the buttons
+    do and nothing fails, both tried by the maintainer (2026-12-24); WP-3.1 puts
+    them on its screen. Once the window of the trial started 48 pixels beside the
+    corner for 5 s or more instead of 0.4 s; the cause is not known: watch it in WP-3.1.
     The own position and follow mode are built (TC-MA-07, 14, 17), and
     measured on the S9 and both Pis (TDS §7.3); drag and re-centre were tried with
     made-up touches on both Pis. Compare frame rates only between runs with phases
     of the same length: with 9 s instead of 30 the Pi 3B seems 5 fps slower.
     Swipe, double tap (TC-MA-18) and the slide of a settling point (TC-MA-15) are
-    built, tried with made-up touches on both Pis and the S9. The map is
+    built, tried with made-up touches on both Pis and the S9; the maintainer tried
+    swipe, stop, double tap and pinch on the S9 (2026-12-24). The map is
     compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
     them). *Follow rotation* (REQ-F-200, TC-MA-19) is built and measured on the
-    S9 with a made-up drive (TDS §7.3); a real drive is still to be done, and the
-    switch comes with the settings (WP-2.10).
+    S9 with a made-up drive (TDS §7.3); while the phone stood still with its own
+    receiver for 11 minutes the map did not turn. A real drive is still to be done
+    with *Map drive* of `tools/map-trial`: are 10 degrees right? The switch comes
+    with the settings (WP-2.10).
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
     Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
     on Android 8 by a job in `lib.yml`. Still open: the

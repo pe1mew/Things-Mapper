@@ -61,7 +61,7 @@ fun main(args: Array<String>) {
             val tiles = if ("tiles" in without) TileImages { null } else fromServer ?: synthetic
             MapView(trial.state, tiles, Modifier.fillMaxSize(), onGateway = { println("gateway $it") })
             if (seconds != null) {
-                ByHand(trial, ::println)
+                ByHand(trial, report = ::println)
                 LaunchedEffect(Unit) { TouchScreen().fingers().collect(trial.state::touched) }
             }
             LaunchedEffect(Unit) {

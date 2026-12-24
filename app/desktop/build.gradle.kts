@@ -36,6 +36,9 @@ dependencies {
     "mapTrialImplementation"(libs.compose.ui)
 }
 
+// No test uses the trial, so without this nobody would notice that it does not compile any more
+tasks.named("check") { dependsOn(mapTrial.classesTaskName) }
+
 tasks.register<JavaExec>("mapTrial") {
     description = "Measures the frame rate of the map with 20 000 points and lines (TC-P-03)."
     classpath = mapTrial.runtimeClasspath

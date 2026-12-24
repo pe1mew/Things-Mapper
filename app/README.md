@@ -47,6 +47,10 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 
+On the phone the map trial has three icons: *Map trial* measures, *Map by hand* is
+for trying the gestures, and *Map drive* follows the receiver of the phone, to see
+the map turn; it keeps speeds and directions in a file, but no places.
+
 A package names its dependencies after the system it is built on, so one that
 is to be given to others is built in a `debian:12` container, as CI does
 (`.github/workflows/desktop.yml`). The build opens the window once, on your

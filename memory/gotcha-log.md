@@ -5,6 +5,14 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The desktop map trial did not compile, and every check passed (2026-12-24, R. Welling (with Claude))
+**Problem**: A new parameter in `tools/map-trial/src/common` broke the call in
+`app/desktop/src/mapTrial`; `app check` and CI said nothing (`cec1828`).
+**Root cause**: `check` compiles only what a test or the application needs, and nothing
+needs that source set.
+**Fix**: `check` of `:desktop` depends on the classes of `mapTrial`. Do the same for every
+new source set without a test.
+
 ### Two tests of WP-2.5 passed here and failed on GitHub (2026-12-24, R. Welling (with Claude))
 **Problem**: The crash test found an empty session, and the job for Android 8 waited
 10 minutes for an emulator that was not there.
