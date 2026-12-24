@@ -44,6 +44,7 @@ Status: **Draft**
 | 0.38 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: swipe and double tap on the map |
 | 0.39 | 2026-12-24 | R. Welling (with Claude) | GUI-OP-3 settled: the map turns with the direction of travel only when the user switches that on; SCR-02 |
 | 0.40 | 2026-12-24 | R. Welling (with Claude) | New drawing `phone-screens-4.svg`: SCR-09 with *Show all settings* and its pages, and the new sheet *Position* behind the GNSS chip (§2.4); SCR-10 without HDOP on a phone; *My server* also on the kiosk |
+| 0.41 | 2026-12-24 | R. Welling (with Claude) | *Position source*: the text for a port that another program uses; the altitude is above sea level (document 13) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -614,11 +615,12 @@ step 4 of the onboarding on the desktop:
   USB) or *Fixed position*.
 - The fields of the choice: the port, from a list with plain names (*Shield
   (GPIO)*, *USB: …* with the name of the device), and the speed (9600); or
-  latitude, longitude and altitude with *Use the centre of the map*.
+  latitude, longitude and altitude (above sea level) with *Use the centre of
+  the map*.
 - A status card that follows the form at once: *4 m · 11 satellites · 1 s
   old* with the coordinates, or what is wrong — *receiver not connected*,
-  *no right to read this port*, *no data on this port at 9600 baud*,
-  *connected, no position yet*.
+  *no right to read this port*, *port in use by another program*, *no data
+  on this port at 9600 baud*, *connected, no position yet*.
 
 **Uploads.** *Wi-Fi only* carries the caption "Waits until there is Wi-Fi or
 a cable. A mobile router counts as Wi-Fi." Switching the consent, a

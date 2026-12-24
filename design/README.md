@@ -20,6 +20,7 @@ designs of its multi-platform remake.
 | 10 | Interface contract: Things Mapper proxy (not yet written) | Pins a released version of the contract that the proxy repository ([`pe1mew/Things-Mapper-proxy`](https://github.com/pe1mew/Things-Mapper-proxy)) owns — endpoint, header, answers, cursor and retention (ADR-0013 D9); written in WP-4.6 | Planned |
 | 11 | [Interface contract: node interface](11-node-interface.md) | The one interface between the mapper and a connected node, whatever its LoRaWAN stack, radio and connection: lines, messages, times, duties of both sides, example (ADR-0016); with a [schema](node-interface.schema.json) and the [example lines](node-interface.examples.txt) as files. Also for authors of a node | Draft |
 | 12 | [Interface contract: power status](12-power-status.md) | How a UPS, whatever its board, tells the kiosk that it runs on battery or shuts down (ADR-0014 D7) | Draft |
+| 13 | [Interface contract: GNSS receiver](13-gnss-receiver.md) | Which NMEA sentences the mapper reads from a receiver on a serial port and how they become a position, who may read the port, and which height the mapper means (ADR-0014 D6, D7) | Draft |
 | — | [Design reviews](reviews/) | One file per review: findings, the maintainer's decisions and where each was worked in; the first is [2026-12-22](reviews/2026-12-22-design-review.md) | — |
 | ADR | [Architecture decision records](adr/) | One file per lasting decision: context, options, decision, consequences | — |
 
@@ -27,7 +28,8 @@ Each document's current revision is in the revision table in its header.
 
 Reading order for a newcomer: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08; 09 is a
 reference for the upload interface, read with FDS §3.4, 11 the one for
-whoever builds a connected node, and 12 the one for whoever connects a UPS.
+whoever builds a connected node, 12 the one for whoever connects a UPS, and
+13 the one for whoever connects a GNSS receiver.
 The ADRs are referenced from the TDS where a decision matters.
 
 ## Conventions

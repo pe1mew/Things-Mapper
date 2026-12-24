@@ -72,6 +72,7 @@ Status: **Draft**
 | 0.66 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-19: the map in the direction of travel (REQ-F-200) |
 | 0.67 | 2026-12-24 | R. Welling (with Claude) | TC-UP-16: discarded and rejected items follow the override too; TC-ST-02 from the first release on; TC-ST-12: 6 s instead of 2 s for the foreign transaction |
 | 0.68 | 2026-12-24 | R. Welling (with Claude) | TC-PO-08: the *Position* sheet; TC-SO-02: the pages of the settings |
+| 0.69 | 2026-12-24 | R. Welling (with Claude) | New TC-PO-20 (NMEA sentences, document 13); TC-PO-06: lock and nothing written; TC-PO-07: height; TC-ST-06: height as a property |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -279,8 +280,8 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy `nmea` vs `manual` | `nmea` wins |
 | TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | NMEA fixtures; Android `Location` with extras | all present in measurement |
 | TC-PO-05 | *Withdrawn 2026-12-22* (maintainer): gpsd is not used (ADR-0014 D6), see TC-PO-06 and TC-PO-19. Was: gpsd source | — | — | — | — |
-| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s |
-| TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
+| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again; hold its lock with a second program, then release it | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s; while locked the status is *port in use by another program*; the app has written nothing to the port |
+| TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors, and a phone with Android 14 or later, at a place of known height | satellites count shown; 1 Hz fixes; the height is the one above sea level within 15 m, or left out |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s; open the *Position* sheet in every state of 04 §2.4, also with location refused, and leave it open while the state changes | `poor`, `stale` states, warning banner after 30 s; the sheet has the texts of 04 §2.4 and follows the change within 1 s; no row for a value the source does not give; *Allow location* leads to the permission |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
 | TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, with the larger accuracy, the larger HDOP and the fewer satellites of the two fixes, so that the upload check withholds it when either fix would fail — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
@@ -293,6 +294,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-17 | Nodes of both modes in one session | I | REQ-F-190 | one node in each mode, uplinks alternating while the app moves and the node with GPS drives another route | each measurement at the position of its mode; method `NODE` and source `node` for the second node only; the track holds the app's fixes only; the measurements of the first node are the same as in a session without the second |
 | TC-PO-18 | Choosing the position source | S | REQ-F-030, F-034 | desktop: the form in the onboarding and in the settings with a receiver on a serial port (right and wrong speed, no right to read the port, not connected) and a fixed position from the centre of the map; phone: *Fixed position*; map and upload with it to the stub | the status card shows at once what works or what is wrong; the choice survives a restart; the GNSS chip reads `fixed position`; measurements have the position, no accuracy, HDOP or satellites, source `manual`, and are uploaded; no source offers a recording (REQ-C-015) |
 | TC-PO-19 | GPS on the shield and on USB | S (Pi) | REQ-P-004, F-030, F-034, F-132 | LAB-Pi3: map with the GPS of the shield; choose the USB receiver in the settings; during a session pull it out and put it into another USB port; have a second USB device with a serial port connected all the time | position, accuracy and satellites come from the chosen receiver; the GNSS chip shows the loss; the position returns within 10 s without any action; the other device is never opened |
+| TC-PO-20 | NMEA sentences become positions | U | REQ-F-030, F-032, C-015 | the lines of [document 13](13-gnss-receiver.md) §8; and variants of them: no checksum, a wrong one, 121 characters, `GGA` and `RMC` with different times, status `V`, quality 0, 6, 7 and 8, HDOP empty, `GSA` with `2`, height empty, a date before the build, south and west, the change of day | the values of §8; every faulty line is dropped and counted; no position for the invalid ones; without a height only `alt` is missing |
 
 ### 6.5 Rules (TC-RU)
 
@@ -317,7 +319,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-ST-03 | Sessions list and delete | S | REQ-F-051 | create 3 sessions, one with waiting uploads, and a running one; delete one; delete all | the confirmation names sessions, measurements and waiting uploads; the running session cannot be deleted and stays; cascade; the file gets smaller |
 | TC-ST-04 | CSV export correctness | U/S | REQ-F-052 | export REC-SESSION, and a session with nodes in both position modes (FDS-4.6); parse with a CSV library; compare with DB | all rows/columns, RFC 4180 quoting, legacy column order, no trailing comma; `UploadState` and `UploadStateCustom` for sessions with both targets; `PositionMethod` `NODE` and `AccuracySource` `node` for the node with GPS |
 | TC-ST-05 | CSV export 100 000 rows streamed | I | REQ-F-053 | large synthetic session | completes; heap flat; cancel works |
-| TC-ST-06 | GeoJSON validity | U | REQ-F-052, F-182 | export with and without *Include track*; validate against GeoJSON schema | valid; feature kinds/properties; with the switch one `track` line per session, fixes in time order; without it none |
+| TC-ST-06 | GeoJSON validity | U | REQ-F-052, F-182 | export with and without *Include track*; validate against GeoJSON schema | valid; feature kinds/properties; coordinates of two numbers, the height as `altitude`; with the switch one `track` line per session, fixes in time order; without it none |
 | TC-ST-07 | Android SAF export and share | S | REQ-F-053 | export to Downloads; share | file created with MIME `text/csv` |
 | TC-ST-08 | Kiosk export to USB | S (Pi) | REQ-F-053 | insert stick; export | file on stick |
 | TC-ST-09 | Legacy CSV import | S | REQ-F-054 | import LEGACY-CSV | imported session on map, flagged, never uploaded |
@@ -638,7 +640,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-185 | TC-IN-18 |
 | REQ-F-010…015 | TC-SE-01…13, TC-IS-07 (REQ-F-010) |
 | REQ-F-020…028 | TC-IN-01…16, TC-IN-19, TC-PR-21 (REQ-F-024) |
-| REQ-F-030…036 | TC-PO-01…04, 06…09, TC-PO-13, TC-PO-18, 19, TC-F-07 |
+| REQ-F-030…036 | TC-PO-01…04, 06…09, TC-PO-13, TC-PO-18…20, TC-F-07 |
 | REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
 | REQ-F-182 | TC-PO-14, TC-ST-06 |
 | REQ-F-190 | TC-PO-15…17, TC-PR-20, TC-PR-22, TC-IS-03, TC-ST-04, TC-UP-18, TC-F-09 |

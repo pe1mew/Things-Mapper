@@ -289,6 +289,10 @@ software. Design documents carry their own revision table in their header.
   helps (`design/gui/phone-screens-4.svg`).
 - The map may turn with the direction of travel, on a phone and in the car,
   off by default (REQ-F-200, FDS-8.4).
+- `design/13-gnss-receiver.md`, the contract with a GNSS receiver on a
+  serial port: the sentences the mapper reads, one reader for each receiver,
+  and height above mean sea level on every platform (FDS-4.1); GeoJSON gives
+  the height as a property (FDS §3.6).
 - How the app ends when the system asks for it, as when a UPS shuts the
   Raspberry Pi down (FDS-2.5, document 12).
 

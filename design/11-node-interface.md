@@ -10,6 +10,7 @@ Status: **Draft** — interface version **0.2**, accepted by the maintainer on
 | 0.3 | 2026-12-23 | R. Welling (with Claude) | Interface version **0.2**, after the maintainer's review: the content of uplinks and downlinks and the state of the radio with each of them (§5.2, §5.5, §5.6); the mapper composes the payload or asks for the node's own position (§5.3); set-up through the mapper with *commission*, *configure*, *join* and *settings* (§5.8–§5.11); duty cycle limit can be switched off per radio (§5.12); pairing with a number, ready-made nodes behind a node program (§2); longer lines (§3); RN2483 (§11). Frequency, receive window and RSSI can be left out; ADR by the way of measuring (§5.3) |
 | 0.4 | 2026-12-23 | R. Welling (with Claude) | Powers are those of the radio, in dBm, without antenna gain and cable loss (REQ-F-198; §3, §5.1, §5.3, §5.5, §5.6, §8, §11). The lines do not change, so the interface version stays 0.2 |
 | 0.5 | 2026-12-23 | R. Welling (with Claude) | Accepted by the maintainer; no change to the content |
+| 0.6 | 2026-12-24 | R. Welling (with Claude) | §8, new duty 11: a node program leaves the mapper's GNSS receiver alone (document 13). The lines do not change, so the interface version stays 0.2 |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it);
@@ -491,6 +492,9 @@ A node may keep reports while no mapper is connected and deliver them after
 10. It names in its documentation the interface version it implements, the
     format of `own_position`, and how it is set up when not through the
     mapper.
+11. A node program does not read the mapper's GNSS receiver ([document
+    13](13-gnss-receiver.md) §2). It offers `own_position` only with a
+    receiver of its own.
 
 ## 9. Duties of the mapper
 

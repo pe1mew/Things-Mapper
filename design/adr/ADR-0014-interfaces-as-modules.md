@@ -118,7 +118,7 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   | Kind | What the mapper knows | What is behind it |
   |---|---|---|
   | Node | the node interface ([document 11](../11-node-interface.md)), modules `node-…` | any LoRaWAN stack and radio, in a node program or a node of its own |
-  | Position | NMEA on a serial port, or the phone's own positions, modules `position-…` | any receiver |
+  | Position | NMEA on a serial port ([document 13](../13-gnss-receiver.md)), or the phone's own positions, modules `position-…` | any receiver |
   | Power | the status file ([document 12](../12-power-status.md)), module `power-status` (TDS-3.33) | any UPS board, with a power service that knows it |
 
   What knows the hardware, such as a driver for SPI, I²C or GPIO, stays in a
@@ -162,6 +162,9 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   the port `PowerSource`; 06 TC-KI-11; 07 WP-4.8; new document 12. Nothing
   of it is part of release 1.0 or 1.1. Accepted by the maintainer on
   2026-12-23, with document 12.
+- Document 13 (2026-12-24, draft) writes down how the mapper reads a
+  receiver on a serial port, that no other program reads it, and which
+  height the mapper means.
 - ADR-0009 D1 is amended: the library list grows by the interface modules
   and their building blocks.
 

@@ -62,7 +62,7 @@ Multiplatform libraries in `lib/` (so far `core`, `testing` and a first interfac
 | Changing or adding a requirement | The ripple checklist below; the traceability tables at the end of 02, 03, 05 and 06 |
 | Touching upload, payload or ttnmapper.org behaviour | `design/09-ttnmapper-v4-contract.md`, FDS §3.4 and FDS-10, `memory/ttnmapper-upstream.md` |
 | Touching a connected node, its messages or a node program | `design/11-node-interface.md` (the contract), ADR-0016, TDS §6.4 |
-| Adding another device around the mapper (GNSS receiver, UPS …) | ADR-0014 D6 and D7, `design/12-power-status.md` for a UPS |
+| Adding another device around the mapper (GNSS receiver, UPS …) | ADR-0014 D6 and D7, `design/12-power-status.md` for a UPS, `design/13-gnss-receiver.md` for a receiver |
 | Touching licence, reuse of the original code or store distribution | `license.md`, ADR-0001, ADR-0007, `memory/ttnmapper-upstream.md` |
 | Proposing a different design or architecture | `design/adr/README.md` — check the decision records first; most "why not X?" questions are answered there |
 | Working on the build, libraries or iOS (phase 2) | ADR-0009, ADR-0010, `lib/README.md`, `app/README.md`, `app/ios/README.md`, TDS §3 and §11 |

@@ -52,6 +52,7 @@ Status: **Draft**
 | 0.46 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: rules for *Follow rotation*, off by default (REQ-F-200); FDS-12.2 |
 | 0.47 | 2026-12-24 | R. Welling (with Claude) | FDS-10.5, §5.3: switching the override off also withholds failing items that were discarded or rejected, which *Upload again* would otherwise send |
 | 0.48 | 2026-12-24 | R. Welling (with Claude) | FDS-4.4: a tap on the GNSS indicator shows the details (04 §2.4) |
+| 0.49 | 2026-12-24 | R. Welling (with Claude) | FDS-4.1: the serial receiver by the new document 13, read by the app alone; height is above mean sea level on every platform; §3.6: GeoJSON gives the height as a property |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -435,7 +436,7 @@ is out of range.
 | `gateways[].location_source` | string | verbatim NS enum | |
 | `gateways[].description` | string | | |
 | `latitude`, `longitude` | number | position | required for upload |
-| `altitude` | number | position.alt | when known |
+| `altitude` | number | position.alt | metres above mean sea level (FDS-4.1), when known |
 | `accuracy_meters` | number | position.accuracyM | |
 | `satellites` | integer | position.satellites | when known |
 | `hdop` | number | position.hdop | when known |
@@ -492,18 +493,20 @@ FDS-4.6) and `DeliveryDelayMs` is the delivery delay (FDS-4.3);
 ### 3.6 GeoJSON export
 
 A `FeatureCollection` containing, in this order: one `Point` feature per
-geo-tagged measurement (`properties`: `kind: "measurement"`, `id`, `session`,
-`time` (ISO-8601), `dev_id`, `f_cnt`, `frequency`, `sf`, `bw`, `best_level`,
-`best_rssi`, `best_snr`, `gateways` (count), `pb_only`, `colour` (hex),
-`position_method`, `delivery_delay_ms`),
+geo-tagged measurement (`properties`: `kind: "measurement"`, `id`,
+`session`, `time` (ISO-8601), `dev_id`, `f_cnt`, `frequency`, `sf`, `bw`,
+`best_level`, `best_rssi`, `best_snr`, `gateways` (count), `pb_only`,
+`colour` (hex), `position_method`, `delivery_delay_ms`, `altitude`),
 optionally one `LineString` per reception with a valid gateway location
 (`kind: "reception"`, `measurement_id`, `gateway_id`, `rssi`, `snr`,
 `level`), and one `Point` per gateway with a valid location
 (`kind: "gateway"`, `gateway_id`, `eui`, `network_id`, `description`,
-`receptions`, `best_level`), and optionally one `LineString` per session
-for its track (`kind: "track"`, `session`, `start` and `end` (ISO-8601),
-`fixes` (count); the fixes in time order, FDS-4.5). Coordinates are
-`[lon, lat, alt?]`.
+`receptions`, `best_level`, `altitude`), and optionally one `LineString` per
+session for its track (`kind: "track"`, `session`, `start` and `end`
+(ISO-8601), `fixes` (count); the fixes in time order, FDS-4.5). Coordinates
+are `[lon, lat]`. The height, in metres above mean sea level, is the property
+`altitude` of a point, when known: GeoJSON reserves the third coordinate for
+the height above the ellipsoid (RFC 7946 §4).
 
 ### 3.7 Profile file and provisioning file
 
@@ -1045,7 +1048,7 @@ What the app does depends on whether the proxy has answered in this session:
 | `gps` | Android (platform GNSS, GPS provider) | lat, lon, alt, accuracy, speed, bearing, fix time, satellites (from GNSS status when available) |
 | `fused` | Android with Play Services flavour | as `gps` without satellites |
 | `network` | Android | coarse; used only as last resort for display, never for geo-tagging when accuracy > 50 m |
-| `nmea` | Desktop and Raspberry Pi: a receiver on a serial port, either on a shield (Dragino LoRa/GPS HAT) or on USB | GGA/RMC/GSA: lat, lon, alt, hdop, satellites, speed, course; accuracy estimated from HDOP × 5 m |
+| `nmea` | Desktop and Raspberry Pi: a receiver on a serial port, either on a shield (Dragino LoRa/GPS HAT) or on USB | GGA/RMC/GSA by [document 13](13-gnss-receiver.md): lat, lon, alt, hdop, satellites, speed, course; accuracy estimated from HDOP × 5 m |
 | `car` | Android Auto | host location when granted |
 | `manual` | all | a fixed position entered by hand (latitude, longitude, altitude optional), without accuracy, HDOP or satellites; for a fixed installation or a place without reception |
 
@@ -1067,7 +1070,15 @@ opens only the port the user or the provisioning file has chosen, because
 opening a port can disturb another device behind it, such as a node on USB.
 A USB receiver is remembered by its own name, not by the order in which it
 was plugged in. When it is pulled out, the GNSS indicator says so; the app
-tries the port again every 5 s and goes on when the receiver is back.
+tries the port again every 5 s and goes on when the receiver is back. No
+other program reads the receiver while the app runs; [document
+13](13-gnss-receiver.md) holds this rule and how sentences become a
+position.
+
+*Height.* `alt` is in metres above mean sea level, whatever the source. A
+phone gives the height above the ellipsoid, which the app converts; when it
+cannot, it leaves the height out (document 13 §5). The height a node sends
+is kept as it is.
 *Realises* REQ-F-030, REQ-F-032.
 
 #### FDS-4.2 Fix selection
