@@ -1,9 +1,8 @@
 # 11 — Interface contract: node interface
 
-Status: **Draft** — interface version **0.3**. Version 0.2 was accepted by the
-maintainer on 2026-12-23; the channel choice of 0.3 was asked for by the
-maintainer on 2026-12-24 and waits for their review. The mapper's side is not
-built yet
+Status: **Draft** — interface version **0.3**, accepted by the maintainer on
+2026-12-24 (0.2 on 2026-12-23). Both node programs of the kiosk repository
+speak it; the mapper's side is not built yet
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
@@ -14,6 +13,7 @@ built yet
 | 0.5 | 2026-12-23 | R. Welling (with Claude) | Accepted by the maintainer; no change to the content |
 | 0.6 | 2026-12-24 | R. Welling (with Claude) | §8, new duty 11: a node program leaves the mapper's GNSS receiver alone (document 13). The lines do not change, so the interface version stays 0.2 |
 | 0.7 | 2026-12-24 | R. Welling (with Claude) | Interface version **0.3**: the mapper can name the channel of an uplink, and *state* lists the channels the network allows now (§4, §5.2, §5.3, §5.5, new §5.13, §9, §10, §11; REQ-F-201) |
+| 0.8 | 2026-12-24 | R. Welling (with Claude) | Version 0.3 accepted by the maintainer. New: a node that cannot prevent repeats refuses a named channel, which is the case for the LoStik (§5.4, §5.13, §9, §11). The lines do not change, so the interface version stays 0.3 |
 
 Related: [ADR-0016](adr/ADR-0016-node-interface.md) (decision),
 [ADR-0015](adr/ADR-0015-controlled-node.md) (what the app does with it); [02
@@ -288,7 +288,7 @@ place, and a later uplink would belong to another one. There is no queue.
 | `no_keys` | The node has no keys to join with |
 | `no_position` | `own_position` was asked, but the receiver has no valid fix |
 | `limit` | The region's rules forbid it now (duty cycle, dwell time, listen before talk) |
-| `not_possible` | An option, setting, data rate or power the node does not have, a payload too long for the data rate, or a channel that is not in `frequencies_hz` or does not allow the data rate |
+| `not_possible` | An option, setting, data rate or power the node does not have, a payload too long for the data rate, or a channel that is not in `frequencies_hz`, does not allow the data rate or cannot be used because of the network's repeats (§5.13) |
 | `radio` | The radio does not answer or reports an error |
 | `unreadable` | The line is no JSON object, or a member that is always present is missing |
 
@@ -458,7 +458,9 @@ Therefore:
    `selectChannels()` in the loop over `nbTrans`, `LoRaWAN.cpp` at
    `72be77d`), and that would hide a loss on the channel that is tested. The
    network misses nothing: repeats only make it more likely that an uplink
-   arrives. For all other uplinks its number holds.
+   arrives. For all other uplinks its number holds. A node that cannot
+   prevent the repeats refuses the channel with `not_possible` as long as
+   the network asks for them; the LoStik is such a node (§11).
 5. **The region's rules stay.** The duty cycle counts as always. Where a
    region limits the time on one channel or demands that a node changes
    channels, the node keeps to that and answers *refused* with `limit`.
@@ -587,7 +589,9 @@ A node may keep reports while no mapper is connected and deliver them after
 11. In a channel test (REQ-F-201) it takes the channels from the list and
     compares the list after every uplink. A channel that has disappeared
     gets no more uplinks, and the result says so; a new one is not added to
-    a running test.
+    a running test. The same holds for a channel in the list that the node
+    refuses with `not_possible`; the result then gives the node's `text`.
+    When no channel is left, the test ends and keeps what it has.
 
 ## 10. Example
 
@@ -691,6 +695,19 @@ derived from `LoRaWANNode`. With the other two, rule 3 of §5.13 needs care:
 the choice and the network's command change the same switches. A LoStik
 gains something: it cannot report which channel it took, but knows the one
 the mapper named.
+
+**Limit of the LoStik.** The RN2483 has no command to prevent the repeats
+that the network asks for with `LinkADRReq`. Once that has happened, the
+LoStik program refuses a named channel until the next join, because the
+repeats would go out on other channels. Only a confirmed uplink is still
+possible, which it sends once. A channel test on a LoStik can therefore end
+early; a node on RadioLib does not have this limit
+(`things_mapper_lostik.py` and `dragino/stack_radiolib.cpp` in the kiosk
+repository at `fc2bedc`).
+
+Both programs have sent one uplink on each of the eight channels, and the
+network server reported the same frequencies (`pi/node/README.md` there at
+`fbf94a0`).
 
 **Power.** RadioLib hands its value to the radio, limited only to what the
 radio can do (`setPhyProperties()` in `LoRaWAN.cpp`): it is the output

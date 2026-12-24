@@ -132,7 +132,9 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   - The mapper can name the channel of an uplink and test the channels of a
     gateway (maintainer, 2026-12-24, REQ-F-201, ADR-0015 D14), after release
     1.0. The network can change the channels with any downlink, so the list
-    comes from the node, never from a channel plan in the mapper.
+    comes from the node, never from a channel plan in the mapper. An uplink
+    on a named channel is sent once, also when the network asks for repeats,
+    and the uplinks of a test are not uploaded (both accepted 2026-12-24).
   - The node sends at once or refuses; there is no queue.
   - The node keeps the region's radio rules; the mapper plans the fair use
     policy, because only the mapper knows the network.

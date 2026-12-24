@@ -309,7 +309,8 @@ software. Design documents carry their own revision table in their header.
 - Node interface version 0.3: the app can name the channel of an uplink and,
   after release 1.0, test the channels of a gateway one by one; the channels
   come from the node, because the network can change them (REQ-F-201,
-  ADR-0015 D14, document 11 §5.13).
+  ADR-0015 D14, document 11 §5.13). A LoStik refuses the choice once the
+  network has asked for repeats (document 11 §11).
 - `design/13-gnss-receiver.md`, the contract with a GNSS receiver on a
   serial port: the sentences the mapper reads, one reader for each receiver,
   and height above mean sea level on every platform (FDS-4.1); GeoJSON gives

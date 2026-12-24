@@ -10,7 +10,8 @@ order of WP-4.7 and WP-4.5. *Amended 2026-12-22* by
 node interface for every stack, radio and connection, the Raspberry Pi's own
 radio included; the question in TDS-6.4 between the JVM and a native program
 is settled for the program. *Changed 2026-12-23* by the maintainer's review
-of document 11: D2, D3, D4, D7 and D8, new D11, D12 and D13.
+of document 11: D2, D3, D4, D7 and D8, new D11, D12 and D13. *Changed
+2026-12-24:* new D14.
 
 ## Context
 
@@ -196,6 +197,14 @@ Facts checked on 2026-12-22:
 
   The uplinks of a test are not uploaded: many points at one place, made to
   examine a gateway, add nothing to a coverage map (REQ-NF-007).
+
+  An uplink on a chosen channel is sent once, also when the network asks for
+  repeats. The LoStik cannot prevent repeats and then refuses the choice until
+  the next join, so a test on it can end early (document 11 §11).
+
+  The maintainer asked for the choice and the test. Sending once, no upload
+  and the order after release 1.0 were proposed by Claude and accepted by the
+  maintainer on 2026-12-24.
 
 ## Consequences
 
