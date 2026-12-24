@@ -279,6 +279,10 @@ software. Design documents carry their own revision table in their header.
   uploads, *Wi-Fi only* waits for Wi-Fi or a cable, and switching an upload off
   gives up what waits. There is no screen for it yet, and nothing was uploaded
   to ttnmapper.org.
+- `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
+  a container on one's own computer, what it answers to the uploads of Things
+  Mapper. All golden payloads are accepted, and the
+  rules of document 09 are confirmed (TC-UP-15, 2026-12-24).
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B

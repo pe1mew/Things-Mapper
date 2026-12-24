@@ -18,6 +18,7 @@ TTN Mapper maintainer (OP-1)
 | 0.11 | 2026-12-22 | R. Welling (with Claude) | Design review of 2026-12-22 ([review](reviews/2026-12-22-design-review.md)): network id for ChirpStack settled, name from the profile, no default (§10, OP-2); `time` is the top-level `received_at`; `gateways` may be empty; `accuracy_source` `manual`; obligations 1, 5, 6 and 7: switching off and *Stop* discard, 429 counts as no answer, no demo or replayed data |
 | 0.12 | 2026-12-22 | R. Welling (with Claude) | `accuracy_source` no longer lists `gpsd` (ADR-0014 D6) |
 | 0.13 | 2026-12-24 | R. Welling (with Claude) | §1, §13: the endpoint answered again on 2026-12-24 (`405` to a `GET` on `/android/v4`, as the code answers it) |
+| 0.14 | 2026-12-24 | R. Welling (with Claude) | TC-UP-15 has run: §6 and §7 are confirmed with the server at `4e93ff6`; new §7.3, what reaches the queue; §11, its tool and result |
 
 Related: [03 FDS](03-fds.md) §3.3 (network id), §3.4 (field mapping), §3.8
 (installation id), FDS-10 (upload); [02 Requirements](02-requirements.md)
@@ -247,6 +248,23 @@ Notes:
 Because `frequency` must be a JSON integer (§4), step 1 helps only whole
 MHz values. Things Mapper always sends Hz (REQ-F-047).
 
+### 7.3 What reaches the queue (always)
+
+The server does not pass on the request but writes the measurement anew
+(`TtnMapperUplinkMessage` in `types/ttnmapper_message.go` at `4e93ff6`; seen
+in the queue on 2026-12-24, TC-UP-15):
+
+- Nearly all members are marked `omitempty`, so a member with the value `0`
+  or an empty text is left out. Behind the queue nobody can tell `counter`
+  0, or a gateway at longitude 0, from a member that was never sent.
+- Every gateway gets `attributes: null`, because that member is not marked
+  so.
+- Members that the server does not know are gone (§3 step 2).
+
+Apart from this and from §7.1 and §7.2 all values arrive as they were sent.
+Things Mapper sends a `0` all the same: it is the correct value, and leaving
+it out would make no difference to the server.
+
 ## 8. Response
 
 The handler never sets an HTTP status, so every response it produces is
@@ -323,14 +341,18 @@ at `be325ba`).
   against a newer commit are recorded in the revision table.
 - **Contract changes** only in agreement with the TTN Mapper maintainer
   (REQ-C-002, OP-1); this document is offered to the maintainer for review.
-- **Tests:** golden payloads (TC-UP-01), equality with TTN Mapper v3 payloads
-  (TC-UP-02) and a conformance test against the ingress API itself
+- **Tests:** golden payloads (TC-UP-01), equality with TTN Mapper v3
+  payloads (TC-UP-02) and a conformance test against the ingress API itself
   (TC-UP-15). The conformance test builds the archived, MIT-licensed
   `ingress-api` at `4e93ff6`, because `ttnmapper-services` states no licence
   for the repository as a whole. That stays valid while the server at the
   pinned commit handles what Things Mapper sends in the same way, as §1
   records for `27fd73d`; when a later check finds a difference, TC-UP-15
-  follows the pinned commit once its licence allows it.
+  follows the pinned commit once its licence allows it. Its tool is
+  `tools/ingress-conformance/conformance.py`. *Last run 2026-12-24:* the
+  server accepted all 49 golden payloads and followed §6 and §7 in all other
+  cases; of §8 the messages for *accepted* and *can not parse* were seen. It
+  was `ingress-api`, not the code that serves ttnmapper.org now.
 - **Risk:** the contract exists only as code and can change without notice
   (TDS-R-5), and the service itself may close: its maintainer is considering
   shutting it down (OP-1, R-16, TDS-R-15).

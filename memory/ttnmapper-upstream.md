@@ -45,7 +45,9 @@ ingress-api `4e93ff6`) and the original app at commit `be325ba`.
   (REQ-F-089, FDS-10.5). A `success:false` therefore means the server's rules
   changed: re-check doc 09 against the current server (doc 09 obligation 8).
 - **Before each release,** compare the pinned commits with the current ones
-  (doc 09 §11, TC-UP-15).
+  (doc 09 §11) and run TC-UP-15 again
+  (`tools/ingress-conformance/conformance.py`, about a minute, needs
+  Docker).
 - **The server code moved (seen 2026-12-20).** `ttnmapper/ingress-api` is
   archived; the ingress API now lives in `ttnmapper/ttnmapper-services`
   (`internal/ingressapi`, commit `27fd73d`, 2026-11-08) with the same

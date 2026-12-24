@@ -181,14 +181,16 @@ disagree about current state, this index wins — then fix the topic file.
     that arrived is handed over; a proxy that never answers is
     `LinkError.NoAnswer`.
   - **WP-2.8 is built:** `UploadWorkers`, `UploadRules`, `UploadChoices` and
-    `CustomEndpoint` in `core` (TDS-4.3), `HttpUploads` and the connectivity in
-    `net`, four modules `target-…`; tested in virtual time (`UploadBed`) and with
-    a real server and database (`UploadsOnDatabaseTest`), `net` and `data` also
-    on the S9. Not done: TC-UP-15 against the real ingress API, which needs
-    Docker: only the Windows PC has it (maintainer, 2026-12-24), and no app code
-    is started there, so send it the files of `lib/testing/golden`; TC-UP-25, the process killed while sending; and no upload went to
-    ttnmapper.org: the first one needs the maintainer's word and an experiment
-    name (doc 09, obligation 7).
+    `CustomEndpoint` in `core` (TDS-4.3), `HttpUploads` and the connectivity
+    in `net`, four modules `target-…`; tested in virtual time (`UploadBed`)
+    and with a real server and database (`UploadsOnDatabaseTest`), `net` and
+    `data` also on the S9. TC-UP-15 against the real ingress API passed on
+    2026-12-24 with `tools/ingress-conformance/conformance.py`; it needs
+    Docker, which only the Windows PC has: run it there again when a golden
+    payload or `IngressCheckTest` changes. Not done: TC-UP-25, the process
+    killed while sending; and no upload went to ttnmapper.org: the first one
+    needs the maintainer's word and an experiment name (doc 09, obligation
+    7).
     For the shells (WP-2.10 to 2.12): make `UploadWorkers` after
     `SessionRecovery`, in the scope of the application, then `start()`; the
     switches go through `UploadChoices`, which also gives the number for the

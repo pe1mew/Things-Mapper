@@ -86,6 +86,7 @@ Status: **Draft**
 | 0.80 | 2026-12-24 | R. Welling (with Claude) | WP-2.6 built: `CurrentPosition`, `SessionEvent`, `UploadControl`, `EventStore`, `merge` and `update` (TDS-2.3, 4.2, 4.3); `messages` ends after `disconnect` (TDS-6.1); which fixes set the GNSS time scale (TDS-10.5) |
 | 0.81 | 2026-12-24 | R. Welling (with Claude) | WP-2.7 built: `ReconnectingLink` in `core` on the new port `LinkTransport`, which `MqttTransport` in `net` implements with HiveMQ (was `MqttLink`; TDS-3.3, 3.16, 3.17, 6.1); `NetworkSourceModule`, `NodeModule` and `NodeSource` instead of `fieldSpec` and `create` (TDS-4.2); `ConnectionTest` (TDS-4.3); the tests have a small broker of their own and in CI a Mosquitto, without Testcontainers (TDS-11) |
 | 0.82 | 2026-12-24 | R. Welling (with Claude) | WP-2.8 built: the ports of the uploads (`UploadTargetPort`, `UploadTargetModule`, `HttpPort.release`, `OutboxStore`, new `TargetStateStore`, TDS-4.2), `UploadWorkers`, `UploadChoices` and `CustomEndpoint` (TDS-4.3), `silent_in_a_row` (TDS-5.1), the names of the settings and secrets (TDS-5.3), a socket timeout for uploads (TDS-6.2), connectivity without confirmation by a connection, with a LAN without default route and on other desktops (TDS-6.3); the ttnmapper.org target is built (upload gate, TDS-3) |
+| 0.83 | 2026-12-24 | R. Welling (with Claude) | New tool `tools/ingress-conformance` (TDS-3.34) for TC-UP-15 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -270,10 +271,11 @@ Gradle builds (ADR-0009): **`lib/`** holds the libraries — modules
 TDS-3.1…3.5, 3.9…3.11 and the interface modules with their building blocks,
 TDS-3.13…3.31 (ADR-0014) — and **`app/`** holds the shells TDS-3.6, 3.7 and
 3.12. The replay tool (TDS-3.8) is no shell and has a small build of its
-own, **`tools/replay/`**, that includes `lib/` in the same way; the map trial
-(TDS-3.32) stands in `tools/` too and is built with `app/`. The Xcode
-project of the iOS shell, `app/ios/`, is not a Gradle module (TDS-9.7).
-Every library builds for `jvm` (Linux desktop and Pi), `android`,
+own, **`tools/replay/`**, that includes `lib/` in the same way; the map
+trial (TDS-3.32) stands in `tools/` too and is built with `app/`;
+`tools/ingress-conformance` (TDS-3.34) is a script without a build. The
+Xcode project of the iOS shell, `app/ios/`, is not a Gradle module
+(TDS-9.7). Every library builds for `jvm` (Linux desktop and Pi), `android`,
 `iosArm64` and `iosSimulatorArm64`. Apple targets build on macOS hosts only;
 the Android target is enabled where an Android SDK is configured. CI has
 both, so every pull request covers every target.
@@ -289,6 +291,7 @@ both, so every pull request covers every target.
 | `desktop` (TDS-3.7) | app | JVM application | jvm | `main()`, window/kiosk, config file, systemd unit, packaging, status server, export folder and USB volume, exit and shut down |
 | `tools/replay` (TDS-3.8) | tools | JVM application | jvm | Record, publish and track modes; a developer tool, outside the applications and distributed apart from them (REQ-C-015) |
 | `tools/map-trial` (TDS-3.32) | tools | Android application | android | Measures the map renderer on a phone (WP-2.4, TC-P-03): the same scene and movements as the task `mapTrial` of `desktop`, which uses its folder `src/common`; tiles made up, or from `tile-server.py` on the computer at the cable, for which it has the network permission; a developer tool, outside the applications (REQ-C-015). Built and checked with `app/`, where an Android SDK is configured |
+| `tools/ingress-conformance` (TDS-3.34) | tools | Python script, no build | any computer with Docker | Asks the real ingress API, built from its source in a container, what it answers to our uploads (TC-UP-15); reaches this computer only, and nothing of the server's code is in the repository; a developer tool, outside the applications (REQ-C-015) |
 | `testing` (TDS-3.9) | lib | KMP library (test fixtures) | all | Fixture messages, recordings, fake ports, `ReplayLink` and `ReplayPositionSource`, golden files, contract test suites per port (ADR-0009 D5); only test source sets and `tools/replay` depend on it (TC-DS-08) |
 | `ads` (TDS-3.10) | lib | KMP library | android, jvm, iOS | `AdProvider` port, `AdPolicy`, `NoAdProvider`, `SponsorAdProvider` (TDS-9.5) |
 | `support` (TDS-3.11) | lib | KMP library | android, jvm, iOS | `FundingRepository`, `StartScreenPolicy`, `YearlyCardPolicy`, `SupportPort`; providers: Play Billing (Android `play` variants), external link (`foss`, desktop), StoreKit (iOS later) (TDS-9.6) |
