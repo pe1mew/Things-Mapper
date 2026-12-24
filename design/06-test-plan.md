@@ -69,6 +69,7 @@ Status: **Draft**
 | 0.63 | 2026-12-24 | R. Welling (with Claude) | TC-MA-07, 14 and 17 also as unit tests; TC-MA-07 with zooming while following |
 | 0.64 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-18 swipe and double tap; TC-MA-15 with the slide |
 | 0.65 | 2026-12-24 | R. Welling (with Claude) | TC-MA-11: approved pictures, and the tolerance as measured |
+| 0.66 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-19: the map in the direction of travel (REQ-F-200) |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -344,6 +345,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-16 | Base map follows the theme | S | REQ-F-061, NF-031 | theme *auto*; for each base map switch the system from light to dark and back, without a network but with cached tiles | *Standard* is drawn in the night rendering while the theme is dark and light again after it, with the tick on *Standard*; *Grey*, *Night* and *Own map* do not change; no tile is requested for the change |
 | TC-MA-17 | Follow without own position | U, S | REQ-F-060, F-191 | session with one node with GPS; then with two of them 30 km apart; pan the map; tap re-centre | no own position on the map; the map follows the newest point, with two nodes only when it lies outside the visible part; panning ends following, re-centre resumes it; GNSS chip `node · n sat`, or `no position` after a message without one |
 | TC-MA-18 | Swipe and double tap | U, S | REQ-F-060 | swipe and lift; swipe, hold still, lift; touch the map while it glides; re-centre while it glides; double tap beside a gateway, and while following; two taps far apart; tap on a gateway; the animations of the system off | the map glides on and slows down, not after holding still and not without animations; a touch and the re-centre control end it; a double tap zooms in one level at its place, or around the followed position; two taps far apart do nothing; a gateway opens at the first tap |
+| TC-MA-19 | Follow rotation | U, S (Android) | REQ-F-200 | fresh install, drive; switch *Follow rotation* on; drive round a bend, stop for a minute, drive on; pan; tap re-centre; switch it off; also with a session that follows the newest point | north is up until the setting is on; then the direction of travel points up, with the arrow of the own position; the map does not turn while standing still or without a bearing; after a pan it keeps its direction, and re-centre turns it again; symbols and ids stay upright; north is up at once when the setting is off, and always in the session that follows the newest point |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -655,6 +657,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-130…135 | TC-KI-01…10, TC-KI-14, TC-F-03 |
 | REQ-F-192 | TC-KI-11 |
 | REQ-F-199 | TC-KI-13 |
+| REQ-F-200 | TC-MA-19 |
 | REQ-F-140 | TC-RT-01, 02 |
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |

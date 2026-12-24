@@ -140,7 +140,8 @@ disagree about current state, this index wins — then fix the topic file.
     Swipe, double tap (TC-MA-18) and the slide of a settling point (TC-MA-15) are
     built, tried with made-up touches on both Pis and the S9. The map is
     compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
-    them). To do: heading-up rotation, once GUI-OP-3 is decided.
+    them). To do: *Follow rotation*, the map in the direction of travel, off
+    by default (REQ-F-200, FDS-8.4, TC-MA-19; decided 2026-12-24).
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` in `lib/core` does not have it yet. The

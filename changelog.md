@@ -273,6 +273,8 @@ software. Design documents carry their own revision table in their header.
   and sunrise, also without a network, or by setting (REQ-NF-031, FDS-12.3).
 - The kiosk may dim its display at night, off by default, after release 1.1
   (REQ-F-199, FDS-15.5).
+- The map may turn with the direction of travel, on a phone and in the car,
+  off by default (REQ-F-200, FDS-8.4).
 - How the app ends when the system asks for it, as when a UPS shuts the
   Raspberry Pi down (FDS-2.5, document 12).
 

@@ -77,6 +77,7 @@ Status: **Draft**
 | 0.71 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: following measured on the phone and both Raspberry Pis; the next picture begins earlier |
 | 0.72 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: swipe, double tap and the slide of a settling point, as built; the Pi 3B measured again full-screen |
 | 0.73 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: approved pictures of the map |
+| 0.74 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the map in the direction of travel (REQ-F-200) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1122,6 +1123,14 @@ draft shows for a moment; the draft itself is not drawn again. `isNew` tells a m
 stored state, which the first position brings to zoom 16. What is still missing:
 keeping the position in the part of the map that a sheet leaves free (SCR-02).
 
+**Follow rotation** (FDS-8.4, REQ-F-200). With the setting on, a step also
+sets `Camera.rotationDeg` to minus the bearing of the fix. `Camera`, the
+tiles and the own position can be drawn turned already. A finished picture
+serves one direction only (`Overlay.suits`), so every turn begins a new one.
+How large a change of direction must be before the map turns is still to be
+found on the Galaxy S9: small enough to look right, large enough that a
+straight road does not cost a picture per second.
+
 The map draws only within its own edges (`clipRect`): the pictures are larger
 than the map, and on the kiosk the indicators stand beside it.
 
@@ -1677,6 +1686,7 @@ exact versions.
 | REQ-F-040…047, REQ-F-198 | TDS-4.1, TDS-4.5, TDS-4.3 `MeasurementPipeline`, `GatewayRegistry` |
 | REQ-F-050…056 | TDS-5.1, 5.2, TDS-4.3 `Exporters`, `Importer`, `StorageMonitor` (055) |
 | REQ-F-060…069, 168, 169 | TDS-7 (`MarkerLayer` for 168, 169) |
+| REQ-F-200 | TDS-7.3 (*Follow rotation*), TDS-5.3 |
 | REQ-F-070…073 | TDS-8 view models, TDS-4.3 `Statistics` |
 | REQ-F-080…089, 172…174 | TDS-4.2 `UploadTargetPort`, TDS-4.3 `UploadWorker`, `UplinkMessagePayloadBuilder`, TDS-4.5 `IngressCheck`, TDS-5.2, TDS-6.2, TDS-6.3 |
 | REQ-F-090…092 | TDS-4.3 `AlertEngine`, TDS-9.1 sounds, vibration, notification |

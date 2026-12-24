@@ -42,6 +42,7 @@ Status: **Draft**
 | 0.36 | 2026-12-23 | R. Welling (with Claude) | SCR-30: *plus* and *minus* on the map, and zooming with two fingers |
 | 0.37 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: the re-centre control |
 | 0.38 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: swipe and double tap on the map |
+| 0.39 | 2026-12-24 | R. Welling (with Claude) | GUI-OP-3 settled: the map turns with the direction of travel only when the user switches that on; SCR-02 |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -294,7 +295,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 | Element | Behaviour |
 |---|---|
 | Chips (top, two rows) | Link and Upload, below them GNSS and Last packet (§2.4), so that no state is hidden; the chips never scroll. They are 40 dp high in rows 48 dp apart; widths follow the longest text of each chip at 360 dp; with a larger system font each chip takes a row of its own; tap opens detail |
-| Map | Layers of FDS-8.1; pinch/drag; after a swipe the map glides on for about a second, a touch stops it; a double tap zooms in one level at that place, or around the own position while *follow* is on; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12 |
+| Map | Layers of FDS-8.1; pinch/drag; after a swipe the map glides on for about a second, a touch stops it; a double tap zooms in one level at that place, or around the own position while *follow* is on; long-press on a point shows its measurement summary; tap on a gateway opens SCR-12; north is up, unless *Follow rotation* is on in the settings (FDS-8.4) |
 | Re-centre control (right, above Layers) | Visible only when follow is off (FDS-8.4); a tap brings the own position to the centre at once, without an animation |
 | Layers control (right, above the session pill) | Within reach of the thumb and never covered by a banner. Opens the *Map layers* sheet (below) |
 | Legend (bottom-left, optional) | Seven colour swatches with dBm labels, the last one black: *≤ −140, unknown*; collapsible |
@@ -946,7 +947,7 @@ products write them.
 |---|---|---|
 | GUI-OP-1 | Final app icon and name lock-up (must not resemble the TTN Mapper icon). *Settled 2026-12-22 (maintainer)*: §2.5, drawn in [gui/app-icon.svg](gui/app-icon.svg). | — |
 | GUI-OP-2 | Whether the kiosk on-screen keyboard is in-app or delegated to an OS keyboard. *Settled 2026-12-22 (maintainer)*: always the app's own touch keyboard (SCR-30, REQ-F-130). | — |
-| GUI-OP-3 | Heading-up rotation on the phone map: on by default in follow mode or opt-in (motion sickness reports from other apps suggest opt-in). | Maintainer, before WP-2.4 |
+| GUI-OP-3 | Heading-up rotation on the phone map: on by default in follow mode or opt-in (motion sickness reports from other apps suggest opt-in). *Settled 2026-12-24 (maintainer)*: off by default, a setting (FDS-8.4, REQ-F-200). | — |
 | GUI-OP-4 | Exact car pane rows allowed by the host's row limit (6 on most hosts) — currently 5. | WP-3.3 |
 | GUI-OP-5 | Edition names and icon badge (e.g. *Things Mapper* and *Things Mapper Pro* or *… Ad-free*), linked to OP-10. | Maintainer, release 1.2 (OP-10) |
 | GUI-OP-6 | Dutch wording of the banner label *Sponsor* and of *Become a sponsor*. | Maintainer, release 1.2 |

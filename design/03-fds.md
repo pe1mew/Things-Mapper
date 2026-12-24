@@ -49,6 +49,7 @@ Status: **Draft**
 | 0.43 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: a light edge along blue and black lines on the night map |
 | 0.44 | 2026-12-23 | R. Welling (with Claude) | FDS-8.1: when gateways are spread and when their ids show |
 | 0.45 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: zooming while the map follows; what ends following; the look of the own position |
+| 0.46 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: rules for *Follow rotation*, off by default (REQ-F-200); FDS-12.2 |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1385,20 +1386,36 @@ REQ-C-007.
 *Withdrawn 2026-12-22* with REQ-F-062 (ADR-0012 D5).
 
 #### FDS-8.4 Follow mode
-*Follow* keeps the current fix centred (with an optional heading-up
-rotation on phone/car); any manual pan disables follow and shows the
-re-centre control; the control re-enables it. Zoom does not disable follow:
-while the map follows, buttons, wheel and two fingers zoom around what it
-follows. A tap on a group of gateways (FDS-8.1) leads the map elsewhere, so it
-disables follow. The own position is an arrow in the direction of travel, or a
-dot while that is unknown, in a circle as wide as the reported accuracy.
-Map state persists (REQ-F-067). While no map state is stored yet (first
-run), the first fix centres the map at zoom 16, so that the first
-measurements are visible without zooming. In a session that does not use the
-app's position (FDS-4.6) *Follow* follows the newest point instead of the
-fix, and the map shows no own position; with several such nodes it moves
-only when the newest point lies outside the visible part of the map.
-*Realises* REQ-F-060, REQ-F-191.
+*Follow* keeps the current fix centred; any manual pan disables follow and
+shows the re-centre control; the control re-enables it. Zoom does not
+disable follow: while the map follows, buttons, wheel and two fingers zoom
+around what it follows. A tap on a group of gateways (FDS-8.1) leads the map
+elsewhere, so it disables follow. The own position is an arrow in the
+direction of travel, or a dot while that is unknown, in a circle as wide as
+the reported accuracy. Map state persists (REQ-F-067). While no map state is
+stored yet (first run), the first fix centres the map at zoom 16, so that
+the first measurements are visible without zooming. In a session that does
+not use the app's position (FDS-4.6) *Follow* follows the newest point
+instead of the fix, and the map shows no own position; with several such
+nodes it moves only when the newest point lies outside the visible part of
+the map.
+
+**Follow rotation** (REQ-F-200) is a setting on the phone that also holds in
+the car. It is off by default: north is up. When it is on:
+
+- While the map follows the own position, it turns so that the direction of
+  travel points up.
+- While the direction is unknown, or the speed is below 1 m/s, the map keeps
+  the direction it has. Otherwise it would turn at random while the user
+  stands still.
+- A pan ends following, and the map then keeps its direction until the
+  re-centre control is used.
+- Symbols and the ids of the gateways stay upright. The names in the map
+  tiles turn along, because they are part of the picture.
+- In a session that does not use the app's position, north stays up.
+- Switching the setting off puts north up at once.
+
+*Realises* REQ-F-060, REQ-F-191, REQ-F-200.
 
 #### FDS-8.5 Gateway sheet and list
 Shows id, EUI, network, description, location source, distance and bearing
@@ -1831,7 +1848,7 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 |---|---|
 | Profiles | list, add, edit, duplicate, delete, import, export, active |
 | Mapping | position source (form of FDS-4.1), freshness window (5–30 s), live threshold (5–60 s, default 10 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name; for the next session only, off again after it) |
-| Map | base map preset, custom source, measurement points, lines, gateways, legend, follow rotation, tile cache size + clear |
+| Map | base map preset, custom source, measurement points, lines, gateways, legend, follow rotation (phone and car; off by default, FDS-8.4), tile cache size + clear |
 | Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (enabled, URL, authorisation, payload format, headers, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only (off by default) |
 | Storage | size limit for the warning (FDS-6.3), export folder (kiosk, FDS-7.1), *Delete all data* (FDS-6.4) |
 | Alerts & sounds | packet sound (+ picker on Android), vibration, alert thresholds |
@@ -2422,7 +2439,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | FDS-5.1–5.5 | REQ-F-040…047, REQ-F-198, REQ-NF-002, REQ-NF-010 |
 | FDS-6.1–6.4 | REQ-F-050, 051, 055, 056, 065, 082, 180, REQ-NF-010, REQ-NF-013, REQ-NF-023, REQ-NF-062, REQ-C-012 |
 | FDS-7.1–7.3 | REQ-F-052…054, REQ-F-182 |
-| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, 191, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |
+| FDS-8.1–8.6 | REQ-F-060…069, 073, 168, 169, 180, 181, 191, 200, REQ-NF-002, REQ-NF-006, REQ-NF-031, REQ-NF-061, REQ-C-007 |
 | FDS-9.1–9.3 | REQ-F-070…072, 083, 181, 183, 190, REQ-NF-030 |
 | FDS-10.1–10.6 | REQ-F-080…089, REQ-F-172, REQ-F-173, REQ-F-174, REQ-C-013, REQ-C-014, REQ-NF-007, REQ-NF-010 |
 | FDS-11 | REQ-F-090, 091 |
