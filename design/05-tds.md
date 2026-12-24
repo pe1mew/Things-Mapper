@@ -79,6 +79,7 @@ Status: **Draft**
 | 0.73 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: approved pictures of the map |
 | 0.74 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the map in the direction of travel (REQ-F-200) |
 | 0.75 | 2026-12-24 | R. Welling (with Claude) | WP-2.5, the storage as built: ports for sessions, track and profiles (TDS-4.2); index with the id, `gateway.accuracy`, stored words and flag bits, the drivers (TDS-5.1); switching the override off also withholds given-up rows (TDS-5.2); settings in one file of our own on every platform, without `multiplatform-settings` (TDS-5.3, TDS-12); one file form for the installation id (TDS-5.5) |
+| 0.76 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3, *Follow rotation* as built: from 10 degrees on; the last sharp picture stands in after a bend; turned tiles overlap by a pixel; measured on the Galaxy S9 |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1183,13 +1184,29 @@ draft shows for a moment; the draft itself is not drawn again. `isNew` tells a m
 stored state, which the first position brings to zoom 16. What is still missing:
 keeping the position in the part of the map that a sheet leaves free (SCR-02).
 
-**Follow rotation** (FDS-8.4, REQ-F-200). With the setting on, a step also
-sets `Camera.rotationDeg` to minus the bearing of the fix. `Camera`, the
-tiles and the own position can be drawn turned already. A finished picture
-serves one direction only (`Overlay.suits`), so every turn begins a new one.
-How large a change of direction must be before the map turns is still to be
-found on the Galaxy S9: small enough to look right, large enough that a
-straight road does not cost a picture per second.
+**Follow rotation** (FDS-8.4, REQ-F-200). With `Following.turns`, a step also
+sets `Camera.rotationDeg` to minus the bearing of the fix, when that is 10
+degrees or more from the direction the map has. The direction of a fix trembles
+on a straight road too, and every turn needs a new picture, because a finished
+one serves one direction only (`Overlay.suits`). The re-centre control and
+switching the setting on turn the map exactly. A fix with a bearing but without a
+speed is believed. The map turns in one step, as it moves.
+
+Until the new picture is there, the last sharp one is drawn turned, with its
+symbols for that moment; the draft may lie far behind a map that follows. Turned
+tiles overlap by one pixel: their edges are smoothed, and the ground would shine
+through as a thin line.
+
+Measured on the Galaxy S9 (2026-12-24) with 20 000 points and lines, at 50 km/h,
+with a bend of 90 degrees every 16 s and a bearing that trembles by 2 degrees:
+
+| | Frames per second | Pictures per second | Processor |
+|---|---|---|---|
+| North up | 58 | 0.2 | 61 % of a core |
+| The map turns | 58 | 0.9 | 95 % of a core |
+
+On the straight parts the map did not turn. It is not measured on a Pi, which
+does not offer the setting.
 
 The map draws only within its own edges (`clipRect`): the pictures are larger
 than the map, and on the kiosk the indicators stand beside it.

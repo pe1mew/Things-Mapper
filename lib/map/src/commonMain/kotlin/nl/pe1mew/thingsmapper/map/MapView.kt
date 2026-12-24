@@ -124,7 +124,10 @@ public class MapState(
         val exact = draft?.takeIf { it.looks == looks && it.isExact(camera) }
         val upper = sharp?.takeIf { it.suits(camera, looks) && (exact == null || it.isAtZoomOf(camera)) }
         val whole = upper != null && upper.share(camera) == 1.0
-        return listOfNotNull(upper, draft?.takeIf { !whole && it.looks == looks }).ifEmpty { listOfNotNull(sharp) }
+        val lower = draft?.takeIf { !whole && it.looks == looks }
+        // After a bend no picture suits, and a map that follows may have left its draft far behind
+        val old = sharp?.takeIf { upper == null && (lower == null || lower.share(camera) < it.share(camera)) }
+        return old?.let { listOf(it) } ?: listOfNotNull(upper, lower)
     }
 
     /** While the map [zooms], a draft of about its zoom will do; after that, scaling it would slow down every frame. */
@@ -316,6 +319,8 @@ private fun DrawScope.drawTiles(
     }
     val z = visible.firstOrNull()?.id?.z ?: return
     val side = camera.scale / (1 shl z)
+    // Turned edges are smoothed, and the ground would shine through where two of them meet
+    val overlap = if (camera.rotationDeg == 0.0) 0 else 1
     withTransform({ rotate(camera.rotationDeg.toFloat()) }) {
         visible.forEach { tile ->
             // The edges of neighbours are rounded alike, so no gap shows between them
@@ -323,7 +328,7 @@ private fun DrawScope.drawTiles(
             val top = floor(size.height / 2 + tile.id.y * side - camera.y * camera.scale).toInt()
             val right = floor(size.width / 2 + (tile.column + 1) * side - camera.x * camera.scale).toInt()
             val bottom = floor(size.height / 2 + (tile.id.y + 1) * side - camera.y * camera.scale).toInt()
-            drawTile(tiles, tile.id, IntRect(left, top, right, bottom), quality)
+            drawTile(tiles, tile.id, IntRect(left, top, right + overlap, bottom + overlap), quality)
         }
     }
 }

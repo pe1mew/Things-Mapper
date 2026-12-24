@@ -62,18 +62,36 @@ class Trial(
             phase("pan, 5 uplinks a second", uplinks = true) { it.panned(-step * cos(turn), 0.0) }
             state.camera = state.camera.zoomed(16.0)
             phase("follow at 100 km/h", uplinks = true, drives = true) { it }
+            phase("bends, north up", uplinks = true, drives = true, bends = true) { it }
+            state.following.turns = true
+            phase("bends, map turning", uplinks = true, drives = true, bends = true) { it }
+            state.following.turns = false
         }
         report("drawn: ${state.camera.viewport.run { "$width x $height at $density" }}; ${memory()}")
     }
 
-    /** Another second to the north-east, with a position of which the accuracy changes. */
-    fun drive() {
+    /** Seconds under way, and the direction of the road in degrees. */
+    private var driven = 0
+    private var road = 45.0
+
+    /**
+     * Another second at 100 km/h, or with [bends] at 50 km/h: 10 s straight on, a bend of 90 degrees in 6 s, and so
+     * on. The accuracy changes, and the direction trembles by 2 degrees, as that of a receiver does.
+     */
+    fun drive(bends: Boolean = false) {
         val from =
             state.position ?: state.camera.run { Fix(EpochNanos(0), WebMercator.lat(y), WebMercator.lon(x), GPS) }
-        val m = 100 / 3.6 * sin(PI / 4)
-        val lon = from.lon + m / (111_320 * cos(from.lat * PI / 180))
+        val speed = (if (bends) 50 else 100) / 3.6
+        if (bends && driven++ % 16 >= 10) road += if (driven / 16 % 2 == 0) 15.0 else -15.0
+        val lon = from.lon + speed * sin(road * PI / 180) / (111_320 * cos(from.lat * PI / 180))
         state.position =
-            from.copy(lat = from.lat + m / 111_320, lon = lon, bearing = 45.0, accuracyM = 5 + 20 * random.nextDouble())
+            from.copy(
+                lat = from.lat + speed * cos(road * PI / 180) / 111_320,
+                lon = lon,
+                bearing = (road + random.nextDouble(-2.0, 2.0)).mod(360.0),
+                speed = speed,
+                accuracyM = 5 + 20 * random.nextDouble(),
+            )
     }
 
     /** A measurement at a projected place, a little beside the drive; the one before gets its final place. */
@@ -90,6 +108,7 @@ class Trial(
         name: String,
         uplinks: Boolean = false,
         drives: Boolean = false,
+        bends: Boolean = false,
         move: (Camera) -> Camera,
     ) {
         val times = ArrayList<Long>()
@@ -105,7 +124,7 @@ class Trial(
             state.camera = move(state.camera)
             if (drives && last - fix > NANOS) {
                 fix = last
-                drive()
+                drive(bends)
             }
             if (uplinks && last - uplink > NANOS / 5) {
                 uplink = last

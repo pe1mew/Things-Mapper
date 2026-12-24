@@ -196,7 +196,9 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   its default is always shown. New settings get a `DetailLevel` from the
   start.
 - **The map keeps north up; turning is an option, off by default**
-  (maintainer, 2026-12-24, GUI-OP-3, REQ-F-200, FDS-8.4).
+  (maintainer, 2026-12-24, GUI-OP-3, REQ-F-200, FDS-8.4). For the phone and
+  the car only: the Raspberry Pi does not need it, and its display always
+  stays in landscape (maintainer, 2026-12-24).
 - **No stored maps for now; a connection may be assumed** (maintainer,
   2026-12-24, REQ-F-068 on hold): OpenStreetMap forbids storing an area for
   offline use. Connectivity is mandatory for mapping, so sparing data is good

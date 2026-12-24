@@ -165,6 +165,9 @@ final class nl.pe1mew.thingsmapper.map/Following { // nl.pe1mew.thingsmapper.map
     final var mode // nl.pe1mew.thingsmapper.map/Following.mode|{}mode[0]
         final fun <get-mode>(): nl.pe1mew.thingsmapper.map/FollowMode // nl.pe1mew.thingsmapper.map/Following.mode.<get-mode>|<get-mode>(){}[0]
         final fun <set-mode>(nl.pe1mew.thingsmapper.map/FollowMode) // nl.pe1mew.thingsmapper.map/Following.mode.<set-mode>|<set-mode>(nl.pe1mew.thingsmapper.map.FollowMode){}[0]
+    final var turns // nl.pe1mew.thingsmapper.map/Following.turns|{}turns[0]
+        final fun <get-turns>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/Following.turns.<get-turns>|<get-turns>(){}[0]
+        final fun <set-turns>(kotlin/Boolean) // nl.pe1mew.thingsmapper.map/Following.turns.<set-turns>|<set-turns>(kotlin.Boolean){}[0]
 
     final fun resume() // nl.pe1mew.thingsmapper.map/Following.resume|resume(){}[0]
 }

@@ -63,6 +63,19 @@ class GoldenTest : MapImageTest() {
         }
     }
 
+    /** TC-MA-19: symbols and ids stay upright, the tiles turn along without gaps, the arrow points up. */
+    @Test
+    fun aTurnedMapLooksAsApproved() {
+        val state = everySymbol(camera)
+        scene.addGateway(lat(100), lon(290), "gw-church")
+        state.position = state.position?.copy(lat = lat(215), lon = lon(215))
+        state.camera = state.camera.copy(rotationDeg = -45.0)
+        val names = listOf(IntRect(236, 44, 302, 62))
+        for ((name, style) in styles) {
+            Golden.compare("turned-$name", draw("turned-$name", style, state, Tiles(style)), names)
+        }
+    }
+
     /** What stands in for the sharp picture while the map moves. */
     @Test
     fun aMovingMapLooksAsApproved() {

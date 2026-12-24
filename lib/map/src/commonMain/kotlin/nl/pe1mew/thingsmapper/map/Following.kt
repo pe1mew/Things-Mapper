@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.min
 
 /** What the map follows (FDS-8.4). */
 public enum class FollowMode {
@@ -26,6 +27,13 @@ private const val STREET_LEVEL = 16.0
 /** A point closer to the edge than this, in dp, counts as outside. */
 private const val EDGE = 24f
 
+/** In m/s: below it the direction of a position is as good as random. */
+private const val LEAST_SPEED = 1.0
+
+/** In degrees: every turn needs another picture, and the direction of a position trembles on a straight road too. */
+private const val LEAST_TURN = 10.0
+private const val FULL_CIRCLE = 360.0
+
 /** Keeps the map at the own position or the newest point, until the user drags it away (FDS-8.4). */
 public class Following internal constructor(
     private val map: MapState,
@@ -37,7 +45,18 @@ public class Following internal constructor(
     public var mode: FollowMode = FollowMode.POSITION
         set(value) {
             field = value
+            if (value != FollowMode.POSITION) northUp()
             step()
+        }
+
+    /**
+     * Whether the direction of travel points up while the map follows the own position (REQ-F-200). Without it north
+     * is up.
+     */
+    public var turns: Boolean = false
+        set(value) {
+            field = value
+            if (value && mode == FollowMode.POSITION) step(always = true) else northUp()
         }
 
     /** The camera of the latest step, and the one from before the steps. */
@@ -79,12 +98,27 @@ public class Following internal constructor(
         isNew = false
     }
 
+    private fun northUp() {
+        map.camera = map.camera.copy(rotationDeg = 0.0)
+    }
+
+    /** The rotation with the direction of travel up; the same as before when that is not known or hardly another. */
+    private fun rotation(always: Boolean): Double {
+        val old = map.camera.rotationDeg
+        // A source that tells the direction without a speed is believed
+        val moving = map.position?.takeIf { (it.speed ?: LEAST_SPEED) >= LEAST_SPEED }
+        val bearing = moving?.bearing?.takeIf { turns && mode == FollowMode.POSITION } ?: return old
+        val new = (0.0 - bearing).mod(FULL_CIRCLE)
+        return if (always || angle(old, new) >= LEAST_TURN) new else old
+    }
+
     /** After a new position or point. */
     internal fun step(always: Boolean = false) {
         val to = goal?.takeIf { isOn } ?: return
         val from = map.camera
         val stays = mode == FollowMode.NEWEST_POINT_OUTSIDE && !always && !isNew && from.shows(to)
-        val next = from.copy(x = to.x, y = to.y, zoom = if (isNew) STREET_LEVEL else from.zoom)
+        val zoom = if (isNew) STREET_LEVEL else from.zoom
+        val next = from.copy(x = to.x, y = to.y, zoom = zoom, rotationDeg = rotation(always))
         isNew = false
         if (stays || next == from) return
         if (from !== step) before = from
@@ -98,6 +132,12 @@ private class Offset64(
     val x: Double,
     val y: Double,
 )
+
+/** Between two directions, the shorter way around. */
+private fun angle(
+    one: Double,
+    other: Double,
+): Double = (one - other).mod(FULL_CIRCLE).let { min(it, FULL_CIRCLE - it) }
 
 private fun Camera.shows(place: Offset64): Boolean {
     val edge = EDGE * viewport.density

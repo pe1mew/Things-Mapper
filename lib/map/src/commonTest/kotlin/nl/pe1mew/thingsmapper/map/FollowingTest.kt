@@ -23,7 +23,18 @@ class FollowingTest {
     private fun fix(
         lat: Double,
         lon: Double,
-    ) = Fix(EpochNanos(0), lat, lon, PositionLabel.GPS)
+        bearing: Double? = null,
+        speed: Double? = 14.0,
+    ) = Fix(EpochNanos(0), lat, lon, PositionLabel.GPS, bearing = bearing, speed = speed)
+
+    /** The direction that is up on the map after the next position. */
+    private fun upAfter(
+        bearing: Double?,
+        speed: Double? = 14.0,
+    ): Double {
+        state.position = fix(52.0, 5.0, bearing, speed)
+        return (0.0 - state.camera.rotationDeg).mod(360.0)
+    }
 
     private fun MapState.isAt(
         lat: Double,
@@ -142,5 +153,85 @@ class FollowingTest {
         val zoomed = state.following.rest
         state.position = fix(52.0003, 5.0)
         assertEquals(zoomed, state.following.rest)
+    }
+
+    /** TC-MA-19, like the tests below. */
+    @Test
+    fun northIsUpUntilTheMapMayTurn() {
+        assertEquals(0.0, upAfter(90.0))
+        state.following.turns = true
+        assertEquals(270.0, state.camera.rotationDeg.mod(360.0), "at once")
+        val ahead = state.camera.run { screenX(WebMercator.x(5.001), y) to screenY(WebMercator.x(5.001), y) }
+        assertEquals(200.0, ahead.first, 1e-6)
+        assertTrue(ahead.second < 150, "what lies ahead, in the east, is above the middle")
+        state.following.turns = false
+        assertEquals(camera, state.camera)
+    }
+
+    @Test
+    fun theMapTurnsInABendAndNotForLittle() {
+        state.following.turns = true
+        assertEquals(90.0, upAfter(90.0))
+        assertEquals(90.0, upAfter(97.0))
+        assertEquals(90.0, upAfter(81.0))
+        assertEquals(105.0, upAfter(105.0))
+        assertEquals(355.0, upAfter(355.0))
+        assertEquals(355.0, upAfter(3.0), "8 degrees, past the north")
+        assertEquals(7.0, upAfter(7.0))
+    }
+
+    @Test
+    fun whoStandsStillKeepsTheDirection() {
+        state.following.turns = true
+        upAfter(90.0)
+        assertEquals(90.0, upAfter(200.0, speed = 0.9))
+        assertEquals(90.0, upAfter(null))
+        assertEquals(200.0, upAfter(200.0, speed = 1.0))
+        assertEquals(20.0, upAfter(20.0, speed = null), "a source that tells the direction only")
+    }
+
+    @Test
+    fun aMapThatWasDraggedAwayKeepsItsDirection() {
+        state.following.turns = true
+        upAfter(90.0)
+        state.dragged(Offset(30f, 0f))
+        assertEquals(90.0, upAfter(180.0))
+        state.following.resume()
+        assertEquals(180.0, upAfter(180.0))
+        state.dragged(Offset(30f, 0f))
+        val away = state.camera
+        state.following.turns = false
+        assertEquals(away.copy(rotationDeg = 0.0), state.camera, "north is up at once, at the same place")
+    }
+
+    /** Also for a direction that is too little to turn the map for. */
+    @Test
+    fun theControlTurnsTheMapExactly() {
+        state.following.turns = true
+        upAfter(90.0)
+        state.dragged(Offset(30f, 0f))
+        upAfter(95.0)
+        state.following.resume()
+        assertEquals(95.0, upAfter(95.0))
+    }
+
+    @Test
+    fun northIsUpWhenTheMapFollowsTheNewestPoint() {
+        state.following.turns = true
+        upAfter(90.0)
+        state.following.mode = FollowMode.NEWEST_POINT
+        assertEquals(0.0, state.camera.rotationDeg)
+        newPoint(52.01, 5.01)
+        assertEquals(0.0, upAfter(90.0))
+        assertTrue(state.isAt(52.01, 5.01))
+    }
+
+    @Test
+    fun theSettingDoesNotMoveAMapThatFollowsTheNewestPoint() {
+        state.following.mode = FollowMode.NEWEST_POINT_OUTSIDE
+        newPoint(52.0001, 5.0001)
+        val before = state.camera
+        state.following.turns = true
+        assertEquals(before, state.camera)
     }
 }

@@ -140,11 +140,12 @@ disagree about current state, this index wins — then fix the topic file.
     Swipe, double tap (TC-MA-18) and the slide of a settling point (TC-MA-15) are
     built, tried with made-up touches on both Pis and the S9. The map is
     compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
-    them). To do: *Follow rotation*, the map in the direction of travel, off
-    by default (REQ-F-200, FDS-8.4, TC-MA-19; decided 2026-12-24).
+    them). *Follow rotation* (REQ-F-200, TC-MA-19) is built and measured on the
+    S9 with a made-up drive (TDS §7.3); a real drive is still to be done, and the
+    switch comes with the settings (WP-2.10).
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
-    Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1); the job
-    for Android 8 in `lib.yml` has yet to run for the first time. Still open: the
+    Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
+    on Android 8 by a job in `lib.yml`. Still open: the
     queries for `device_heard` (WP-2.13) and `diagnostics_event` (WP-2.6), and
     the first released schema (`lib/README.md`).
     For WP-2.8: a failing item that comes back undelivered while

@@ -21,17 +21,22 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val STREET_LEVEL = 16.0
 
-/** A drive with an uplink each second, to try the map with; [report] says where the map went. */
+/**
+ * A drive with an uplink each second, to try the map with; [report] says where the map went. With [turns] there are
+ * bends, and the map turns along.
+ */
 @Composable
 fun ByHand(
     trial: Trial,
+    turns: Boolean = false,
     report: (String) -> Unit,
 ) {
     val state = trial.state
     LaunchedEffect(Unit) {
         state.camera = state.camera.zoomed(STREET_LEVEL)
+        state.following.turns = turns
         while (true) {
-            trial.drive()
+            trial.drive(bends = turns)
             trial.uplink()
             delay(1.seconds)
         }
@@ -39,7 +44,7 @@ fun ByHand(
     LaunchedEffect(Unit) {
         snapshotFlow { state.camera }.conflate().collect {
             val follows = if (state.following.isOn) "following" else "moved away"
-            report("zoom %.2f at %.6f, %.6f, %s".format(it.zoom, it.x, it.y, follows))
+            report("zoom %.2f at %.6f, %.6f, turned %.0f, %s".format(it.zoom, it.x, it.y, it.rotationDeg, follows))
             delay(1.seconds)
         }
     }

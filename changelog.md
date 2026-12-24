@@ -240,6 +240,9 @@ software. Design documents carry their own revision table in their header.
   for desktop passes on one finger only (REQ-F-060, new TC-KI-14).
 - The map glides on after a swipe, and a double tap zooms in (REQ-F-060, new
   TC-MA-18). A provisional point slides to its final place (REQ-F-180; TC-MA-15).
+- The map can turn with the direction of travel while it follows the own position,
+  with symbols and ids upright; the switch comes with the settings (REQ-F-200,
+  TC-MA-19).
 - Tests compare the whole map with approved pictures, by day and by night
   (TC-MA-11).
 - WP-2.5: the library `lib/data` keeps measurements, the track, the upload queue
