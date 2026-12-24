@@ -38,7 +38,6 @@ fun main(args: Array<String>) =
                 .unfinished()
                 .single()
                 .session.id
-        println("ready")
         coroutineScope {
             async {
                 repeat(Int.MAX_VALUE) {
@@ -47,6 +46,7 @@ fun main(args: Array<String>) =
                     storage.fixes.append(session, exampleFix(it))
                     storage.measurements.storeUplink(StoredUplink(uplink, emptyList(), listOf(exampleItem(id))))
                     folder.note("stored", id)
+                    if (it == 0) println("ready")
                 }
             }
             async {

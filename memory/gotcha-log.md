@@ -5,6 +5,16 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Two tests of WP-2.5 passed here and failed on GitHub (2026-12-24, R. Welling (with Claude))
+**Problem**: The crash test found an empty session, and the job for Android 8 waited
+10 minutes for an emulator that was not there.
+**Root cause**: The test killed the process 100 ms after it was ready; on a slow computer
+it had stored nothing by then. And GitHub sets `XDG_CONFIG_HOME`: `avdmanager` makes the
+virtual phone there, while the emulator looks in `~/.android/avd` only.
+**Fix**: The process says that it is ready after its first stored uplink: let a test wait
+for an event, not for a time. `ANDROID_AVD_HOME` gives both tools the same folder. On a
+failure read `emulator.log` in the artifact first.
+
 ### A deletion gave back one page instead of all (2026-12-24, R. Welling (with Claude))
 **Problem**: After deleting a session the database file kept its size, though
 `auto_vacuum` and `incremental_vacuum` were there. On Android `auto_vacuum` was 0.

@@ -82,7 +82,11 @@ jobs:
       # Android 8 has the oldest SQLite of all supported versions, 3.18 (TDS-5.1)
       - name: Start Android 8
         timeout-minutes: 10
+        env:
+          # avdmanager would make it in $XDG_CONFIG_HOME, where the emulator does not look
+          ANDROID_AVD_HOME: ${{ github.workspace }}/../avd
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           image='system-images;android-26;default;x86_64'
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
           "$tools/sdkmanager" --install emulator platform-tools "$image" < /dev/null > /dev/null

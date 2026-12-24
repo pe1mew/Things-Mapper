@@ -125,7 +125,7 @@ class CrashTest {
         }
     }
 
-    /** Runs [main] in a process of its own and kills it [ms] after it has begun its work. */
+    /** Runs [main] in a process of its own and kills it [ms] after it has stored its first uplink. */
     private fun killedAfter(
         ms: Long,
         folder: Path,
