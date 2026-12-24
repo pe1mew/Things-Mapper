@@ -43,6 +43,7 @@ Status: **Draft**
 | 0.37 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: the re-centre control |
 | 0.38 | 2026-12-24 | R. Welling (with Claude) | SCR-02, SCR-30: swipe and double tap on the map |
 | 0.39 | 2026-12-24 | R. Welling (with Claude) | GUI-OP-3 settled: the map turns with the direction of travel only when the user switches that on; SCR-02 |
+| 0.40 | 2026-12-24 | R. Welling (with Claude) | New drawing `phone-screens-4.svg`: SCR-09 with *Show all settings* and its pages, and the new sheet *Position* behind the GNSS chip (§2.4); SCR-10 without HDOP on a phone; *My server* also on the kiosk |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -155,6 +156,32 @@ target that is switched on with its own numbers, *Retry now* and *Discard*.
 Withheld measurements (FDS-10.5) are not counted in the chip and never
 colour it: they are not errors. They appear in the statistics, the session
 list and the last-packet detail.
+
+The GNSS chip opens the sheet *Position*
+([gui/phone-screens-4.svg](gui/phone-screens-4.svg)), over the map and
+without dimming it. It begins with one line that says whether the position
+is good, then the source, satellites, age, place, height, speed and
+direction. They change while the user looks (FDS-4.4). A value the source
+does not give has no row: HDOP, for example, comes from a receiver on a
+serial port, not from a phone. *Position source* opens the page *Mapping* of
+SCR-09. Desktop: a card beside the map; kiosk: an overlay card.
+
+| State | First line | Below it |
+|---|---|---|
+| ok | `4 m` | "Good enough to upload: 15 m or better." |
+| poor, up to 15 m | `12 m` | "Good enough to upload, but not precise." |
+| poor, over 15 m | `23 m` | "Not good enough to upload: 15 m or better is needed. The points are kept, not uploaded." |
+| searching | "Searching for 20 s" | "The first position can take a few minutes.", and what helps |
+| stale | "No position for 40 s" | "New points have no place on the map.", the last position with its age, and what helps |
+| fixed position | "Fixed position" | the place, "for points without a position of their own" |
+| no source | "No position source" | what is wrong, in the words of the form in SCR-09 |
+| location off | "Location is off for this app" or "Location is off on this phone" | "Without it, nodes without GPS cannot be placed on the map. Nodes that send their own position can.", with *Allow location* or *Location settings* |
+| `node` | "The node sends its position" | accuracy and satellites of its last message |
+| `no position` | "The node sent no position" | the reason of FDS-4.6 |
+
+The 15 m are the limit of the upload check (FDS-10.5). What helps: a free
+view of the sky, for example behind the windscreen; after a tunnel or a car
+park the position comes back by itself.
 
 The last-packet detail shows the delivery delay of the packet. `late` means
 that it arrived more than the live threshold after the network received it
@@ -274,11 +301,13 @@ duration, and *Open map*. A tap on it opens the map, where *Stop* is. It is
 | SCR-41 | Car fallback (Paid edition only) | GridTemplate indicators + ListTemplate packets | FDS-14 | — | — | — | ✔ |
 
 Wireframes: [gui/phone-screens.svg](gui/phone-screens.svg) (SCR-02, 03, 04,
-08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 09,
-10, 12), [gui/phone-screens-3.svg](gui/phone-screens-3.svg) (map layers
-sheet, SCR-11), [gui/node-position.svg](gui/node-position.svg) (SCR-08,
-SCR-02 with a node that has GPS), [gui/onboarding.svg](gui/onboarding.svg)
-(SCR-01), [gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
+08), [gui/phone-screens-2.svg](gui/phone-screens-2.svg) (SCR-05, 06, 07, 10,
+12), [gui/phone-screens-3.svg](gui/phone-screens-3.svg) (map layers sheet,
+SCR-11), [gui/phone-screens-4.svg](gui/phone-screens-4.svg) (SCR-09 with its
+pages, the *Position* sheet of §2.4),
+[gui/node-position.svg](gui/node-position.svg) (SCR-08, SCR-02 with a node
+that has GPS), [gui/onboarding.svg](gui/onboarding.svg) (SCR-01),
+[gui/map-symbols.svg](gui/map-symbols.svg) (symbols of the map),
 [gui/desktop-main.svg](gui/desktop-main.svg) (SCR-20),
 [gui/pi-kiosk.svg](gui/pi-kiosk.svg) (SCR-30),
 [gui/android-auto.svg](gui/android-auto.svg) (SCR-40, 41),
@@ -396,7 +425,7 @@ mapped, the link *How to set up an application*, FDS-1.7).
 
 ### SCR-05 / SCR-06 Sessions and session detail
 
-![phone wireframes: sessions, profiles, settings, diagnostics, gateway sheet](gui/phone-screens-2.svg)
+![phone wireframes: sessions, profiles, diagnostics, gateway sheet](gui/phone-screens-2.svg)
 
 The session list shows the newest session first, a running one on top,
 marked *mapping now*. A row has the start date and time (local), duration
@@ -517,6 +546,8 @@ for the acknowledgement of FDS-1.2 there.
 
 ### SCR-09 Settings
 
+![settings: the overview, its pages, and the position sheet](gui/phone-screens-4.svg)
+
 The destination *More* of the bottom navigation: the groups of FDS-12.2,
 *Statistics* and *Diagnostics*, one row each. Every row shows its current
 state in a second line, so that most questions are answered without opening
@@ -524,18 +555,41 @@ it. At the top stands the switch *Show all settings* (FDS-12.2), with the
 caption "Every parameter, for engineers"; a group with hidden settings ends
 with "4 more settings" and *Show all*. Destructive items (clear tile cache,
 delete all data) sit in a separate *Danger zone* group with confirmation
-dialogs stating the consequence. The installation id is shown read-only in
-the *Upload* group (and in *About*) as a monospace line with a *Copy* action
-and the caption "Marks the uploads of this installation"; there is no reset
-(FDS §3.8). *Delete all data* names what goes, profiles and keys included,
-and states that the installation id is kept (FDS-6.4); it is disabled while
-a session runs. Under the custom endpoint, the switch *Send measurements
-that fail the upload check* is off by default. Switching it on opens a short
-dialog with the warning text of FDS-10.5 and the actions *Send anyway* and
-*Cancel*; while it is on, the switch row carries a warning icon and the
-caption "Sends measurements that ttnmapper.org would reject" (REQ-NF-007).
+dialogs stating the consequence; it stands below the overview. The
+installation id is shown read-only in the *Upload* group (and in *About*) as
+a monospace line with a *Copy* action and the caption "Marks the uploads of
+this installation"; there is no reset (FDS §3.8). *Delete all data* names
+what goes, profiles and keys included, and states that the installation id
+is kept (FDS-6.4); it is disabled while a session runs, with the caption
+"possible after you stop mapping". On the page *My server*, the switch *Send
+measurements that fail the upload check* is off by default. Switching it on
+opens a short dialog with the warning text of FDS-10.5 and the actions *Send
+anyway* and *Cancel*; while it is on, the switch row carries a warning icon
+and the caption "Sends measurements that ttnmapper.org would reject"
+(REQ-NF-007).
 
-The custom endpoint group also holds (FDS-10.4, [ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
+**Pages.** Each group opens a page of its own; *Profiles*, *Statistics*,
+*Diagnostics* and *About* are the screens of that name. A setting has a
+plain name and, where the name does not say it all, a line on what it does:
+
+| On the screen | In this design |
+|---|---|
+| *Contribute to ttnmapper.org* | upload consent |
+| *My server* | custom endpoint |
+| *Oldest position to use* | freshness window |
+| *Late after* | live threshold |
+| *Warn about accuracy* | accuracy warning threshold |
+| *Merge duplicate packets* | duplicate merge |
+| *Nothing heard for* | *no packet for N minutes* |
+
+On *Map* stand the choices of the *Map layers* sheet (SCR-02) again, with
+*Follow rotation* (FDS-8.4). *Storage* shows how full the storage is. A
+switch or a choice works at once. Only the fields of *My server* — URL,
+authorisation, format and headers — are taken over together, with *Save*, so
+that nothing is sent to a new address with the old key.
+
+The page *My server* also holds (FDS-10.4,
+[ADR-0012](adr/ADR-0012-standalone-survey-tool.md)):
 
 - **URL** as a secret field (REQ-F-170), because some services put a token
   in the path;
@@ -580,13 +634,14 @@ an experiment". It is off again after that session.
 Counters as a compact grid: received, parse errors, dropped, queue,
 reconnects, and per target sent, failed and withheld (with the reason in the
 detail). Card *Position source*: the source, its state, the coordinates,
-accuracy, HDOP, satellites and age. Card *Delay*: median and 95th percentile
-of the delivery delay in this session, and the number of late packets. Event
-list newest first with filter chips (link, GNSS, upload, parse), each event
-in words with its cause and local time. *Log level* is in the overflow.
-*Export bug report* has a checkbox "include last raw messages (redacted)";
-the redaction is explained on the same screen. The screen shows local time;
-the files of the report use UTC, and say so.
+accuracy, satellites and age, and HDOP when the source gives it. Card
+*Delay*: median and 95th percentile of the delivery delay in this session,
+and the number of late packets. Event list newest first with filter chips
+(link, GNSS, upload, parse), each event in words with its cause and local
+time. *Log level* is in the overflow. *Export bug report* has a checkbox
+"include last raw messages (redacted)"; the redaction is explained on the
+same screen. The screen shows local time; the files of the report use UTC,
+and say so.
 
 ### SCR-11 About
 

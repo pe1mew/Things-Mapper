@@ -219,10 +219,13 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   also without a node (*incomplete*).
 - The screens (04, `design/gui/`): every release 1.0 screen has a drawing,
   the *Map layers* sheet and About since 2026-12-22
-  (`design/gui/phone-screens-3.svg`). Settled with them: points of earlier
-  sessions are smaller with a grey outline (GUI-OP-11); the *Standard* map
-  turns dark with the app's dark theme (GUI-OP-12). Screens say *node*,
-  never *device*; identifiers and documents keep *device* (GUI-OP-10, 04
-  §9). The drawings of release 1.2 (`design/gui/free-edition-ads.svg`,
-  `design/gui/support-and-costs.svg`) still have the old look; nothing
-  before 1.2 needs them.
+  (`design/gui/phone-screens-3.svg`), the pages of the settings and the
+  sheet behind the GNSS chip since 2026-12-24
+  (`design/gui/phone-screens-4.svg`); the details behind the other three
+  chips are in words only (04 §2.4). Settled with the layers: points of
+  earlier sessions are smaller with a grey outline (GUI-OP-11); the
+  *Standard* map turns dark with the app's dark theme (GUI-OP-12). Screens
+  say *node*, never *device*; identifiers and documents keep *device*
+  (GUI-OP-10, 04 §9). The drawings of release 1.2
+  (`design/gui/free-edition-ads.svg`, `design/gui/support-and-costs.svg`)
+  still have the old look; nothing before 1.2 needs them.

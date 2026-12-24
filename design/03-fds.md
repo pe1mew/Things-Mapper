@@ -51,6 +51,7 @@ Status: **Draft**
 | 0.45 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: zooming while the map follows; what ends following; the look of the own position |
 | 0.46 | 2026-12-24 | R. Welling (with Claude) | FDS-8.4: rules for *Follow rotation*, off by default (REQ-F-200); FDS-12.2 |
 | 0.47 | 2026-12-24 | R. Welling (with Claude) | FDS-10.5, §5.3: switching the override off also withholds failing items that were discarded or rejected, which *Upload again* would otherwise send |
+| 0.48 | 2026-12-24 | R. Welling (with Claude) | FDS-4.4: a tap on the GNSS indicator shows the details (04 §2.4) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1142,7 +1143,9 @@ quality guideline; uploads are withheld only above the server's 15 m,
 FDS-10.5), stale > freshness window. In a session that does not use the
 app's position (FDS-4.6) the status comes from the last uplink instead:
 state `node` with the accuracy and the satellites the node gave, or `node:
-no position` with the reason. *Realises* REQ-F-034, REQ-F-091, REQ-F-191.
+no position` with the reason. A tap on the indicator shows all of it, with
+what the state means and what helps (04 §2.4). *Realises* REQ-F-034,
+REQ-F-091, REQ-F-191.
 
 #### FDS-4.5 Session track
 The fix selection (FDS-4.2) adds the current fix, at most once per second,

@@ -71,6 +71,7 @@ Status: **Draft**
 | 0.65 | 2026-12-24 | R. Welling (with Claude) | TC-MA-11: approved pictures, and the tolerance as measured |
 | 0.66 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-19: the map in the direction of travel (REQ-F-200) |
 | 0.67 | 2026-12-24 | R. Welling (with Claude) | TC-UP-16: discarded and rejected items follow the override too; TC-ST-02 from the first release on; TC-ST-12: 6 s instead of 2 s for the foreign transaction |
+| 0.68 | 2026-12-24 | R. Welling (with Claude) | TC-PO-08: the *Position* sheet; TC-SO-02: the pages of the settings |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -280,7 +281,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-05 | *Withdrawn 2026-12-22* (maintainer): gpsd is not used (ADR-0014 D6), see TC-PO-06 and TC-PO-19. Was: gpsd source | — | — | — | — |
 | TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s |
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors | satellites count shown; 1 Hz fixes |
-| TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s | `poor`, `stale` states, warning banner after 30 s |
+| TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s; open the *Position* sheet in every state of 04 §2.4, also with location refused, and leave it open while the state changes | `poor`, `stale` states, warning banner after 30 s; the sheet has the texts of 04 §2.4 and follows the change within 1 s; no row for a value the source does not give; *Allow location* leads to the permission |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap | no measurement interpolated across the gap; those within the freshness window of the last fix before or the first fix after it take that fix (`NEAREST`); the rest are stored without position and none of them is uploaded |
 | TC-PO-10 | Position at the reception time | U | REQ-F-179 | fixes 1 s apart on a straight line at 100 km/h; an uplink whose reception time lies between two fixes arrives 3 s later; repeat with the two fixes 5 s apart | position interpolated at the reception time (within 0.5 m of the line's point at that time), method `INTERPOLATED`, with the larger accuracy, the larger HDOP and the fewer satellites of the two fixes, so that the upload check withholds it when either fix would fail — not 83 m further on; with fixes 5 s apart the nearest fix, method `NEAREST` |
 | TC-PO-11 | Reception time per source | U | REQ-F-179 | with the adapters of WP-2.3: FIX-TTS with and without `uplink_message.received_at`; FIX-CS4; node messages | The Things Stack: `uplink_message.received_at`, else the measurement time; ChirpStack: with GPS time of a gateway the event time, else the earliest `nsTime`; nodes as FDS-4.3; `time` of the upload stays the top-level `received_at` for The Things Stack |
@@ -406,7 +407,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-SO-01 | Onboarding flow | S | REQ-F-100 | fresh install | four steps per FDS-12.1; the answer to *Contribute* is *No* until changed, and the question is absent in a build without the ttnmapper.org target; no node preselected, and *Enter the node id by hand* and *Continue, choose the node later* shown as long as none is selected, also when other nodes are heard; after the last step one press of Start starts the session; *Skip for now* leads to the card "Add a profile" |
-| TC-SO-02 | Settings catalogue present and persisted | S | REQ-F-101 | change each setting; restart | persisted |
+| TC-SO-02 | Settings catalogue present and persisted | S | REQ-F-101 | open every page of SCR-09; change each setting; restart; on *My server* change the URL and leave without *Save* | every setting of FDS-12.2 is on its page; persisted; the URL that was not saved is not used |
 | TC-SO-03 | Localisation nl | S | REQ-F-102 | device locale nl | translated; layouts intact at +30 %; no screen text calls the LoRaWAN node a device (04 §9), in either language |
 | TC-SO-04 | No hard-coded strings | U (lint) | REQ-F-102 | Android Lint `HardcodedText` | zero |
 | TC-SO-05 | Theme auto/dark/light | S | REQ-NF-031 | during a session choose *Light*, *Dark* and *Auto*; with *Auto* switch the system between light and dark | tokens applied at once; the open screen and the session go on; level colours unchanged |

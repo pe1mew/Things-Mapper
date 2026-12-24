@@ -153,9 +153,11 @@ disagree about current state, this index wins — then fix the topic file.
     runtime lacks it and `sqlite-jdbc` needs it.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
-    `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not have it yet. The
-    theme is *Light*, *Dark* or *Auto*, with `isNight` in `core` (REQ-NF-031,
-    FDS-12.3).
+    `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not
+    have it yet. The theme is *Light*, *Dark* or *Auto*, with `isNight` in
+    `core` (REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
+    behind the GNSS chip are drawn in `design/gui/phone-screens-4.svg`; 04
+    §2.4 has the texts.
   - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - For WP-3.1: the kiosk turns dark by sunset and sunrise and needs no

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1710" font-family="Helvetica, Arial, sans-serif">
-<title>Things Mapper — phone wireframes: SCR-05 Sessions, SCR-06 Session detail, SCR-07 Profiles, SCR-09 Settings, SCR-10 Diagnostics, SCR-12 Gateway sheet</title>
+<title>Things Mapper — phone wireframes: SCR-05 Sessions, SCR-06 Session detail, SCR-07 Profiles, SCR-10 Diagnostics, SCR-12 Gateway sheet</title>
 <defs>
 <clipPath id="c">
 <rect width="360" height="760" rx="18"/>
@@ -239,91 +239,10 @@
 </g>
 <rect x="0" y="0" width="360" height="760" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
-  <!-- SCR-09  Settings, under “More” -->
-  <text x="20" y="858" font-size="15" fill="#1b1f23" font-weight="bold">SCR-09  Settings, under “More”</text>
-<text x="20" y="875" font-size="12" fill="#4b5563">Every row shows its current state</text>
-  <g transform="translate(20 884)">
-<g clip-path="url(#c)">
-<rect x="0" y="0" width="360" height="760" fill="#fafafa"/>
-<text x="16" y="34" font-size="20" fill="#1b1f23" font-weight="bold">More</text>
-<path transform="translate(34 74) scale(.95)" d="M-8 -6H8V6H-8ZM-5 2H1M-5 -2H5" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="70" font-size="15" fill="#1b1f23" font-weight="bold">Profiles</text>
-<text x="60" y="88" font-size="13" fill="#4b5563">my-app</text>
-<path d="M333 68L339 74L333 80" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="96" x2="348" y2="96" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 121) scale(.95)" d="M-8 8V0M-2 8V-8M4 8V-3M9 8V3" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="117" font-size="15" fill="#1b1f23" font-weight="bold">Statistics</text>
-<text x="60" y="135" font-size="13" fill="#4b5563">current session</text>
-<path d="M333 115L339 121L333 127" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="143" x2="348" y2="143" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 168) scale(.95)" d="M6 0A6 6 0 1 1 -6 0A6 6 0 1 1 6 0M0 -10V-6M0 6V10M-10 0H-6M6 0H10" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="164" font-size="15" fill="#1b1f23" font-weight="bold">Mapping</text>
-<text x="60" y="182" font-size="13" fill="#4b5563">this phone’s GPS · warning over 10 m</text>
-<path d="M333 162L339 168L333 174" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="190" x2="348" y2="190" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 215) scale(0.95)" d="M-9 -6L-3 -9L3 -6L9 -9V6L3 9L-3 6L-9 9ZM-3 -9V6M3 -6V9" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="211" font-size="15" fill="#1b1f23" font-weight="bold">Map</text>
-<text x="60" y="229" font-size="13" fill="#4b5563">OpenStreetMap · lines and gateways shown</text>
-<path d="M333 209L339 215L333 221" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="237" x2="348" y2="237" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 262) scale(0.95)" d="M0 7V-7M-5 -2L0 -7L5 -2M-8 9H8" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="258" font-size="15" fill="#1b1f23" font-weight="bold">Upload</text>
-<text x="60" y="276" font-size="13" fill="#4b5563">ttnmapper.org and my server · 2 waiting</text>
-<path d="M333 256L339 262L333 268" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="284" x2="348" y2="284" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 309) scale(.95)" d="M-8 -5C-8 -9 8 -9 8 -5V5C8 9 -8 9 -8 5ZM-8 -5C-8 -1 8 -1 8 -5M-8 0C-8 4 8 4 8 0" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="305" font-size="15" fill="#1b1f23" font-weight="bold">Storage</text>
-<text x="60" y="323" font-size="13" fill="#4b5563">214 of 512 MB</text>
-<path d="M333 303L339 309L333 315" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="331" x2="348" y2="331" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 356) scale(.95)" d="M-7 5H7L5 2V-3A5 5 0 0 0 -5 -3V2ZM-2 8H2" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="352" font-size="15" fill="#1b1f23" font-weight="bold">Alerts and sounds</text>
-<text x="60" y="370" font-size="13" fill="#4b5563">sound on each packet</text>
-<path d="M333 350L339 356L333 362" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="378" x2="348" y2="378" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 403) scale(.95)" d="M-9 -7H9V5H-9ZM-4 9H4" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="399" font-size="15" fill="#1b1f23" font-weight="bold">Display</text>
-<text x="60" y="417" font-size="13" fill="#4b5563">follows the phone · screen stays on</text>
-<path d="M333 397L339 403L333 409" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="425" x2="348" y2="425" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 450) scale(.95)" d="M-10 0H-5L-2 -7L2 7L5 0H10" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="446" font-size="15" fill="#1b1f23" font-weight="bold">Diagnostics</text>
-<text x="60" y="464" font-size="13" fill="#4b5563">no errors in this session</text>
-<path d="M333 444L339 450L333 456" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="472" x2="348" y2="472" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(34 497) scale(.95)" d="M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M0 -1V5M0 -5V-4.9" fill="none" stroke="#0e7c86" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="60" y="493" font-size="15" fill="#1b1f23" font-weight="bold">About</text>
-<text x="60" y="511" font-size="13" fill="#4b5563">version, licence, privacy, installation id</text>
-<path d="M333 491L339 497L333 503" fill="none" stroke="#4b5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="60" y1="519" x2="348" y2="519" stroke="#c7ccd1" stroke-width="1"/>
-<text x="16" y="546" font-size="14" fill="#b3261e" font-weight="bold">Danger zone</text>
-<rect x="12" y="556" width="336" height="92" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
-<text x="28" y="584" font-size="15" fill="#1b1f23">Clear the map cache</text>
-<text x="334" y="584" font-size="13" fill="#4b5563" text-anchor="end">180 MB</text>
-<line x1="28" y1="602" x2="334" y2="602" stroke="#c7ccd1" stroke-width="1"/>
-<text x="28" y="630" font-size="15" fill="#b3261e" font-weight="bold">Delete all data</text>
-<rect x="0" y="656" width="360" height="48" fill="#ffffff"/>
-<line x1="0" y1="656" x2="360" y2="656" stroke="#c7ccd1" stroke-width="1"/>
-<circle cx="22" cy="680" r="5" fill="#1e8e3e"/>
-<text x="36" y="685" font-size="14" fill="#1b1f23" font-weight="bold">Mapping · 42 min</text>
-<text x="344" y="685" font-size="14" fill="#0e7c86" font-weight="bold" text-anchor="end">Open map</text>
-<rect x="0" y="704" width="360" height="56" fill="#ffffff"/>
-<line x1="0" y1="704" x2="360" y2="704" stroke="#c7ccd1" stroke-width="1"/>
-<path transform="translate(45 724) scale(0.9)" d="M-9 -6L-3 -9L3 -6L9 -9V6L3 9L-3 6L-9 9ZM-3 -9V6M3 -6V9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="45" y="751" font-size="12" fill="#4b5563" text-anchor="middle">Map</text>
-<path transform="translate(135 724) scale(0.9)" d="M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M-8.6 -1.5H8.6M0 -1.5V9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="135" y="751" font-size="12" fill="#4b5563" text-anchor="middle">Drive</text>
-<path transform="translate(225 724) scale(0.9)" d="M-9 -6H-8M-4 -6H9M-9 0H-8M-4 0H9M-9 6H-8M-4 6H9" fill="none" stroke="#4b5563" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="225" y="751" font-size="12" fill="#4b5563" text-anchor="middle">Sessions</text>
-<path transform="translate(315 724) scale(0.9)" d="M-7 0H-6.9M0 0H.1M7 0H7.1" fill="none" stroke="#0e7c86" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="315" y="751" font-size="12" fill="#0e7c86" font-weight="bold" text-anchor="middle">More</text>
-</g>
-<rect x="0" y="0" width="360" height="760" rx="18" fill="none" stroke="#333" stroke-width="2"/>
-</g>
   <!-- SCR-10  Diagnostics -->
-  <text x="420" y="858" font-size="15" fill="#1b1f23" font-weight="bold">SCR-10  Diagnostics</text>
-<text x="420" y="875" font-size="12" fill="#4b5563">What happened, in words; details for a bug report</text>
-  <g transform="translate(420 884)">
+  <text x="20" y="858" font-size="15" fill="#1b1f23" font-weight="bold">SCR-10  Diagnostics</text>
+<text x="20" y="875" font-size="12" fill="#4b5563">What happened, in words; details for a bug report</text>
+  <g transform="translate(20 884)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="760" fill="#fafafa"/>
 <path transform="translate(24 28) scale(0.9)" d="M8 0H-8M-2 -6L-8 0L-2 6" fill="none" stroke="#1b1f23" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -351,7 +270,7 @@
 <text x="254" y="157" font-size="13" fill="#4b5563">withheld</text>
 <rect x="12" y="176" width="336" height="64" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <text x="26" y="200" font-size="14" fill="#1b1f23" font-weight="bold">Position source: this phone’s GPS</text>
-<text x="26" y="218" font-size="13" fill="#4b5563">4 m · 11 satellites · HDOP 0.8 · 1 s old</text>
+<text x="26" y="218" font-size="13" fill="#4b5563">4 m · 11 satellites · 1 s old</text>
 <text x="26" y="233" font-size="12" fill="#4b5563">52.0000 N  5.0000 E</text>
 <rect x="12" y="248" width="336" height="46" rx="12" fill="#ffffff" stroke="#c7ccd1" stroke-width="1"/>
 <text x="26" y="268" font-size="14" fill="#1b1f23" font-weight="bold">Delivery delay</text>
@@ -402,9 +321,9 @@
 <rect x="0" y="0" width="360" height="760" rx="18" fill="none" stroke="#333" stroke-width="2"/>
 </g>
   <!-- SCR-12  Gateway sheet -->
-  <text x="820" y="858" font-size="15" fill="#1b1f23" font-weight="bold">SCR-12  Gateway sheet</text>
-<text x="820" y="875" font-size="12" fill="#4b5563">Opens on a tap on the diamond; swipe down closes it</text>
-  <g transform="translate(820 884)">
+  <text x="420" y="858" font-size="15" fill="#1b1f23" font-weight="bold">SCR-12  Gateway sheet</text>
+<text x="420" y="875" font-size="12" fill="#4b5563">Opens on a tap on the diamond; swipe down closes it</text>
+  <g transform="translate(420 884)">
 <g clip-path="url(#c)">
 <rect x="0" y="0" width="360" height="760" fill="#fafafa"/>
 <rect x="0" y="0" width="360" height="400" fill="#eef1f4"/>
