@@ -18,10 +18,10 @@ disagree about current state, this index wins — then fix the topic file.
 ## Current state (2026-12-24)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
-  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 and WP-2.6 are
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.7 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
-  `lib/format-chirpstack`, `lib/map`, `lib/net` (tiles only),
-  `lib/interfaces/node-unconnected` and `tools/map-trial`; `app/desktop` is a
+  `lib/format-chirpstack`, `lib/map`, `lib/net` (tiles and MQTT),
+  three modules in `lib/interfaces` and `tools/map-trial`; `app/desktop` is a
   bare window, `app/ios` a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
@@ -110,7 +110,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, now in WP-2.4, next WP-2.7 — `design/07-implementation-plan.md`.
+- Phase 2, now in WP-2.4, next WP-2.8 — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -168,13 +168,23 @@ disagree about current state, this index wins — then fix the topic file.
     tested with stores in memory and scripted links in virtual time
     (`SessionBed` in the tests of `core`), and with real messages on the real
     database (`SessionOnDatabaseTest` in `data`), its load also on the Pi 3B.
-    For WP-2.7: `LinkPort.messages` ends after `disconnect`, once all that
-    arrived is handed over; a proxy that never answers is `LinkError.NoAnswer`.
     For WP-2.8: the workers implement `UploadControl`: `wake` after new rows;
     `pause` starts no new request, lets those under way finish within its
     limit, then runs the block, and goes on after it. The real `OutboxPlan`
     (upload check, switches) comes there too, and TC-SE-11 with real requests.
     For WP-3.1: the retry of the kiosk every 10 minutes is not built.
+  - **WP-2.7 is built:** `ReconnectingLink` and `ConnectionTest` in `core`,
+    `MqttTransport` in `net` (TDS-4.2, 4.3, 6.1), tested on the JVM, on the S9
+    and with uplinks from the real servers of `secrets/`, The Things Stack and
+    ChirpStack (2026-12-24). The tests with Mosquitto run in CI
+    only: neither the MacBook nor the Pis have it.
+    For the shells (WP-2.10 to 2.12): make `InterfaceDeps` with one
+    `MqttTransport`, find the `NetworkSourceModule` by its `adapter.type`, and
+    start a session with its `bind`. HiveMQ needs R8 keep rules (ADR-0006) and,
+    in the packaged desktop runtime, probably `jdk.unsupported` (WP-2.11).
+    For the proxy (WP-4.6): `LinkPort.messages` ends after `disconnect`, once all
+    that arrived is handed over; a proxy that never answers is
+    `LinkError.NoAnswer`.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
     `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not
@@ -182,7 +192,7 @@ disagree about current state, this index wins — then fix the topic file.
     `core` (REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
     behind the GNSS chip are drawn in `design/gui/phone-screens-4.svg`; 04
     §2.4 has the texts.
-  - TC-LB-05 is only complete when its three modules exist (WP-2.7, WP-2.8);
+  - TC-LB-05 is only complete when its three modules exist (WP-2.8);
     listing a module for one Android variant only comes with WP-2.12.
   - For WP-3.1: the kiosk turns dark by sunset and sunrise and needs no
     desktop portal for its theme. That portal makes the first start after

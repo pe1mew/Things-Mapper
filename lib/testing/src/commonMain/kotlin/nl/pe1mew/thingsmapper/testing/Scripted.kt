@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.testing
 
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -14,8 +15,12 @@ import nl.pe1mew.thingsmapper.core.Clock
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LinkConfig
+import nl.pe1mew.thingsmapper.core.LinkConnection
+import nl.pe1mew.thingsmapper.core.LinkError
+import nl.pe1mew.thingsmapper.core.LinkFailure
 import nl.pe1mew.thingsmapper.core.LinkPort
 import nl.pe1mew.thingsmapper.core.LinkState
+import nl.pe1mew.thingsmapper.core.LinkTransport
 import nl.pe1mew.thingsmapper.core.PositionSource
 import nl.pe1mew.thingsmapper.core.RawMessage
 import nl.pe1mew.thingsmapper.core.Secret
@@ -60,6 +65,10 @@ public class ScriptedLink(
         state.value = atConnect ?: LinkState.Connecting
     }
 
+    override fun changeTopics(topics: List<String>) {
+        config = config?.copy(topics = topics)
+    }
+
     public fun deliver(message: RawMessage) {
         check(arrived.trySend(message).isSuccess) { "the link is closed" }
     }
@@ -68,6 +77,55 @@ public class ScriptedLink(
         beforeDisconnect()
         arrived.close()
         state.value = LinkState.Disconnected
+    }
+}
+
+/** A broker that does what a test tells it; every attempt to connect is a [Connection]. */
+public class ScriptedTransport : LinkTransport {
+    /** What an attempt meets: a [LinkFailure], or nothing when it succeeds. */
+    public var onOpen: suspend (attempt: Int) -> Unit = {}
+    public var onSubscribe: suspend (topics: Set<String>) -> Unit = {}
+    public val connections: MutableList<Connection> = mutableListOf()
+    public var attempts: Int = 0
+        private set
+    public val last: Connection get() = connections.last()
+
+    override suspend fun open(
+        config: LinkConfig,
+        secret: Secret,
+        receive: (RawMessage) -> Unit,
+    ): LinkConnection {
+        onOpen(++attempts)
+        return Connection(receive).also { connections += it }
+    }
+
+    public inner class Connection internal constructor(
+        public val receive: (RawMessage) -> Unit,
+    ) : LinkConnection {
+        private val loss = CompletableDeferred<LinkError.Transient>()
+        public var topics: Set<String> = emptySet()
+            private set
+        public var isClosed: Boolean = false
+            private set
+
+        public fun lose(error: LinkError.Transient) {
+            loss.complete(error)
+        }
+
+        override suspend fun subscribe(topics: Set<String>) {
+            onSubscribe(topics)
+            this.topics += topics
+        }
+
+        override suspend fun unsubscribe(topics: Set<String>) {
+            this.topics -= topics
+        }
+
+        override suspend fun awaitLoss(): LinkError.Transient = loss.await()
+
+        override suspend fun close() {
+            isClosed = true
+        }
     }
 }
 

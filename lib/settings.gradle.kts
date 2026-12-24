@@ -33,7 +33,7 @@ include(":net")
 include(":testing")
 
 // One module per interface (ADR-0014 D1); a folder here is what makes it an interface module
-listOf("node-unconnected").forEach {
+listOf("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt").forEach {
     include(":$it")
     project(":$it").projectDir = file("interfaces/$it")
 }

@@ -34,8 +34,8 @@ not do TLS at all (EVAL-10).
 ## Decision
 
 Define `LinkPort` in the core and implement it with the **HiveMQ MQTT
-Client** for JVM/Android (`Mqtt3` API for TTS, `Mqtt5` optional for
-ChirpStack). Library auto-reconnect is disabled; the core's link state
+Client** for JVM/Android (`Mqtt3` API; *2026-12-24:* also for ChirpStack,
+whose brokers all know MQTT 3.1.1). Library auto-reconnect is disabled; the core's link state
 machine (FDS §5.2) drives connect/backoff/terminal errors so that the
 behaviour is unit-tested with a scripted link. The iOS implementation is
 decided in phase 4 (native library via expect/actual or a pure-Kotlin
@@ -48,7 +48,10 @@ client).
   `TrustManager`; plaintext only with acknowledgement (REQ-NF-020).
 - Battery behaviour on Android is measured (TC-F-05); if unsatisfactory the
   port allows a Paho-based implementation without touching the core.
-- Integration tests run against a Mosquitto container (TC-IN-09…13).
+- Integration tests run against a small broker in the tests themselves, on
+  the JVM and on Android, and in CI also against an installed Mosquitto
+  (TC-IN-09…13; *changed 2026-12-24*, was: a Mosquitto container. The
+  computers of the project have no Docker, and an Android device cannot run it).
 
 ## Links
 

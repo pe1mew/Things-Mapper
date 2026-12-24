@@ -22,6 +22,8 @@ public data class LinkConfig(
     val username: String? = null,
     /** PEM text of a certificate authority of the user. */
     val caCertificate: String? = null,
+    /** The user has accepted that others can read along; without it nothing connects without TLS. */
+    val insecureAcknowledged: Boolean = false,
 )
 
 /** The states of FDS §5.2. */
@@ -34,9 +36,11 @@ public sealed interface LinkState {
 
     public data object Connected : LinkState
 
-    /** Tries again by itself. */
+    /** Waits and then tries again by itself. */
     public data class Backoff(
         val error: LinkError.Transient,
+        /** How many times in a row it has failed. */
+        val attempt: Int = 1,
     ) : LinkState
 
     /** Ends the session with an error. */
@@ -51,6 +55,8 @@ public sealed interface LinkError {
     public sealed interface Terminal : LinkError
 
     public data class Transport(
+        val problem: TransportProblem,
+        /** For the diagnostics. */
         val message: String,
     ) : Transient
 
@@ -64,8 +70,29 @@ public sealed interface LinkError {
 
     public data object SubscriptionRefused : Terminal
 
+    /** Without TLS, and the user has not accepted that (REQ-NF-020). */
+    public data object PlaintextNotAcknowledged : Terminal
+
     /** A proxy that has never answered in this session (FDS-3.6). */
     public data object NoAnswer : Terminal
+}
+
+/** The step of a connection that failed (FDS-1.4). */
+public enum class TransportProblem {
+    HOST_NOT_FOUND,
+
+    /** Nothing listens there, or no network leads there. */
+    UNREACHABLE,
+    TIMEOUT,
+
+    /** No secure connection, for another reason than the certificate. */
+    TLS,
+
+    /** The server answered that it cannot serve now. */
+    SERVER_UNAVAILABLE,
+
+    /** The connection was there and is lost. */
+    LOST,
 }
 
 /** The connection of a session to a network server or a proxy. */
@@ -75,11 +102,14 @@ public interface LinkPort {
     /** Of one session. It completes after [disconnect], when all that has arrived is handed over. */
     public val messages: Flow<RawMessage>
 
-    /** Keeps trying by itself until [disconnect], except after a [LinkState.Failed]. */
+    /** Keeps connected, and returns after [disconnect] or a [LinkState.Failed]. Cancelling it closes the connection. */
     public suspend fun connect(
         config: LinkConfig,
         secret: Secret,
     )
+
+    /** Listens to these [topics] from now on, instead of those before (FDS-1.1). */
+    public fun changeTopics(topics: List<String>)
 
     public suspend fun disconnect()
 }

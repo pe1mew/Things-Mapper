@@ -3,3 +3,8 @@ public final class nl/pe1mew/thingsmapper/net/HttpTiles : nl/pe1mew/thingsmapper
 	public fun get (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/TileValidators;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class nl/pe1mew/thingsmapper/net/MqttTransport : nl/pe1mew/thingsmapper/core/LinkTransport {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/Clock;)V
+	public fun open (Lnl/pe1mew/thingsmapper/core/LinkConfig;Lnl/pe1mew/thingsmapper/core/Secret;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+

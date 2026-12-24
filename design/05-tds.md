@@ -84,6 +84,7 @@ Status: **Draft**
 | 0.78 | 2026-12-24 | R. Welling (with Claude) | TDS-9.1: controls and texts take the `safeDrawing` insets |
 | 0.79 | 2026-12-24 | R. Welling (with Claude) | TDS-6.4: the channels of a connected node come from its last *state* (REQ-F-201) |
 | 0.80 | 2026-12-24 | R. Welling (with Claude) | WP-2.6 built: `CurrentPosition`, `SessionEvent`, `UploadControl`, `EventStore`, `merge` and `update` (TDS-2.3, 4.2, 4.3); `messages` ends after `disconnect` (TDS-6.1); which fixes set the GNSS time scale (TDS-10.5) |
+| 0.81 | 2026-12-24 | R. Welling (with Claude) | WP-2.7 built: `ReconnectingLink` in `core` on the new port `LinkTransport`, which `MqttTransport` in `net` implements with HiveMQ (was `MqttLink`; TDS-3.3, 3.16, 3.17, 6.1); `NetworkSourceModule`, `NodeModule` and `NodeSource` instead of `fieldSpec` and `create` (TDS-4.2); `ConnectionTest` (TDS-4.3); the tests have a small broker of their own and in CI a Mosquitto, without Testcontainers (TDS-11) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -280,7 +281,7 @@ both, so every pull request covers every target.
 |---|---|---|---|---|
 | `core` (TDS-3.1) | lib | KMP library | android, jvm, iOS | Domain, ports (including `InterfaceModule`, `NodeSource` and `UploadTargetPort`), use cases, adapter registry and `GenericJsonAdapter`, rules, statistics, exporters (CSV/GeoJSON) |
 | `data` (TDS-3.2) | lib | KMP library | android, jvm, iOS | SQLDelight schema and repositories, settings, secret store expect/actual |
-| `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor. So far it holds the tile client `HttpTiles` only (WP-2.4) |
+| `net` (TDS-3.3) | lib | KMP library | android, jvm, iOS (HTTP only until WP-4.1) | MQTT port implementation (HiveMQ on JVM/Android), Ktor HTTP client, TLS helpers, connectivity monitor. So far it holds the tile client `HttpTiles` (WP-2.4) and `MqttTransport` (WP-2.7), in a source set that the JVM and Android share |
 | `map` (TDS-3.4) | lib | KMP library | android, jvm, iOS | Map model, projection, tile source/cache, renderer, `DrawTarget` implementations (Compose, Android Canvas) |
 | `ui` (TDS-3.5) | lib | Compose Multiplatform library | android, jvm, iOS | Screens, view models, theme, navigation, resources (strings), touch keyboard of the kiosk, QR code for display (`QrEncoder`) |
 | `android` (TDS-3.6) | app | Android application | android | `Application`, `MainActivity`, `MappingService`, notifications, permissions, position from the car (`paid` only), packet sound and vibration, QR scanner, keep screen on, Car App service and screens (`paid` source set only), build variants `free`/`paid` × `foss`/`play` (TDS-9.5) |
@@ -294,11 +295,11 @@ both, so every pull request covers every target.
 | `format-tts` (TDS-3.13) | lib | KMP library (building block) | android, jvm, iOS | `TtsV3Adapter` with the Packet Broker rules, its `ProfileFieldSpec` and paste rule, `TtsKeyLookup` on the `net` HTTP client (FDS §3.2.1, FDS-1.2) |
 | `format-chirpstack` (TDS-3.14) | lib | KMP library (building block) | android, jvm, iOS | `ChirpStackV4Adapter`, its `ProfileFieldSpec`, v3 detection and the optional `ChirpStackV3Adapter` (FDS §3.2.2) |
 | `format-ingress-v4` (TDS-3.15) | lib | KMP library (building block) | android, jvm, iOS | `IngressPayloadBuilder`, `IngressCheck` (FDS-10.3, FDS-10.5), golden files |
-| `source-tts-mqtt` (TDS-3.16) | lib | interface: network source | android, jvm (iOS from WP-4.1) | The Things Stack over MQTT: profile type `tts_v3`, topics, `MqttLink` from `net`, `format-tts` |
-| `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics, `MqttLink`, `format-chirpstack` |
+| `source-tts-mqtt` (TDS-3.16) | lib | interface: network source | android, jvm (iOS from WP-4.1) | The Things Stack over MQTT: profile type `tts_v3`, topics; `ReconnectingLink` on the `LinkTransport` of the shell, `format-tts`. The module itself is common code; what iOS lacks is an MQTT client in `net` |
+| `source-chirpstack-mqtt` (TDS-3.17) | lib | interface: network source | android, jvm (iOS from WP-4.1) | ChirpStack v4 over MQTT: profile type `chirpstack_v4`, topics; `ReconnectingLink` on the `LinkTransport` of the shell, `format-chirpstack` |
 | `source-tts-proxy` (TDS-3.18) | lib | interface: network source | android, jvm, iOS | The Things Stack through the Things Mapper proxy (ADR-0013): profile type `tts_v3_proxy`, `proxy-client`, `format-tts` (FDS-1.8, FDS-3.6); from WP-4.6 |
 | `source-chirpstack-proxy` (TDS-3.19) | lib | interface: network source | android, jvm, iOS | ChirpStack through the Things Mapper proxy (ADR-0013): profile type `chirpstack_v4_proxy`, `proxy-client`, `format-chirpstack` (FDS-1.8, FDS-3.6); from WP-4.6 |
-| `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node without a link to the app: one that travels with the mapper, or one with GPS: identity from the profile (device ids, EUIs) with the position mode of each (FDS-4.6), expected send interval; no live data |
+| `node-unconnected` (TDS-3.20) | lib | interface: node | android, jvm, iOS | `NodeSource` for a node without a link to the app: one that travels with the mapper, or one with GPS: identity from the profile (device ids, EUIs) with the position mode of each (FDS-4.6); no live data |
 | `node-rfm95` (TDS-3.21) | — | *withdrawn 2026-12-22* | — | The app drives no radio itself (ADR-0016); see TDS-3.27 and TDS-3.28 |
 | `target-ttnmapper-tts` (TDS-3.22) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from The Things Stack networks (network id `NS_TTS_V3://…`, doc 09 §10), `format-ingress-v4` |
 | `target-ttnmapper-chirpstack` (TDS-3.23) | lib | interface: upload target | android, jvm, iOS | ttnmapper.org `/android/v4` for measurements from ChirpStack networks (`NS_CHIRP://{network name}` with the name from the profile, doc 09 §10), `format-ingress-v4` |
@@ -483,25 +484,33 @@ interface SettingsStore { fun <T> observe(key: SettingKey<T>): StateFlow<T>; sus
 interface Clock { fun now(): EpochNanos; fun monotonicNanos(): Long }
 interface Log { fun log(level, tag, message: () -> String, throwable: Throwable? = null) }
 interface Connectivity { val network: StateFlow<NetworkState> }   // online, kind: WIFI, WIRED, CELLULAR, OTHER (TDS-6.3)
-interface InterfaceModule {                // one per interface module (TDS-3.16…3.25, 3.28…3.31, 3.33)
-    val id: InterfaceId; val kind: InterfaceKind     // NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE, with WP-4.8 POWER_SOURCE; its prefix starts the id
-    val fieldSpec: FieldSpec                         // drives the generic forms (TDS-4.4)
-    fun create(config: InterfaceConfig, deps: InterfaceDeps): InterfaceInstance
+interface LinkTransport {                  // implemented by net for MQTT (TDS-6.1); ReconnectingLink builds on it
+    suspend fun open(config: LinkConfig, secret: Secret, receive: (RawMessage) -> Unit): LinkConnection   // throws LinkFailure(LinkError)
 }
-interface NodeSource {                     // node-unconnected; node-socket, later node-usb, node-ble
-    val identity: NodeIdentity                       // device ids / EUIs, expected send interval
-    val observations: Flow<NodeObservation>          // sent uplink, received downlink, LinkCheck answer; empty for an unconnected node
-    suspend fun start(); suspend fun stop()
+interface LinkConnection { suspend fun subscribe(topics); suspend fun unsubscribe(topics); suspend fun awaitLoss(): LinkError.Transient; suspend fun close() }
+interface InterfaceModule { val id: InterfaceId; val kind: InterfaceKind }   // one per interface module (TDS-3.16…3.25, 3.28…3.31, 3.33); NETWORK_SOURCE, NODE, UPLOAD_TARGET, POSITION_SOURCE, with WP-4.8 POWER_SOURCE; its prefix starts the id
+interface NetworkSourceModule : InterfaceModule {
+    val adapter: UplinkAdapter; val fields: ProfileFieldSpec   // of one profile type; the fields drive the generic form (TDS-4.4)
+    fun config(profile: Profile): LinkConfig
+    fun link(deps: InterfaceDeps): LinkPort                    // a new one for each session or connection test
+    fun bind(id, profile, secret, outbox, deps): Binding       // its part of a session
 }
+interface NodeModule : InterfaceModule { fun nodes(profile: Profile): NodeSource }
+interface NodeSource { val nodes: List<NodeIdentity> }         // device id or EUI and position mode; what a connected node reports follows with WP-4.5
 ```
 
 The ports stand in `core` since WP-2.2, those of the storage since WP-2.5,
-except what comes with the work package that first uses it: `fieldSpec` and
-`create` of `InterfaceModule` and `NodeSource` (WP-2.7) and the queries for
+except what comes with the work package that first uses it: the queries for
 statistics and devices heard (WP-2.13).
 
+Each kind of interface module has an interface of its own, because their
+factories make different things; those of the upload targets and position
+sources come with WP-2.8, 2.11 and 2.12. `InterfaceDeps` holds what a shell
+hands to its modules, so far the `Clock` and the `LinkTransport`. An expected
+send interval, planned for `NodeIdentity`, is left out: no function uses it.
+
 Test doubles for every port live in `testing` (`MemoryStorage`, which passes
-the same contracts as the database, `ScriptedLink`,
+the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
 `ScriptedPositionSource`, `VirtualClock`; later `ReplayLink`,
 `ReplayPositionSource`); the app has no such implementation (REQ-C-015).
 
@@ -510,6 +519,8 @@ the same contracts as the database, `ScriptedLink`,
 | Component | Responsibility | FDS |
 |---|---|---|
 | `SessionController` | State machine FDS §5.1; owns the session scope; starts and stops link, position source and pipeline; publishes `SessionState`; *Stopping* runs the steps of FDS-2.1 within 10 s: disconnect, drain the channel, `settle` with the fixes at hand, let the upload workers finish what is under way, discard the rest, close the session; an error closes the session without discarding; when closing fails too, because the database cannot be written, the session keeps no end and `SessionRecovery` closes it at the next start; it asks the upload workers through `UploadControl` (`wake`, `pause`), runs one or more `Binding`s side by side and stops them one by one (ADR-0014); on the kiosk tries again after 10 minutes (FDS-2.4); starts the position source and the track only while a mapped device is in mode `APP` or not set (FDS-4.6), and re-evaluates this when a mode changes | FDS-2 |
+| `ReconnectingLink` | The `LinkPort` of a session: the state machine of FDS §5.2 on a `LinkTransport`. Refuses to connect without TLS unless the profile acknowledges it; waits 1, 2, 4 … 60 s ± 20 % after a failure, and starts again at 1 s only after a connection that lasted 5 s, so that a server that accepts and closes at once is not asked every second; changes the topics while connected, the new ones first | FDS-3.1, FDS-1.1 |
+| `ConnectionTest` | Runs such a link with the edited values and all nodes of the application, and publishes how far it is: the state of the link, the first failure (then it ends), the nodes heard with uplinks, gateways and `NodePosition`, a message that cannot be read, *nothing heard yet* after 60 s; stores nothing | FDS-1.4 |
 | `SessionRecovery` | The start-up step of FDS-2.5, before anything else uses the database: upload rows (TDS-5.2), `settle` for provisional measurements, open sessions closed with the time of their last record and `ended_by = INTERRUPTED`; returns what the notice says. The kiosk then starts a new session | FDS-2.5 |
 | `StorageMonitor` | Compares the pages in use (`page_count − freelist_count`, times the page size) with the limit at start-up and once an hour in a session; raises the hint | FDS-6.3 |
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `SessionEvent`. Also sets a node's position mode from its uplinks, with `ProfileStore.update` (FDS-4.6) | FDS-3.2–3.5, FDS-5 |
@@ -912,23 +923,27 @@ first machine that is.
 
 ### 6.1 MQTT (TDS-6.1)
 
-`MqttLink : LinkPort`, JVM/Android implementation on **HiveMQ MQTT Client**
+`MqttTransport : LinkTransport`, JVM/Android implementation on **HiveMQ MQTT Client**
 (Apache-2.0, MQTT 3.1.1 and 5, TLS with a `TrustManagerFactory` of our own,
 Netty based, works on Android API 24+ and on JVM;
 [ADR-0006](adr/ADR-0006-mqtt-client.md)). Settings per FDS-3.1: MQTT 3.1.1
-for TTS (only version it supports), clean session, keep-alive 30 s, QoS 0,
+(the only version of The Things Stack, and every broker of ChirpStack knows it), clean session, keep-alive 30 s, QoS 0,
 client id `thingsmapper-` + 8 random base32 chars, automatic reconnect
-disabled in the library and implemented by the core's link state machine (so
-that backoff, jitter and terminal errors are under test), `connectTimeout`
-10 s. TLS: on Android the system's certificate authorities; on Linux those
+disabled in the library and implemented by the core's `ReconnectingLink` (so
+that backoff, jitter and terminal errors are under test), 10 s each for the
+connection, the TLS handshake and the answer to the login. A login under way
+cannot be called back in this library: when it succeeds after a *Stop*, the
+connection is closed at once. TLS: on Android the system's certificate authorities; on Linux those
 of the bundled Java runtime and, when the file exists, those of the system
 (`/etc/ssl/certs/ca-certificates.crt`), because the bundled runtime does not
 read the system's list and an authority that the administrator installed
 would otherwise be refused; plus the profile's own CA (PEM), all in one
-trust manager. A refused certificate is reported as
+trust manager. The name of the server is checked against its certificate. A refused certificate is reported as
 `LinkError.Certificate(subject, issuer)`, which is transient (FDS-3.1); after
 `disconnect` the flow `messages` hands over what had arrived and then ends,
-because a *Stop* waits for that (at most 2 s);
+because a *Stop* waits for that (at most 2 s); `LinkError.Transport` names the
+step that failed (`HOST_NOT_FOUND`, `UNREACHABLE`, `TIMEOUT`, `TLS`,
+`SERVER_UNAVAILABLE`, `LOST`; FDS-1.4);
 plaintext only with `insecure_ack`. Message payloads are handed to the
 pipeline as byte arrays without copying into strings until parsing.
 
@@ -1690,7 +1705,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 |---|---|
 | Toolchain | JDK 21 (Temurin), Kotlin and Compose Multiplatform latest stable at WP-2.1, AGP and Gradle the newest that Kotlin version supports (Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.4.1, Gradle 9.8.1), pinned in `gradle/libs.versions.toml` and the wrapper; Gradle wrapper with checksum and configuration cache |
 | Static analysis | `ktlint` (Gradle plugin), `detekt` with the project rule set, Android Lint (`warningsAsErrors` for `HardcodedText`, `MissingPermission`, `UnusedResources`), a custom detekt rule forbidding `println`/`Log` outside the logging sink |
-| Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests with a Mosquitto container (Testcontainers) driven by the replay tool, screenshot tests for the wireframe screens |
+| Tests | Library tests in `commonTest`, run on every target — JVM, Android host and iOS simulator (`kotlin.test`, Turbine for flows, `kotest-assertions`); contract suites from `testing` run by every implementation of a port (ADR-0009 D5); SQLDelight verification, Android instrumentation for the service and secret store, Compose UI tests (desktop runner), integration tests of the MQTT client with a small broker in the tests themselves, on the JVM and on Android, and with a real Mosquitto where it is installed, as in CI, screenshot tests for the wireframe screens |
 | CI (GitHub Actions) | `lib.yml` (ADR-0009 D6): ktlint, detekt, ABI check, coverage gate, JVM and Android host tests of the libraries on `ubuntu-latest`, iOS simulator tests on `macos-latest`; `app.yml`: lint and tests of the shells against the library source on `ubuntu-latest`, plus a job on the `xcode-27` runner that generates the Xcode project and builds and tests the iOS app for the simulator, both editions (TDS-9.7); `lib.yml` also runs the database tests on an emulator with API 26, which has the oldest SQLite (TDS-5.1); `android.yml`: assemble the `freeFoss` and `paidFoss` debug APKs, run instrumentation for both editions on an emulator (API 26, 30, 34), check merged manifests (no `AD_ID` and no ad classes in `paid*`, no `CarAppService` in `free*`) and the packages for test code and recordings (none, REQ-C-015, TC-DS-08); `desktop.yml`: `packageDeb` in a `debian:12` container on `ubuntu-24.04` (x86_64) and `ubuntu-24.04-arm` (aarch64) runners (TDS-9.3), then the install test in clean containers — x86_64: `debian:12`, `debian:13`, `ubuntu:22.04` and the newest Ubuntu LTS (TC-PK-01); arm64: `debian:12` and `debian:13`, the bases of Raspberry Pi OS Bookworm and Trixie (TC-PK-02). A push that changes only Markdown files starts none of these; a pull request always does. Every job keeps the downloaded libraries in a cache of its own, and Gradle tries a refused download for a minute |
 | Release | Tag → `release.yml` builds signed APK/AAB (the `freePlay` AAB and, from release 1.2 (ADR-0012), the `paidPlay` AAB for the Play listings, `freeFoss` APK for GitHub/F-Droid per OP-9) with signing material from repository secrets, `.deb` x86_64 and arm64, `SHA256SUMS`, licence report (`licensee`), CycloneDX SBOM; changelog section becomes the release notes, which must contain a *Why this update* line (store changelog files in fastlane format per `versionCode`, also read by F-Droid; CI fails without it) |
 | Distribution | GitHub Releases (desktop/Pi `.deb`; Android `freeFoss` per OP-9), Google Play Free and Paid listings (internal → closed → production tracks), F-Droid (reproducible `freeFoss` build, later, OP-9), App Store Free and Paid (phase 4), `.deb` repository (later) |
@@ -1716,7 +1731,7 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | ZXing core | ui (Android, JVM) | Apache-2.0 | QR code for display (`QrEncoder`) |
 | AndroidX Car App Library (`app`, `app-projected`, `app-testing`) | android | Apache-2.0 | |
 | clikt | tools | Apache-2.0 | |
-| Test: kotlin.test, Turbine, kotest-assertions, Testcontainers, MockK | tests | Apache-2.0 / MIT | |
+| Test: kotlin.test, Turbine, kotest-assertions, MockK, `okhttp-tls` (certificates for the tests) | tests | Apache-2.0 / MIT | |
 | Fallback: MapComposeMP | ui (only if ADR-0003 fallback is triggered) | Apache-2.0 | |
 | cryptography-kotlin (Ed25519 verification) | ads | Apache-2.0 | sponsor catalogue signature |
 | Google Play services location (`play-services-location`) | `position-fused` (android `play` variants) | proprietary (Google terms) | under additional permission (a); absent from `foss` |

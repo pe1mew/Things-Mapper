@@ -127,7 +127,7 @@ class SessionControllerTest {
             fix()
             pass(500.milliseconds)
             receive(seconds = 0.4)
-            link.state.value = LinkState.Backoff(LinkError.Transport("reset"))
+            link.state.value = LinkState.Backoff(LinkError.Transport(TransportProblem.LOST, "reset"))
             pass(aMoment)
             assertEquals(SessionState.Running(session), controller.state.value)
             link.state.value = LinkState.Connected
@@ -138,7 +138,7 @@ class SessionControllerTest {
             assertIs<SessionState.Error>(controller.state.value)
             assertEquals(PositionMethod.NEAREST, stored().single().position?.method)
             assertEquals(mapOf(OutboxState.PENDING to 1L), items())
-            assertTrue("LINK Tries again: Transport(message=reset)" in log())
+            assertTrue("LINK Tries again: Transport(problem=LOST, message=reset)" in log())
         }
 
     /** TC-SE-01. */
@@ -228,6 +228,7 @@ class SessionControllerTest {
             assertEquals(0, source.starts)
             stores.profiles.update(profile.id) { it.copy(deviceIds = it.deviceIds + "node-2") }
             pass(aMoment)
+            assertEquals(listOf("node-1", "node-2"), link.config?.topics)
             assertEquals(SourceStatus.Running, source.status.value)
             val found = NodePosition.Found(1.5, 2.5)
             receive(seconds = 0.0, device = "node-2", nodePosition = found)

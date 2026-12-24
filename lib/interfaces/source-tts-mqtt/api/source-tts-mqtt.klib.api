@@ -1,0 +1,19 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:source-tts-mqtt>
+final object nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule : nl.pe1mew.thingsmapper.core/NetworkSourceModule { // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule|null[0]
+    final val adapter // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.adapter|{}adapter[0]
+        final fun <get-adapter>(): nl.pe1mew.thingsmapper.core/UplinkAdapter // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.adapter.<get-adapter>|<get-adapter>(){}[0]
+    final val fields // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.fields|{}fields[0]
+        final fun <get-fields>(): nl.pe1mew.thingsmapper.core/ProfileFieldSpec // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.fields.<get-fields>|<get-fields>(){}[0]
+    final val id // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.id|{}id[0]
+        final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.id.<get-id>|<get-id>(){}[0]
+
+    final fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun link(nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/LinkPort // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.link|link(nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
+}

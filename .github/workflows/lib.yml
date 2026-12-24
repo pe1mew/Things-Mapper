@@ -2,7 +2,7 @@
 # Additional permission: see license.md (GPLv3 section 7)
 # Builds and tests the libraries in lib/ on their own (ADR-0009 D6):
 # lint, ABI check, coverage gate, JVM and Android host tests on Ubuntu, the
-# database on Android 8 (TC-ST-12), and the same common tests on the iOS
+# database and MQTT on Android 8 (TC-ST-12, TC-IN-09 to 13), and the same common tests on the iOS
 # simulator on macOS (TC-LB-01, 02, 04).
 name: lib
 
@@ -47,7 +47,15 @@ jobs:
         run: test -d "$ANDROID_HOME/platforms"
       - name: The libraries build without the shells
         run: rm -rf app
+      # A real broker for the MQTT tests (TC-IN-09 to 13); they run without it elsewhere
+      - name: Mosquitto
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends mosquitto
+          sudo systemctl disable --now mosquitto
       - name: Lint, ABI, coverage, JVM and Android host tests
+        env:
+          REQUIRE_MOSQUITTO: 1
         run: ./gradlew -p lib check --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()
@@ -93,8 +101,8 @@ jobs:
           echo no | "$tools/avdmanager" create avd --name android8 --package "$image"
           nohup "$ANDROID_HOME/emulator/emulator" -avd android8 -no-window -no-audio -no-boot-anim -no-snapshot > emulator.log 2>&1 &
           "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ -z "$(getprop sys.boot_completed)" ]; do sleep 2; done'
-      - name: Database tests on Android 8
-        run: ./gradlew -p lib :data:connectedAndroidDeviceTest --console=plain
+      - name: Database and MQTT tests on Android 8
+        run: ./gradlew -p lib :data:connectedAndroidDeviceTest :net:connectedAndroidDeviceTest --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -102,6 +110,7 @@ jobs:
           path: |
             emulator.log
             lib/data/build/reports
+            lib/net/build/reports
 
   ios-simulator:
     runs-on: macos-latest

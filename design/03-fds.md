@@ -54,6 +54,7 @@ Status: **Draft**
 | 0.48 | 2026-12-24 | R. Welling (with Claude) | FDS-4.4: a tap on the GNSS indicator shows the details (04 §2.4) |
 | 0.49 | 2026-12-24 | R. Welling (with Claude) | FDS-4.1: the serial receiver by the new document 13, read by the app alone; height is above mean sea level on every platform; §3.6: GeoJSON gives the height as a property |
 | 0.50 | 2026-12-24 | R. Welling (with Claude) | REQ-F-201 (channel choice and channel test) is among the requirements without a function yet (WP-4.7) |
+| 0.51 | 2026-12-24 | R. Welling (with Claude) | FDS-1.4: a Mosquitto with an access list does not refuse a topic, so a wrong right looks like *nothing heard yet* (WP-2.7) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -777,7 +778,9 @@ with its subject and issuer, authentication refused, authorisation refused
 on subscribe, message received but not parseable), or success with
 device/gateway summary. No message within the 60 s is an outcome of its own,
 *connected, nothing heard yet*, and not a failure, because many nodes send
-only once every few minutes: the test keeps listening while its screen is
+only once every few minutes; a Mosquitto that keeps rights in an access list
+(`acl_file`) also ends here, because it accepts the subscription and then
+delivers nothing (`src/security_default.c` at tag `v2.0.22`): the test keeps listening while its screen is
 shown, and the device ids can be entered by hand. The test subscribes to all
 devices of the application (`+`) while it listens; after a successful test
 the editor offers the device ids (The Things Stack) or EUIs (ChirpStack) it

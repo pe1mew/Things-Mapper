@@ -3,10 +3,12 @@
 Shared Kotlin Multiplatform libraries of Things Mapper. `core` holds the domain
 model, the ports, the rules (WP-2.2) and the session (WP-2.6), `format-tts` and `format-chirpstack`
 read the messages of the network servers (WP-2.3), `map` draws the map and
-keeps its tiles, `net` downloads them (WP-2.4), `data` keeps measurements,
+keeps its tiles, `net` downloads them (WP-2.4) and connects to the MQTT brokers
+(WP-2.7), `data` keeps measurements,
 upload queue, profiles, settings and installation id (WP-2.5), `testing` holds
-the test messages, the contract suites and stand-ins for the ports, and `interfaces/` the first interface
-module; the other modules follow.
+the test messages, the contract suites and stand-ins for the ports, and
+`interfaces/` the modules for a node without a connection and for The Things Stack
+and ChirpStack over MQTT; the other modules follow.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells
@@ -68,6 +70,11 @@ it on Android 8, the oldest one. The load of TC-ST-12 in full, 5 minutes:
 `./gradlew -p lib :data:jvmTest --tests '*LoadTest' -Pload=10x300`; that of
 TC-IN-15, a minute through the whole session:
 `./gradlew -p lib :data:jvmTest --tests '*SessionOnDatabaseTest' -Pload=10x60`.
+
+The MQTT tests of `net` have a small broker of their own (`src/brokerTest`), and
+run on a phone too: `./gradlew -p lib :net:connectedAndroidDeviceTest`. Where
+`mosquitto` and `mosquitto_passwd` are installed, the same tests also run with
+that; with `REQUIRE_MOSQUITTO` set, as in CI, they fail without it.
 
 **Changing the database.** Until the first release, change the `.sq` files in
 `data/src/commonMain/sqldelight` in place. That release runs

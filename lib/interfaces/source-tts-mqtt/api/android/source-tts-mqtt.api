@@ -1,0 +1,11 @@
+public final class nl/pe1mew/thingsmapper/source/tts/mqtt/SourceTtsMqttModule : nl/pe1mew/thingsmapper/core/NetworkSourceModule {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/source/tts/mqtt/SourceTtsMqttModule;
+	public fun bind-9gZerm4 (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Profile;Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/Binding;
+	public fun config (Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/LinkConfig;
+	public fun getAdapter ()Lnl/pe1mew/thingsmapper/core/UplinkAdapter;
+	public fun getFields ()Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;
+	public fun getId-iwCC9cU ()Ljava/lang/String;
+	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public fun link (Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/LinkPort;
+}
+

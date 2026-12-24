@@ -12,9 +12,9 @@ val jdk =
         .get()
         .toInt()
 
-// Position sources, network sources and upload targets follow with their modules (TDS §3)
+// Position sources and upload targets follow with their modules (TDS §3)
 thingsmapper {
-    interfaces("node-unconnected")
+    interfaces("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt")
 }
 
 // Draws the icons from the master drawing (04 GUI design, section 2.5)

@@ -46,6 +46,19 @@ abstract class nl.pe1mew.thingsmapper.testing/MeasurementStoreContract : nl.pe1m
     final fun theTrackComesBackAsItWas() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.theTrackComesBackAsItWas|theTrackComesBackAsItWas(){}[0]
 }
 
+abstract class nl.pe1mew.thingsmapper.testing/NetworkSourceContract : nl.pe1mew.thingsmapper.testing/InterfaceModuleContract { // nl.pe1mew.thingsmapper.testing/NetworkSourceContract|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.<init>|<init>(){}[0]
+
+    abstract val module // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.module|{}module[0]
+        abstract fun <get-module>(): nl.pe1mew.thingsmapper.core/NetworkSourceModule // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.module.<get-module>|<get-module>(){}[0]
+    abstract val profile // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.profile|{}profile[0]
+        abstract fun <get-profile>(): nl.pe1mew.thingsmapper.core/Profile // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.profile.<get-profile>|<get-profile>(){}[0]
+
+    final fun aLinkUsesTheBrokerOfTheShell() // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.aLinkUsesTheBrokerOfTheShell|aLinkUsesTheBrokerOfTheShell(){}[0]
+    final fun theFormAndTheAdapterServeTheSameProfiles() // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.theFormAndTheAdapterServeTheSameProfiles|theFormAndTheAdapterServeTheSameProfiles(){}[0]
+    final fun theLinkGetsWhatTheProfileSays() // nl.pe1mew.thingsmapper.testing/NetworkSourceContract.theLinkGetsWhatTheProfileSays|theLinkGetsWhatTheProfileSays(){}[0]
+}
+
 abstract class nl.pe1mew.thingsmapper.testing/OutboxStoreContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/OutboxStoreContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/OutboxStoreContract.<init>|<init>(){}[0]
 
@@ -138,6 +151,7 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedLink : nl.pe1mew.thingsmapper
     final var config // nl.pe1mew.thingsmapper.testing/ScriptedLink.config|{}config[0]
         final fun <get-config>(): nl.pe1mew.thingsmapper.core/LinkConfig? // nl.pe1mew.thingsmapper.testing/ScriptedLink.config.<get-config>|<get-config>(){}[0]
 
+    final fun changeTopics(kotlin.collections/List<kotlin/String>) // nl.pe1mew.thingsmapper.testing/ScriptedLink.changeTopics|changeTopics(kotlin.collections.List<kotlin.String>){}[0]
     final fun deliver(nl.pe1mew.thingsmapper.core/RawMessage) // nl.pe1mew.thingsmapper.testing/ScriptedLink.deliver|deliver(nl.pe1mew.thingsmapper.core.RawMessage){}[0]
     final suspend fun connect(nl.pe1mew.thingsmapper.core/LinkConfig, nl.pe1mew.thingsmapper.core/Secret) // nl.pe1mew.thingsmapper.testing/ScriptedLink.connect|connect(nl.pe1mew.thingsmapper.core.LinkConfig;nl.pe1mew.thingsmapper.core.Secret){}[0]
     final suspend fun disconnect() // nl.pe1mew.thingsmapper.testing/ScriptedLink.disconnect|disconnect(){}[0]
@@ -159,6 +173,42 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.th
 
     final suspend fun start() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.start|start(){}[0]
     final suspend fun stop() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.stop|stop(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/ScriptedTransport : nl.pe1mew.thingsmapper.core/LinkTransport { // nl.pe1mew.thingsmapper.testing/ScriptedTransport|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedTransport.<init>|<init>(){}[0]
+
+    final val connections // nl.pe1mew.thingsmapper.testing/ScriptedTransport.connections|{}connections[0]
+        final fun <get-connections>(): kotlin.collections/MutableList<nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection> // nl.pe1mew.thingsmapper.testing/ScriptedTransport.connections.<get-connections>|<get-connections>(){}[0]
+    final val last // nl.pe1mew.thingsmapper.testing/ScriptedTransport.last|{}last[0]
+        final fun <get-last>(): nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection // nl.pe1mew.thingsmapper.testing/ScriptedTransport.last.<get-last>|<get-last>(){}[0]
+
+    final var attempts // nl.pe1mew.thingsmapper.testing/ScriptedTransport.attempts|{}attempts[0]
+        final fun <get-attempts>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedTransport.attempts.<get-attempts>|<get-attempts>(){}[0]
+    final var onOpen // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onOpen|{}onOpen[0]
+        final fun <get-onOpen>(): kotlin.coroutines/SuspendFunction1<kotlin/Int, kotlin/Unit> // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onOpen.<get-onOpen>|<get-onOpen>(){}[0]
+        final fun <set-onOpen>(kotlin.coroutines/SuspendFunction1<kotlin/Int, kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onOpen.<set-onOpen>|<set-onOpen>(kotlin.coroutines.SuspendFunction1<kotlin.Int,kotlin.Unit>){}[0]
+    final var onSubscribe // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onSubscribe|{}onSubscribe[0]
+        final fun <get-onSubscribe>(): kotlin.coroutines/SuspendFunction1<kotlin.collections/Set<kotlin/String>, kotlin/Unit> // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onSubscribe.<get-onSubscribe>|<get-onSubscribe>(){}[0]
+        final fun <set-onSubscribe>(kotlin.coroutines/SuspendFunction1<kotlin.collections/Set<kotlin/String>, kotlin/Unit>) // nl.pe1mew.thingsmapper.testing/ScriptedTransport.onSubscribe.<set-onSubscribe>|<set-onSubscribe>(kotlin.coroutines.SuspendFunction1<kotlin.collections.Set<kotlin.String>,kotlin.Unit>){}[0]
+
+    final suspend fun open(nl.pe1mew.thingsmapper.core/LinkConfig, nl.pe1mew.thingsmapper.core/Secret, kotlin/Function1<nl.pe1mew.thingsmapper.core/RawMessage, kotlin/Unit>): nl.pe1mew.thingsmapper.core/LinkConnection // nl.pe1mew.thingsmapper.testing/ScriptedTransport.open|open(nl.pe1mew.thingsmapper.core.LinkConfig;nl.pe1mew.thingsmapper.core.Secret;kotlin.Function1<nl.pe1mew.thingsmapper.core.RawMessage,kotlin.Unit>){}[0]
+
+    final inner class Connection : nl.pe1mew.thingsmapper.core/LinkConnection { // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection|null[0]
+        final val receive // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.receive|{}receive[0]
+            final fun <get-receive>(): kotlin/Function1<nl.pe1mew.thingsmapper.core/RawMessage, kotlin/Unit> // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.receive.<get-receive>|<get-receive>(){}[0]
+
+        final var isClosed // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.isClosed|{}isClosed[0]
+            final fun <get-isClosed>(): kotlin/Boolean // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.isClosed.<get-isClosed>|<get-isClosed>(){}[0]
+        final var topics // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.topics|{}topics[0]
+            final fun <get-topics>(): kotlin.collections/Set<kotlin/String> // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.topics.<get-topics>|<get-topics>(){}[0]
+
+        final fun lose(nl.pe1mew.thingsmapper.core/LinkError.Transient) // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.lose|lose(nl.pe1mew.thingsmapper.core.LinkError.Transient){}[0]
+        final suspend fun awaitLoss(): nl.pe1mew.thingsmapper.core/LinkError.Transient // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.awaitLoss|awaitLoss(){}[0]
+        final suspend fun close() // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.close|close(){}[0]
+        final suspend fun subscribe(kotlin.collections/Set<kotlin/String>) // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.subscribe|subscribe(kotlin.collections.Set<kotlin.String>){}[0]
+        final suspend fun unsubscribe(kotlin.collections/Set<kotlin/String>) // nl.pe1mew.thingsmapper.testing/ScriptedTransport.Connection.unsubscribe|unsubscribe(kotlin.collections.Set<kotlin.String>){}[0]
+    }
 }
 
 final class nl.pe1mew.thingsmapper.testing/Storage { // nl.pe1mew.thingsmapper.testing/Storage|null[0]

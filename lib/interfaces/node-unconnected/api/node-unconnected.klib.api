@@ -6,9 +6,9 @@
 // - Show declarations: true
 
 // Library unique name: <nl.pe1mew.thingsmapper:node-unconnected>
-final object nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule : nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule|null[0]
+final object nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule : nl.pe1mew.thingsmapper.core/NodeModule { // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule|null[0]
     final val id // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule.id|{}id[0]
         final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule.id.<get-id>|<get-id>(){}[0]
-    final val kind // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule.kind|{}kind[0]
-        final fun <get-kind>(): nl.pe1mew.thingsmapper.core/InterfaceKind // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule.kind.<get-kind>|<get-kind>(){}[0]
+
+    final fun nodes(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/NodeSource // nl.pe1mew.thingsmapper.node.unconnected/NodeUnconnectedModule.nodes|nodes(nl.pe1mew.thingsmapper.core.Profile){}[0]
 }

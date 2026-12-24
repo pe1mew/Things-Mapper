@@ -15,6 +15,17 @@ performance:
     ignoreAnnotated: ['Test']
 style:
   MagicNumber:
+    # The default, and the tests that the JVM and a phone share
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/androidUnitTest/**'
+      - '**/androidInstrumentedTest/**'
+      - '**/iosTest/**'
+      - '**/*.kts'
+      - '**/brokerTest/**'
     ignoreAnnotated: ['Test']
     # A named property, such as a colour token, is the name of its number
     ignorePropertyDeclaration: true

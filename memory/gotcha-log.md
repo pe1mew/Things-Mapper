@@ -5,6 +5,21 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The MQTT client spoke without TLS, though it was told to use it (2026-12-24, R. Welling (with Claude))
+**Problem**: With `sslConfig` set, HiveMQ sent its login in plain text to the TLS port.
+**Root cause**: The builder of the client forgets its `sslConfig` when it also gets a
+`transportConfig`, without a warning.
+**Fix**: Set TLS inside the transport configuration (`MqttTransport`). Test every secure
+connection against a server that speaks TLS only, and with a certificate it must refuse.
+
+### A connection came up after the Stop (2026-12-24, R. Welling (with Claude))
+**Problem**: Stopping during the login left a connection open that nobody knew of.
+**Root cause**: HiveMQ does not call a login back when its future is cancelled, and
+`disconnect` fails while it is still connecting.
+**Fix**: A listener closes the connection as soon as it is there
+(`aLateWelcomeLeavesNothingOpen`). For every library: test what is left open after a stop
+in the middle of something.
+
 ### A database in a test with virtual time: the clock runs ahead (2026-12-24, R. Welling (with Claude))
 **Problem**: With `runTest` and the real database a wait of 2 s was over before the first
 row was written.

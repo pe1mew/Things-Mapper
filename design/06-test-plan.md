@@ -76,6 +76,7 @@ Status: **Draft**
 | 0.70 | 2026-12-24 | R. Welling (with Claude) | New TC-MA-20: map controls clear of the buttons of the system, upright and sideways |
 | 0.71 | 2026-12-24 | R. Welling (with Claude) | TC-LB-09: channels that the network changes (REQ-F-201, node interface 0.3) |
 | 0.72 | 2026-12-24 | R. Welling (with Claude) | TC-IN-06: a message over 64 kB; TC-SE-11: a stub for the uploads in WP-2.6, the real workers in WP-2.8 |
+| 0.73 | 2026-12-24 | R. Welling (with Claude) | WP-2.7: the MQTT tests run with a broker of their own on the JVM and on Android, and with an installed Mosquitto in CI, no longer with a container (§2.1, §4, §9); TC-PR-06, TC-IN-09 to TC-IN-13 as built |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -125,7 +126,7 @@ are reviewed, not tested; review checklists are in §9.
 | Level | What | Where | Gate |
 |---|---|---|---|
 | Unit (U) | Rules, adapters, payload builder, exporters, state machines, renderer geometry, view-model reducers | Library tests on JVM, Android host and iOS simulator in CI on every PR (shell code: JVM) | 100 % pass, coverage of `core` ≥ 80 % lines (REQ-NF-041) |
-| Integration (I) | Pipeline + SQLDelight + fake link + recorded positions; MQTT link against a Mosquitto container; upload worker against a stub ingress server; migrations | CI on every PR (containers) | 100 % pass |
+| Integration (I) | Pipeline + SQLDelight + fake link + recorded positions; MQTT link against a broker in the tests and against Mosquitto; upload worker against a stub ingress server; migrations | CI on every PR (containers) | 100 % pass |
 | System (S) | Built apps on emulator/desktop: onboarding, profiles, session, map, export, diagnostics; Compose UI tests; screenshot tests | CI nightly + before each milestone | No open High defects |
 | Field (F) | Real node, real network server(s), real movement, side-by-side with TTN Mapper v3, Pi in a car, Android Auto head unit | Before beta and before each release (1.0, 1.1, 1.2; ADR-0012) | Protocol §7 passed |
 | Acceptance (A) | Success targets TGT-01…08 | Milestone reviews | Targets met or consciously deferred |
@@ -157,7 +158,7 @@ contract behaviour.
 
 | Environment | Content | Used for |
 |---|---|---|
-| CI-JVM | GitHub-hosted Ubuntu, JDK 21, Testcontainers (Mosquitto 2.x, stub ingress) | U, I |
+| CI-JVM | GitHub-hosted Ubuntu, JDK 21, Mosquitto 2.x from the distribution's packages, stub ingress | U, I |
 | CI-Android | Emulators API 26 (the oldest supported, with SQLite 3.18), 30, 34, 36 (x86_64), `freeFoss` and `paidFoss` variants | I (service, secret store), S (UI tests) |
 | CI-Desktop | Compose UI tests headless (x86_64), `packageDeb` in a `debian:12` container on x86_64 and arm64 runners, install tests in clean distribution containers (TC-PK) | S |
 | CI-iOS | GitHub-hosted macOS runner with Xcode and the iOS simulator (free for public repositories): `iosSimulatorArm64Test` of every library; XcodeGen + `xcodebuild` build and test of the iOS app, both editions (TC-IO) | U, I, S |
@@ -213,7 +214,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PR-03 | ChirpStack profile topics with prefix and wildcard | U | REQ-F-003, F-005 | app UUID, EUIs, prefix `eu/`, "all nodes" | `eu/application/<uuid>/device/+/event/up`, filter accepts only listed EUIs |
 | TC-PR-04 | Validation of ids, EUIs, host | U | REQ-F-002, F-003 | invalid inputs | field errors, Save disabled |
 | TC-PR-05 | TLS default and insecure acknowledgement | S | REQ-F-002, NF-020 | new profile; toggle TLS off | port switches 8883→1883; Save blocked until acknowledgement; open-lock icon in list |
-| TC-PR-06 | Test connection outcomes | I | REQ-F-004 | run against Mosquitto with: wrong host, TLS cert mismatch, wrong password, ACL-denied topic, ok without traffic, ok with traffic | each step reports the documented outcome; nothing stored |
+| TC-PR-06 | Test connection outcomes | I | REQ-F-004 | run against a broker with: wrong host, a port where nothing listens, no answer, TLS cert mismatch, wrong password, a refused topic (the broker of the tests; Mosquitto with an access list refuses none, FDS-1.4), ok without traffic, ok with traffic | each step reports the documented outcome; nothing stored |
 | TC-PR-07 | Export/import profile JSON without secret | S | REQ-F-006 | export, inspect file, import on second device | file has no key; import asks for key; profile identical |
 | TC-PR-08 | *Withdrawn 2026-12-20* (ADR-0011 D3: a QR code may carry the key by choice; see TC-PR-16). Was: QR import refuses key-like content | S | REQ-F-006 | QR with `"api_key":"NNSXS.…"` | refused with explanation |
 | TC-PR-09 | Activate another profile while mapping | S | REQ-F-007 | running session; activate B | prompt to stop; after stop B active |
@@ -262,11 +263,11 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-IN-06 | Malformed messages | U/I | REQ-F-022, F-112 | FIX-BAD via pipeline | counted; redacted sample; a message over 64 kB is counted without being read; session continues |
 | TC-IN-07 | ChirpStack v3 detection | U | REQ-F-003 | FIX-CS3 | "v3 format not supported" diagnostic |
 | TC-IN-08 | Simulated uplink ignored | U | FDS §3.2.1 | `simulated:true` | counted, not stored |
-| TC-IN-09 | Link connect/subscribe/receive over TLS | I | REQ-F-020, NF-020 | Mosquitto with TLS cert; publish FIX-TTS | messages delivered to pipeline; QoS 0; MQTT 3.1.1 |
-| TC-IN-10 | Reconnect with backoff | I | REQ-F-025, NF-011 | stop/start broker repeatedly | backoff 1,2,4…60 s ±20 %; resubscribe; state visible; no give-up in 30 min |
+| TC-IN-09 | Link connect/subscribe/receive over TLS | I | REQ-F-020, NF-020 | broker with TLS cert, on the JVM (also Mosquitto) and on Android; publish FIX-TTS and a message of 200 kB | messages delivered to pipeline; QoS 0; MQTT 3.1.1 |
+| TC-IN-10 | Reconnect with backoff | I | REQ-F-025, NF-011 | stop/start broker repeatedly | backoff 1,2,4…60 s ±20 %; resubscribe; state visible; no give-up in 30 min (in virtual time); a connection that lasts less than 5 s counts as a failure |
 | TC-IN-11 | Terminal auth failure | I | REQ-F-025 | wrong password | session → Error with explanation; no retry loop |
 | TC-IN-12 | Plaintext refused without acknowledgement | I | REQ-NF-020 | profile TLS off, no ack | connect refused by core |
-| TC-IN-13 | Custom CA | I | REQ-NF-020 | broker with private CA; profile with CA PEM; without it; on Linux the CA only in the system's list; a certificate not yet valid because the clock is a year behind, then the clock is set | connects; without PEM the link keeps trying and a warning shows subject and issuer; connects with the system's list; connects by itself once the clock is right |
+| TC-IN-13 | Custom CA | I | REQ-NF-020 | broker with private CA; profile with CA PEM; without it; on Linux the CA only in the system's list; a certificate not yet valid because the clock is behind, until the clock has reached it; a certificate for another name | connects; without PEM the link keeps trying and a warning shows subject and issuer; connects with the system's list; connects by itself once the clock is right |
 | TC-IN-14 | Duplicate merge | U | REQ-F-026 | same fCnt within 30 s | merged when enabled; separate + flagged when disabled |
 | TC-IN-15 | Burst 10 msg/s for 60 s | I | REQ-F-045 | replay at speed | 600 stored, order preserved, dropped counter 0 |
 | TC-IN-16 | Queue overflow counted | U | REQ-F-045 | block store, push 1 500 | oldest dropped, counter 500, no exception |
@@ -735,6 +736,6 @@ and coverage.
 |---|---|
 | ttnmapper.org processing delay makes TC-UP-11 slow | Evaluate after 24 h; use `success:true` as the immediate criterion |
 | No real Android Auto head unit available | DHU covers most; borrow a unit for TC-F-04 before release 1.2 |
-| Flaky broker/container tests | Testcontainers with health checks; retries only at the container level |
+| Flaky broker tests | A broker in the tests at a free port of its own; Mosquitto is waited for until it answers; no retries of a test |
 | Battery test variance | Same device, same route, three runs, median |
 | Fixture privacy (device ids, positions) | Fixtures anonymised (ids replaced, positions shifted) before commit |

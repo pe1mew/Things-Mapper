@@ -124,7 +124,10 @@ internal class SessionRun(
     private suspend fun followProfiles() {
         services.stores.profiles.profiles().collect { profiles ->
             active.forEach { from ->
-                profiles.find { it.id == from.binding.profile.id }?.let { from.profile.value = it }
+                profiles.find { it.id == from.binding.profile.id }?.let {
+                    from.profile.value = it
+                    from.binding.run { link.changeTopics(adapter.topics(it)) }
+                }
             }
         }
     }

@@ -261,7 +261,15 @@ software. Design documents carry their own revision table in their header.
   positions, keeps nodes with and without a position of their own apart,
   joins or marks copies, and stops within 10 seconds. Diagnostics events are
   kept in the database, the counters in memory. There is no link to a network
-  server yet (WP-2.7) and nothing is uploaded (WP-2.8).
+  server yet and nothing is uploaded (WP-2.8).
+- WP-2.7: the connection to The Things Stack and ChirpStack over MQTT, for
+  Android and Linux (REQ-F-025, REQ-F-027, REQ-NF-011, REQ-NF-020). It comes back
+  by itself after a loss, ends only when the server refuses the login or a topic,
+  and never connects without TLS unless the user accepts that. A certificate that
+  is not accepted is shown with its subject and issuer; a certificate authority of
+  one's own can stand in the profile or, on Linux, in the list of the system. A
+  profile can be tried before it is saved, which lists the nodes heard
+  (REQ-F-004). There is no screen for it yet.
 - The map runs faster on a Raspberry Pi 3B, 28, 14 and 20 fps (panning,
   zooming, panning with uplinks) with real tiles (TDS-7.3).
 - The map takes less memory, 155 MB instead of 278 at most on a Raspberry Pi 3B
