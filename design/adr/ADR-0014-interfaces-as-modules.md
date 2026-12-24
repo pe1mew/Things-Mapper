@@ -162,9 +162,9 @@ out of a build, and the design assumes one active profile (REQ-F-007).
   the port `PowerSource`; 06 TC-KI-11; 07 WP-4.8; new document 12. Nothing
   of it is part of release 1.0 or 1.1. Accepted by the maintainer on
   2026-12-23, with document 12.
-- Document 13 (2026-12-24, draft) writes down how the mapper reads a
-  receiver on a serial port, that no other program reads it, and which
-  height the mapper means.
+- Document 13 (accepted by the maintainer on 2026-12-24) writes down how the
+  mapper reads a receiver on a serial port, that no other program reads it,
+  and which height the mapper means.
 - ADR-0009 D1 is amended: the library list grows by the interface modules
   and their building blocks.
 

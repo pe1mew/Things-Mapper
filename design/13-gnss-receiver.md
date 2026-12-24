@@ -1,11 +1,12 @@
 # 13 — Interface contract: GNSS receiver
 
-Status: **Draft** — version **0.1**, not yet accepted by the maintainer; the
-reading side (`position-serial`, WP-2.11) is not built yet
+Status: **Draft** — version **0.1**, accepted by the maintainer on
+2026-12-24; the reading side (`position-serial`, WP-2.11) is not built yet
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-24 | R. Welling (with Claude) | First version (ADR-0014 D6 and D7) |
+| 0.2 | 2026-12-24 | R. Welling (with Claude) | Accepted. §9: the height of the receiver on the shield measured, it is the one above sea level; §10: no open point left |
 
 Related: [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D6, D7 (decision);
 [02 Requirements](02-requirements.md) REQ-F-030, REQ-F-032, REQ-P-004;
@@ -171,14 +172,19 @@ GLL, with every field that §3 needs.
 
 On one point that specification contradicts the standard: it describes the
 height in `GGA` as height above the ellipsoid, and its example has a
-separation of 0.0 m at a place where *GeoidEval* gives −4.7 m. What the
-receiver really sends has to be measured (§10).
+separation of 0.0 m at a place where *GeoidEval* gives −4.7 m. **The
+receiver itself follows the standard.** Read for a minute on LAB-Pi3
+(2026-12-24), it gave a separation of more than 40 m, as belongs to the
+Netherlands, in all 60 `GGA` sentences. Its height, taken as one above the
+ellipsoid, would lie more than 30 m below sea level. So the height is used
+as it comes.
 
-## 10. Open point and change control
+In that minute it sent 479 right sentences, eight per second and about 500
+characters, half of what 9600 baud can carry. `RMC` came before `GGA`, and
+for 59 of the 60 both were found with the same time; the cause of the one
+exception was not looked into. By §4 it costs one position at most.
 
-| Point | Settled with |
-|---|---|
-| Which height the L80 sends (§9). If it is the one above the ellipsoid, its height must be corrected or left out | the `GGA` sentences on LAB-Pi3 at a place of known height, before WP-2.11 ends |
+## 10. Change control
 
 The lines of §8 are test data (TC-PO-20): whoever changes a rule in §3 to §5
 changes the tests with it and adds a row to the revision table. The contract

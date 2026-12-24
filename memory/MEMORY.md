@@ -70,10 +70,9 @@ disagree about current state, this index wins — then fix the topic file.
   - *UPS* (`design/12-power-status.md`): the battery monitor of the kiosk
     repository already writes the file. Mapper side: WP-4.8, once the UPS has
     run on its battery.
-  - *GNSS receiver* (`design/13-gnss-receiver.md`, draft of 2026-12-24,
-    waits for the maintainer): only the mapper reads the port; height is
-    above mean sea level everywhere, also on the phone. Open: which height
-    the L80 on the shield sends. Mapper side: WP-2.11 and WP-2.12.
+  - *GNSS receiver* (`design/13-gnss-receiver.md`, accepted 2026-12-24):
+    only the mapper reads the port; height is above mean sea level
+    everywhere, also on the phone. Mapper side: WP-2.11 and WP-2.12.
 - **On hold: the proxy** (ADR-0013; maintainer, 2026-12-22: lower
   priority). Do not continue it unless the maintainer asks.
   - It lives in `pe1mew/Things-Mapper-proxy`: AGPL-3.0-only, identifiers

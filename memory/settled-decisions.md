@@ -154,6 +154,12 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   down* in the mapper, the only way the kiosk offers. Not expected: a
   shutdown by the UPS is no *Stop*, because *Stop* discards the upload
   queue.
+- **The GNSS receiver belongs to the mapper alone, and height is above mean
+  sea level** (maintainer, 2026-12-24, `design/13-gnss-receiver.md`): no
+  node program or other program reads its port, and the mapper sends it
+  nothing. Android's height is converted, or left out when that is not
+  possible. Not expected: uploads therefore differ in height from the
+  original app, and a GeoJSON track has no heights.
 - **Power is what the radio reports** (maintainer, 2026-12-23, REQ-F-198):
   transmit power and RSSI in dBm, on every screen, in every export and in
   the node interface. Antenna gain and cable loss are the engineer's

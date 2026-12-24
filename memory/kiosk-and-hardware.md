@@ -65,6 +65,12 @@ Read when working on the kiosk, or before planning a test on a real device.
   `lightdm`. **Open:** the same change in the kiosk repository, or a new
   installation from it loses it.
 
+- **Reading the GPS port of the Pi 3B while the demo runs** (2026-12-24):
+  stopping the demo does not free the port, because
+  `/usr/local/bin/things-mapper-run` starts it again after 2 s. Pause it
+  (`kill -STOP`), read, and let it go on (`kill -CONT`), with a timer that
+  does so when the connection breaks. Ask the maintainer first.
+
 ## Test hardware
 
 - **Test hardware** (test plan §4, doc 08 §2): Galaxy S9 and Huawei Mate 20
