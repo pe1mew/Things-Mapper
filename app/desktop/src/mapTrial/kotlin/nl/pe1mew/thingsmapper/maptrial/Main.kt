@@ -97,7 +97,8 @@ private fun ByHand(trial: Trial) {
     LaunchedEffect(Unit) { TouchScreen().fingers().collect(state::touched) }
     LaunchedEffect(Unit) {
         snapshotFlow { state.camera }.conflate().collect {
-            println("zoom %.2f at %.6f, %.6f".format(it.zoom, it.x, it.y))
+            val follows = if (state.following.isOn) "following" else "moved away"
+            println("zoom %.2f at %.6f, %.6f, %s".format(it.zoom, it.x, it.y, follows))
             delay(1.seconds)
         }
     }

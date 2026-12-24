@@ -225,6 +225,31 @@ class OwnPositionTest : MapImageTest() {
         window.scene.close()
     }
 
+    /** The coarse picture, which is for drags and zooming, is not drawn again for new points while following. */
+    @Test
+    fun aMapThatFollowsNeedsNoDraft() {
+        val state = MapState(scene, camera)
+        val window = Window(state, view)
+        point(200, 150, LevelClass.GREEN)
+        state.position = fix(200, 150)
+        repeat(400) {
+            window.frame()
+            if (state.sharp == null) Thread.sleep(5)
+        }
+        val draft = state.draft
+        for (i in 1..10) {
+            repeat(10) { point(200 + 7 * i, 100 + it, LevelClass.RED) }
+            state.changed()
+            state.position = fix(200 + 7 * i, 150)
+            repeat(12) {
+                window.frame()
+                Thread.sleep(2)
+            }
+        }
+        assertTrue(state.draft === draft)
+        window.scene.close()
+    }
+
     /** With the size of a step at 100 km/h and street level. */
     @Test
     fun followingNeedsFewPictures() {
@@ -237,16 +262,17 @@ class OwnPositionTest : MapImageTest() {
             if (state.sharp == null) Thread.sleep(5)
         }
         val before = state.drawings
-        for (i in 1..10) {
+        for (i in 1..20) {
             state.position = fix(200 + 7 * i, 150)
             repeat(12) {
                 window.frame()
                 Thread.sleep(2)
             }
-            assertEquals(1.0, state.covered, "step $i")
             assertTrue(state.rests)
+            assertEquals(1, state.shown().size, "step $i: the sharp picture is always there in time")
         }
-        assertEquals(before, state.drawings, "70 of the 80 pixels beside the map")
+        // 140 pixels, with 80 beside the map: the next one is drawn when half of them are left behind
+        assertEquals(3, state.drawings - before)
         window.scene.close()
     }
 }

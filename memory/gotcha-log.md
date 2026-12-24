@@ -11,7 +11,7 @@ its edges. Every trial and test had a map as large as the window, so nobody saw
 it; on the kiosk the indicators stand beside the map.
 **Root cause**: A `Canvas` of Compose does not clip, and the finished pictures
 are 20 % larger than the map on each side.
-**Fix**: `clipToBounds()`, and a test with a small map in a coloured window
+**Fix**: `clipRect` in the canvas, and a test with a small map in a coloured window
 (`nothingIsDrawnBesideTheMap`).
 
 ### A copy to the Pi went into a local folder, without an error (2026-12-23, R. Welling (with Claude))

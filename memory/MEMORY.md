@@ -133,8 +133,10 @@ disagree about current state, this index wins — then fix the topic file.
     two-finger zoom on the kiosk (TC-KI-14) work on the Pi 3B, also tried by the
     maintainer; WP-3.1 puts them on its screen. TC-KI-14 without the group
     `input` is still to be done on a Pi.
-    The own position and follow mode are built (TC-MA-07, 14, 17), not yet tried
-    or measured on a phone or a Pi: the trial has a phase *follow at 100 km/h*.
+    The own position and follow mode are built (TC-MA-07, 14, 17), and
+    measured on the S9 and both Pis (TDS §7.3); drag and re-centre were tried with
+    made-up touches on both Pis. Compare frame rates only between runs with phases
+    of the same length: with 9 s instead of 30 the Pi 3B seems 5 fps slower.
     To do: fling and double-tap (TDS §7.3); the slide of a settling point; golden
     images (TC-MA-11); heading-up rotation, once GUI-OP-3 is decided.
   - **For WP-2.10 to WP-2.12:** the settings come in two levels of detail

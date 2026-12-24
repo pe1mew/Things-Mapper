@@ -59,6 +59,12 @@ internal class Overlay(
         looks: Looks,
     ) = this.looks == looks && camera.rotationDeg == now.rotationDeg && abs(camera.zoom - now.zoom) <= ZOOM_REACH
 
+    /** Whether half of what a sharp picture has beyond the edges is still there. */
+    fun hasMargin(now: Camera): Boolean {
+        val room = 1 + MARGIN
+        return share(now, (now.viewport.width * room).toInt(), (now.viewport.height * room).toInt()) == 1.0
+    }
+
     /** The share of the map [now] that it covers. */
     fun share(now: Camera): Double = share(now, now.viewport.width, now.viewport.height)
 

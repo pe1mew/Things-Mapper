@@ -74,6 +74,7 @@ Status: **Draft**
 | 0.68 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: gateways that overlap, their ids and taps, as built |
 | 0.69 | 2026-12-23 | R. Welling (with Claude) | TDS-7.3: zoom buttons, and two fingers on the kiosk; TDS-9.3 refers to it |
 | 0.70 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: the own position and following, as built; the map keeps within its edges |
+| 0.71 | 2026-12-24 | R. Welling (with Claude) | TDS-7.3: following measured on the phone and both Raspberry Pis; the next picture begins earlier |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1113,12 +1114,13 @@ every new fix, or in the modes `NEWEST_POINT` and `NEWEST_POINT_OUTSIDE` at a
 new live point (FDS-8.4). The map steps and does not glide between two fixes: a
 glide would draw every frame, all day, on a Pi that can hardly keep up. A step
 does not begin a new picture as a drag does; the one there is reaches 20 % beyond
-the edges and is drawn again when the map leaves it. Otherwise a picture that
-takes longer than a second would never be finished. `isNew` tells a map without a
+the edges. Otherwise a picture that takes longer than a second would never be
+finished. The next one is begun when half of that edge is left, or a strip of the
+draft shows for a moment; the draft itself is not drawn again. `isNew` tells a map without a
 stored state, which the first position brings to zoom 16. What is still missing:
 keeping the position in the part of the map that a sheet leaves free (SCR-02).
 
-The map draws only within its own edges (`clipToBounds`): the pictures are larger
+The map draws only within its own edges (`clipRect`): the pictures are larger
 than the map, and on the kiosk the indicators stand beside it.
 
 **Two fingers on the kiosk.** Compose for desktop passes on mouse events only,
@@ -1153,6 +1155,13 @@ dark lines at night costs the Pi 3B about 1 fps: from the same temperature
 style, and 24, 13 and 19 at night. Heat costs more than that: started warm, it
 panned at 23 fps. With the ids of 200 gateways it reaches 27, 13 and 20 fps
 with at most 200 MB.
+
+Following (2026-12-24) at 100 km/h and zoom 16, with a fix each second and 5
+uplinks a second: 35 to 41 fps on the Pi 3B, 59 on the Pi 4 and 59 on the Galaxy
+S9, without a strip that is missing. That counts every frame; a map that only
+follows draws one a second. Without uplinks that takes 59 % of a core on the Pi 3B
+(20 000 points and lines, half a minute after the start) and 9 % on the Pi 4
+(2000).
 
 **Warming up.** On the Pi 3B the usual compilers of the JVM take 60 to 125 % of
 a core for the first minutes. With phases of 5 s, and tiles from the card, the

@@ -17,7 +17,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -129,8 +128,12 @@ public class MapState(
 
     /** While the map [zooms], a draft of about its zoom will do; after that, scaling it would slow down every frame. */
     internal fun needsDraft(zooms: Boolean): Boolean {
+        // A map that follows gets its next sharp picture before it needs anything else
         val rests =
-            sharp?.let { it.looks == looks && it.camera.showsLike(camera) && it.share(camera) == 1.0 } ?: false
+            sharp?.let {
+                it.looks == looks && it.share(camera) == 1.0 &&
+                    (it.camera.showsLike(camera) || (following.isBusy && it.isExact(camera)))
+            } ?: false
         val fits =
             draft?.let {
                 isFresh(it) && it.suits(camera, looks) && it.hasRoom(camera) && (zooms || it.isAtZoomOf(camera))
@@ -150,8 +153,13 @@ public class MapState(
     internal fun misses(): Boolean = sharp?.scene?.version != version || needsSharp()
 
     /** Whether the sharp picture cannot be used, not even with something drawn on top. */
-    internal fun needsSharp(): Boolean =
-        sharp?.let { isFresh(it) && it.isExact(camera) && it.scene.data.gateways.count == scene.gatewayCount } != true
+    internal fun needsSharp(): Boolean {
+        val old = sharp ?: return true
+        // A map that follows moves on, so the next picture has to be ready before this one ends
+        val isSoonLeft = following.isBusy && !old.hasMargin(camera)
+        return isSoonLeft || !isFresh(old) || !old.isExact(camera) ||
+            old.scene.data.gateways.count != scene.gatewayCount
+    }
 
     private var markers: Markers? = null
 
@@ -230,12 +238,14 @@ public fun MapView(
             }.mapGestures(state)
             .gatewayTaps(state, onGateway),
     ) {
-        Canvas(Modifier.matchParentSize().clipToBounds()) {
-            // While the map moves, speed counts more than smooth edges
-            drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
-            drawPictures(state.shown(), state.camera)
-            drawNewer(state, symbols)
-            state.position?.let { drawPosition(it, state.camera, colours) }
+        Canvas(Modifier.matchParentSize()) {
+            clipRect {
+                // While the map moves, speed counts more than smooth edges
+                drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
+                drawPictures(state.shown(), state.camera)
+                drawNewer(state, symbols)
+                state.position?.let { drawPosition(it, state.camera, colours) }
+            }
         }
         tiles.attribution?.let { Credit(it, colours, Modifier.align(Alignment.BottomCenter), openPage) }
     }
