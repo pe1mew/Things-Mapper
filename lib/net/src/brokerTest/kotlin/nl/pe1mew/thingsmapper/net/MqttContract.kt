@@ -291,7 +291,7 @@ abstract class MqttContract {
                     tenantId = "ttn",
                 )
             val transport = MqttTransport(SystemClock, Certificates(null), 5.seconds)
-            val test = ConnectionTest(source, InterfaceDeps(SystemClock, transport))
+            val test = ConnectionTest(source, InterfaceDeps(SystemClock, transport, EpochNanos(0)))
             assertEquals<LinkError?>(LinkError.NotAuthorised, test.run(profile, Secret("another")).last().failure)
             val unknown = test.run(profile.copy(caCertificate = null), password).last().failure
             assertIs<LinkError.Certificate>(unknown)

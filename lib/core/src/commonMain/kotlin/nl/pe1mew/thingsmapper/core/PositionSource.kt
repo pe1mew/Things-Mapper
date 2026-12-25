@@ -4,7 +4,9 @@
 package nl.pe1mew.thingsmapper.core
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 public sealed interface SourceStatus {
     public data object Stopped : SourceStatus
@@ -22,14 +24,22 @@ public enum class SourceProblem {
     SWITCHED_OFF,
     NOT_CONNECTED,
 
-    /** Something arrives, but it is not a position: a wrong speed or another device. */
+    /** Another program has the port. */
+    IN_USE,
+
+    /** Nothing arrives that can be read: a wrong speed or another device. */
     UNREADABLE,
 }
+
+private val NONE_FAULTY = MutableStateFlow(0L).asStateFlow()
 
 /** A receiver, or a fixed position entered by hand (FDS-4.1). */
 public interface PositionSource {
     public val fixes: Flow<Fix>
     public val status: StateFlow<SourceStatus>
+
+    /** How many messages of the receiver were left out because of a fault in them, for the diagnostics. */
+    public val faulty: StateFlow<Long> get() = NONE_FAULTY
 
     public suspend fun start()
 

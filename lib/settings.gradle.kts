@@ -37,6 +37,7 @@ include(":ui")
 // One module per interface (ADR-0014 D1); a folder here is what makes it an interface module
 listOf(
     "node-unconnected",
+    "position-serial",
     "source-chirpstack-mqtt",
     "source-tts-mqtt",
     "target-custom-v3",

@@ -83,6 +83,7 @@ Status: **Draft**
 | 0.77 | 2026-12-24 | R. Welling (with Claude) | TC-UP-15 passed on 2026-12-24; its tool is `tools/ingress-conformance` |
 | 0.78 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: TC-RT-01, TC-RT-02 and TC-PO-09 say what every build checks; TC-PO-09: an uplink delivered before the first fix after the tunnel has no position (FDS-4.3) |
 | 0.79 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: TC-IS-01 in both languages and with a large font; TC-SO-04 by a script of the project, because Android Lint does not see Compose; TC-MA-20, TC-CX-02 and TC-PR-12 say what a test checks; the indicator bar instead of the chips |
+| 0.80 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, first step: TC-PO-06 and TC-RT-02 say what every build checks, with a simulated port made by Python instead of `socat` |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -290,7 +291,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-03 | Source priority | U | REQ-F-033 | equal accuracy `nmea` vs `manual` | `nmea` wins |
 | TC-PO-04 | Fields recorded (accuracy, hdop, sats, speed, bearing, source) | U/I | REQ-F-032, F-035 | NMEA fixtures; Android `Location` with extras | all present in measurement |
 | TC-PO-05 | *Withdrawn 2026-12-22* (maintainer): gpsd is not used (ADR-0014 D6), see TC-PO-06 and TC-PO-19. Was: gpsd source | — | — | — | — |
-| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again; hold its lock with a second program, then release it | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s; while locked the status is *port in use by another program*; the app has written nothing to the port |
+| TC-PO-06 | NMEA serial source | I | REQ-F-030 | pseudo-tty with NMEA, fed by the replay tool's `track` mode; close it and open it again; hold its lock with a second program, then release it | GGA/RMC/GSA parsed; accuracy from HDOP; fixes flow again within 5 s; while locked the status is *port in use by another program*; the app has written nothing to the port. Every build checks this with `SerialPortTest` in `position-serial`, which makes the port with Python |
 | TC-PO-07 | Android GPS provider + GnssStatus | S | REQ-F-030 | LAB-Phone-A outdoors, and a phone with Android 14 or later, at a place of known height | satellites count shown; 1 Hz fixes; the height is the one above sea level within 15 m, or left out |
 | TC-PO-08 | GNSS indicator states and warnings | S | REQ-F-034 | simulate 23 m accuracy, stale 14 s; open the *Position* sheet in every state of 04 §2.4, also with location refused, and leave it open while the state changes | `poor`, `stale` states, warning banner after 30 s; the sheet has the texts of 04 §2.4 and follows the change within 1 s; no row for a value the source does not give; *Allow location* leads to the permission |
 | TC-PO-09 | Tunnel gap (TRACK-URBAN) | I | REQ-F-031, F-179 | replay through gap; every build does so with a track made up for it, the recorded one follows | no measurement interpolated across the gap; those within the freshness window of the last fix before it take that fix (`NEAREST`), and so do those before the first fix after it when they are delivered after that fix; the rest are stored without position and none of them is uploaded |
@@ -484,7 +485,7 @@ verifies that the Free edition has no car service.
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
 | TC-RT-01 | Record → publish round trip | I | REQ-F-140 | record from Mosquitto; publish back; compare. Runs in CI, and with the broker of the MQTT tests in every build | identical payloads and relative timing (± 50 ms) |
-| TC-RT-02 | Track as a GPS receiver | I | REQ-F-140 | `track` through `socat` into the module `position-serial`. Every build compares the sentences with those of document 13 §8; the rest follows with that module (WP-2.11) | valid GGA, RMC and GSA; the fixes have the places and times of the track |
+| TC-RT-02 | Track as a GPS receiver | I | REQ-F-140 | `track` through `socat` into the module `position-serial`. Every build compares the sentences with those of document 13 §8, and sends a short track through a simulated port into the module (`ReceiverTest` in `tools/replay`), made with Python, which every computer that builds has, instead of `socat` | valid GGA, RMC and GSA; the fixes have the places and times of the track |
 | TC-RT-03 | *Withdrawn 2026-12-22* with REQ-F-141 (REQ-C-015). Was: in-app demo mode | — | — | — | — |
 
 ### 6.16 Network/tiles (TC-N)

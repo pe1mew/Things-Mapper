@@ -236,6 +236,8 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   out, on every screen, because four chips took too much of the map; text on
   the kiosk's display is at least 22 px (maintainer, 2026-12-24, after trying
   both on the S9 and the Pis; 04 §2.2, §2.4).
+  The maintainer assesses style and layout again during test use
+  (2026-12-24), so keep sizes, colours and texts easy to change.
 - The screens (04, `design/gui/`): every release 1.0 screen has a drawing,
   the *Map layers* sheet and About since 2026-12-22
   (`design/gui/phone-screens-3.svg`), the pages of the settings and the

@@ -46,7 +46,7 @@ public abstract class NetworkSourceContract : InterfaceModuleContract() {
     public fun aLinkUsesTheBrokerOfTheShell(): TestResult =
         runTest {
             val broker = ScriptedTransport()
-            val link = module.link(InterfaceDeps(TestClock(), broker))
+            val link = module.link(InterfaceDeps(TestClock(), broker, EpochNanos(0)))
             launch { link.connect(module.config(profile), Secret("secret")) }
             link.state.first { it == LinkState.Connected }
             assertEquals(module.config(profile).topics.toSet(), broker.last.topics)

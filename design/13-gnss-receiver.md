@@ -1,12 +1,14 @@
 # 13 — Interface contract: GNSS receiver
 
 Status: **Draft** — version **0.1**, accepted by the maintainer on
-2026-12-24; the reading side (`position-serial`, WP-2.11) is not built yet
+2026-12-24; the reading side (`position-serial`, WP-2.11) is built and tested
+with a simulated port, not yet with a receiver (TC-PO-19)
 
 | Rev | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 2026-12-24 | R. Welling (with Claude) | First version (ADR-0014 D6 and D7) |
 | 0.2 | 2026-12-24 | R. Welling (with Claude) | Accepted. §9: the height of the receiver on the shield measured, it is the one above sea level; §10: no open point left |
+| 0.3 | 2026-12-25 | R. Welling (with Claude) | The reading side is built (WP-2.11). §3: a sentence of the maker of the receiver is ignored; §4: an HDOP of 0 counts as none; §7: when the refusal to open the port is shown |
 
 Related: [ADR-0014](adr/ADR-0014-interfaces-as-modules.md) D6, D7 (decision);
 [02 Requirements](02-requirements.md) REQ-F-030, REQ-F-032, REQ-P-004;
@@ -62,7 +64,9 @@ concerns the phone too. A receiver inside a node is the node's own affair
 
 The two letters before the name say which satellites were used (`GP`, `GL`,
 `GA`, `GN` for several systems, and others). The mapper accepts any two and
-makes no difference between them. All other sentences are ignored.
+makes no difference between them. All other sentences are ignored, also those of
+the maker of the receiver, whose names start with `P`: they have a form of their
+own, and `PGRMC` would else be taken for `RMC`.
 
 ## 4. From sentences to a position
 
@@ -79,6 +83,7 @@ makes no difference between them. All other sentences are ignored.
    position; 6 is estimated, 7 entered by hand and 8 simulated, so none of
    these is measured (REQ-C-015). Without HDOP the accuracy would be
    unknown, and the app would treat the position like a fixed one (FDS-4.2).
+   An HDOP of 0 is impossible and counts as none.
 4. **Its time** is the date and time in `RMC`, years counted from 2000: the
    time of the position, not of its arrival. A date before the day the
    mapper was built cannot be right, and the position is not used. That
@@ -134,7 +139,7 @@ gives the height as a property (FDS §3.6).
 | On the port | Shown (04, *Position source*) |
 |---|---|
 | The port is not there, or disappears | *receiver not connected*; tried again every 5 s |
-| The system refuses to open it | *no right to read this port* |
+| The system refuses to open it | *no right to read this port*; after the port has worked only when it is refused twice in a row, because the system gives a receiver that is plugged in again its rights a moment later than its name |
 | Another program has the lock | *port in use by another program*; tried again every 5 s |
 | For 5 s nothing, or no sentence with a right checksum | *no data on this port at 9600 baud* |
 | Right sentences, no valid position | *connected, no position yet* |

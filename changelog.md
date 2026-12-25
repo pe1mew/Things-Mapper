@@ -291,6 +291,11 @@ software. Design documents carry their own revision table in their header.
   nothing lies under the bars, the buttons or the camera, upright or
   sideways. The kiosk has larger letters. *Auto* there turns dark at sunset. The screens themselves
   follow in WP-2.11 and WP-2.12.
+- WP-2.11, first step: the module `position-serial` reads a GNSS receiver on a
+  serial port, on a shield or on USB, by document 13, and `core` has the fixed
+  position (REQ-F-030, REQ-F-032). The port is only read, and locked for
+  other programs; a receiver that is unplugged is tried again every 5 s. No
+  screen uses it yet.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

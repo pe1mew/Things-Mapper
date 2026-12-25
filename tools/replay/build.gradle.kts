@@ -21,4 +21,6 @@ dependencies {
     implementation("nl.pe1mew.thingsmapper:testing")
     implementation(libs.clikt)
     implementation(libs.hivemq.mqtt)
+    // The track is read back by the module that it is made for (TC-RT-02)
+    testImplementation("nl.pe1mew.thingsmapper:position-serial")
 }

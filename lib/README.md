@@ -9,8 +9,9 @@ keeps its tiles, `net` downloads them (WP-2.4) and connects to the MQTT brokers
 upload queue, profiles, settings and installation id (WP-2.5), `testing` holds
 the test messages, the contract suites and stand-ins for the ports, and
 `interfaces/` the modules for a node without a connection, for The Things Stack
-and ChirpStack over MQTT, and for the uploads to ttnmapper.org and to a custom
-endpoint; the other modules follow.
+and ChirpStack over MQTT, for a GNSS receiver on a serial port (WP-2.11), and for
+the uploads to ttnmapper.org and to a custom endpoint; the other modules follow.
+The tests of the receiver need `python3`, which makes a serial port for them.
 
 The code that the Linux, Android and iOS shells share is developed here as
 libraries, in a Gradle build of its own that knows nothing of the shells

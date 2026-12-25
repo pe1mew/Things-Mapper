@@ -7,6 +7,8 @@ package nl.pe1mew.thingsmapper.core
 public class InterfaceDeps(
     public val clock: Clock,
     public val mqtt: LinkTransport,
+    /** When this mapper was made: a receiver that tells an earlier date is wrong (document 13 §4). */
+    public val builtAt: EpochNanos,
 )
 
 /** A module that brings uplinks of one kind of network server (ADR-0014). */

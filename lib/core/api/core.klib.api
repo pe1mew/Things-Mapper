@@ -325,6 +325,7 @@ final enum class nl.pe1mew.thingsmapper.core/SessionEnd : kotlin/Enum<nl.pe1mew.
 }
 
 final enum class nl.pe1mew.thingsmapper.core/SourceProblem : kotlin/Enum<nl.pe1mew.thingsmapper.core/SourceProblem> { // nl.pe1mew.thingsmapper.core/SourceProblem|null[0]
+    enum entry IN_USE // nl.pe1mew.thingsmapper.core/SourceProblem.IN_USE|null[0]
     enum entry NOT_CONNECTED // nl.pe1mew.thingsmapper.core/SourceProblem.NOT_CONNECTED|null[0]
     enum entry NO_PERMISSION // nl.pe1mew.thingsmapper.core/SourceProblem.NO_PERMISSION|null[0]
     enum entry SWITCHED_OFF // nl.pe1mew.thingsmapper.core/SourceProblem.SWITCHED_OFF|null[0]
@@ -522,9 +523,21 @@ abstract interface nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thi
         abstract fun <get-fixes>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.core/PositionSource.fixes.<get-fixes>|<get-fixes>(){}[0]
     abstract val status // nl.pe1mew.thingsmapper.core/PositionSource.status|{}status[0]
         abstract fun <get-status>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/SourceStatus> // nl.pe1mew.thingsmapper.core/PositionSource.status.<get-status>|<get-status>(){}[0]
+    open val faulty // nl.pe1mew.thingsmapper.core/PositionSource.faulty|{}faulty[0]
+        open fun <get-faulty>(): kotlinx.coroutines.flow/StateFlow<kotlin/Long> // nl.pe1mew.thingsmapper.core/PositionSource.faulty.<get-faulty>|<get-faulty>(){}[0]
 
     abstract suspend fun start() // nl.pe1mew.thingsmapper.core/PositionSource.start|start(){}[0]
     abstract suspend fun stop() // nl.pe1mew.thingsmapper.core/PositionSource.stop|stop(){}[0]
+}
+
+abstract interface nl.pe1mew.thingsmapper.core/PositionSourceModule : nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.core/PositionSourceModule|null[0]
+    abstract val label // nl.pe1mew.thingsmapper.core/PositionSourceModule.label|{}label[0]
+        abstract fun <get-label>(): nl.pe1mew.thingsmapper.core/PositionLabel // nl.pe1mew.thingsmapper.core/PositionSourceModule.label.<get-label>|<get-label>(){}[0]
+    open val kind // nl.pe1mew.thingsmapper.core/PositionSourceModule.kind|{}kind[0]
+        open fun <get-kind>(): nl.pe1mew.thingsmapper.core/InterfaceKind // nl.pe1mew.thingsmapper.core/PositionSourceModule.kind.<get-kind>|<get-kind>(){}[0]
+
+    abstract fun source(nl.pe1mew.thingsmapper.core/ReceiverPort?, nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/PositionSource // nl.pe1mew.thingsmapper.core/PositionSourceModule.source|source(nl.pe1mew.thingsmapper.core.ReceiverPort?;nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
+    open fun ports(): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.core/PositionSourceModule.ports|ports(){}[0]
 }
 
 abstract interface nl.pe1mew.thingsmapper.core/ProfileStore { // nl.pe1mew.thingsmapper.core/ProfileStore|null[0]
@@ -1704,6 +1717,25 @@ final class nl.pe1mew.thingsmapper.core/Fix { // nl.pe1mew.thingsmapper.core/Fix
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Fix.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.core/FixedPosition { // nl.pe1mew.thingsmapper.core/FixedPosition|null[0]
+    constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double? = ...) // nl.pe1mew.thingsmapper.core/FixedPosition.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double?){}[0]
+
+    final val alt // nl.pe1mew.thingsmapper.core/FixedPosition.alt|{}alt[0]
+        final fun <get-alt>(): kotlin/Double? // nl.pe1mew.thingsmapper.core/FixedPosition.alt.<get-alt>|<get-alt>(){}[0]
+    final val lat // nl.pe1mew.thingsmapper.core/FixedPosition.lat|{}lat[0]
+        final fun <get-lat>(): kotlin/Double // nl.pe1mew.thingsmapper.core/FixedPosition.lat.<get-lat>|<get-lat>(){}[0]
+    final val lon // nl.pe1mew.thingsmapper.core/FixedPosition.lon|{}lon[0]
+        final fun <get-lon>(): kotlin/Double // nl.pe1mew.thingsmapper.core/FixedPosition.lon.<get-lon>|<get-lon>(){}[0]
+
+    final fun component1(): kotlin/Double // nl.pe1mew.thingsmapper.core/FixedPosition.component1|component1(){}[0]
+    final fun component2(): kotlin/Double // nl.pe1mew.thingsmapper.core/FixedPosition.component2|component2(){}[0]
+    final fun component3(): kotlin/Double? // nl.pe1mew.thingsmapper.core/FixedPosition.component3|component3(){}[0]
+    final fun copy(kotlin/Double = ..., kotlin/Double = ..., kotlin/Double? = ...): nl.pe1mew.thingsmapper.core/FixedPosition // nl.pe1mew.thingsmapper.core/FixedPosition.copy|copy(kotlin.Double;kotlin.Double;kotlin.Double?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/FixedPosition.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/FixedPosition.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/FixedPosition.toString|toString(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.core/Gateway { // nl.pe1mew.thingsmapper.core/Gateway|null[0]
     constructor <init>(kotlin/String?, kotlin/String, nl.pe1mew.thingsmapper.core/Eui?, kotlin/String?, nl.pe1mew.thingsmapper.core/GatewayLocation?, kotlin/Boolean, nl.pe1mew.thingsmapper.core/EpochNanos, nl.pe1mew.thingsmapper.core/EpochNanos, kotlin/Long, nl.pe1mew.thingsmapper.core/Dbm?) // nl.pe1mew.thingsmapper.core/Gateway.<init>|<init>(kotlin.String?;kotlin.String;nl.pe1mew.thingsmapper.core.Eui?;kotlin.String?;nl.pe1mew.thingsmapper.core.GatewayLocation?;kotlin.Boolean;nl.pe1mew.thingsmapper.core.EpochNanos;nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.Long;nl.pe1mew.thingsmapper.core.Dbm?){}[0]
 
@@ -1853,8 +1885,10 @@ final class nl.pe1mew.thingsmapper.core/HttpRequest { // nl.pe1mew.thingsmapper.
 }
 
 final class nl.pe1mew.thingsmapper.core/InterfaceDeps { // nl.pe1mew.thingsmapper.core/InterfaceDeps|null[0]
-    constructor <init>(nl.pe1mew.thingsmapper.core/Clock, nl.pe1mew.thingsmapper.core/LinkTransport) // nl.pe1mew.thingsmapper.core/InterfaceDeps.<init>|<init>(nl.pe1mew.thingsmapper.core.Clock;nl.pe1mew.thingsmapper.core.LinkTransport){}[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/Clock, nl.pe1mew.thingsmapper.core/LinkTransport, nl.pe1mew.thingsmapper.core/EpochNanos) // nl.pe1mew.thingsmapper.core/InterfaceDeps.<init>|<init>(nl.pe1mew.thingsmapper.core.Clock;nl.pe1mew.thingsmapper.core.LinkTransport;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
 
+    final val builtAt // nl.pe1mew.thingsmapper.core/InterfaceDeps.builtAt|{}builtAt[0]
+        final fun <get-builtAt>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/InterfaceDeps.builtAt.<get-builtAt>|<get-builtAt>(){}[0]
     final val clock // nl.pe1mew.thingsmapper.core/InterfaceDeps.clock|{}clock[0]
         final fun <get-clock>(): nl.pe1mew.thingsmapper.core/Clock // nl.pe1mew.thingsmapper.core/InterfaceDeps.clock.<get-clock>|<get-clock>(){}[0]
     final val mqtt // nl.pe1mew.thingsmapper.core/InterfaceDeps.mqtt|{}mqtt[0]
@@ -1934,6 +1968,18 @@ final class nl.pe1mew.thingsmapper.core/LinkFailure : kotlin/Exception { // nl.p
 
     final val error // nl.pe1mew.thingsmapper.core/LinkFailure.error|{}error[0]
         final fun <get-error>(): nl.pe1mew.thingsmapper.core/LinkError // nl.pe1mew.thingsmapper.core/LinkFailure.error.<get-error>|<get-error>(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/ManualSource : nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.core/ManualSource|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/FixedPosition, nl.pe1mew.thingsmapper.core/Clock) // nl.pe1mew.thingsmapper.core/ManualSource.<init>|<init>(nl.pe1mew.thingsmapper.core.FixedPosition;nl.pe1mew.thingsmapper.core.Clock){}[0]
+
+    final val fixes // nl.pe1mew.thingsmapper.core/ManualSource.fixes|{}fixes[0]
+        final fun <get-fixes>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.core/ManualSource.fixes.<get-fixes>|<get-fixes>(){}[0]
+    final val status // nl.pe1mew.thingsmapper.core/ManualSource.status|{}status[0]
+        final fun <get-status>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/SourceStatus> // nl.pe1mew.thingsmapper.core/ManualSource.status.<get-status>|<get-status>(){}[0]
+
+    final suspend fun start() // nl.pe1mew.thingsmapper.core/ManualSource.start|start(){}[0]
+    final suspend fun stop() // nl.pe1mew.thingsmapper.core/ManualSource.stop|stop(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/Measurement { // nl.pe1mew.thingsmapper.core/Measurement|null[0]
@@ -2443,6 +2489,22 @@ final class nl.pe1mew.thingsmapper.core/RawMessage { // nl.pe1mew.thingsmapper.c
         final fun <get-receivedAt>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/RawMessage.receivedAt.<get-receivedAt>|<get-receivedAt>(){}[0]
     final val topic // nl.pe1mew.thingsmapper.core/RawMessage.topic|{}topic[0]
         final fun <get-topic>(): kotlin/String? // nl.pe1mew.thingsmapper.core/RawMessage.topic.<get-topic>|<get-topic>(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/ReceiverPort { // nl.pe1mew.thingsmapper.core/ReceiverPort|null[0]
+    constructor <init>(kotlin/String, kotlin/Int = ...) // nl.pe1mew.thingsmapper.core/ReceiverPort.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+    final val baud // nl.pe1mew.thingsmapper.core/ReceiverPort.baud|{}baud[0]
+        final fun <get-baud>(): kotlin/Int // nl.pe1mew.thingsmapper.core/ReceiverPort.baud.<get-baud>|<get-baud>(){}[0]
+    final val path // nl.pe1mew.thingsmapper.core/ReceiverPort.path|{}path[0]
+        final fun <get-path>(): kotlin/String // nl.pe1mew.thingsmapper.core/ReceiverPort.path.<get-path>|<get-path>(){}[0]
+
+    final fun component1(): kotlin/String // nl.pe1mew.thingsmapper.core/ReceiverPort.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // nl.pe1mew.thingsmapper.core/ReceiverPort.component2|component2(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ...): nl.pe1mew.thingsmapper.core/ReceiverPort // nl.pe1mew.thingsmapper.core/ReceiverPort.copy|copy(kotlin.String;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ReceiverPort.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/ReceiverPort.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/ReceiverPort.toString|toString(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/Reception { // nl.pe1mew.thingsmapper.core/Reception|null[0]

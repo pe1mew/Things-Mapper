@@ -15,18 +15,23 @@ disagree about current state, this index wins — then fix the topic file.
 | `memory/kiosk-and-hardware.md` | Working on the Raspberry Pi kiosk, or testing on a real device | The kiosk has a repository of its own; which phones, Pis and displays exist |
 | `memory/gotcha-log.md` | Something behaves strangely, a merge conflicts, a check fails | Problem → Root cause → Fix, newest first |
 
-## Current state (2026-12-24)
+## Current state (2026-12-25)
 
 - Phase 1 (design) has reached its goal and **phase 2 is under way on the
-  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.9 are
+  MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.10 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
-  MQTT, uploads), seven modules in `lib/interfaces`, `tools/map-trial` and `tools/replay`; `app/desktop` is a
+  MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` is a
   bare window, `app/ios` a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
   the TTN Mapper maintainer (OP-1).
+- **WP-2.11 is under way.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
+  Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
+  M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
+  do not open that port while it runs. Next: settings, secrets, provisioning file and logging of the
+  desktop; then the wiring (the shell gives `InterfaceDeps.builtAt`), the screens, the packages.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.
@@ -111,7 +116,7 @@ disagree about current state, this index wins — then fix the topic file.
     install tests only because its branch starts at `402f98d`, before the
     fix of the class archives (`6f60551`): comment `@dependabot rebase`,
     then merge.
-- Phase 2, next WP-2.11 and WP-2.12, the shells; of WP-2.4 a real drive is open — `design/07-implementation-plan.md`.
+- Phase 2, next WP-2.11 and WP-2.12, the shells — `design/07-implementation-plan.md`.
   - **Entry criteria** (07 §8): all met since 2026-12-22. Make every app icon
     from `design/gui/app-icon-master.svg` (04 §2.5), never draw it again. A
     pushed commit on `main` is never amended.
@@ -150,11 +155,10 @@ disagree about current state, this index wins — then fix the topic file.
     compared with approved pictures (TC-MA-11; `lib/README.md` says how to change
     them). *Follow rotation* (REQ-F-200, TC-MA-19) is built and measured on the
     S9 with a made-up drive (TDS §7.3); while the phone stood still with its own
-    receiver for 11 minutes the map did not turn. A real drive is still to be done
-    with *Map drive* of `tools/map-trial`: are 10 degrees right? On the first try,
-    a walk, the map had been dragged away and did not follow. Its directions say
-    that at walking speed 10 degrees would turn the map 10 times a minute, and one
-    turn in four back within 5 s; 20 degrees 3 times, hardly ever back. The switch
+    receiver for 11 minutes the map did not turn. A real drive
+    (2026-12-24, S9, up to 73 km/h) confirms the 10 degrees (TDS §7.3). At
+    walking speed 10 degrees would turn the map 10 times a minute, and one turn
+    in four back within 5 s; 20 degrees 3 times, hardly ever back. The switch
     comes with the settings (WP-2.12).
   - **WP-2.5 is built:** `lib/data`, tested on the JVM, the iOS simulator and a
     Galaxy S9 (Android 10), with its load also on the Pi 3B (TDS §5.1), and
@@ -199,8 +203,7 @@ disagree about current state, this index wins — then fix the topic file.
     configuration.
   - **WP-2.9 is built:** the replay tool (`tools/replay/README.md`, TDS-9.4),
     a Gradle build of its own that the CI job `lib` checks. Not done: a run with
-    Mosquitto on a developer's computer (CI has it), the serial half of TC-RT-02
-    (needs `position-serial`, WP-2.11), and the recordings TRACK-URBAN,
+    Mosquitto on a developer's computer (CI has it), and the recordings TRACK-URBAN,
     TRACK-HIGHWAY, TRACK-WALK and REC-SESSION of 06 §5: they need real drives
     and must be anonymised before they are committed.
   - **WP-2.10 is built:** `lib/ui` (TDS-8), all of it `internal`: the public

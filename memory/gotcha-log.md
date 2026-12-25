@@ -5,6 +5,21 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Three CI runs failed on one commit, each for its own reason (2026-12-25, R. Welling (with Claude))
+**Problem**: `desktop` stopped at `actions/setup-java` with HTTP 403; `lib` failed in
+`SessionOnDatabaseTest`; the iOS jobs were cancelled. The first was taken for the reason of all.
+**Root cause**: Adoptium had its download service offline after a leak of secrets of its build system.
+The test waited for the counter of malformed messages, but the event is stored a moment after the
+message is counted. GitHub had no free macOS runner.
+**Fix**: Read the log of every failed run. Wait until a service is back and run those jobs again; do
+not change the vendor of the JDK for it. A test waits for the last thing that it checks.
+
+### A failed test in virtual time never ended (2026-12-24, R. Welling (with Claude))
+**Problem**: With a mistake in `position-serial` its tests hung instead of failing.
+**Root cause**: The assertion failed before the source was stopped, and `runTest` then runs the
+endless loop of the source on and on in virtual time.
+**Fix**: Stop in `finally` what a test has started.
+
 ### A picture was right on the Mac and wrong on Linux (2026-12-24, R. Welling (with Claude))
 **Problem**: Approved pictures of the screens differed on the Pi 4 by some 30 pixels, all in letters,
 although letters are compared more loosely.

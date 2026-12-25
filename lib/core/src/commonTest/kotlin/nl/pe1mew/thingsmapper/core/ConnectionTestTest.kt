@@ -43,7 +43,7 @@ class ConnectionTestTest {
 
     private fun TestScope.run() =
         launch {
-            ConnectionTest(source, InterfaceDeps(VirtualClock(testScheduler), broker))
+            ConnectionTest(source, InterfaceDeps(VirtualClock(testScheduler), broker, EpochNanos(0)))
                 .run(profile, Secret("secret"))
                 .collect { states += it }
         }.also { runCurrent() }

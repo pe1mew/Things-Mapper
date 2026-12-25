@@ -12,9 +12,8 @@ val jdk =
         .get()
         .toInt()
 
-// Position sources follow with their modules (TDS §3)
 thingsmapper {
-    interfaces("node-unconnected", "source-chirpstack-mqtt", "source-tts-mqtt")
+    interfaces("node-unconnected", "position-serial", "source-chirpstack-mqtt", "source-tts-mqtt")
     interfaces("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
 }
 

@@ -89,6 +89,7 @@ Status: **Draft**
 | 0.83 | 2026-12-24 | R. Welling (with Claude) | New tool `tools/ingress-conformance` (TDS-3.34) for TC-UP-15 |
 | 0.84 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: the replay tool as built (TDS-4.6, TDS-9.4): `Timeline`, a broker of its own for `local` instead of Mosquitto in a container; `FakeBroker` moves to `testing` |
 | 0.85 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: TDS-8 as built: `AppLayout` and `AppFrame` instead of `WindowSizeClass`, `Phrase`, `SunTheme`, `ScreenModel`, a check of its own for texts in the code, approved pictures of the screens; dependency for tests PDFBox |
+| 0.86 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, first step: TDS-3.31 and §9.3 as built; §4.2: `PositionSourceModule`, `faulty`, `InterfaceDeps.builtAt`; TDS-7.3: the 10 degrees of *Follow rotation* confirmed by a real drive |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -444,6 +445,7 @@ interface LinkPort {                       // implemented by net (MQTT) and prox
 }
 interface PositionSource {                 // position-android, position-fused, position-serial; manual in core; car
     val fixes: Flow<Fix>; val status: StateFlow<SourceStatus>
+    val faulty: StateFlow<Long>                      // messages left out because of a fault, for the diagnostics
     suspend fun start(); suspend fun stop()
 }
 interface PowerSource {                    // power-status, with WP-4.8 (document 12)
@@ -509,6 +511,11 @@ interface NetworkSourceModule : InterfaceModule {
     fun link(deps: InterfaceDeps): LinkPort                    // a new one for each session or connection test
     fun bind(id, profile, secret, outbox, deps): Binding       // its part of a session
 }
+interface PositionSourceModule : InterfaceModule {
+    val label: PositionLabel
+    fun ports(): List<String>                                  // for the form of FDS-4.1; empty when there is nothing to choose
+    fun source(port: ReceiverPort?, deps: InterfaceDeps): PositionSource
+}
 interface NodeModule : InterfaceModule { fun nodes(profile: Profile): NodeSource }
 interface NodeSource { val nodes: List<NodeIdentity> }         // device id or EUI and position mode; what a connected node reports follows with WP-4.5
 ```
@@ -518,10 +525,10 @@ except what comes with the work package that first uses it: the queries for
 statistics and devices heard (WP-2.13).
 
 Each kind of interface module has an interface of its own, because their
-factories make different things; that of the position sources comes with
-WP-2.11 and 2.12. An upload target needs nothing from a shell, so its module
+factories make different things. An upload target needs nothing from a shell, so its module
 only holds its port. `InterfaceDeps` holds what a shell
-hands to its modules, so far the `Clock` and the `LinkTransport`. An expected
+hands to its modules, so far the `Clock`, the `LinkTransport` and the date on
+which the mapper was built (document 13 §4). An expected
 send interval, planned for `NodeIdentity`, is left out: no function uses it.
 
 Test doubles for every port live in `testing` (`MemoryStorage`, which passes
@@ -1288,6 +1295,20 @@ with a bend of 90 degrees every 16 s and a bearing that trembles by 2 degrees:
 On the straight parts the map did not turn. It is not measured on a Pi, which
 does not offer the setting.
 
+A real drive with the S9 confirms the 10 degrees (2026-12-24, 22 minutes, up to
+73 km/h, in a town and outside it). The same directions with other limits:
+
+| Limit | Turns | Of these without a bend | Map beside the direction, 95 % |
+|---|---|---|---|
+| 5° | 256 | 19 | 4.4° |
+| 10° | 164 | 7 | 8.9° |
+| 15° | 122 | 6 | 13.0° |
+| 20° | 88 | 2 | 17.2° |
+
+*Without a bend* means that the direction before and after differs by less than
+5 degrees. A smaller limit turns the map for nothing more often; a larger one saves little
+and leaves the map further behind.
+
 The map draws only within its own edges (`clipRect`): the pictures are larger
 than the map, and on the kiosk the indicators stand beside it.
 
@@ -1486,7 +1507,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | Java | `-XX:TieredStopAtLevel=1`: only the quick compiler of the JVM, because the application draws mostly in native code; on the Pi 3B that is faster in every phase and takes 40 MB less (§7.3). `MALLOC_MMAP_THRESHOLD_=131072` in the menu entry, and with WP-3.1 in the unit of the kiosk: the memory of large pictures goes back to the system at once. Without it the C library keeps it: 253 to 288 MB instead of 201 to 217 on the Pi 4 with `SOFTWARE` |
 | Memory on the Raspberry Pi 3B | 1 GB for everything; the kiosk's system with its test screen used about 217 MB (maintainer's measurement, 2026-12-22, kiosk repository at `e5e23a2`). Budget for the application: 400 MB of resident memory (REQ-NF-004). The heap limit in the launcher and the size of the tile cache in memory follow from the measurements of WP-2.1 and WP-2.4. Measured with the bare window of `9369fab` and `SOFTWARE` (2026-12-23): 112 MB, and 84 MB for Xwayland, which starts with the first X11 window; no swapping |
 | Start time on the Raspberry Pi 3B | Same measurement, from the start of the program to the first picture: 12.0–12.2 s with the files of the application read from the SD card, 8.5 s when they are still in memory; the window itself appears after 9.5 s and 6.3 s. With the class archives that the package contains since then (*Packaging*, below) 6.7–7.1 s and 3.7 s, and 103 MB. **The first start after booting took 37–41 s**, with either rendering: for 25 s the application waits for D-Bus. Skiko asks for the light or dark theme (`SystemThemeHelper.getCurrentSystemTheme`), which starts `xdg-desktop-portal`; under labwc that starts its wlroots part, which fails because the kiosk's session has stopped PipeWire. Without access to the session bus the application starts in 12.2 s in the same state. WP-3.1 therefore sees to it that the kiosk starts without this wait: no portal in its session, or the unit without the session bus, which then also excludes the Secret Service (TDS-5.4) |
-| Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. The rules for the sentences are in [document 13](13-gnss-receiver.md), as a parser without a port of its own, so that TC-PO-20 needs none. It never writes to the port and leaves the lock of jSerialComm on (`disableExclusiveLock` stays off); a port locked by another program is a value of its own in `SourceProblem`, `IN_USE`. After an error it tries the same port again every 5 s. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone |
+| Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. The rules for the sentences are in [document 13](13-gnss-receiver.md), as a parser without a port of its own, so that TC-PO-20 needs none. It never writes to the port and leaves the lock of jSerialComm on (`disableExclusiveLock` stays off); a port locked by another program is a value of its own in `SourceProblem`, `IN_USE`, told by the error number of the system. After an error it tries the same port again every 5 s, and tells `NO_PERMISSION` after the port has worked only at the second refusal in a row, because a session ends on it. jSerialComm unpacks its native library into the folder for temporary files. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone, repeats the fixed position every 4 s, within the shortest freshness window |
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5) |
 | Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, on the Pi 3B `SKIKO_RENDER_API=SOFTWARE` (row *Rendering*) and, in the environment of labwc, `WLR_XWAYLAND` for an X server with shared memory (§7.3). A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; one finger works through the toolkit's pointer events, two through `TouchScreen` (§7.3); screen rotation via the display stack, not the app |
 | Status server | Optional Ktor CIO server on `127.0.0.1:8787` serving `/status` (JSON, HTML) read-only |
