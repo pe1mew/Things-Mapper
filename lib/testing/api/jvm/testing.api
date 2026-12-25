@@ -219,13 +219,16 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedConnectivity : nl/pe1m
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedHttp : nl/pe1mew/thingsmapper/core/HttpPort {
 	public fun <init> ()V
+	public fun get (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getMostAtOnce ()I
+	public final fun getOnGet ()Lkotlin/jvm/functions/Function3;
 	public final fun getOnRequest ()Lkotlin/jvm/functions/Function2;
 	public final fun getReleases ()I
 	public final fun getRequests ()Ljava/util/List;
 	public final fun getUnderWay ()I
 	public fun release (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun send (Lnl/pe1mew/thingsmapper/core/HttpRequest;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun setOnGet (Lkotlin/jvm/functions/Function3;)V
 	public final fun setOnRequest (Lkotlin/jvm/functions/Function2;)V
 }
 
@@ -246,7 +249,7 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedLink : nl/pe1mew/thing
 }
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedNetwork : nl/pe1mew/thingsmapper/core/NetworkSourceModule {
-	public fun <init> ()V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;)V
 	public fun <init> (Z)V
 	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun bind-9gZerm4 (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Profile;Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/Binding;
@@ -257,8 +260,11 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedNetwork : nl/pe1mew/th
 	public fun getId-iwCC9cU ()Ljava/lang/String;
 	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
 	public final fun getLinks ()Ljava/util/List;
+	public final fun getLookup ()Lnl/pe1mew/thingsmapper/core/KeyLookup;
 	public final fun getSecrets ()Ljava/util/List;
+	public fun keyLookup (Lnl/pe1mew/thingsmapper/core/HttpPort;)Lnl/pe1mew/thingsmapper/core/KeyLookup;
 	public fun link (Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/LinkPort;
+	public final fun setLookup (Lnl/pe1mew/thingsmapper/core/KeyLookup;)V
 }
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedPositionSource : nl/pe1mew/thingsmapper/core/PositionSource {

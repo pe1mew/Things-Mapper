@@ -5,6 +5,20 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The buttons of a form did not stand on the keyboard (2026-12-25, R. Welling (with Claude))
+**Problem**: On the S9 the window shifted up, title and all; then the navigation stood on the keyboard; then the
+buttons were half behind it.
+**Root cause**: Three things. Without `adjustResize` Android 10 shifts the window. `WindowInsets.safeDrawing` holds the
+keyboard too. `consumeWindowInsets` with `PaddingValues` adds to what is consumed already, with `WindowInsets` it takes
+the larger of the two. In a test the mode of the window has to be set after `setContent`.
+**Fix**: `AppFrame` takes `systemBars` and `displayCutout` and consumes the height of what stands below the content;
+`Page` has `imePadding`. `PhoneFormTest` checks it. A picture on the computer shows none of this.
+
+### A tap in the middle of a row did something else (2026-12-25, R. Welling (with Claude))
+**Problem**: A tap on a node in *Nodes heard* opened the sheet of its position instead of ticking it.
+**Root cause**: The link inside the row was as wide as the row, so that it lay under the middle.
+**Fix**: A link inside a row that can be tapped is as wide as its words.
+
 ### The pictures of the map differed from run to run (2026-12-25, R. Welling (with Claude))
 **Problem**: In one run in three a picture showed thinner or older lines than the approved one, however long
 the test waited for the map to finish.

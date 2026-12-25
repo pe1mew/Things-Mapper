@@ -50,6 +50,7 @@ Status: **Draft**
 | 0.44 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: SCR-13 three banners about the settings file and the keys, what the card says after a refused *Start*, and the window when the app cannot open |
 | 0.45 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the map: SCR-02 where the *Map layers* sheet lies on each layout; SCR-13 a banner of one line; SCR-20 what the desktop shows so far |
 | 0.46 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the drive view: SCR-03 sizes of the figures, what gives way when room is short, and the navigation dark with it at night; §2.2 follows |
+| 0.47 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-07 and SCR-08 as built: *Enter the key*, the button on the card of the map, the line *Still to fill in*, the questions of *Save* and *Back*, wide windows, large letters and the keyboard; *Port* stands under *More options* for The Things Stack |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -517,11 +518,29 @@ shown; *Test connection* runs FDS-1.4 and shows a stepper (resolve → connect
 highlighted; *Save* is enabled once required fields validate. The group
 *More options*, open when all settings are shown (FDS-12.2) or one of its
 fields is filled, else closed, holds the certificate authority (*Choose a
-file*, then its subject and *Remove*), the username and the topic prefix.
+file*, then its subject and *Remove*), the username, the topic prefix and, for
+The Things Stack, the port.
 Below the nodes stand *Contribute to ttnmapper.org* and, when a custom
 endpoint is set up, *Send to my server*. While a session runs, nodes and
 these two switches can be changed at once; saving another field asks to stop
 first (FDS-1.1).
+
+A profile without its key reads "The key of this profile is missing" and offers
+*Enter the key*; one of the provisioning file reads *set by the settings file*
+and has only *Duplicate*. When something is missing for a start, the card on
+the map (SCR-02) has a button that leads there: *Add profile*, *Choose a node*
+or *Enter the key*. A profile that was opened with *Choose a node* is saved with
+the choice, without passing the form.
+
+The foot of the form stays in reach, also above the keyboard of a phone. While
+*Save* waits for something it says so: "Still to fill in: API key, Application
+id". A field shows what is wrong with it once the user has left it. *Save* asks
+"Stop mapping and save?" where FDS-1.1 says so, and names the measurements that
+will not be sent when an upload is switched off. *Back* asks "Discard your
+changes?" after a change, because a console shows a new key only once. *TLS* off
+asks "Connect without encryption?" first (FDS-1.2). On a wide window the list
+and the form keep to a column of 640 dp, and the sheets stand in the middle. With
+large letters the application id and the tenant id stand below each other.
 
 **ChirpStack** (FDS-1.3) has one field more: *Network name*, directly above
 *Contribute to ttnmapper.org*, with the caption "The name of this network on

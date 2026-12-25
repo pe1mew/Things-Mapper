@@ -39,8 +39,10 @@ public val ttsV3Fields: ProfileFieldSpec =
                 ProfileFieldRule(ProfileField.TLS, DetailLevel.BASIC, default = "true"),
                 ProfileFieldRule(
                     ProfileField.PORT,
-                    DetailLevel.BASIC,
+                    // The switch for TLS sets it, and The Things Stack knows no other
+                    DetailLevel.ALL,
                     default = ProfileFieldSpec.MQTT_TLS_PORT.toString(),
+                    check = ProfileFieldSpec::checkPort,
                 ),
                 ProfileFieldRule(ProfileField.CA_CERTIFICATE, DetailLevel.ALL),
                 ProfileFieldRule(ProfileField.TOPIC_OVERRIDE, DetailLevel.ALL),

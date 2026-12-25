@@ -76,6 +76,7 @@ Status: **Draft**
 | 0.70 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the desktop application is wired together: it opens its files, starts and stops sessions and ends in order (TC-SO-13, TC-SE-12). The screens are next |
 | 0.71 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the map screen with the layers sheet is built for phone, desktop and kiosk, and shows the running session (TC-MA-06). The drive view, profiles, settings, About and diagnostics are next |
 | 0.72 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the drive view is built (SCR-03, TC-IS-05), dark at night on every platform. Profiles, settings, About and diagnostics are next; WP-2.12 gives the bars of the system the same look |
+| 0.73 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the list of profiles and the editor are built (SCR-07, SCR-08), with the pasted key, the connection test with *Nodes heard*, and the sheets. Next: transfer of profiles with file and QR code and a certificate authority from a file, then settings, About and diagnostics. WP-2.12 needs `adjustResize` |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

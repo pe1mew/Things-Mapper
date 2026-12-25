@@ -70,7 +70,7 @@ public class Mapper(
     public val app: AppInfo,
     modules: List<InterfaceModule>,
     public val stores: MapperStores,
-    network: MapperNetwork,
+    private val network: MapperNetwork,
     private val device: MapperDevice,
     scope: CoroutineScope,
 ) {
@@ -108,6 +108,9 @@ public class Mapper(
             scope,
         )
 
+    public val profiles: ProfileService =
+        ProfileService(networks.map { it.fields }, stores.session.profiles, secrets, settings, choices, sessions)
+
     private val mutableLast = MutableStateFlow<LastPacket?>(null)
 
     /** The newest uplink, also after its session. */
@@ -130,6 +133,9 @@ public class Mapper(
             }
         }
     }
+
+    /** For the editing of one profile. */
+    public fun linking(): ProfileLinking = ProfileLinking(networks, network.http, deps, device.redactor)
 
     /** How long ago the [packet] arrived. */
     public fun ageOf(packet: LastPacket): Duration = (clock.monotonicNanos() - packet.arrivedAt).nanoseconds

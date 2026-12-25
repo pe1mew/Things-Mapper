@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import nl.pe1mew.thingsmapper.core.Connectivity
 import nl.pe1mew.thingsmapper.core.HttpAnswer
+import nl.pe1mew.thingsmapper.core.HttpHeader
 import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.HttpRequest
 import nl.pe1mew.thingsmapper.core.NetworkKind
@@ -38,6 +39,16 @@ public class ScriptedHttp : HttpPort {
             underWay--
         }
     }
+
+    /** What an address answers. */
+    public var onGet: suspend (url: String, headers: Map<String, String>) -> HttpAnswer = { _, _ ->
+        HttpAnswer.NoAnswer("nothing is there")
+    }
+
+    override suspend fun get(
+        url: Secret,
+        headers: List<HttpHeader>,
+    ): HttpAnswer = onGet(url.reveal(), headers.associate { it.name to it.value.reveal() })
 
     /** How often the connections were given up. */
     public var releases: Int = 0

@@ -3,8 +3,10 @@
 
 package nl.pe1mew.thingsmapper.source.tts.mqtt
 
+import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.InterfaceDeps
 import nl.pe1mew.thingsmapper.core.InterfaceId
+import nl.pe1mew.thingsmapper.core.KeyLookup
 import nl.pe1mew.thingsmapper.core.LinkConfig
 import nl.pe1mew.thingsmapper.core.LinkPort
 import nl.pe1mew.thingsmapper.core.NetworkSourceModule
@@ -13,6 +15,7 @@ import nl.pe1mew.thingsmapper.core.ProfileFieldSpec
 import nl.pe1mew.thingsmapper.core.ReconnectingLink
 import nl.pe1mew.thingsmapper.core.UplinkAdapter
 import nl.pe1mew.thingsmapper.core.mqttConfig
+import nl.pe1mew.thingsmapper.format.tts.TtsKeyLookup
 import nl.pe1mew.thingsmapper.format.tts.TtsV3Adapter
 import nl.pe1mew.thingsmapper.format.tts.ttsV3Fields
 
@@ -23,6 +26,8 @@ public object SourceTtsMqttModule : NetworkSourceModule {
     override val fields: ProfileFieldSpec = ttsV3Fields
 
     override fun config(profile: Profile): LinkConfig = adapter.mqttConfig(profile, TtsV3Adapter.username(profile))
+
+    override fun keyLookup(http: HttpPort): KeyLookup = TtsKeyLookup(http)
 
     override fun link(deps: InterfaceDeps): LinkPort = ReconnectingLink(deps.mqtt, deps.clock)
 }

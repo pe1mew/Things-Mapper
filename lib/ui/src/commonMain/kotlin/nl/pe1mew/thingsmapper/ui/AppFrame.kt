@@ -36,10 +36,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -81,13 +86,20 @@ private fun PhoneFrame(
 ) {
     val colours = LocalColours.current
     val sides = insets.only(WindowInsetsSides.Horizontal)
+    var below by remember { mutableIntStateOf(0) }
     Column {
         // The navigation has taken the room of the lower edge already
         val lower = insets.only(WindowInsetsSides.Bottom)
-        Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(lower)) {
+        Box(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .consumeWindowInsets(lower)
+                .above(below),
+        ) {
             content(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top).asPaddingValues())
         }
-        Column(Modifier.background(colours.card)) {
+        Column(Modifier.background(colours.card).onSizeChanged { below = it.height }) {
             HorizontalDivider(color = colours.outline)
             state.bar?.let {
                 SessionBar(it, { onOpen(Screen.MAP) }, Modifier.windowInsetsPadding(sides))
@@ -105,6 +117,9 @@ private fun PhoneFrame(
         }
     }
 }
+
+/** A keyboard covers the [height] below the content first, and only what is left of it takes room of the content. */
+private fun Modifier.above(height: Int): Modifier = consumeWindowInsets(WindowInsets(bottom = height))
 
 @Composable
 private fun DesktopFrame(
@@ -134,14 +149,23 @@ private fun DesktopFrame(
         }
         VerticalDivider(color = colours.outline)
         Column {
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            var barHeight by remember { mutableIntStateOf(0) }
+            Box(Modifier.weight(1f).fillMaxWidth().above(if (state.bar == null) 0 else barHeight)) {
                 val sides = if (state.bar == null) WindowInsetsSides.Vertical else WindowInsetsSides.Top
                 content(insets.only(WindowInsetsSides.End + sides).asPaddingValues())
             }
             state.bar?.let {
                 HorizontalDivider(color = colours.outline)
                 val below = insets.only(WindowInsetsSides.End + WindowInsetsSides.Bottom)
-                SessionBar(it, { onOpen(Screen.MAP) }, Modifier.background(colours.card).windowInsetsPadding(below))
+                SessionBar(
+                    it,
+                    { onOpen(Screen.MAP) },
+                    Modifier
+                        .onSizeChanged { size ->
+                            barHeight = size.height
+                        }.background(colours.card)
+                        .windowInsetsPadding(below),
+                )
             }
         }
     }

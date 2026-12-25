@@ -7,8 +7,10 @@ import nl.pe1mew.thingsmapper.core.Binding
 import nl.pe1mew.thingsmapper.core.BindingId
 import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.InterfaceDeps
 import nl.pe1mew.thingsmapper.core.InterfaceId
+import nl.pe1mew.thingsmapper.core.KeyLookup
 import nl.pe1mew.thingsmapper.core.LinkConfig
 import nl.pe1mew.thingsmapper.core.LinkPort
 import nl.pe1mew.thingsmapper.core.NetworkServerType
@@ -53,16 +55,24 @@ public class ScriptedAdapter(
 
 /** Every session gets a new link, in [links]. */
 public class ScriptedNetwork(
-    private val needsSecret: Boolean = true,
+    public override val fields: ProfileFieldSpec,
 ) : NetworkSourceModule {
+    /** With a form that asks for nothing but a secret. */
+    public constructor(needsSecret: Boolean = true) : this(
+        ProfileFieldSpec(
+            NetworkServerType.TTS_V3,
+            listOf(ProfileFieldRule(ProfileField.SECRET, DetailLevel.BASIC, needsSecret)),
+        ),
+    )
+
     public override val id = InterfaceId("source-fake")
-    public override val adapter = ScriptedAdapter()
-    public override val fields: ProfileFieldSpec
-        get() =
-            ProfileFieldSpec(
-                adapter.type,
-                listOf(ProfileFieldRule(ProfileField.SECRET, DetailLevel.BASIC, needsSecret)),
-            )
+    public override val adapter = ScriptedAdapter(fields.type)
+
+    /** What it says of a key. */
+    public var lookup: KeyLookup? = null
+
+    public override fun keyLookup(http: HttpPort): KeyLookup? = lookup
+
     public val links = mutableListOf<ScriptedLink>()
     public val secrets = mutableListOf<Secret>()
 

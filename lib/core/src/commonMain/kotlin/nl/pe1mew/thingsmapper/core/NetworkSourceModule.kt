@@ -26,6 +26,9 @@ public interface NetworkSourceModule : InterfaceModule {
     /** A new link for one session or one test of the connection. */
     public fun link(deps: InterfaceDeps): LinkPort
 
+    /** Finds out what a key is for; null when this kind of server cannot tell. */
+    public fun keyLookup(http: HttpPort): KeyLookup? = null
+
     /** The part of a session that listens to the nodes of the [profile]. */
     public fun bind(
         id: BindingId,

@@ -5,9 +5,6 @@ package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,7 +28,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import nl.pe1mew.thingsmapper.ui.resources.Res
-import nl.pe1mew.thingsmapper.ui.resources.cancel
 import nl.pe1mew.thingsmapper.ui.resources.stop
 import nl.pe1mew.thingsmapper.ui.resources.stop_question
 import org.jetbrains.compose.resources.stringResource
@@ -71,7 +67,13 @@ internal fun MapKeys(
         ) + zoomIn.associateWith { { map.zoom(scope, 1) } } + zoomOut.associateWith { { map.zoom(scope, -1) } }
     val keys = Modifier.onPreviewKeyEvent { it.isPlain && it.runs(actions) }
     Box(keys.focusRequester(focus).focusable()) { content() }
-    if (isAsking) StopQuestion({ parts.on(HomeEvent.Stop) }) { isAsking = false }
+    if (isAsking) {
+        val close = { isAsking = false }
+        Question(stringResource(Res.string.stop_question), stringResource(Res.string.stop), close) {
+            close()
+            parts.on(HomeEvent.Stop)
+        }
+    }
 }
 
 private val KeyEvent.isPlain get() = !isCtrlPressed && !isAltPressed && !isMetaPressed
@@ -82,22 +84,6 @@ private fun KeyEvent.runs(actions: Map<Key, () -> Unit>): Boolean {
     if (type == KeyEventType.KeyDown) action()
     return true
 }
-
-@Composable
-private fun StopQuestion(
-    onStop: () -> Unit,
-    onClose: () -> Unit,
-) = AlertDialog(
-    onDismissRequest = onClose,
-    title = { Text(stringResource(Res.string.stop_question)) },
-    confirmButton = {
-        TextButton({
-            onClose()
-            onStop()
-        }) { Text(stringResource(Res.string.stop)) }
-    },
-    dismissButton = { TextButton(onClose) { Text(stringResource(Res.string.cancel)) } },
-)
 
 /** *Back* of the phone, and *Escape* on the desktop. */
 @Composable

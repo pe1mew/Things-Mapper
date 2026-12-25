@@ -60,6 +60,7 @@ Status: **Draft**
 | 0.54 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: FDS-9.1 also has the state *no network* of the Upload indicator, which the workers already knew (FDS-10.2), and counts a fix without accuracy as `poor` |
 | 0.55 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: FDS §3.7 says what the app does with a mistake in the provisioning file, and what happens to its profiles |
 | 0.56 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: FDS-2.5 closing the window of the desktop is *Stop*, an interruption that the app ended in order is told as well, one copy of the app for each user; FDS §3.7 where the mistakes are shown |
+| 0.57 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the profiles: FDS-1.1 the name changes at once, a duplicate asks for its key, what *Save* and *Delete* ask; FDS-1.2 a host typed by hand gets the key only on request, `RIGHT_APPLICATION_LINK` also reads uplinks; FDS-1.4 nodes of the profile that were not heard stay in it |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -705,7 +706,10 @@ the requirements it realises.
 *Purpose.* Keep the connection settings for the nodes to map. *Behaviour.*
 Create, edit, duplicate, delete; a profile has the fields of §3.1. Every
 MQTT profile can hold a certificate authority of its own (PEM file) for a
-private server. Deleting the active profile is refused while a session runs.
+private server. A duplicate has every field but the secret, which the editor
+asks for: it stays in one place. Deleting a profile deletes its secret too,
+asks first, and is refused for the profile of a session that runs. A profile
+of the provisioning file can only be duplicated (§3.7).
 A profile may be saved without a device; it is then *incomplete*: it is kept
 with its secret, because a network server's console shows a new key only
 once, but it cannot be started until a device is chosen (FDS-12.1). Secrets
@@ -726,8 +730,9 @@ on another phone — counts as *not set*, and the editor asks for it.
 |---|---|
 | Add or remove a node, switch *all nodes* | At once: the app subscribes to the topics of a new node and leaves those of a removed one; stored measurements stay |
 | Position mode of a node | From the next uplink (FDS-4.6) |
-| *Contribute*, *Send to my server* | At once; switching off discards what waits (FDS-10.1) |
-| Anything else: host, key, TLS, certificate, application, topic, network name | *Save* asks to stop the session first |
+| Name | At once |
+| *Contribute*, *Send to my server* | At once; switching off discards what waits, and *Save* first says how much that is (FDS-10.1) |
+| Anything else: host, key, TLS, certificate, application, topic, network name; or no node left | *Save* asks to stop the session first |
 
 #### FDS-1.2 The Things Stack v3 profile
 *Fields.* Host (presets `eu1`, `nam1`, `au1` `.cloud.thethings.network`;
@@ -756,11 +761,14 @@ the API key second. After the key is pasted (or entered) and passes the form
 check, the editor sends one `GET https://{host}/api/v3/auth_info` with the
 key as bearer token — only to the chosen host, only over HTTPS, once per key
 and host, and again only when the host could not be reached and the user
-asks for it — and reads the answer:
+asks for it — and reads the answer. A preset host is asked as soon as the user
+chooses it. When the user changes the host by hand after the key was filled in,
+the editor asks only on *Look up this key on {host}*: half a name may be the
+server of somebody else.
 
 | Answer | Editor |
 |---|---|
-| An application key with `RIGHT_APPLICATION_TRAFFIC_READ` (directly or implied) | fills the application id, keeps or sets the tenant (`ttn` for The Things Network hosts; for The Things Stack Cloud the tenant in the host name), shows "Key of application *x* — may read uplinks" |
+| An application key with `RIGHT_APPLICATION_TRAFFIC_READ`, directly or implied by `RIGHT_APPLICATION_LINK`, `RIGHT_APPLICATION_ALL` or `RIGHT_ALL` | fills the application id, keeps or sets the tenant (`ttn` for The Things Network hosts; for The Things Stack Cloud the tenant in the host name), shows "Key of application *x* — may read uplinks" |
 | An application key without that right | fills the application id, shows that the key cannot read uplinks and names the right to add in the console |
 | A key of a user, gateway or organisation | shows that an application key is needed; fills nothing |
 | `401` with the error `api_key_expired` | shows that the key has expired and a new one is needed |
@@ -808,7 +816,9 @@ delivers nothing (`src/security_default.c` at tag `v2.0.22`): the test keeps lis
 shown, and the device ids can be entered by hand. The test subscribes to all
 devices of the application (`+`) while it listens; after a successful test
 the editor offers the device ids (The Things Stack) or EUIs (ChirpStack) it
-received uplinks from, for selection, and only those selected are saved. The
+received uplinks from, for selection, and only those selected are saved; nodes
+of the profile that were not heard stay in it, because the test says nothing
+about them. The
 list shows with each node whether its messages hold a position of its own
 (§3.2.3), which sets its position mode (FDS-4.6), or that the network server
 does not decode them; it asks to select the nodes that travel with the phone

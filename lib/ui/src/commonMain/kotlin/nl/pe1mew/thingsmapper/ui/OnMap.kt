@@ -14,11 +14,13 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,16 +32,22 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import nl.pe1mew.thingsmapper.core.StartProblem
+import nl.pe1mew.thingsmapper.core.with
 import nl.pe1mew.thingsmapper.map.MapButton
 import nl.pe1mew.thingsmapper.map.MapView
 import nl.pe1mew.thingsmapper.map.Margins
 import nl.pe1mew.thingsmapper.map.RecentreButton
 import nl.pe1mew.thingsmapper.map.ZoomButtons
 import nl.pe1mew.thingsmapper.ui.resources.Res
+import nl.pe1mew.thingsmapper.ui.resources.add_profile
+import nl.pe1mew.thingsmapper.ui.resources.choose_node
+import nl.pe1mew.thingsmapper.ui.resources.enter_key
 import nl.pe1mew.thingsmapper.ui.resources.map_layers
 import nl.pe1mew.thingsmapper.ui.resources.recentre
 import nl.pe1mew.thingsmapper.ui.resources.zoom_in
 import nl.pe1mew.thingsmapper.ui.resources.zoom_out
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What lies on the map keeps clear of the indicator bar and of the name of the source of the map. */
@@ -77,18 +85,43 @@ internal fun Notices(
     modifier: Modifier,
 ) = Box(modifier.fillMaxWidth()) {
     BannerHost(parts.home.banners, { parts.on(HomeEvent.Close(it)) }, Modifier.widthIn(max = WIDEST_BANNER))
-    parts.home.missing?.let { NoticeCard(it.phrase(), Modifier.align(Alignment.Center)) }
+    parts.home.missing?.let { missing ->
+        val remedy = missing.remedy?.let { Remedy(it) { parts.onSolve(missing) } }
+        NoticeCard(missing.phrase(), Modifier.align(Alignment.Center), remedy)
+    }
 }
+
+internal class Remedy(
+    val name: StringResource,
+    val onClick: () -> Unit,
+)
+
+/** What a tap on the button of the card does; null while no screen can help. */
+private val StartProblem.remedy: StringResource?
+    get() =
+        when (this) {
+            StartProblem.NO_PROFILE -> Res.string.add_profile
+            StartProblem.NO_NODE -> Res.string.choose_node
+            StartProblem.NO_SECRET -> Res.string.enter_key
+            StartProblem.NOT_IN_BUILD, StartProblem.NO_POSITION_SOURCE -> null
+        }
 
 @Composable
 internal fun NoticeCard(
     phrase: Phrase,
     modifier: Modifier = Modifier,
+    remedy: Remedy? = null,
 ) {
     val colours = LocalColours.current
     val shape = RoundedCornerShape(12.dp)
     val look = modifier.background(colours.card, shape).border(1.dp, colours.outline, shape).padding(AROUND)
-    Text(phrase.text(), look, style = MaterialTheme.typography.titleSmall)
+    Column(look, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(phrase.text(), style = MaterialTheme.typography.titleSmall)
+        remedy?.let {
+            val place = Modifier.padding(top = 8.dp).heightIn(min = LocalMeasures.current.target)
+            Button(it.onClick, place) { Text(stringResource(it.name), style = MaterialTheme.typography.labelLarge) }
+        }
+    }
 }
 
 /** From the top: re-centre, plus and minus, layers. */

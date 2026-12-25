@@ -18,7 +18,17 @@ public value class SessionId(
 @JvmInline
 public value class ProfileId(
     public val value: String,
-)
+) {
+    /** Set by the owner of the device in the provisioning file: the user sees such a profile and cannot change it. */
+    public val isOfFile: Boolean get() = value.startsWith(OF_FILE)
+
+    public companion object {
+        private const val OF_FILE = "file:"
+
+        /** The profile of the provisioning file with this [name], the same after every start. */
+        public fun ofFile(name: String): ProfileId = ProfileId(OF_FILE + name)
+    }
+}
 
 /** One configured set of node, network source and upload targets (ADR-0014). */
 @JvmInline

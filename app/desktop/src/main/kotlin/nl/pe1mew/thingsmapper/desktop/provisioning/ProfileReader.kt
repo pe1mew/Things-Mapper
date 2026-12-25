@@ -42,7 +42,7 @@ internal class ProfileReader(
         val tls = flag("tls") ?: true
         val isAcknowledged = flag("insecure_acknowledged") ?: false
         if (!tls && !isAcknowledged) report(ProblemKind.NOT_ENCRYPTED, "tls", "insecure_acknowledged = true accepts it")
-        val id = Provisioning.idOf(name)
+        val id = ProfileId.ofFile(name)
         val secret = secret(id, form)
         val networkName = fields.text(ProfileField.NETWORK_NAME)?.trim()
         return Profile(

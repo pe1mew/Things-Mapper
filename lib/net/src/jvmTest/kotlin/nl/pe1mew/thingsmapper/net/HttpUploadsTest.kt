@@ -130,6 +130,30 @@ class HttpUploadsTest {
         assertEquals(2, sockets.size)
     }
 
+    /** FDS-1.2: the question about a key goes where it is sent and leaves nothing open. */
+    @Test
+    fun asksOnceAndClosesTheConnection() {
+        fun ask() =
+            runBlocking {
+                val url = Secret("http://127.0.0.1:${server.localPort}/api?x=1")
+                uploads.get(url, listOf(HttpHeader("Authorization", Secret("Bearer t"))))
+            }
+        assertEquals(HttpAnswer.Response(200, null, """{"success":true}"""), ask())
+        val lines = requests.single().trim().lines()
+        assertEquals("GET /api?x=1 HTTP/1.1", lines.first().trim())
+        val headers = lines.map { it.trim().lowercase() }
+        for (header in listOf("authorization: bearer t", "user-agent: thingsmapper/0.1.0 (test)")) {
+            assertTrue(header in headers, header)
+        }
+        runBlocking { withTimeout(5.seconds) { while (!sockets.single().isClosed) delay(10.milliseconds) } }
+
+        answer = ok("", "302 Found", "Location: http://127.0.0.1:${server.localPort}/other")
+        assertEquals(302, assertIs<HttpAnswer.Response>(ask()).status)
+        assertEquals(2, requests.size)
+        server.close()
+        assertIs<HttpAnswer.NoAnswer>(ask())
+    }
+
     @Test
     fun sendsWhatItIsTold() {
         val answer =

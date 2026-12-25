@@ -6,6 +6,7 @@ public final class nl/pe1mew/thingsmapper/source/tts/mqtt/SourceTtsMqttModule : 
 	public fun getFields ()Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;
 	public fun getId-iwCC9cU ()Ljava/lang/String;
 	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public fun keyLookup (Lnl/pe1mew/thingsmapper/core/HttpPort;)Lnl/pe1mew/thingsmapper/core/KeyLookup;
 	public fun link (Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/LinkPort;
 }
 

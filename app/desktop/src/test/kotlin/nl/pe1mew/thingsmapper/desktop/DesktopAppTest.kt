@@ -11,9 +11,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import nl.pe1mew.thingsmapper.core.AppSettings
 import nl.pe1mew.thingsmapper.core.HttpAnswer
+import nl.pe1mew.thingsmapper.core.HttpHeader
 import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.HttpRequest
 import nl.pe1mew.thingsmapper.core.RawMessage
+import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.SessionEnd
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.core.StartProblem
@@ -79,6 +81,11 @@ class DesktopAppTest {
                 requests += request
                 return HttpAnswer.Response(200, "application/json", """{"success":true}""")
             }
+
+            override suspend fun get(
+                url: Secret,
+                headers: List<HttpHeader>,
+            ): HttpAnswer = HttpAnswer.NoAnswer("not in this test")
 
             override suspend fun release() = Unit
         }

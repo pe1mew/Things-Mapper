@@ -81,7 +81,8 @@ internal class Provisioning(
         // The file has to be right before a profile goes because it is not in it any longer
         val named = names ?: return
         val stored = store.profiles().first().associateBy { it.id }
-        val gone = stored.keys.filter { it.value.startsWith(OF_FILE) && it.value.removePrefix(OF_FILE) !in named }
+        val kept = named.map(ProfileId::ofFile)
+        val gone = stored.keys.filter { it.isOfFile && it !in kept }
         gone.forEach { store.delete(it) }
         profiles.forEach { profile ->
             val found = stored[profile.id]?.positionModes.orEmpty().filterValues { !it.setByUser }
@@ -93,14 +94,5 @@ internal class Provisioning(
                 ),
             )
         }
-    }
-
-    companion object {
-        private const val OF_FILE = "file:"
-
-        /** The user can not change such a profile, and it goes when it is no longer in the file. */
-        fun isOfFile(profile: ProfileId): Boolean = profile.value.startsWith(OF_FILE)
-
-        fun idOf(name: String) = ProfileId(OF_FILE + name)
     }
 }

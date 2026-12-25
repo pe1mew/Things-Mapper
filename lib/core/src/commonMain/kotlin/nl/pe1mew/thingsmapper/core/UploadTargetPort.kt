@@ -33,9 +33,15 @@ public sealed interface HttpAnswer {
     ) : HttpAnswer
 }
 
-/** Sends the POST requests of the uploads; follows no redirect (FDS-10.2). Throws nothing. */
+/** Sends the POST requests of the uploads, and asks; follows no redirect (FDS-10.2). Throws nothing. */
 public interface HttpPort {
     public suspend fun send(request: HttpRequest): HttpAnswer
+
+    /** One GET request, over a connection of its own that is closed after it. */
+    public suspend fun get(
+        url: Secret,
+        headers: List<HttpHeader>,
+    ): HttpAnswer
 
     /** Nothing is to be sent for now: closes the connections that are kept for a next request. */
     public suspend fun release()

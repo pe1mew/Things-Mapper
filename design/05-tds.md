@@ -94,6 +94,7 @@ Status: **Draft**
 | 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step, as built: TDS-10.1 wiring by hand with `Mapper` instead of Koin; TDS-9.3 the order of the start, one copy, the window of the kiosk without a frame; TDS-5.3 two notes of the app; TDS-5.4 only a session bus that the system names; §12 Java modules, without Koin |
 | 0.89 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, as built: TDS-8 the map screen, its model and what it costs on both Raspberry Pis; TDS-2.3 a read after the end of the database |
 | 0.90 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the drive view as built (TDS-8), dark at night on every platform by `sunThemeOf`; `HomeModel` instead of `DriveViewModel`; `MeasurementStore.newestPlace` for the place of the sun |
+| 0.91 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the profiles as built: `ProfileService` split from `ProfileLinking`, `KeyLookup` with its answers, `HttpPort.get`, `NetworkSourceModule.keyLookup` (TDS-4.2, 4.3); `ProfileForm`, `KeyCheck`, `NodeSearch` and `ProfileEditor` (TDS-8); the frame leaves room for the keyboard |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -498,6 +499,7 @@ interface UploadTargetModule : InterfaceModule { val port: UploadTargetPort }
 interface TilePort { suspend fun get(url: String, validators: TileValidators): TileAnswer }   // implemented by net (TDS-7.2)
 interface HttpPort {                       // implemented by net; no redirects for uploads
     suspend fun send(request: HttpRequest): HttpAnswer
+    suspend fun get(url: Secret, headers: List<HttpHeader>): HttpAnswer   // on a connection of its own: a question of a form does not touch the uploads
     suspend fun release()                            // closes every connection, after a Stop
 }
 interface SecretStore { suspend fun put(ref: SecretRef, value: Secret); suspend fun get(ref): Secret?; suspend fun delete(ref) }
@@ -513,6 +515,7 @@ interface InterfaceModule { val id: InterfaceId; val kind: InterfaceKind }   // 
 interface NetworkSourceModule : InterfaceModule {
     val adapter: UplinkAdapter; val fields: ProfileFieldSpec   // of one profile type; the fields drive the generic form (TDS-4.4)
     fun config(profile: Profile): LinkConfig
+    fun keyLookup(http: HttpPort): KeyLookup? = null           // for a server that can say what a key is for (FDS-1.2)
     fun link(deps: InterfaceDeps): LinkPort                    // a new one for each session or connection test
     fun bind(id, profile, secret, outbox, deps): Binding       // its part of a session
 }
@@ -565,8 +568,9 @@ the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
 | `Importer` | Legacy TTN Mapper CSV and Things Mapper CSV → imported session | FDS-7.3 |
 | `AlertEngine` | Evaluates alert conditions from `SessionState`, `PositionState`, `LinkState`, last packet, and the uplinks in a row without a position per device in mode `NODE` (FDS-4.6) | FDS-11, FDS-4.6 |
 | `Diagnostics` | Events in the `EventStore`; counters of REQ-NF-050 with the delay figures, for the session that runs or ran last; the last 20 redacted samples, in memory; bundle builder (with the diagnostics screen) | FDS-13 |
-| `ProfileService` | CRUD, validation, topic derivation, import/export/QR payload (`secret` only on explicit *Include key*, never the installation id), connection test orchestration with the devices heard; sets a device's position mode when the user chooses it (FDS-4.6; what an uplink changes is up to the pipeline); decides which changes are allowed during a session (FDS-1.1); reports a secret that cannot be read as *not set* | FDS-1, FDS-4.6 |
-| `TtsKeyLookup` | Port with a Ktor implementation in `format-tts` (on the `net` HTTP client): one `GET /api/v3/auth_info` on the profile's host with the key as bearer token, HTTPS only, 10 s timeout, no redirects; returns `ApplicationKey(applicationId, canReadTraffic)`, `OtherEntityKey`, `ExpiredKey`, `UnknownKey` or `Unreachable`; called by `ProfileService` once per key and host, and again only after `Unreachable` when the user asks (FDS-1.2) | FDS-1.2 |
+| `ProfileService` | The stored profiles: new, duplicate (without the secret), delete (the secret first; refused for a profile that is being mapped or that the provisioning file sets), activate. `effectOf` tells what `save` would do beside it: end the session, or give up measurements that wait; `save` does it, switches uploads off through `UploadChoices` and keeps the position modes that the session has found in the meantime. The secret is stored before the profile that names it. A secret that cannot be read counts as *not set*. Import, export and the QR code (`secret` only on explicit *Include key*, never the installation id) follow | FDS-1, FDS-4.6 |
+| `ProfileLinking` | One for each editing: asks a `KeyLookup` once per key and host, and again only after `NoAnswer`; runs `ConnectionTest`; gives the topics of a profile. It hands every key to the redactor before it is used | FDS-1.2, FDS-1.4 |
+| `TtsKeyLookup` | The `KeyLookup` of `format-tts`: one `GET /api/v3/auth_info` on the profile's host with the key as bearer token through `HttpPort.get`, HTTPS only, 10 s timeout, no redirects; returns `Application(fields, canReadUplinks)`, `OtherOwner`, `Expired`, `Unknown` or `NoAnswer`. The body of an answer is never logged: that of a refusal holds the id of the key | FDS-1.2 |
 
 ### 4.4 Protocol adapters (TDS-4.4)
 
@@ -1462,6 +1466,23 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   only while nothing else is known. While the drive view is open at night the
   whole window takes the dark tokens, with the navigation; the shell has to give the
   bars of the system the same look (WP-2.12).
+- **Profiles:** `ProfilesModel` belongs to the application and not to the
+  screen, so that a form that is half filled in is still there after a look at
+  the map. It holds a `ProfileEditor` while one is open, which has three parts:
+  `ProfileForm` (a `TextFieldState` for each field of the `ProfileFieldSpec`, and
+  from them the profile and what is wrong with it), `KeyCheck` (when the key is
+  looked up: 400 ms after it came to rest, at once when a preset host is chosen,
+  else on request) and `NodeSearch` (the connection test, for as long as its
+  screen shows). The secret lives in a `TextFieldState` of the model and is never
+  saved with the state of the screen. `EditorPage` draws the fields in the order
+  of the description; a new network server needs texts only for a field that is
+  new. Counted things have two texts, for one and for many, which is all that
+  English and Dutch need.
+- **Keyboard of a phone:** `AppFrame` keeps clear of the bars and the camera, not
+  of the keyboard, which covers the navigation. It tells the content how high the
+  part below it is, so that `imePadding` leaves room for the rest only. The
+  activity needs `adjustResize` in the manifest (WP-2.12); else Android 10
+  shifts the whole window up.
 - **Resources:** Compose Multiplatform resources for strings (`values/`,
   `values-nl/`), ICU plurals, no hard-coded user-facing strings. The decimal
   sign is one of the texts, because Kotlin has no number format on iOS. A view
@@ -1960,7 +1981,7 @@ exact versions.
 | Requirement group | Design elements |
 |---|---|
 | REQ-P-001…010 | TDS-3 (targets), TDS-9.1, 9.2, 9.3, 9.5, 9.7, TDS-8 (adaptive layouts), TDS-11 (arm64 build, macOS jobs), variant `foss` |
-| REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
+| REQ-F-001…009, 170, 171, 175, 176 | TDS-4.3 `ProfileService`, `ProfileLinking`, `TtsKeyLookup`, TDS-4.4 `ProfileFieldSpec`, TDS-5.4, TDS-8 (`SecretField`) |
 | REQ-F-010…015 | TDS-4.3 `SessionController`, `SessionRecovery`, TDS-9.1 `MappingService` and screen, TDS-9.3 kiosk, TDS-8 (`SessionBar`) |
 | REQ-F-020…028 | TDS-4.4, TDS-6.1, TDS-2.3 |
 | REQ-F-030…036 | TDS-3.29…3.31 `position-*`, TDS-4.3 `CurrentPosition`, TDS-4.5 `FixSelector`, TDS-9.1/9.2/9.3, document 13 |

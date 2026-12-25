@@ -6,6 +6,12 @@
 // - Show declarations: true
 
 // Library unique name: <nl.pe1mew.thingsmapper:format-tts>
+final class nl.pe1mew.thingsmapper.format.tts/TtsKeyLookup : nl.pe1mew.thingsmapper.core/KeyLookup { // nl.pe1mew.thingsmapper.format.tts/TtsKeyLookup|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/HttpPort) // nl.pe1mew.thingsmapper.format.tts/TtsKeyLookup.<init>|<init>(nl.pe1mew.thingsmapper.core.HttpPort){}[0]
+
+    final suspend fun ask(kotlin/String, nl.pe1mew.thingsmapper.core/Secret): nl.pe1mew.thingsmapper.core/KeyAnswer // nl.pe1mew.thingsmapper.format.tts/TtsKeyLookup.ask|ask(kotlin.String;nl.pe1mew.thingsmapper.core.Secret){}[0]
+}
+
 final object nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter : nl.pe1mew.thingsmapper.core/UplinkAdapter { // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter|null[0]
     final val type // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.type|{}type[0]
         final fun <get-type>(): nl.pe1mew.thingsmapper.core/NetworkServerType // nl.pe1mew.thingsmapper.format.tts/TtsV3Adapter.type.<get-type>|<get-type>(){}[0]

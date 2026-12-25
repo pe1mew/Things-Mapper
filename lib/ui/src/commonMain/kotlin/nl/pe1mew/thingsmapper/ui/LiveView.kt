@@ -115,13 +115,7 @@ internal fun PositionLabel.words(): Phrase =
     )
 
 /** Such as "52.00000, 5.00000": in this form other programs can read it. */
-internal fun Fix.coordinates(): Phrase = Phrase.Verbatim("${degrees(lat)}, ${degrees(lon)}")
-
-private fun degrees(value: Double): String {
-    val parts = kotlin.math.abs((value * DEGREE_PARTS).toLong())
-    val sign = if (value < 0 && parts > 0) "-" else ""
-    return "$sign${parts / DEGREE_PARTS}.${"${parts % DEGREE_PARTS}".padStart(DEGREE_DECIMALS, '0')}"
-}
+internal fun Fix.coordinates(): Phrase = coordinates(lat, lon)
 
 /** Such as "4 m · 11 sat". */
 internal fun Fix.quality(): Phrase {
@@ -147,5 +141,3 @@ internal fun exactTime(
 
 private const val HZ_PER_MHZ = 1e6
 private const val KMH_PER_MS = 3.6
-private const val DEGREE_DECIMALS = 5
-private const val DEGREE_PARTS = 100_000L

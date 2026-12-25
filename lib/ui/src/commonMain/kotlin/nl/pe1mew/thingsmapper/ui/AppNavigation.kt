@@ -6,9 +6,10 @@ package nl.pe1mew.thingsmapper.ui
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -25,7 +26,7 @@ internal fun AppNavigation(
     session: SessionLine?,
     modifier: Modifier = Modifier,
     controller: NavHostController = rememberNavController(),
-    insets: WindowInsets = WindowInsets.safeDrawing,
+    insets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     screens: @Composable (Screen, ScreenPlace) -> Unit,
 ) {
     val screen = controller.screen()

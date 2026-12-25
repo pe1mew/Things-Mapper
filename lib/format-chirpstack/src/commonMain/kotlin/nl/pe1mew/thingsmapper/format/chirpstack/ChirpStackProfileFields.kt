@@ -30,6 +30,7 @@ public val chirpStackV4Fields: ProfileFieldSpec =
                     ProfileField.PORT,
                     DetailLevel.BASIC,
                     default = ProfileFieldSpec.MQTT_TLS_PORT.toString(),
+                    check = ProfileFieldSpec::checkPort,
                 ),
                 ProfileFieldRule(ProfileField.CA_CERTIFICATE, DetailLevel.ALL),
                 ProfileFieldRule(ProfileField.USERNAME, DetailLevel.ALL),

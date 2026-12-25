@@ -70,6 +70,7 @@ final enum class nl.pe1mew.thingsmapper.core/FieldProblem : kotlin/Enum<nl.pe1me
     enum entry KEY_LENGTH // nl.pe1mew.thingsmapper.core/FieldProblem.KEY_LENGTH|null[0]
     enum entry KEY_PREFIX // nl.pe1mew.thingsmapper.core/FieldProblem.KEY_PREFIX|null[0]
     enum entry KEY_WITH_SPACE // nl.pe1mew.thingsmapper.core/FieldProblem.KEY_WITH_SPACE|null[0]
+    enum entry PORT_FORMAT // nl.pe1mew.thingsmapper.core/FieldProblem.PORT_FORMAT|null[0]
     enum entry UUID_FORMAT // nl.pe1mew.thingsmapper.core/FieldProblem.UUID_FORMAT|null[0]
 
     final val blocks // nl.pe1mew.thingsmapper.core/FieldProblem.blocks|{}blocks[0]
@@ -435,6 +436,10 @@ final enum class nl.pe1mew.thingsmapper.core/WithheldReason : kotlin/Enum<nl.pe1
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/WithheldReason> // nl.pe1mew.thingsmapper.core/WithheldReason.values|values#static(){}[0]
 }
 
+abstract fun interface nl.pe1mew.thingsmapper.core/KeyLookup { // nl.pe1mew.thingsmapper.core/KeyLookup|null[0]
+    abstract suspend fun ask(kotlin/String, nl.pe1mew.thingsmapper.core/Secret): nl.pe1mew.thingsmapper.core/KeyAnswer // nl.pe1mew.thingsmapper.core/KeyLookup.ask|ask(kotlin.String;nl.pe1mew.thingsmapper.core.Secret){}[0]
+}
+
 abstract fun interface nl.pe1mew.thingsmapper.core/OutboxPlan { // nl.pe1mew.thingsmapper.core/OutboxPlan|null[0]
     abstract suspend fun itemsFor(nl.pe1mew.thingsmapper.core/Measurement, nl.pe1mew.thingsmapper.core/Session): kotlin.collections/List<nl.pe1mew.thingsmapper.core/OutboxItem> // nl.pe1mew.thingsmapper.core/OutboxPlan.itemsFor|itemsFor(nl.pe1mew.thingsmapper.core.Measurement;nl.pe1mew.thingsmapper.core.Session){}[0]
 }
@@ -460,6 +465,7 @@ abstract interface nl.pe1mew.thingsmapper.core/FixStore { // nl.pe1mew.thingsmap
 }
 
 abstract interface nl.pe1mew.thingsmapper.core/HttpPort { // nl.pe1mew.thingsmapper.core/HttpPort|null[0]
+    abstract suspend fun get(nl.pe1mew.thingsmapper.core/Secret, kotlin.collections/List<nl.pe1mew.thingsmapper.core/HttpHeader>): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.core/HttpPort.get|get(nl.pe1mew.thingsmapper.core.Secret;kotlin.collections.List<nl.pe1mew.thingsmapper.core.HttpHeader>){}[0]
     abstract suspend fun release() // nl.pe1mew.thingsmapper.core/HttpPort.release|release(){}[0]
     abstract suspend fun send(nl.pe1mew.thingsmapper.core/HttpRequest): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.core/HttpPort.send|send(nl.pe1mew.thingsmapper.core.HttpRequest){}[0]
 }
@@ -523,6 +529,7 @@ abstract interface nl.pe1mew.thingsmapper.core/NetworkSourceModule : nl.pe1mew.t
     abstract fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig // nl.pe1mew.thingsmapper.core/NetworkSourceModule.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
     abstract fun link(nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/LinkPort // nl.pe1mew.thingsmapper.core/NetworkSourceModule.link|link(nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
     open fun bind(nl.pe1mew.thingsmapper.core/BindingId, nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret, nl.pe1mew.thingsmapper.core/OutboxPlan, nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/Binding // nl.pe1mew.thingsmapper.core/NetworkSourceModule.bind|bind(nl.pe1mew.thingsmapper.core.BindingId;nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret;nl.pe1mew.thingsmapper.core.OutboxPlan;nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
+    open fun keyLookup(nl.pe1mew.thingsmapper.core/HttpPort): nl.pe1mew.thingsmapper.core/KeyLookup? // nl.pe1mew.thingsmapper.core/NetworkSourceModule.keyLookup|keyLookup(nl.pe1mew.thingsmapper.core.HttpPort){}[0]
 }
 
 abstract interface nl.pe1mew.thingsmapper.core/NodeModule : nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.core/NodeModule|null[0]
@@ -775,6 +782,48 @@ sealed interface nl.pe1mew.thingsmapper.core/InstallationIdNotice { // nl.pe1mew
         final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/InstallationIdNotice.MachineUnknown.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/InstallationIdNotice.MachineUnknown.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/InstallationIdNotice.MachineUnknown.toString|toString(){}[0]
+    }
+}
+
+sealed interface nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer|null[0]
+    final class Application : nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer.Application|null[0]
+        constructor <init>(kotlin.collections/Map<nl.pe1mew.thingsmapper.core/ProfileField, kotlin/String>, kotlin/Boolean) // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.<init>|<init>(kotlin.collections.Map<nl.pe1mew.thingsmapper.core.ProfileField,kotlin.String>;kotlin.Boolean){}[0]
+
+        final val canReadUplinks // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.canReadUplinks|{}canReadUplinks[0]
+            final fun <get-canReadUplinks>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.canReadUplinks.<get-canReadUplinks>|<get-canReadUplinks>(){}[0]
+        final val fields // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.fields|{}fields[0]
+            final fun <get-fields>(): kotlin.collections/Map<nl.pe1mew.thingsmapper.core/ProfileField, kotlin/String> // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.fields.<get-fields>|<get-fields>(){}[0]
+
+        final fun component1(): kotlin.collections/Map<nl.pe1mew.thingsmapper.core/ProfileField, kotlin/String> // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.component1|component1(){}[0]
+        final fun component2(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.component2|component2(){}[0]
+        final fun copy(kotlin.collections/Map<nl.pe1mew.thingsmapper.core/ProfileField, kotlin/String> = ..., kotlin/Boolean = ...): nl.pe1mew.thingsmapper.core/KeyAnswer.Application // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.copy|copy(kotlin.collections.Map<nl.pe1mew.thingsmapper.core.ProfileField,kotlin.String>;kotlin.Boolean){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeyAnswer.Application.toString|toString(){}[0]
+    }
+
+    final object Expired : nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer.Expired|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.Expired.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeyAnswer.Expired.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeyAnswer.Expired.toString|toString(){}[0]
+    }
+
+    final object NoAnswer : nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer.NoAnswer|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.NoAnswer.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeyAnswer.NoAnswer.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeyAnswer.NoAnswer.toString|toString(){}[0]
+    }
+
+    final object OtherOwner : nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer.OtherOwner|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.OtherOwner.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeyAnswer.OtherOwner.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeyAnswer.OtherOwner.toString|toString(){}[0]
+    }
+
+    final object Unknown : nl.pe1mew.thingsmapper.core/KeyAnswer { // nl.pe1mew.thingsmapper.core/KeyAnswer.Unknown|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeyAnswer.Unknown.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeyAnswer.Unknown.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeyAnswer.Unknown.toString|toString(){}[0]
     }
 }
 
@@ -2076,6 +2125,8 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
         final fun <get-last>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/LastPacket?> // nl.pe1mew.thingsmapper.core/Mapper.last.<get-last>|<get-last>(){}[0]
     final val position // nl.pe1mew.thingsmapper.core/Mapper.position|{}position[0]
         final fun <get-position>(): nl.pe1mew.thingsmapper.core/CurrentPosition // nl.pe1mew.thingsmapper.core/Mapper.position.<get-position>|<get-position>(){}[0]
+    final val profiles // nl.pe1mew.thingsmapper.core/Mapper.profiles|{}profiles[0]
+        final fun <get-profiles>(): nl.pe1mew.thingsmapper.core/ProfileService // nl.pe1mew.thingsmapper.core/Mapper.profiles.<get-profiles>|<get-profiles>(){}[0]
     final val sessions // nl.pe1mew.thingsmapper.core/Mapper.sessions|{}sessions[0]
         final fun <get-sessions>(): nl.pe1mew.thingsmapper.core/SessionController // nl.pe1mew.thingsmapper.core/Mapper.sessions.<get-sessions>|<get-sessions>(){}[0]
     final val settings // nl.pe1mew.thingsmapper.core/Mapper.settings|{}settings[0]
@@ -2086,6 +2137,7 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
         final fun <get-uploads>(): nl.pe1mew.thingsmapper.core/UploadWorkers // nl.pe1mew.thingsmapper.core/Mapper.uploads.<get-uploads>|<get-uploads>(){}[0]
 
     final fun ageOf(nl.pe1mew.thingsmapper.core/LastPacket): kotlin.time/Duration // nl.pe1mew.thingsmapper.core/Mapper.ageOf|ageOf(nl.pe1mew.thingsmapper.core.LastPacket){}[0]
+    final fun linking(): nl.pe1mew.thingsmapper.core/ProfileLinking // nl.pe1mew.thingsmapper.core/Mapper.linking|linking(){}[0]
     final suspend fun open(): nl.pe1mew.thingsmapper.core/Recovery // nl.pe1mew.thingsmapper.core/Mapper.open|open(){}[0]
     final suspend fun start(): nl.pe1mew.thingsmapper.core/StartProblem? // nl.pe1mew.thingsmapper.core/Mapper.start|start(){}[0]
 }
@@ -2604,7 +2656,34 @@ final class nl.pe1mew.thingsmapper.core/ProfileFieldSpec { // nl.pe1mew.thingsma
             final fun <get-MQTT_TLS_PORT>(): kotlin/Int // nl.pe1mew.thingsmapper.core/ProfileFieldSpec.Companion.MQTT_TLS_PORT.<get-MQTT_TLS_PORT>|<get-MQTT_TLS_PORT>(){}[0]
 
         final fun checkHost(kotlin/String): nl.pe1mew.thingsmapper.core/FieldProblem? // nl.pe1mew.thingsmapper.core/ProfileFieldSpec.Companion.checkHost|checkHost(kotlin.String){}[0]
+        final fun checkPort(kotlin/String): nl.pe1mew.thingsmapper.core/FieldProblem? // nl.pe1mew.thingsmapper.core/ProfileFieldSpec.Companion.checkPort|checkPort(kotlin.String){}[0]
     }
+}
+
+final class nl.pe1mew.thingsmapper.core/ProfileLinking { // nl.pe1mew.thingsmapper.core/ProfileLinking|null[0]
+    final fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig? // nl.pe1mew.thingsmapper.core/ProfileLinking.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun knowsKeys(nl.pe1mew.thingsmapper.core/NetworkServerType): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ProfileLinking.knowsKeys|knowsKeys(nl.pe1mew.thingsmapper.core.NetworkServerType){}[0]
+    final fun test(nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/ConnectionTestState> // nl.pe1mew.thingsmapper.core/ProfileLinking.test|test(nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret){}[0]
+    final suspend fun ask(nl.pe1mew.thingsmapper.core/NetworkServerType, kotlin/String, nl.pe1mew.thingsmapper.core/Secret): nl.pe1mew.thingsmapper.core/KeyAnswer // nl.pe1mew.thingsmapper.core/ProfileLinking.ask|ask(nl.pe1mew.thingsmapper.core.NetworkServerType;kotlin.String;nl.pe1mew.thingsmapper.core.Secret){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/ProfileService { // nl.pe1mew.thingsmapper.core/ProfileService|null[0]
+    final val all // nl.pe1mew.thingsmapper.core/ProfileService.all|{}all[0]
+        final fun <get-all>(): kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.core/Profile>> // nl.pe1mew.thingsmapper.core/ProfileService.all.<get-all>|<get-all>(){}[0]
+    final val forms // nl.pe1mew.thingsmapper.core/ProfileService.forms|{}forms[0]
+        final fun <get-forms>(): kotlin.collections/List<nl.pe1mew.thingsmapper.core/ProfileFieldSpec> // nl.pe1mew.thingsmapper.core/ProfileService.forms.<get-forms>|<get-forms>(){}[0]
+    final val isChoiceFixed // nl.pe1mew.thingsmapper.core/ProfileService.isChoiceFixed|{}isChoiceFixed[0]
+        final fun <get-isChoiceFixed>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ProfileService.isChoiceFixed.<get-isChoiceFixed>|<get-isChoiceFixed>(){}[0]
+    final val running // nl.pe1mew.thingsmapper.core/ProfileService.running|{}running[0]
+        final fun <get-running>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/ProfileId?> // nl.pe1mew.thingsmapper.core/ProfileService.running.<get-running>|<get-running>(){}[0]
+
+    final fun new(nl.pe1mew.thingsmapper.core/ProfileFieldSpec): nl.pe1mew.thingsmapper.core/Profile // nl.pe1mew.thingsmapper.core/ProfileService.new|new(nl.pe1mew.thingsmapper.core.ProfileFieldSpec){}[0]
+    final suspend fun activate(nl.pe1mew.thingsmapper.core/ProfileId) // nl.pe1mew.thingsmapper.core/ProfileService.activate|activate(nl.pe1mew.thingsmapper.core.ProfileId){}[0]
+    final suspend fun delete(nl.pe1mew.thingsmapper.core/Profile): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ProfileService.delete|delete(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final suspend fun duplicate(nl.pe1mew.thingsmapper.core/Profile, kotlin/String) // nl.pe1mew.thingsmapper.core/ProfileService.duplicate|duplicate(nl.pe1mew.thingsmapper.core.Profile;kotlin.String){}[0]
+    final suspend fun effectOf(nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret): nl.pe1mew.thingsmapper.core/SaveEffect // nl.pe1mew.thingsmapper.core/ProfileService.effectOf|effectOf(nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret){}[0]
+    final suspend fun save(nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret) // nl.pe1mew.thingsmapper.core/ProfileService.save|save(nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret){}[0]
+    final suspend fun secretOf(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/Secret? // nl.pe1mew.thingsmapper.core/ProfileService.secretOf|secretOf(nl.pe1mew.thingsmapper.core.Profile){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/RadioParams { // nl.pe1mew.thingsmapper.core/RadioParams|null[0]
@@ -2757,6 +2836,22 @@ final class nl.pe1mew.thingsmapper.core/Redactor { // nl.pe1mew.thingsmapper.cor
     final fun clean(kotlin/String): kotlin/String // nl.pe1mew.thingsmapper.core/Redactor.clean|clean(kotlin.String){}[0]
     final fun remember(nl.pe1mew.thingsmapper.core/Secret) // nl.pe1mew.thingsmapper.core/Redactor.remember|remember(nl.pe1mew.thingsmapper.core.Secret){}[0]
     final fun watch(nl.pe1mew.thingsmapper.core/SecretStore): nl.pe1mew.thingsmapper.core/SecretStore // nl.pe1mew.thingsmapper.core/Redactor.watch|watch(nl.pe1mew.thingsmapper.core.SecretStore){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/SaveEffect { // nl.pe1mew.thingsmapper.core/SaveEffect|null[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Int = ...) // nl.pe1mew.thingsmapper.core/SaveEffect.<init>|<init>(kotlin.Boolean;kotlin.Int){}[0]
+
+    final val endsSession // nl.pe1mew.thingsmapper.core/SaveEffect.endsSession|{}endsSession[0]
+        final fun <get-endsSession>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SaveEffect.endsSession.<get-endsSession>|<get-endsSession>(){}[0]
+    final val givesUp // nl.pe1mew.thingsmapper.core/SaveEffect.givesUp|{}givesUp[0]
+        final fun <get-givesUp>(): kotlin/Int // nl.pe1mew.thingsmapper.core/SaveEffect.givesUp.<get-givesUp>|<get-givesUp>(){}[0]
+
+    final fun component1(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SaveEffect.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // nl.pe1mew.thingsmapper.core/SaveEffect.component2|component2(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Int = ...): nl.pe1mew.thingsmapper.core/SaveEffect // nl.pe1mew.thingsmapper.core/SaveEffect.copy|copy(kotlin.Boolean;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SaveEffect.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SaveEffect.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SaveEffect.toString|toString(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/Secret { // nl.pe1mew.thingsmapper.core/Secret|null[0]
@@ -3250,12 +3345,18 @@ final value class nl.pe1mew.thingsmapper.core/MeasurementId { // nl.pe1mew.thing
 final value class nl.pe1mew.thingsmapper.core/ProfileId { // nl.pe1mew.thingsmapper.core/ProfileId|null[0]
     constructor <init>(kotlin/String) // nl.pe1mew.thingsmapper.core/ProfileId.<init>|<init>(kotlin.String){}[0]
 
+    final val isOfFile // nl.pe1mew.thingsmapper.core/ProfileId.isOfFile|{}isOfFile[0]
+        final fun <get-isOfFile>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ProfileId.isOfFile.<get-isOfFile>|<get-isOfFile>(){}[0]
     final val value // nl.pe1mew.thingsmapper.core/ProfileId.value|{}value[0]
         final fun <get-value>(): kotlin/String // nl.pe1mew.thingsmapper.core/ProfileId.value.<get-value>|<get-value>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/ProfileId.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/ProfileId.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/ProfileId.toString|toString(){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.core/ProfileId.Companion|null[0]
+        final fun ofFile(kotlin/String): nl.pe1mew.thingsmapper.core/ProfileId // nl.pe1mew.thingsmapper.core/ProfileId.Companion.ofFile|ofFile(kotlin.String){}[0]
+    }
 }
 
 final value class nl.pe1mew.thingsmapper.core/SecretRef { // nl.pe1mew.thingsmapper.core/SecretRef|null[0]
@@ -3396,6 +3497,8 @@ final object nl.pe1mew.thingsmapper.core/UploadSettings { // nl.pe1mew.thingsmap
 final fun (nl.pe1mew.thingsmapper.core/JsonFields).nl.pe1mew.thingsmapper.core/eui(kotlin/String): nl.pe1mew.thingsmapper.core/Eui? // nl.pe1mew.thingsmapper.core/eui|eui@nl.pe1mew.thingsmapper.core.JsonFields(kotlin.String){}[0]
 final fun (nl.pe1mew.thingsmapper.core/JsonFields).nl.pe1mew.thingsmapper.core/gatewayLocation(): nl.pe1mew.thingsmapper.core/GatewayLocation? // nl.pe1mew.thingsmapper.core/gatewayLocation|gatewayLocation@nl.pe1mew.thingsmapper.core.JsonFields(){}[0]
 final fun (nl.pe1mew.thingsmapper.core/JsonFields).nl.pe1mew.thingsmapper.core/time(kotlin/String): nl.pe1mew.thingsmapper.core/EpochNanos? // nl.pe1mew.thingsmapper.core/time|time@nl.pe1mew.thingsmapper.core.JsonFields(kotlin.String){}[0]
+final fun (nl.pe1mew.thingsmapper.core/Profile).nl.pe1mew.thingsmapper.core/text(nl.pe1mew.thingsmapper.core/ProfileField): kotlin/String // nl.pe1mew.thingsmapper.core/text|text@nl.pe1mew.thingsmapper.core.Profile(nl.pe1mew.thingsmapper.core.ProfileField){}[0]
+final fun (nl.pe1mew.thingsmapper.core/Profile).nl.pe1mew.thingsmapper.core/with(kotlin.collections/Map<nl.pe1mew.thingsmapper.core/ProfileField, kotlin/String>): nl.pe1mew.thingsmapper.core/Profile // nl.pe1mew.thingsmapper.core/with|with@nl.pe1mew.thingsmapper.core.Profile(kotlin.collections.Map<nl.pe1mew.thingsmapper.core.ProfileField,kotlin.String>){}[0]
 final fun (nl.pe1mew.thingsmapper.core/RawMessage).nl.pe1mew.thingsmapper.core/error(nl.pe1mew.thingsmapper.core/ParseError): nl.pe1mew.thingsmapper.core/ParseResult.Error // nl.pe1mew.thingsmapper.core/error|error@nl.pe1mew.thingsmapper.core.RawMessage(nl.pe1mew.thingsmapper.core.ParseError){}[0]
 final fun (nl.pe1mew.thingsmapper.core/RawMessage).nl.pe1mew.thingsmapper.core/jsonObject(): kotlinx.serialization.json/JsonObject? // nl.pe1mew.thingsmapper.core/jsonObject|jsonObject@nl.pe1mew.thingsmapper.core.RawMessage(){}[0]
 final fun (nl.pe1mew.thingsmapper.core/TargetConfig).nl.pe1mew.thingsmapper.core/headersFor(nl.pe1mew.thingsmapper.core/Session): kotlin.collections/List<nl.pe1mew.thingsmapper.core/HttpHeader> // nl.pe1mew.thingsmapper.core/headersFor|headersFor@nl.pe1mew.thingsmapper.core.TargetConfig(nl.pe1mew.thingsmapper.core.Session){}[0]
@@ -3404,4 +3507,6 @@ final fun (nl.pe1mew.thingsmapper.core/UploadTargetPort).nl.pe1mew.thingsmapper.
 final fun nl.pe1mew.thingsmapper.core/defaultExperimentName(nl.pe1mew.thingsmapper.core/InstallationId): kotlin/String // nl.pe1mew.thingsmapper.core/defaultExperimentName|defaultExperimentName(nl.pe1mew.thingsmapper.core.InstallationId){}[0]
 final fun nl.pe1mew.thingsmapper.core/distanceM(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double): kotlin/Double // nl.pe1mew.thingsmapper.core/distanceM|distanceM(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
 final fun nl.pe1mew.thingsmapper.core/isNight(kotlin/Double, kotlin/Double, nl.pe1mew.thingsmapper.core/EpochNanos): kotlin/Boolean // nl.pe1mew.thingsmapper.core/isNight|isNight(kotlin.Double;kotlin.Double;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
+final fun nl.pe1mew.thingsmapper.core/jsonObject(kotlin/String): kotlinx.serialization.json/JsonObject? // nl.pe1mew.thingsmapper.core/jsonObject|jsonObject(kotlin.String){}[0]
 final fun nl.pe1mew.thingsmapper.core/sunThemeOf(nl.pe1mew.thingsmapper.core/Mapper): nl.pe1mew.thingsmapper.core/SunTheme // nl.pe1mew.thingsmapper.core/sunThemeOf|sunThemeOf(nl.pe1mew.thingsmapper.core.Mapper){}[0]
+final fun nl.pe1mew.thingsmapper.core/usualPort(kotlin/Boolean): kotlin/Int // nl.pe1mew.thingsmapper.core/usualPort|usualPort(kotlin.Boolean){}[0]

@@ -394,7 +394,7 @@ class ProvisioningTest {
             assertEquals(setOf("Own", "TTN", "Other"), names())
             // The app finds out how two nodes work; the file knows better about the first
             val found = NodeMode(PositionMode.APP, setByUser = false)
-            store.update(Provisioning.idOf("TTN")) { it.copy(positionModes = mapOf("A" to found, "b" to found)) }
+            store.update(ProfileId.ofFile("TTN")) { it.copy(positionModes = mapOf("A" to found, "b" to found)) }
             both.store(store)
             val modes =
                 store

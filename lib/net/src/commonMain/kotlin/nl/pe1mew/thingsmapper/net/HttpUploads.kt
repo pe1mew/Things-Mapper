@@ -8,6 +8,7 @@ import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.header
+import io.ktor.client.request.prepareGet
 import io.ktor.client.request.preparePost
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -27,8 +28,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.readString
 import nl.pe1mew.thingsmapper.core.HttpAnswer
+import nl.pe1mew.thingsmapper.core.HttpHeader
 import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.HttpRequest
+import nl.pe1mew.thingsmapper.core.Secret
 
 /** More than any upload service says; a web page may be longer, and is no answer anyway. */
 private const val MOST_CHARACTERS = 64_000L
@@ -52,10 +55,18 @@ public class HttpUploads internal constructor(
         }
     }
 
-    @Suppress("TooGenericExceptionCaught") // Each engine has exceptions of its own for a connection that fails
     override suspend fun send(request: HttpRequest): HttpAnswer =
+        answer { post(lock.withLock { client ?: open().also { client = it } }, request) }
+
+    override suspend fun get(
+        url: Secret,
+        headers: List<HttpHeader>,
+    ): HttpAnswer = answer { open().use { client -> get(client, url, headers) } }
+
+    @Suppress("TooGenericExceptionCaught") // Each engine has exceptions of its own for a connection that fails
+    private suspend fun answer(request: suspend () -> HttpAnswer): HttpAnswer =
         try {
-            post(lock.withLock { client ?: open().also { client = it } }, request)
+            request()
         } catch (e: CancellationException) {
             // The engine may cancel a request by itself; that is no reason to stop whoever asked
             currentCoroutineContext().ensureActive()
@@ -74,6 +85,17 @@ public class HttpUploads internal constructor(
                 request.headers.forEach { header(it.name, it.value.reveal()) }
                 setBody(TextContent(request.body, ContentType.parse(request.contentType)))
             }.execute { it.toAnswer(Url(request.url.reveal())) }
+
+    private suspend fun get(
+        client: HttpClient,
+        url: Secret,
+        headers: List<HttpHeader>,
+    ): HttpAnswer =
+        client
+            .prepareGet(url.reveal()) {
+                header(HttpHeaders.UserAgent, userAgent)
+                headers.forEach { header(it.name, it.value.reveal()) }
+            }.execute { it.toAnswer(Url(url.reveal())) }
 
     private suspend fun HttpResponse.toAnswer(url: Url): HttpAnswer =
         HttpAnswer.Response(

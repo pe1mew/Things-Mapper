@@ -41,6 +41,9 @@ kotlin {
             implementation(libs.coroutines.test)
         }
         jvmTest.dependencies {
+            // The real forms of the profiles
+            implementation(project(":format-chirpstack"))
+            implementation(project(":format-tts"))
             implementation(libs.compose.ui.test)
             implementation(libs.pdfbox.get().toString()) { isTransitive = false }
         }

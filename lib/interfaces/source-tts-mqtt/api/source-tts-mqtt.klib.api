@@ -15,5 +15,6 @@ final object nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule : nl.pe1
         final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.id.<get-id>|<get-id>(){}[0]
 
     final fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun keyLookup(nl.pe1mew.thingsmapper.core/HttpPort): nl.pe1mew.thingsmapper.core/KeyLookup // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.keyLookup|keyLookup(nl.pe1mew.thingsmapper.core.HttpPort){}[0]
     final fun link(nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/LinkPort // nl.pe1mew.thingsmapper.source.tts.mqtt/SourceTtsMqttModule.link|link(nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
 }

@@ -255,6 +255,9 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedHttp : nl.pe1mew.thingsmapper
 
     final var mostAtOnce // nl.pe1mew.thingsmapper.testing/ScriptedHttp.mostAtOnce|{}mostAtOnce[0]
         final fun <get-mostAtOnce>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedHttp.mostAtOnce.<get-mostAtOnce>|<get-mostAtOnce>(){}[0]
+    final var onGet // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onGet|{}onGet[0]
+        final fun <get-onGet>(): kotlin.coroutines/SuspendFunction2<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, nl.pe1mew.thingsmapper.core/HttpAnswer> // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onGet.<get-onGet>|<get-onGet>(){}[0]
+        final fun <set-onGet>(kotlin.coroutines/SuspendFunction2<kotlin/String, kotlin.collections/Map<kotlin/String, kotlin/String>, nl.pe1mew.thingsmapper.core/HttpAnswer>) // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onGet.<set-onGet>|<set-onGet>(kotlin.coroutines.SuspendFunction2<kotlin.String,kotlin.collections.Map<kotlin.String,kotlin.String>,nl.pe1mew.thingsmapper.core.HttpAnswer>){}[0]
     final var onRequest // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onRequest|{}onRequest[0]
         final fun <get-onRequest>(): kotlin.coroutines/SuspendFunction1<nl.pe1mew.thingsmapper.core/HttpRequest, nl.pe1mew.thingsmapper.core/HttpAnswer> // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onRequest.<get-onRequest>|<get-onRequest>(){}[0]
         final fun <set-onRequest>(kotlin.coroutines/SuspendFunction1<nl.pe1mew.thingsmapper.core/HttpRequest, nl.pe1mew.thingsmapper.core/HttpAnswer>) // nl.pe1mew.thingsmapper.testing/ScriptedHttp.onRequest.<set-onRequest>|<set-onRequest>(kotlin.coroutines.SuspendFunction1<nl.pe1mew.thingsmapper.core.HttpRequest,nl.pe1mew.thingsmapper.core.HttpAnswer>){}[0]
@@ -263,6 +266,7 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedHttp : nl.pe1mew.thingsmapper
     final var underWay // nl.pe1mew.thingsmapper.testing/ScriptedHttp.underWay|{}underWay[0]
         final fun <get-underWay>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedHttp.underWay.<get-underWay>|<get-underWay>(){}[0]
 
+    final suspend fun get(nl.pe1mew.thingsmapper.core/Secret, kotlin.collections/List<nl.pe1mew.thingsmapper.core/HttpHeader>): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.testing/ScriptedHttp.get|get(nl.pe1mew.thingsmapper.core.Secret;kotlin.collections.List<nl.pe1mew.thingsmapper.core.HttpHeader>){}[0]
     final suspend fun release() // nl.pe1mew.thingsmapper.testing/ScriptedHttp.release|release(){}[0]
     final suspend fun send(nl.pe1mew.thingsmapper.core/HttpRequest): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.testing/ScriptedHttp.send|send(nl.pe1mew.thingsmapper.core.HttpRequest){}[0]
 }
@@ -289,6 +293,7 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedLink : nl.pe1mew.thingsmapper
 
 final class nl.pe1mew.thingsmapper.testing/ScriptedNetwork : nl.pe1mew.thingsmapper.core/NetworkSourceModule { // nl.pe1mew.thingsmapper.testing/ScriptedNetwork|null[0]
     constructor <init>(kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.<init>|<init>(kotlin.Boolean){}[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/ProfileFieldSpec) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.<init>|<init>(nl.pe1mew.thingsmapper.core.ProfileFieldSpec){}[0]
 
     final val adapter // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.adapter|{}adapter[0]
         final fun <get-adapter>(): nl.pe1mew.thingsmapper.testing/ScriptedAdapter // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.adapter.<get-adapter>|<get-adapter>(){}[0]
@@ -301,8 +306,13 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedNetwork : nl.pe1mew.thingsmap
     final val secrets // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets|{}secrets[0]
         final fun <get-secrets>(): kotlin.collections/MutableList<nl.pe1mew.thingsmapper.core/Secret> // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets.<get-secrets>|<get-secrets>(){}[0]
 
+    final var lookup // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup|{}lookup[0]
+        final fun <get-lookup>(): nl.pe1mew.thingsmapper.core/KeyLookup? // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup.<get-lookup>|<get-lookup>(){}[0]
+        final fun <set-lookup>(nl.pe1mew.thingsmapper.core/KeyLookup?) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup.<set-lookup>|<set-lookup>(nl.pe1mew.thingsmapper.core.KeyLookup?){}[0]
+
     final fun bind(nl.pe1mew.thingsmapper.core/BindingId, nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret, nl.pe1mew.thingsmapper.core/OutboxPlan, nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/Binding // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.bind|bind(nl.pe1mew.thingsmapper.core.BindingId;nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret;nl.pe1mew.thingsmapper.core.OutboxPlan;nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
     final fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun keyLookup(nl.pe1mew.thingsmapper.core/HttpPort): nl.pe1mew.thingsmapper.core/KeyLookup? // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.keyLookup|keyLookup(nl.pe1mew.thingsmapper.core.HttpPort){}[0]
     final fun link(nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/LinkPort // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.link|link(nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
 }
 

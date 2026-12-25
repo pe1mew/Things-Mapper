@@ -15,6 +15,7 @@ final class nl.pe1mew.thingsmapper.net/HttpTiles : nl.pe1mew.thingsmapper.core/T
 final class nl.pe1mew.thingsmapper.net/HttpUploads : nl.pe1mew.thingsmapper.core/HttpPort { // nl.pe1mew.thingsmapper.net/HttpUploads|null[0]
     constructor <init>(kotlin/String) // nl.pe1mew.thingsmapper.net/HttpUploads.<init>|<init>(kotlin.String){}[0]
 
+    final suspend fun get(nl.pe1mew.thingsmapper.core/Secret, kotlin.collections/List<nl.pe1mew.thingsmapper.core/HttpHeader>): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.net/HttpUploads.get|get(nl.pe1mew.thingsmapper.core.Secret;kotlin.collections.List<nl.pe1mew.thingsmapper.core.HttpHeader>){}[0]
     final suspend fun release() // nl.pe1mew.thingsmapper.net/HttpUploads.release|release(){}[0]
     final suspend fun send(nl.pe1mew.thingsmapper.core/HttpRequest): nl.pe1mew.thingsmapper.core/HttpAnswer // nl.pe1mew.thingsmapper.net/HttpUploads.send|send(nl.pe1mew.thingsmapper.core.HttpRequest){}[0]
 }

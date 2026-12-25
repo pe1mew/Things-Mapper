@@ -30,6 +30,7 @@ public enum class FieldProblem(
     ID_FORMAT,
     UUID_FORMAT,
     EUI_FORMAT,
+    PORT_FORMAT,
     KEY_WITH_SPACE(blocks = false),
     KEY_PREFIX(blocks = false),
     KEY_DOTS(blocks = false),
@@ -77,10 +78,14 @@ public class ProfileFieldSpec(
         public const val MQTT_PORT: Int = 1883
         public const val MQTT_TLS_PORT: Int = 8883
 
+        private val ports = 1..65535
         private val hostName = Regex("""[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\[[0-9A-Fa-f:.]+]""")
 
         /** A name or an address, without scheme, port or path. */
         public fun checkHost(text: String): FieldProblem? =
             FieldProblem.HOST_FORMAT.takeUnless { hostName.matches(text) && ".." !in text }
+
+        public fun checkPort(text: String): FieldProblem? =
+            FieldProblem.PORT_FORMAT.takeUnless { text.toIntOrNull() in ports }
     }
 }

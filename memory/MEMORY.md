@@ -46,8 +46,14 @@ disagree about current state, this index wins — then fix the topic file.
   app on the Mac (2026-12-25): five stored, three of them compared with a recording of `thingsmapper-replay`
   and equal in receptions, gateways, radio and the node's own position; not yet done with The Things Stack.
   `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it.
-  Still to do in step 4: profiles and their editor,
-  settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
+  The list of profiles and the editor are built (2026-12-25; TDS-8 *Profiles*): `ProfilesScreen`, `EditorPage`,
+  `SearchPage`, `NodePositions`, over `ProfileService` and `ProfileLinking` in `core`. The Things Stack answers `auth_info` for a real key in the
+  form that `TtsKeyLookup` reads (2026-12-25); the screens themselves are not tried with a real key. `UploadsOnDatabaseTest.aStopIsAStop`
+  failed once in a full check with every target compiling (2026-12-25), then passed seven times: if it comes back, look at its 5 s.
+  On the phone and the kiosk only the card on the map leads there until the settings screen is built.
+  For WP-2.12: `adjustResize` in the manifest, else Android 10 shifts the window up for the keyboard.
+  Still to do in step 4: transfer of profiles (file, QR code with ZXing, key by choice) and a certificate authority from
+  a file, for which `Shell` needs a port for files; settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
   where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
   the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has

@@ -58,6 +58,8 @@ import nl.pe1mew.thingsmapper.core.SourceStatus
 import nl.pe1mew.thingsmapper.core.TileAnswer
 import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.core.TileValidators
+import nl.pe1mew.thingsmapper.format.chirpstack.chirpStackV4Fields
+import nl.pe1mew.thingsmapper.format.tts.ttsV3Fields
 import nl.pe1mew.thingsmapper.map.TileStore
 import nl.pe1mew.thingsmapper.testing.EXAMPLE_START
 import nl.pe1mew.thingsmapper.testing.MemorySecrets
@@ -91,7 +93,8 @@ abstract class MapperOnScreen {
     protected val back = DirectNavigationEventInput()
     protected val stores = MemoryStorage(clock).stores
     protected val settings = MemorySettings()
-    protected val network = ScriptedNetwork()
+    protected val network = ScriptedNetwork(ttsV3Fields)
+    protected val broker = ScriptedNetwork(chirpStackV4Fields)
     protected val receivers = ScriptedReceivers()
     protected val secrets = MemorySecrets()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -102,7 +105,7 @@ abstract class MapperOnScreen {
     protected val app =
         Mapper(
             AppInfo("1.0", "linux", "Debian 12", EpochNanos(0)),
-            listOf(network, receivers),
+            listOf(network, broker, receivers),
             MapperStores(
                 stores.run { SessionStores(sessions, measurements, fixes, outbox, profiles) },
                 stores.targets,

@@ -323,6 +323,14 @@ software. Design documents carry their own revision table in their header.
   *Stop*, upright and sideways. From sunset to sunrise it is dark on every
   platform, whatever the theme. The duration of a session that ended with an error no
   longer counts on.
+- WP-2.11, fourth step, the profiles: a list to add, change, duplicate, delete and
+  choose profiles, and a form for The Things Stack and ChirpStack (REQ-F-001…005, 007).
+  After an API key is pasted the app asks the server what it is for and fills in the
+  application and the tenant (REQ-F-175); the key goes to another server only when the
+  user chooses that. *Test connection* shows how far it gets and offers the nodes that
+  it hears, each with whose position its points take (REQ-F-176, REQ-F-190). The card on
+  the map leads to what is missing for a start. Not built yet: export, import, the QR code
+  and a certificate authority from a file.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

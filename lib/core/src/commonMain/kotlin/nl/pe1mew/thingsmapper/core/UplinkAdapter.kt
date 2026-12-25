@@ -83,10 +83,16 @@ public class AdapterRegistry(
 /** The payload as a JSON object; null when it is something else. */
 public fun RawMessage.jsonObject(): JsonObject? =
     try {
-        Json.parseToJsonElement(payload.decodeToString(throwOnInvalidSequence = true)) as? JsonObject
-    } catch (_: SerializationException) {
-        null
+        jsonObject(payload.decodeToString(throwOnInvalidSequence = true))
     } catch (_: CharacterCodingException) {
+        null
+    }
+
+/** The [text] as a JSON object; null when it is something else. */
+public fun jsonObject(text: String): JsonObject? =
+    try {
+        Json.parseToJsonElement(text) as? JsonObject
+    } catch (_: SerializationException) {
         null
     }
 
