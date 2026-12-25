@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsProperties.Text
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,6 +14,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.TimeZone
@@ -56,7 +59,7 @@ class HomeTest : MapperOnScreen() {
             val link = network.links.single()
             val gate = CompletableDeferred<Unit>()
             link.beforeDisconnect = { gate.await() }
-            onNodeWithText("Stop mapping").performClick()
+            onNodeWithText("Stop").performClick()
             await("Stopping")
             onNodeWithText("Stopping").assertIsNotEnabled()
             onNodeWithText("Map").performClick()
@@ -108,6 +111,33 @@ class HomeTest : MapperOnScreen() {
             press("Close")
             waitUntil(timeoutMillis = LONG) { !has("Mapping stopped") }
             awaitNamed("Van, ready")
+        }
+    }
+
+    /** The figures stay after an error, and the time would say that mapping goes on. */
+    @Test
+    fun theDurationEndsWithAnError() {
+        prepare()
+        onScreen(size = DpSize(360.dp, 640.dp)) {
+            awaitNamed("Van, ready")
+            press("Start")
+            awaitNamed("Van, connected")
+            network.links
+                .single()
+                .state.value = LinkState.Failed(LinkError.NotAuthorised)
+            await("Mapping stopped")
+            waitForIdle()
+
+            fun duration() =
+                onNodeWithText(" · 0 m", substring = true)
+                    .fetchSemanticsNode()
+                    .config[Text]
+                    .first()
+                    .text
+            val atTheEnd = duration()
+            Thread.sleep(2500)
+            waitForIdle()
+            assertEquals(atTheEnd, duration())
         }
     }
 

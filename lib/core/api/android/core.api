@@ -1221,6 +1221,7 @@ public abstract interface class nl/pe1mew/thingsmapper/core/MeasurementStore {
 	public abstract fun measurement-plHPIWk (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun measurements-fQ6zvTw (Ljava/lang/String;)Lkotlinx/coroutines/flow/Flow;
 	public abstract fun merge (Lnl/pe1mew/thingsmapper/core/Measurement;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun newestPlace (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun provisional-jua14h8 (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun settle (Lnl/pe1mew/thingsmapper/core/Measurement;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun storeUplink (Lnl/pe1mew/thingsmapper/core/StoredUplink;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -2465,6 +2466,10 @@ public final class nl/pe1mew/thingsmapper/core/SuccessRule {
 
 public final class nl/pe1mew/thingsmapper/core/SunKt {
 	public static final fun isNight-WiZp5tk (DDJ)Z
+}
+
+public final class nl/pe1mew/thingsmapper/core/SunOfMapperKt {
+	public static final fun sunThemeOf (Lnl/pe1mew/thingsmapper/core/Mapper;)Lnl/pe1mew/thingsmapper/core/SunTheme;
 }
 
 public final class nl/pe1mew/thingsmapper/core/SunTheme {

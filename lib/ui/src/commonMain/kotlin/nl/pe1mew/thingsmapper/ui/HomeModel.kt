@@ -120,7 +120,7 @@ internal class HomeModel(
             age = last?.let(app::ageOf) ?: Duration.ZERO,
             fix = fix,
             fixAge = fix?.let { app.position.now() - it.time } ?: Duration.ZERO,
-            running = run.state.session?.let { app.clock.now() - it.startedAt },
+            running = run.state.session?.let { (run.endedAt ?: app.clock.now()) - it.startedAt },
             summary = run.summary,
         )
     }

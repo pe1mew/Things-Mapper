@@ -17,7 +17,6 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -25,29 +24,15 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
-import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.runBlocking
-import nl.pe1mew.thingsmapper.core.Db
 import nl.pe1mew.thingsmapper.core.Dbm
-import nl.pe1mew.thingsmapper.core.DeviceIds
-import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.MappingSettings
-import nl.pe1mew.thingsmapper.core.NoPositionReason
-import nl.pe1mew.thingsmapper.core.NodePosition
-import nl.pe1mew.thingsmapper.core.ParseResult
-import nl.pe1mew.thingsmapper.core.ParsedUplink
-import nl.pe1mew.thingsmapper.core.PositionLabel
-import nl.pe1mew.thingsmapper.core.RadioParams
-import nl.pe1mew.thingsmapper.core.ReceiverPort
-import nl.pe1mew.thingsmapper.core.Reception
-import nl.pe1mew.thingsmapper.core.SourceStatus
 import nl.pe1mew.thingsmapper.map.BaseMap
 import nl.pe1mew.thingsmapper.map.MapSettings
-import nl.pe1mew.thingsmapper.testing.exampleReception
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -59,39 +44,6 @@ import kotlin.test.assertTrue
 class MapScreenTest : MapperOnScreen() {
     private val phone = DpSize(360.dp, 640.dp)
     private val desktop = DpSize(1024.dp, 600.dp)
-    private var count = 0L
-
-    private fun ComposeUiTest.drive(lat: Double = 52.0) {
-        awaitReceiver(SourceStatus.Running)
-        val receiver = receivers.sources.getValue(ReceiverPort("/dev/one"))
-        val fix = Fix(clock.now(), lat, 5.0, PositionLabel.NMEA, accuracyM = 4.0, satellites = 11)
-        waitUntil(timeoutMillis = LONG) { receiver.fixes.subscriptionCount.value > 0 }
-        receiver.fixes.tryEmit(fix)
-        awaitNamed("4 m")
-    }
-
-    /** Received with a green level, 100 m from the car. */
-    private fun heard(gateway: String = "gw-1") =
-        exampleReception(gateway).copy(rssi = Dbm(-112.0), snr = Db(7.5), location = GatewayLocation(52.001, 5.001))
-
-    private fun ComposeUiTest.receive(
-        reception: Reception = heard(),
-        number: Long = ++count,
-    ) {
-        waitUntil(timeoutMillis = LONG) { network.links.isNotEmpty() }
-        val uplink =
-            ParsedUplink(
-                DeviceIds("app", "node-1", null),
-                clock.now(),
-                clock.now(),
-                RadioParams(),
-                listOf(reception),
-                NodePosition.Missing(NoPositionReason.NOT_DECODED),
-                fCnt = number,
-            )
-        val message = network.adapter.message("node-1", ParseResult.Parsed(uplink), clock.now())
-        network.links.last().deliver(message)
-    }
 
     /** Pixels of the colour of the points, without those of the legend. */
     private fun ComposeUiTest.greens() = pixels(Color.Green)

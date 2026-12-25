@@ -15,6 +15,7 @@ import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementId
 import nl.pe1mew.thingsmapper.core.NoPositionReason
 import nl.pe1mew.thingsmapper.core.OutboxState
+import nl.pe1mew.thingsmapper.core.Place
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.RadioParams
@@ -80,6 +81,32 @@ public abstract class MeasurementStoreContract : StorageContract() {
             assertEquals(emptyList(), outbox.nextBatch(TargetId.CUSTOM, 9))
             measurements.storeUplink(uplink.copy(outbox = listOf(exampleItem())))
             assertEquals(listOf(uplink.measurement), measurements.measurements(session).toList())
+        }
+
+    /** FDS-12.3: also over a session, and not what came in last but has no position. */
+    @Test
+    public fun theNewestPlaceIsThatOfTheLastPosition(): TestResult =
+        test {
+            assertEquals(null, measurements.newestPlace())
+            sessions.start(exampleSession())
+            sessions.start(exampleSession("session-2"))
+
+            suspend fun storeAt(
+                id: String,
+                seconds: Int,
+                lat: Double?,
+            ) = store(
+                exampleMeasurement(
+                    id,
+                    session = if (id == "m-1") "session-1" else "session-2",
+                    position = lat?.let { examplePosition().copy(lat = it) },
+                ).copy(receivedAt = exampleTime(seconds)),
+            )
+            storeAt("m-1", 20, 52.0)
+            storeAt("m-2", 30, 53.0)
+            storeAt("m-3", 10, 54.0)
+            storeAt("m-4", 40, null)
+            assertEquals(Place(53.0, examplePosition().lon), measurements.newestPlace())
         }
 
     @Test

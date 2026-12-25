@@ -148,6 +148,7 @@
     <string name="tile_snr">BEST SNR</string>
     <string name="tile_gateways">GATEWAYS</string>
     <string name="tile_age">AGE</string>
+    <string name="tile_packets">PACKETS</string>
 
     <!-- Why the session ended -->
     <string name="ended_key_refused">Mapping stopped: the server refused the key.</string>

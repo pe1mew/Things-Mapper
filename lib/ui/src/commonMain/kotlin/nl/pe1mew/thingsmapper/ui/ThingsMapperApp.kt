@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.rememberNavController
 import nl.pe1mew.thingsmapper.core.DisplaySettings
 import nl.pe1mew.thingsmapper.map.touched
 import org.jetbrains.compose.resources.stringResource
@@ -34,11 +35,16 @@ public fun ThingsMapperApp(
     val theme by app.settings.observe(DisplaySettings.theme).collectAsState()
     val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
     val map = viewModel { MapModel(app, shell.tiles) }
+    val sun = viewModel { SunModel(app) }
+    val isNight by sun.isNight.collectAsState()
     val state by home.state.collectAsState()
     val mapState by map.state.collectAsState()
     LaunchedEffect(shell) { shell.fingers.collect { mapState.map.touched(it) } }
-    ThingsTheme(theme.isDark(isDark), if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
-        AppNavigation(shell.isKiosk, state.session, modifier) { screen, place ->
+    val controller = rememberNavController()
+    // With the navigation below it, which would be as bright as a white drive view (FDS-9.3)
+    val isDriveAtNight = isNight && controller.screen() == Screen.DRIVE
+    ThingsTheme(theme.isDark(isDark) || isDriveAtNight, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
+        AppNavigation(shell.isKiosk, state.session, modifier, controller) { screen, place ->
             when (screen) {
                 Screen.MAP -> MapScreen(MapParts(state, mapState, home::on, map::on, place))
                 Screen.DRIVE -> DriveScreen(state, home::on, place.room)

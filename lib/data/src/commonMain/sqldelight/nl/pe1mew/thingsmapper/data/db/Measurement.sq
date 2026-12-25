@@ -42,6 +42,9 @@ SELECT * FROM measurement WHERE id = ?;
 provisional:
 SELECT * FROM measurement WHERE session_id = ? AND position_method = 'PROJECTED' ORDER BY time, id;
 
+newestPlace:
+SELECT lat, lon FROM measurement WHERE lat IS NOT NULL AND lon IS NOT NULL ORDER BY received_at DESC LIMIT 1;
+
 counts:
 SELECT count(*) AS total, count(lat) AS with_position, max(received_at) AS last_received
 FROM measurement WHERE session_id = ?;

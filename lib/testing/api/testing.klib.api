@@ -43,6 +43,7 @@ abstract class nl.pe1mew.thingsmapper.testing/MeasurementStoreContract : nl.pe1m
     final fun aProvisionalPositionSettlesOnce() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.aProvisionalPositionSettlesOnce|aProvisionalPositionSettlesOnce(){}[0]
     final fun anUplinkIsStoredAsAWholeOrNotAtAll() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.anUplinkIsStoredAsAWholeOrNotAtAll|anUplinkIsStoredAsAWholeOrNotAtAll(){}[0]
     final fun theGatewayRegistryKeepsTheLatest() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.theGatewayRegistryKeepsTheLatest|theGatewayRegistryKeepsTheLatest(){}[0]
+    final fun theNewestPlaceIsThatOfTheLastPosition() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.theNewestPlaceIsThatOfTheLastPosition|theNewestPlaceIsThatOfTheLastPosition(){}[0]
     final fun theTrackComesBackAsItWas() // nl.pe1mew.thingsmapper.testing/MeasurementStoreContract.theTrackComesBackAsItWas|theTrackComesBackAsItWas(){}[0]
 }
 

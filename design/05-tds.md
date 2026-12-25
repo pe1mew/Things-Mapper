@@ -93,6 +93,7 @@ Status: **Draft**
 | 0.87 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, second step, as built: TDS-5.3 more keys, `tomlj` instead of `tomlkt`; TDS-5.4 when the keyring is used and what happens when it fails; TDS-9.3 the module `jdk.security.auth`; TDS-10.2 log files of our own instead of Kermit on the desktop; §12 |
 | 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step, as built: TDS-10.1 wiring by hand with `Mapper` instead of Koin; TDS-9.3 the order of the start, one copy, the window of the kiosk without a frame; TDS-5.3 two notes of the app; TDS-5.4 only a session bus that the system names; §12 Java modules, without Koin |
 | 0.89 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, as built: TDS-8 the map screen, its model and what it costs on both Raspberry Pis; TDS-2.3 a read after the end of the database |
+| 0.90 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the drive view as built (TDS-8), dark at night on every platform by `sunThemeOf`; `HomeModel` instead of `DriveViewModel`; `MeasurementStore.newestPlace` for the place of the sun |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -1436,7 +1437,9 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 - **State:** each screen has a `ViewModel` (base `ScreenModel`) exposing a single immutable
   `UiState` `StateFlow` built from core flows (`SessionState`,
   `PositionState`, `LinkState`, `OutboxState`, `SessionSnapshot`); events go
-  back as sealed `UiEvent`s. The car screens reuse `DriveViewModel`.
+  back as sealed `UiEvent`s. `HomeModel` holds what the map and the drive
+  view share (`HomeState`: indicators, primary control, session, banners and the
+  figures of the last packet); the car screens reuse it.
 - **Adaptive layout:** `AppLayout` selects phone (bottom navigation),
   desktop (rail + side panel, from 840 × 480 dp) or kiosk (`AppMode.KIOSK` from
   config); the kiosk has one layout, 800×480. Two numbers do that, so the
@@ -1453,6 +1456,12 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   minute, on the GNSS time scale (TDS-10.5), and stores the last result (`SunTheme` in `core`). It
   asks no desktop portal for its theme, so WP-3.1 can leave the portal out
   of the session (TDS-9.3).
+  The drive view uses the same calculation on every platform (`SunModel`,
+  `sunThemeOf` in `core`): the place is the current fix, else that of the last
+  packet, else of the newest measurement in the database, which is asked for
+  only while nothing else is known. While the drive view is open at night the
+  whole window takes the dark tokens, with the navigation; the shell has to give the
+  bars of the system the same look (WP-2.12).
 - **Resources:** Compose Multiplatform resources for strings (`values/`,
   `values-nl/`), ICU plurals, no hard-coded user-facing strings. The decimal
   sign is one of the texts, because Kotlin has no number format on iOS. A view
@@ -1536,7 +1545,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | Edition | Paid edition only: the service, its manifest entries, `automotive_app_desc.xml` and the car screens live in the `paid` source set (REQ-F-160) |
 | `ThingsMapperCarAppService : CarAppService` | `createHostValidator()` = `ALLOW_ALL_HOSTS_VALIDATOR` in debug, Google's host validator in release; `onCreateSession()` returns `MappingCarSession` |
 | Manifest | `<category android:name="androidx.car.app.category.POI"/>`, `androidx.car.app.minCarApiLevel = 7`, `<uses-permission android:name="androidx.car.app.MAP_TEMPLATES"/>` and `<uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>` (without the second the host gives no surface to draw on), `automotive_app_desc.xml` with `<uses name="template"/>`; the IoT fallback swaps the category and drops both permissions via a build flag (`carCategory=poi\|iot`) |
-| `MapCarScreen` | `MapWithContentTemplate` with a `Pane`/`ItemList` of the five indicator rows (from `DriveViewModel`), `ActionStrip` with Start/Stop and Profiles; `MapController` with `SurfaceCallback`: on `onSurfaceAvailable` a render thread draws with `MapRenderer` + `AndroidCanvasDrawTarget` at ≤ 30 fps only while visible (`onVisibleAreaChanged` sets the stable area for the camera centre), dark mode from `CarContext.isDarkMode`; `onScroll`/`onScale` disable follow temporarily and it re-engages after 10 s |
+| `MapCarScreen` | `MapWithContentTemplate` with a `Pane`/`ItemList` of the five indicator rows (from `HomeModel`), `ActionStrip` with Start/Stop and Profiles; `MapController` with `SurfaceCallback`: on `onSurfaceAvailable` a render thread draws with `MapRenderer` + `AndroidCanvasDrawTarget` at ≤ 30 fps only while visible (`onVisibleAreaChanged` sets the stable area for the camera centre), dark mode from `CarContext.isDarkMode`; `onScroll`/`onScale` disable follow temporarily and it re-engages after 10 s |
 | `ProfilesCarScreen` | `ListTemplate` of saved profiles; selecting one activates it (stops a running session with a confirmation `MessageTemplate`); last row: *Sound for each packet* with a `Toggle` |
 | Fallback screens | `GridCarScreen` (`GridTemplate`, six tiles: RSSI, SNR, gateways, age, GNSS, link) and `RecentPacketsCarScreen` (`ListTemplate`), same view model |
 | Session coupling | Start from the car → `MappingService` starts; the car screen observes the same `SessionState`; the phone UI shows a "controlled from car" hint. A start while the phone is locked works too (REQ-F-120; confirmed by the maintainer 2026-12-22, not yet measured with this app): WP-3.3 proves it first (TC-CA-07). A refused start of the `location` service is caught, and the car screen says "Start on the phone" |

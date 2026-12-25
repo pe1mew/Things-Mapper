@@ -39,11 +39,14 @@ disagree about current state, this index wins — then fix the topic file.
   is not tried yet (CI does that at the next push): on the Pis the modules `java.sql` and `jdk.unsupported` were lent from the Mac.
   Step 4, the screens, has begun: the map with the layers sheet is built for the three layouts
   (`MapScreen`, `MapModel`, `SessionOnMap`; TDS-8) and tried on both Pis with a made-up drive and made-up
-  tiles. `DriveScreen` holds what the main screen showed before. `PhoneFrameTest` passes on the S9 with the whole
-  map screen in the three positions (2026-12-25). Real uplinks of a ChirpStack node went through the whole
+  tiles. The drive view is built too (`DriveScreen`, `DriveFigures`, `DriveBars`; 2026-12-25), dark at night on
+  every platform (`SunModel`). `PhoneFrameTest` passes on the S9 with the map screen and the drive view
+  in the three positions (2026-12-25). For WP-2.12: the bars of Android keep their own look, so on a dark drive
+  view the clock is black on black and the buttons are white; the shell has to hear from the screens that they are dark. Real uplinks of a ChirpStack node went through the whole
   app on the Mac (2026-12-25): five stored, three of them compared with a recording of `thingsmapper-replay`
   and equal in receptions, gateways, radio and the node's own position; not yet done with The Things Stack.
-  `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it. Still to do in step 4: drive view, profiles and their editor,
+  `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it.
+  Still to do in step 4: profiles and their editor,
   settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
   where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
@@ -226,9 +229,8 @@ disagree about current state, this index wins — then fix the topic file.
   - **WP-2.10 is built:** `lib/ui` (TDS-8), all of it `internal`: the public
     entry for the shells comes with the first screens. Tested on the JVM and the
     S9; its pictures also on the Pi 4 (`lib/README.md` says how to change them).
-    Not built, as no screen uses them yet: the letters of the drive view and
-    the kiosk (04 §2.2), `SoftKeyboard`, `LinkCard`, `QrEncoder`, plurals.
-    The kiosk's shell feeds `SunTheme` with a place and the GNSS time.
+    Not built, as no screen uses them yet: `SoftKeyboard`, `LinkCard`, `QrEncoder`, plurals.
+    The kiosk's shell can use `sunThemeOf` (`core`), but has to hold it back while the clock may be wrong (FDS-12.3).
     Not built yet for the kiosk: the clock at the right end of the indicator bar
     (SCR-30), and letters of 22 px for the map's own texts, which are fixed at
     12 sp (`Credit.kt`, `Texts.kt` in `lib/map`; 04 §2.2).

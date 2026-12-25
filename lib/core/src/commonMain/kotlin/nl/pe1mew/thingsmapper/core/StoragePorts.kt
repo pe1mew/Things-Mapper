@@ -70,6 +70,9 @@ public interface MeasurementStore {
     /** The measurements of [session] whose position is still provisional. */
     public suspend fun provisional(session: SessionId): List<Measurement>
 
+    /** Where the newest measurement with a position was made; null without one. */
+    public suspend fun newestPlace(): Place?
+
     /** The whole gateway registry (FDS-5.3). */
     public suspend fun gateways(): List<Gateway>
 }

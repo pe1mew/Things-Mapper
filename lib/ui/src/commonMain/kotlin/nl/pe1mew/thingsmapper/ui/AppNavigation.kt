@@ -28,8 +28,7 @@ internal fun AppNavigation(
     insets: WindowInsets = WindowInsets.safeDrawing,
     screens: @Composable (Screen, ScreenPlace) -> Unit,
 ) {
-    val entry by controller.currentBackStackEntryAsState()
-    val screen = Screen.entries.firstOrNull { it.route == entry?.destination?.route } ?: Screen.MAP
+    val screen = controller.screen()
     BoxWithConstraints(modifier) {
         val state = FrameState(AppLayout.of(maxWidth, maxHeight, isKiosk), screen, session)
         AppFrame(state, controller::open, insets) { room ->
@@ -45,6 +44,13 @@ internal fun AppNavigation(
             }
         }
     }
+}
+
+/** The one that is open. */
+@Composable
+internal fun NavHostController.screen(): Screen {
+    val entry by currentBackStackEntryAsState()
+    return Screen.entries.firstOrNull { it.route == entry?.destination?.route } ?: Screen.MAP
 }
 
 /** *Back* leads to the map from every screen of the navigation, and each keeps what was open in it. */

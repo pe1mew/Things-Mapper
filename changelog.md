@@ -316,8 +316,13 @@ software. Design documents carry their own revision table in their header.
   The sheet *Map layers* switches them and chooses the base map at once; the
   choice and the place of the map survive a restart. The desktop shows the
   last packet, the session and the position beside the map and has keys for
-  the map; the kiosk shows four large figures. What the main screen showed before
-  is on *Drive* for now. An application that is ended no longer reads from its closed database.
+  the map; the kiosk shows four large figures. An application that is ended no longer reads from its closed database.
+- WP-2.11, fourth step, the drive view: best RSSI and SNR, gateways, age and number of
+  packets in figures as large as the display allows, with the link, the
+  position, the session and the uploads in letters of 24 sp and a large *Start* and
+  *Stop*, upright and sideways. From sunset to sunrise it is dark on every
+  platform, whatever the theme. The duration of a session that ended with an error no
+  longer counts on.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

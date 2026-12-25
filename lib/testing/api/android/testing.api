@@ -97,6 +97,7 @@ public abstract class nl/pe1mew/thingsmapper/testing/MeasurementStoreContract : 
 	public final fun aProvisionalPositionSettlesOnce ()V
 	public final fun anUplinkIsStoredAsAWholeOrNotAtAll ()V
 	public final fun theGatewayRegistryKeepsTheLatest ()V
+	public final fun theNewestPlaceIsThatOfTheLastPosition ()V
 	public final fun theTrackComesBackAsItWas ()V
 }
 

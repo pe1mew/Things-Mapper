@@ -24,7 +24,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import nl.pe1mew.thingsmapper.core.AppInfo
 import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.Db
+import nl.pe1mew.thingsmapper.core.Dbm
+import nl.pe1mew.thingsmapper.core.DeviceIds
 import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.InstallationId
 import nl.pe1mew.thingsmapper.core.InstallationIdStore
 import nl.pe1mew.thingsmapper.core.Mapper
@@ -32,12 +37,19 @@ import nl.pe1mew.thingsmapper.core.MapperDevice
 import nl.pe1mew.thingsmapper.core.MapperNetwork
 import nl.pe1mew.thingsmapper.core.MapperStores
 import nl.pe1mew.thingsmapper.core.NetworkServerType
+import nl.pe1mew.thingsmapper.core.NoPositionReason
 import nl.pe1mew.thingsmapper.core.NodeMode
+import nl.pe1mew.thingsmapper.core.NodePosition
+import nl.pe1mew.thingsmapper.core.ParseResult
+import nl.pe1mew.thingsmapper.core.ParsedUplink
+import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionMode
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileId
+import nl.pe1mew.thingsmapper.core.RadioParams
 import nl.pe1mew.thingsmapper.core.ReceiverPort
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
+import nl.pe1mew.thingsmapper.core.Reception
 import nl.pe1mew.thingsmapper.core.Recovery
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.SecretRef
@@ -56,6 +68,7 @@ import nl.pe1mew.thingsmapper.testing.ScriptedHttp
 import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
 import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
+import nl.pe1mew.thingsmapper.testing.exampleReception
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -165,6 +178,40 @@ abstract class MapperOnScreen {
 
     protected fun ComposeUiTest.awaitReceiver(status: SourceStatus) =
         waitUntil(timeoutMillis = LONG) { receivers.sources[ReceiverPort("/dev/one")]?.status?.value == status }
+
+    protected var count = 0L
+
+    protected fun ComposeUiTest.drive(lat: Double = 52.0) {
+        awaitReceiver(SourceStatus.Running)
+        val receiver = receivers.sources.getValue(ReceiverPort("/dev/one"))
+        val fix = Fix(clock.now(), lat, 5.0, PositionLabel.NMEA, accuracyM = 4.0, satellites = 11)
+        waitUntil(timeoutMillis = LONG) { receiver.fixes.subscriptionCount.value > 0 }
+        receiver.fixes.tryEmit(fix)
+        awaitNamed("4 m")
+    }
+
+    /** Received with a green level, 100 m from the car. */
+    protected fun heard(gateway: String = "gw-1") =
+        exampleReception(gateway).copy(rssi = Dbm(-112.0), snr = Db(7.5), location = GatewayLocation(52.001, 5.001))
+
+    protected fun ComposeUiTest.receive(
+        reception: Reception = heard(),
+        number: Long = ++count,
+    ) {
+        waitUntil(timeoutMillis = LONG) { network.links.isNotEmpty() }
+        val uplink =
+            ParsedUplink(
+                DeviceIds("app", "node-1", null),
+                clock.now(),
+                clock.now(),
+                RadioParams(),
+                listOf(reception),
+                NodePosition.Missing(NoPositionReason.NOT_DECODED),
+                fCnt = number,
+            )
+        val message = network.adapter.message("node-1", ParseResult.Parsed(uplink), clock.now())
+        network.links.last().deliver(message)
+    }
 
     protected companion object {
         const val LONG = 5000L

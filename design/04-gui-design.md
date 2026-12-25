@@ -49,6 +49,7 @@ Status: **Draft**
 | 0.43 | 2026-12-24 | R. Welling (with Claude) | WP-2.10, with the maintainer's remarks on the S9 and both Pis: one indicator bar that folds out instead of four chips (§2.4, SCR-02, 20, 30), larger letters on the kiosk (§2.2); the drawings show both. Icons of the project's own instead of Material Symbols (§2.3); new texts `accuracy unknown` and `no network 4`; session bar on the kiosk and after an error, no movement between screens (§3) |
 | 0.44 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: SCR-13 three banners about the settings file and the keys, what the card says after a refused *Start*, and the window when the app cannot open |
 | 0.45 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the map: SCR-02 where the *Map layers* sheet lies on each layout; SCR-13 a banner of one line; SCR-20 what the desktop shows so far |
+| 0.46 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the drive view: SCR-03 sizes of the figures, what gives way when room is short, and the navigation dark with it at night; §2.2 follows |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -120,7 +121,7 @@ figures for all numerals.
 
 | Style | Size | Use |
 |---|---|---|
-| Display | 56–96 sp | drive-view numerals (RSSI, SNR, age) |
+| Display | 56–96 dp | RSSI and SNR in the drive view, as large as the room allows; the three figures below them 34–56 dp. In dp, because no setting for larger letters needs to enlarge these |
 | Drive bar | 24 sp | link, GNSS, session and queue in the drive view (REQ-NF-030) |
 | Kiosk tile | 46–50 px (SCR-30) | the four figures of the kiosk |
 | Kiosk row | 22 px (SCR-30) | the indicator bar and the session of the kiosk |
@@ -438,7 +439,19 @@ stand at the top as full-width bars with state colour, session and queue in
 a bar above the primary control, all in the style *Drive bar* (24 sp). A
 banner covers the lower numerals, never the bars or the control. Primary
 control at the bottom, 96 dp on phones. No map. Rotates with the device; in
-landscape the numerals form two rows.
+landscape the numerals form two rows, link and GNSS stand side by side, and at
+the right session and queue stand one above the other over the primary control.
+
+- *Room.* A long number, such as −138 dBm or an age of 59 min, becomes smaller before
+  anything is cut off. In a bar the profile's name gives way to the state, and is
+  left out when nothing of it could be recognised. The letters follow the font
+  size of the system up to 1.3 times, because they are nearly twice as large as those
+  of the other screens already; a banner follows it wholly.
+- *Before the first packet* a small dash stands in place of each figure, and what is
+  missing for a start (*Add a profile to start mapping*) over the lower ones.
+- *At night* (FDS-12.3) the navigation below is dark as well: a white bar would
+  dazzle as much as a white screen.
+- After an error the duration stands still at the end of the session.
 
 ### SCR-04 Statistics
 

@@ -147,6 +147,7 @@
     <string name="tile_snr">BESTE SNR</string>
     <string name="tile_gateways">GATEWAYS</string>
     <string name="tile_age">LEEFTIJD</string>
+    <string name="tile_packets">PAKKETTEN</string>
 
     <!-- Why the session ended -->
     <string name="ended_key_refused">Sessie gestopt: de server weigerde de sleutel.</string>

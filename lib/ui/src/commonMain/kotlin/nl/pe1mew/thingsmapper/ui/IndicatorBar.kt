@@ -238,7 +238,7 @@ private fun IndicatorRow(
 
 /** For a screen reader. */
 @Composable
-private fun Indicator.spoken() = listOfNotNull(stringResource(kind.label), name, state.text()).joinToString()
+internal fun Indicator.spoken() = listOfNotNull(stringResource(kind.label), name, state.text()).joinToString()
 
 /** What the strip says of one indicator. */
 internal enum class Shown {

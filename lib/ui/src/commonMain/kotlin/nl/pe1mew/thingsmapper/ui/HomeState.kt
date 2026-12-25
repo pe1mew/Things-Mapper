@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Immutable
+import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LastPacket
 import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.Measurement
@@ -63,6 +64,10 @@ internal class RunView(
     val last: LastPacket?,
     val summary: SessionSummary?,
 ) {
+    /** Of a session that ended with an error and still shows. */
+    val endedAt: EpochNanos?
+        get() = if (state is SessionState.Error) summary?.session?.endedAt else null
+
     /** Refused since the start of the session. */
     val rejected: Map<TargetId, Int>
         get() = summary?.uploads.orEmpty().mapValues { (_, counts) -> counts[OutboxState.REJECTED]?.toInt() ?: 0 }

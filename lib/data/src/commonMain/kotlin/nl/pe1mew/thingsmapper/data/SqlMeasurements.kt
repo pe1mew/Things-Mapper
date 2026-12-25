@@ -10,6 +10,7 @@ import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementId
 import nl.pe1mew.thingsmapper.core.MeasurementStore
 import nl.pe1mew.thingsmapper.core.OutboxItem
+import nl.pe1mew.thingsmapper.core.Place
 import nl.pe1mew.thingsmapper.core.SessionId
 import nl.pe1mew.thingsmapper.core.StoredUplink
 import nl.pe1mew.thingsmapper.data.db.ThingsMapperDb
@@ -88,6 +89,9 @@ internal class SqlMeasurements(
                 .chunked(PAGE)
                 .flatMap { withReceptions(it) }
         }
+
+    override suspend fun newestPlace(): Place? =
+        access.read { measurementQueries.newestPlace(::Place).executeAsOneOrNull() }
 
     override suspend fun gateways(): List<Gateway> =
         access.read { gatewayQueries.all().executeAsList().map { it.toModel() } }

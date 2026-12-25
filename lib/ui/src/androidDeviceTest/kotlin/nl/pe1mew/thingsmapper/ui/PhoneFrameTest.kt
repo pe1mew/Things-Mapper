@@ -14,6 +14,8 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -35,6 +37,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 /** TC-MA-20, with the bars, the buttons and the camera of the phone itself. */
 @OptIn(ExperimentalTestApi::class)
@@ -96,6 +99,34 @@ class PhoneFrameTest {
                             "$name: ${one.first} and ${it.first}",
                         )
                     }
+                }
+            }
+        }
+
+    @Test
+    fun nothingInTheDriveViewLiesUnderTheSystem() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            runOnUiThread { checkNotNull(activity).enableEdgeToEdge() }
+            val session = SessionLine(Phrase.Verbatim("Mapping · 42 min"), Tone.OK)
+            val live = LiveView(running = 42.minutes)
+            val home = HomeState(indicators, Control.STOP, session, live = live)
+            setContent {
+                ThingsTheme(isDark = true) {
+                    AppNavigation(false, null) { _, place -> DriveScreen(home, {}, place.room) }
+                }
+            }
+            onEachSide("drive") { name ->
+                // Stop and the four screens
+                val controls = controlsAreFree(name, 5).filter { "Stop" in it.first || "upload" in it.first }
+                assertEquals(1, controls.size, name)
+                val seen =
+                    listOf("dBm", "GATEWAYS").map(::hasText) +
+                        listOf("connected", "11 sat", "Mapping", "queue 0")
+                            .map { hasContentDescription(it, substring = true) }
+                for (each in seen) {
+                    val place = onNode(each).fetchSemanticsNode().boundsInWindow
+                    assertTrue(place in free(), "$name: ${each.description} at $place, free is ${free()}")
+                    assertFalse(place.overlaps(controls.single().second), "$name: ${each.description} at $place")
                 }
             }
         }

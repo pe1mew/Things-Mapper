@@ -22,6 +22,7 @@ import nl.pe1mew.thingsmapper.core.MeasurementStore
 import nl.pe1mew.thingsmapper.core.OutboxItem
 import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.OutboxStore
+import nl.pe1mew.thingsmapper.core.Place
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileId
@@ -217,6 +218,13 @@ private class MemoryMeasurements(
 
     override suspend fun provisional(session: SessionId): List<Measurement> =
         tables.ofSession(session).filter { it.position?.method == PositionMethod.PROJECTED }
+
+    override suspend fun newestPlace(): Place? =
+        tables.measurements.values
+            .filter { it.position != null }
+            .maxByOrNull { it.receivedAt }
+            ?.position
+            ?.let { Place(it.lat, it.lon) }
 
     override suspend fun gateways(): List<Gateway> =
         tables.gateways.values.sortedWith(compareBy({ it.networkId.orEmpty() }, { it.gatewayId }))

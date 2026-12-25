@@ -40,13 +40,7 @@ internal fun RoundPrimaryControl(
     on: (HomeEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val word =
-        when (control) {
-            Control.START -> Res.string.start
-            Control.STOP -> Res.string.stop
-            Control.BUSY -> Res.string.session_stopping
-        }
-    val name = stringResource(word)
+    val name = stringResource(control.word)
     val look = modifier.size(HIGH).semantics { contentDescription = name }
     Button(
         { on(control.event) },
@@ -56,6 +50,22 @@ internal fun RoundPrimaryControl(
         colors = control.colours(),
         contentPadding = PaddingValues(0.dp),
     ) { ControlIcon(control, ICON) }
+}
+
+/** *Start* and *Stop* that can be found without looking for it, for the drive view. */
+@Composable
+internal fun LargePrimaryControl(
+    control: Control,
+    on: (HomeEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val style = MaterialTheme.typography.headlineSmall
+    Button({ on(control.event) }, modifier, enabled = control != Control.BUSY, colors = control.colours()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            ControlIcon(control, ICON)
+            ShrinkingText(stringResource(control.word), style)
+        }
+    }
 }
 
 /** *Start mapping* and *Stop mapping* in words, for a panel. */
@@ -99,6 +109,14 @@ private fun ControlIcon(
         Icon(symbol.vector, null, Modifier.size(size))
     }
 }
+
+private val Control.word
+    get() =
+        when (this) {
+            Control.START -> Res.string.start
+            Control.STOP -> Res.string.stop
+            Control.BUSY -> Res.string.session_stopping
+        }
 
 private val Control.event get() = if (this == Control.START) HomeEvent.Start else HomeEvent.Stop
 
