@@ -156,7 +156,14 @@ class SessionOnDatabaseTest {
                     TOPIC to byteArrayOf(0x0a, 0x12, 0x7f, -1, -2, 0),
                 )
             bad.forEach { (topic, payload) -> link.deliver(RawMessage(topic, payload, SystemClock.now())) }
-            await { diagnostics.counters.value.parseErrors == 5L }
+            // The event is stored after the message is counted
+            await {
+                database.events
+                    .events()
+                    .first()
+                    .count { it.kind.name == "PARSE_ERROR" } == 5
+            }
+            assertEquals(5, diagnostics.counters.value.parseErrors)
             val reasons = listOf(ParseError.NOT_JSON, ParseError.NOT_JSON, ParseError.TOO_LARGE)
             assertEquals(
                 reasons,
@@ -165,13 +172,6 @@ class SessionOnDatabaseTest {
                     .take(3),
             )
             assertTrue(diagnostics.samples.value.none { "hidden" in it.text || it.text.length > 4096 })
-            assertEquals(
-                5,
-                database.events
-                    .events()
-                    .first()
-                    .count { it.kind.name == "PARSE_ERROR" },
-            )
             link.deliver(uplink(1))
             await { database.stored().size == 1 }
             assertIs<SessionState.Running>(controller.state.value)
