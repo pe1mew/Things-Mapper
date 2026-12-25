@@ -518,4 +518,36 @@
     <string name="theme_auto_computer">Automatisch volgt deze computer.</string>
     <string name="theme_auto_kiosk">Automatisch volgt de zon.</string>
     <string name="theme_drive">Het rijscherm is tussen zonsondergang en zonsopkomst altijd donker.</string>
+
+    <!-- Meldingen en tips -->
+    <string name="alert_link">Al %2$s geen verbinding met %1$s</string>
+    <string name="keeps_trying">De app blijft het proberen.</string>
+    <string name="alert_certificate">Het certificaat van %1$s wordt niet geaccepteerd</string>
+    <string name="alert_certificate_text">Het is voor %1$s, uitgegeven door %2$s. De app blijft het proberen.</string>
+    <string name="alert_unreadable">Er komen berichten binnen die de app niet kan lezen</string>
+    <string name="alert_unreadable_text">Controleer voor welke netwerkserver het profiel is.</string>
+    <string name="alert_silent">Al %1$s niets gehoord</string>
+    <string name="alert_position">Al %1$s geen positie</string>
+    <string name="alert_position_text">Nieuwe punten krijgen geen plek op de kaart.</string>
+    <string name="position_source">Bron van de positie</string>
+    <string name="paused_public">Uploads naar ttnmapper.org zijn gepauzeerd</string>
+    <string name="paused_custom">Uploads naar je server zijn gepauzeerd</string>
+    <string name="paused_not_found">Op dit adres neemt niets uploads aan. Je metingen blijven bewaard.</string>
+    <string name="paused_refused">De server weigert de toegang. Je metingen blijven bewaard.</string>
+    <string name="paused_refused_custom">De server weigert de toegang. Controleer het adres, de autorisatie en de headers. Je metingen blijven bewaard.</string>
+    <string name="paused_unexpected">Op dit adres antwoordt iets anders. Je metingen blijven bewaard.</string>
+    <string name="paused_no_answer">De server antwoordt al een dag niet. Je metingen blijven bewaard.</string>
+    <string name="retry_now">Nu opnieuw proberen</string>
+    <string name="edit_endpoint">Server wijzigen</string>
+    <string name="hint_sends">%1$s stuurt zijn eigen positie</string>
+    <string name="hint_sends_text">De punten verschijnen nu daar.</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="hint_not_decoded">Je netwerkserver decodeert de berichten van %1$s niet</string>
+    <string name="hint_no_fields">De app vindt geen positie in de berichten van %1$s</string>
+    <string name="hint_no_fix">%1$s heeft nog geen gps-positie</string>
+    <string name="what_to_do">Wat te doen</string>
+    <string name="ended_title">Sessie gestopt</string>
+    <string name="not_sent_phone">Wat niet is verzonden, blijft op deze telefoon bewaard.</string>
+    <string name="not_sent_computer">Wat niet is verzonden, blijft op deze computer bewaard.</string>
+    <string name="upload_again">Opnieuw uploaden (%1$s)</string>
 </resources>

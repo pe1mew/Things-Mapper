@@ -97,6 +97,7 @@ Status: **Draft**
 | 0.91 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the profiles as built: `ProfileService` split from `ProfileLinking`, `KeyLookup` with its answers, `HttpPort.get`, `NetworkSourceModule.keyLookup` (TDS-4.2, 4.3); `ProfileForm`, `KeyCheck`, `NodeSearch` and `ProfileEditor` (TDS-8); the frame leaves room for the keyboard |
 | 0.92 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles as built: `ProfileJson`, `CertificateReader` (TDS-4.3), `ProfileTransfer`, `AuthorityFile`, `qrCode` in place of `QrEncoder`, the port `UserFiles` (TDS-8), the dialogs of the desktop (TDS-9.3); ZXing 3.5.4 |
 | 0.93 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the settings as built: `SettingsModel`, its pages and forms (TDS-8); `OwnMap`, `OwnMapStore`, the limit of `TileStore` can change (TDS-7.2); more keys (TDS-5.3) and the secret `map.own.address`; `Mapper` gives the receivers, the secrets and the endpoint |
+| 0.94 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: `AlertWatch` and `NodeHints` in `core` (TDS-4.3), `SessionEvent.SendsPosition` names the session and the profile; `Ways`, `EndedSession`, the events of the banners (TDS-8) |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -557,6 +558,8 @@ the same contracts as the database, `ScriptedLink`, `ScriptedTransport`,
 | `SessionRecovery` | The start-up step of FDS-2.5, before anything else uses the database: upload rows (TDS-5.2), `settle` for provisional measurements, open sessions closed with the time of their last record and `ended_by = INTERRUPTED`; returns what the notice says. The kiosk then starts a new session | FDS-2.5 |
 | `StorageMonitor` | Compares the pages in use (`page_count − freelist_count`, times the page size) with the limit at start-up and once an hour in a session; raises the hint | FDS-6.3 |
 | `MeasurementPipeline` | Actor of TDS-2.3: parse (adapter registry) → dedupe → geo-tag (`GeoTagger`) → rules → `storeUplink` → emit `SessionEvent`. Also sets a node's position mode from its uplinks, with `ProfileStore.update` (FDS-4.6) | FDS-3.2–3.5, FDS-5 |
+| `AlertWatch` | `Mapper.alerts`: what goes wrong in the running session, as `SessionAlerts`: the link down, a refused certificate, silence and no position, each with the moment since when (`Since`, on the monotonic clock), and messages that cannot be read. In `core`, so that banners, sounds (WP-2.14), the notification of Android and the car tell the same | FDS-11, FDS-3.4 |
+| `NodeHints` | `Mapper.hints`: the nodes that turned out to send their position, with `undo`, and those that should and do not; from the `SessionEvent`s, each once per session, until the next one begins | FDS-4.6 |
 | `CurrentPosition` | Follows one or more `PositionSource`s and applies the rule `FixSelector` (TDS-4.5); publishes `PositionState` (no source with its problem, searching, current, stale) and the fixes for the `TrackStore`; keeps the GNSS time scale (TDS-10.5) | FDS-4.2, FDS-4.4 |
 | `GeoTagger` | Inside the pipeline actor. For a device in mode `NODE` it takes the `NodePosition` of the parsed uplink, or stores the reason why there is none, and looks up no fix (FDS-4.6). Else FDS-4.3: the reception time per source (from the adapter), the arrival on the GNSS time scale (TDS-10.5), the rule table (interpolate, project, nearest, at arrival), settling of provisional measurements on the next fix or after 2 s (`settle`, TDS-5.2), live or late; the pipeline emits a `SessionEvent` for each new and settled point | FDS-4.3, FDS-4.6, FDS-8.6 |
 | `TrackStore` | FDS-4.5: appends the current fix at most once per second; the last 10 minutes in a ring in memory, the whole session in the `fix` table; finds the nearest fixes before and after a time | FDS-4.5 |
@@ -1551,7 +1554,14 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   so that the bar does not change its texts with every digit of an age.
 - **Session bar and banners:** `SessionBar` in the scaffold, shown on every
   destination without the primary control (04 §3); `BannerHost` with one
-  queue (`BannerQueue`) ordered by the kinds of 04 SCR-13.
+  queue (`BannerQueue`) ordered by the kinds of 04 SCR-13. `HomeModel` makes the
+  banners from `SessionAlerts`, `NodeHint` and `UploadStatus`. A button holds a
+  `HomeEvent`; `Ways` leads the ones of the kind `Leads` to the profile, a page of
+  the settings or the help on nodes, and `HomeModel` does the others.
+  `BannerQueue.atTheWheel` leaves the leading ones out in the drive view.
+- **Summary after *Stop*:** `Mapper.endedSession` follows the `SessionSummary` of the
+  session that `SessionState.Idle` names, and the number for *Upload again*
+  (`UploadChoices.againCount`) with every change of the uploads and their switches.
 - **Pictures:** the tests draw the parts of the screens in memory, by day and
   by night, and compare them with pictures that the maintainer has approved
   (`lib/ui/src/jvmTest/resources/golden`), with the comparison of the map

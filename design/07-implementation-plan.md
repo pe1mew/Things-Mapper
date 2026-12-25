@@ -79,6 +79,7 @@ Status: **Draft**
 | 0.73 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the list of profiles and the editor are built (SCR-07, SCR-08), with the pasted key, the connection test with *Nodes heard*, and the sheets. Next: transfer of profiles with file and QR code and a certificate authority from a file, then settings, About and diagnostics. WP-2.12 needs `adjustResize` |
 | 0.74 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: profiles go to and from a file, show as a QR code and take a certificate authority from a file (REQ-F-006). Next: settings, About and diagnostics. WP-2.12 brings the scanner and the file dialogs of Android (`UserFiles`), WP-3.1 the USB stick |
 | 0.75 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the settings are built (SCR-09) in two levels of detail, with the form for the position source and the own map (REQ-F-030, 034, 061, 069, 086, 197). Next: About, diagnostics, the other banners and the summary after *Stop*. WP-2.13 brings *Storage* and *Delete all data*, WP-2.14 the alerts |
+| 0.76 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the banners of SCR-13 with their buttons and the summary after *Stop* with *Upload again* are built (REQ-F-082, 091, 190). Next: About and diagnostics, with the *Details* of the banners. WP-2.12 brings *Allow location*, WP-2.13 *Open session* and the banner on the database size |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

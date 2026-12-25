@@ -14,14 +14,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collect
 import nl.pe1mew.thingsmapper.core.DisplaySettings
-import nl.pe1mew.thingsmapper.core.StartProblem
-import nl.pe1mew.thingsmapper.map.BaseMap
 import nl.pe1mew.thingsmapper.map.MapSettings
 import nl.pe1mew.thingsmapper.map.WebMercator
 import nl.pe1mew.thingsmapper.map.touched
@@ -43,6 +44,7 @@ public fun ThingsMapperApp(
     val map = viewModel { MapModel(app, shell.tiles) }
     val profiles = viewModel { ProfilesModel(app, shell.files) }
     val settings = viewModel { SettingsModel(app, shell.tiles.store) }
+    val models = Models(home, map, profiles, settings)
     val sun = viewModel { SunModel(app) }
     val isNight by sun.isNight.collectAsState()
     val state by home.state.collectAsState()
@@ -55,30 +57,17 @@ public fun ThingsMapperApp(
     val isDriveAtNight = isNight && controller.screen() == Screen.DRIVE
     ThingsTheme(theme.isDark(isDark) || isDriveAtNight, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
         CompositionLocalProvider(LocalIsPhone provides (app.app.platform in phones)) {
+            var showsHelp by rememberSaveable { mutableStateOf(false) }
+            if (showsHelp) HelpSheet(GPS_STEP) { showsHelp = false }
             AppNavigation(shell.isKiosk, state.session, modifier, controller) { screen, place ->
-                val openSettings = { page: SettingsPage ->
-                    settings.on(SettingsEvent.Open(page))
-                    place.onOpen(Screen.SETTINGS)
-                }
-                val solve = { problem: StartProblem ->
-                    if (problem == StartProblem.NO_POSITION_SOURCE) {
-                        openSettings(SettingsPage.MAPPING)
-                    } else {
-                        profiles.on(ProfilesEvent.Solve(problem))
-                        place.onOpen(Screen.PROFILES)
-                    }
-                }
-                val onMap = { event: MapEvent ->
-                    val isMissing = event == MapEvent.Choose(BaseMap.OWN) && !mapState.hasOwnMap
-                    if (isMissing) openSettings(SettingsPage.OWN_MAP) else map.on(event)
-                }
+                val ways = Ways(models, place.onOpen) { showsHelp = true }
                 when (screen) {
                     Screen.MAP -> {
-                        MapScreen(MapParts(state, mapState, home::on, onMap, place, solve))
+                        MapScreen(MapParts(state, mapState, ways::on, ways::on, place, ways::solve))
                     }
 
                     Screen.DRIVE -> {
-                        DriveScreen(state, home::on, place.room)
+                        DriveScreen(state, ways::on, place.room, figures = mapState.figures)
                     }
 
                     Screen.PROFILES -> {
@@ -113,7 +102,10 @@ private fun settingsParts(
     if (hasPlace) WebMercator.lat(camera.y) to WebMercator.lon(camera.x) else null
 }
 
-private val phones = setOf("android", "ios") // no text
+/** Of the help on nodes: one with GPS places its own points (FDS-1.7). */
+private const val GPS_STEP = 5
+
+internal val phones = setOf("android", "ios") // no text
 
 /** In place of a screen that is not built yet (WP-2.11, fourth step). */
 @Composable

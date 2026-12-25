@@ -32,6 +32,8 @@ internal fun DriveScreen(
     on: (HomeEvent) -> Unit,
     room: PaddingValues,
     modifier: Modifier = Modifier,
+    /** For the summary after *Stop*. */
+    figures: SessionFigures = SessionFigures(),
 ) {
     BoxWithConstraints(
         modifier
@@ -48,7 +50,7 @@ internal fun DriveScreen(
             if (isUpright) {
                 link?.let { DriveBar(it, Modifier.fillMaxWidth()) }
                 position?.let { DriveBar(it, Modifier.fillMaxWidth()) }
-                Figures(state, on, isUpright, rest)
+                Figures(state, on, isUpright, rest, figures)
                 SessionAndUpload(state, Modifier.fillMaxWidth())
                 LargePrimaryControl(state.control, on, Modifier.fillMaxWidth().height(CONTROL))
             } else {
@@ -57,7 +59,7 @@ internal fun DriveScreen(
                     position?.let { DriveBar(it, Modifier.weight(1f)) }
                 }
                 Row(rest, Arrangement.spacedBy(MARGIN)) {
-                    Figures(state, on, isUpright, Modifier.weight(1f).fillMaxHeight())
+                    Figures(state, on, isUpright, Modifier.weight(1f).fillMaxHeight(), figures)
                     Column(Modifier.width(SIDE).fillMaxHeight(), Arrangement.spacedBy(GAP)) {
                         RunningBar(state, Modifier.fillMaxWidth())
                         UploadBar(state, Modifier.fillMaxWidth())
@@ -76,14 +78,14 @@ private fun Figures(
     on: (HomeEvent) -> Unit,
     isUpright: Boolean,
     modifier: Modifier,
+    figures: SessionFigures,
 ) = Box(modifier) {
     LimitedLetters { DriveFigures(state.live, isUpright, Modifier.fillMaxSize()) }
     Column(Modifier.align(Alignment.BottomCenter), Arrangement.spacedBy(GAP), Alignment.CenterHorizontally) {
         state.missing?.let { NoticeCard(it.phrase()) }
-        // Whether the map shows points matters on the map only
-        val banners = state.banners.without(BannerKey(BannerKind.POINTS_HIDDEN))
         val place = Modifier.weight(1f, fill = false).widthIn(max = WIDEST)
-        BannerHost(banners, { on(HomeEvent.Close(it)) }, place)
+        BannerHost(state.banners.atTheWheel(), on, place)
+        state.ended?.let { EndedCard(it, figures, on, place) }
     }
 }
 

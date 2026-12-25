@@ -71,7 +71,8 @@ public sealed interface SessionEvent {
 
     /** The node turned out to send its own position (FDS-4.6). */
     public data class SendsPosition(
-        val binding: BindingId,
+        val session: SessionId,
+        val profile: ProfileId,
         val device: String,
     ) : SessionEvent
 }

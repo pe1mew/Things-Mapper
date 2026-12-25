@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -24,6 +25,7 @@ import nl.pe1mew.thingsmapper.core.LastPacket
 import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.SessionError
+import nl.pe1mew.thingsmapper.core.SessionId
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.core.SessionSummary
 import nl.pe1mew.thingsmapper.core.StartProblem
@@ -45,7 +47,7 @@ internal class HomeModel(
     private val atStart =
         report.notices.map { it.banner() } + listOfNotNull(interruptedBanner(report.recovery).takeUnless { isKiosk })
 
-    private val hidden = hiddenPointsBanner { on(HomeEvent.ShowPoints) }
+    private val closedSummary = MutableStateFlow<SessionId?>(null)
 
     override val state: StateFlow<HomeState> =
         combine(session(), surroundings(), refused, seconds()) { session, surroundings, refused, _ ->
@@ -55,15 +57,61 @@ internal class HomeModel(
             .distinctUntilChanged()
             .asState(HomeState())
 
+    init {
+        viewModelScope.launch {
+            app.sessions.state
+                .map { it.session?.id }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collect { queue.update(BannerQueue::sessionStarted) }
+        }
+    }
+
     override fun on(event: HomeEvent) {
         viewModelScope.launch {
             when (event) {
-                HomeEvent.Start -> refused.value = app.start()
-                HomeEvent.Stop -> app.sessions.stop()
-                HomeEvent.ShowPoints -> app.settings.set(MapSettings.points, true)
-                is HomeEvent.Close -> close(event.banner)
+                HomeEvent.Start -> {
+                    refused.value = app.start()
+                }
+
+                HomeEvent.Stop -> {
+                    app.sessions.stop()
+                }
+
+                HomeEvent.ShowPoints -> {
+                    app.settings.set(MapSettings.points, true)
+                }
+
+                is HomeEvent.Close -> {
+                    close(event.banner)
+                }
+
+                is HomeEvent.RetryNow -> {
+                    retry(event.target)
+                }
+
+                is HomeEvent.UndoMode -> {
+                    app.hints.undo(event.hint)
+                }
+
+                HomeEvent.UploadAgain -> {
+                    state.value.ended?.let { app.choices.uploadAgain(it.summary.session) }
+                }
+
+                HomeEvent.CloseSummary -> {
+                    closedSummary.value = state.value.ended?.run { summary.session.id }
+                }
+
+                // The frame around the screens leads there
+                is HomeEvent.Leads -> {}
             }
         }
+    }
+
+    private suspend fun retry(target: TargetId) {
+        val session = app.sessions.state.value.session
+        // Without a session only what an interruption has left can wait
+        if (session == null) app.uploads.retryNow(target) else app.choices.retryNow(target, session.id)
     }
 
     private suspend fun close(banner: BannerKey) {
@@ -105,8 +153,19 @@ internal class HomeModel(
                 live = liveView(run, around, last),
                 profile = around.profile,
                 version = "Things Mapper ${app.app.version}",
+                ended = around.notices.ended,
             )
-        return home to listOfNotNull(endedBanner(run.state), hidden.takeIf { around.hidesPoints }) + atStart
+        return home to banners(run, around)
+    }
+
+    private fun banners(
+        run: RunView,
+        around: Surroundings,
+    ): List<Banner> {
+        val remedies = Remedies(around.profile, isPhone = app.app.platform in phones)
+        val single = listOfNotNull(endedBanner(run.state, remedies), hiddenPointsBanner().takeIf { around.hidesPoints })
+        return single + around.notices.alerts.banners(remedies, app.alerts::lasting) +
+            around.uploads.values.mapNotNull { it.banner() } + around.notices.hints.map { it.banner() } + atStart
     }
 
     private fun liveView(
@@ -134,10 +193,13 @@ internal class HomeModel(
     private fun surroundings(): Flow<Surroundings> =
         combine(
             app.activeProfile,
-            position(),
-            uploads(),
+            app.position(),
+            app.uploads(),
             app.settings.observe(MapSettings.points),
-        ) { profile, position, uploads, showsPoints -> Surroundings(profile, position, uploads, !showsPoints) }
+            combine(app.alerts.state, app.hints.hints, app.endedSession(closedSummary), ::Notices),
+        ) { profile, position, uploads, showsPoints, notices ->
+            Surroundings(profile, position, uploads, !showsPoints, notices)
+        }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun summary(): Flow<SessionSummary?> =
@@ -153,28 +215,6 @@ internal class HomeModel(
                 }
             }
 
-    /** Null while the nodes send positions of their own. Without a session the receiver works for the map. */
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private fun position(): Flow<PositionState?> =
-        app.activeProfile
-            .map { it?.usesAppPosition ?: true }
-            .distinctUntilChanged()
-            .flatMapLatest { isUsed ->
-                if (isUsed) {
-                    channelFlow<PositionState?> {
-                        launch { app.position.fixes.collect {} }
-                        app.position.state.collect { send(it) }
-                    }
-                } else {
-                    flowOf(null)
-                }
-            }
-
-    private fun uploads(): Flow<Map<TargetId, UploadStatus>> {
-        val each = app.uploads.status.values
-        return if (each.isEmpty()) flowOf(emptyMap()) else combine(each) { all -> all.associateBy { it.state.target } }
-    }
-
     private companion object {
         /** The ages count up. */
         fun seconds() =
@@ -185,4 +225,26 @@ internal class HomeModel(
                 }
             }
     }
+}
+
+/** Null while the nodes send positions of their own. Without a session the receiver works for the map. */
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun Mapper.position(): Flow<PositionState?> =
+    activeProfile
+        .map { it?.usesAppPosition ?: true }
+        .distinctUntilChanged()
+        .flatMapLatest { isUsed ->
+            if (isUsed) {
+                channelFlow<PositionState?> {
+                    launch { position.fixes.collect {} }
+                    position.state.collect { send(it) }
+                }
+            } else {
+                flowOf(null)
+            }
+        }
+
+private fun Mapper.uploads(): Flow<Map<TargetId, UploadStatus>> {
+    val each = uploads.status.values
+    return if (each.isEmpty()) flowOf(emptyMap()) else combine(each) { all -> all.associateBy { it.state.target } }
 }

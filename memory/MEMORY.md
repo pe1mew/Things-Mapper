@@ -48,8 +48,7 @@ disagree about current state, this index wins — then fix the topic file.
   `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it.
   The list of profiles and the editor are built (2026-12-25; TDS-8 *Profiles*): `ProfilesScreen`, `EditorPage`,
   `SearchPage`, `NodePositions`, over `ProfileService` and `ProfileLinking` in `core`. The Things Stack answers `auth_info` for a real key in the
-  form that `TtsKeyLookup` reads (2026-12-25); the screens themselves are not tried with a real key. `UploadsOnDatabaseTest.aStopIsAStop`
-  failed once in a full check with every target compiling (2026-12-25), then passed seven times: if it comes back, look at its 5 s.
+  form that `TtsKeyLookup` reads (2026-12-25); the screens themselves are not tried with a real key.
   For WP-2.12: `adjustResize` in the manifest, else Android 10 shifts the window up for the keyboard.
   Transfer of profiles is built (2026-12-25): file, QR code, key by choice, certificate authority from a file. Not
   tried: the file dialogs of the system by hand, a scan by a real phone. For WP-2.12: Android's own `UserFiles` and the
@@ -57,8 +56,11 @@ disagree about current state, this index wins — then fix the topic file.
   The settings are built (2026-12-25; TDS-8 *Settings*): `SettingsModel`, `SettingsPage`, `PageForm`. `SettingValues` alone
   says what is shown and what the file fixes. Not tried: a real receiver, a real map of a provider, the kiosk itself. Left out
   until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language, log level (04 SCR-09 *As built*).
+  The banners of SCR-13 and the summary after *Stop* are built (2026-12-25): `AlertWatch` and `NodeHints` in `core`,
+  `SessionBanners`, `EndedSession` and `Ways` in `ui`. Not tried in a real session or on the Pis and the S9. Buttons
+  that wait: *Details* (diagnostics), *Allow location* (WP-2.12), *Open session* and the database size (WP-2.13).
   Still to do in step 4: About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
-  where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
+  where they go) with *Details*. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
   the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has
   311 MB in memory on the Pi 3B and 332 on the Pi 4.

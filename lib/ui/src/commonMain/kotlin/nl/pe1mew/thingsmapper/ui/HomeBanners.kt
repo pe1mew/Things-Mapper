@@ -36,7 +36,10 @@ import nl.pe1mew.thingsmapper.ui.resources.show_points
 import kotlin.time.Instant
 
 /** Why the session ended by itself (04 GUI design, SCR-13); null as long as it did not. */
-internal fun endedBanner(state: SessionState): Banner? {
+internal fun endedBanner(
+    state: SessionState,
+    remedies: Remedies,
+): Banner? {
     val error = (state as? SessionState.Error)?.error ?: return null
     val title =
         when (error) {
@@ -51,7 +54,8 @@ internal fun endedBanner(state: SessionState): Banner? {
             is SessionError.Internal -> error.message
             else -> null
         }
-    return Banner(BannerKey(BannerKind.SESSION_ENDED), title, detail?.let(Phrase::Verbatim))
+    val buttons = if (error is SessionError.Link) remedies.editProfile else emptyList()
+    return Banner(BannerKey(BannerKind.SESSION_ENDED), title, detail?.let(Phrase::Verbatim), buttons)
 }
 
 private fun LinkError.Terminal.phrase() =
@@ -79,11 +83,11 @@ internal fun interruptedBanner(
     }
 
 /** A map without points could look broken, and the choice survives a restart (04 GUI design, SCR-02). */
-internal fun hiddenPointsBanner(onShow: () -> Unit) =
+internal fun hiddenPointsBanner() =
     Banner(
         BannerKey(BannerKind.POINTS_HIDDEN),
         phrase(Res.string.points_hidden),
-        buttons = listOf(BannerButton(phrase(Res.string.show_points), onShow)),
+        buttons = listOf(BannerButton(phrase(Res.string.show_points), HomeEvent.ShowPoints)),
     )
 
 internal fun StartNotice.banner(): Banner =

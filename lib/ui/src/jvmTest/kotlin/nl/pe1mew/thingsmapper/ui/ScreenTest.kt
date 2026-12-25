@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
+import nl.pe1mew.thingsmapper.core.TargetId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -210,16 +212,28 @@ class ScreenTest {
     @Test
     fun bannersShowOneAtATime() =
         onScreen {
-            val retry = BannerButton(Phrase.Verbatim("Retry now")) { opened = Screen.STATISTICS }
+            val retry = BannerButton(Phrase.Verbatim("Retry now"), HomeEvent.RetryNow(TargetId.CUSTOM))
             val banners =
                 listOf(BannerKind.POINTS_HIDDEN, BannerKind.UPLOAD_PAUSED, BannerKind.LINK_DOWN, BannerKind.NO_POSITION)
                     .map { Banner(BannerKey(it), Phrase.Verbatim("$it"), buttons = listOf(retry)) }
+            var event: HomeEvent? = null
             var queue by mutableStateOf(BannerQueue().with(banners))
-            setContent { ThingsTheme(isDark = false) { BannerHost(queue, { queue = queue.without(it) }) } }
+            setContent {
+                ThingsTheme(isDark = false) {
+                    BannerHost(queue, {
+                        if (it is HomeEvent.Close) {
+                            queue =
+                                queue.without(it.banner)
+                        } else {
+                            event = it
+                        }
+                    })
+                }
+            }
             onNodeWithText("LINK_DOWN").assertExists()
             onAllNodesWithText("Retry now").assertCountEquals(1)
             onNodeWithText("Retry now").assertTarget(48).performClick()
-            assertEquals(Screen.STATISTICS, opened)
+            assertEquals(HomeEvent.RetryNow(TargetId.CUSTOM), event)
             onNodeWithContentDescription("Close").assertTarget(48).performClick()
             onNodeWithText("NO_POSITION").assertExists()
             onNodeWithText("1 of 3").assertTarget(48).performClick()
@@ -229,6 +243,26 @@ class ScreenTest {
             onAllNodesWithText("1 of", substring = true).assertCountEquals(0)
             queue = queue.with(banners.take(2))
             onNodeWithText("1 of 2").assertExists()
+        }
+
+    /** Its words change every ten seconds, which nobody wants to hear each time. */
+    @Test
+    fun aScreenReaderTellsABannerOnce() =
+        onScreen {
+            val told = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+            var seconds by mutableStateOf(30)
+            mainClock.autoAdvance = false
+            setContent {
+                val silent = Banner(BannerKey(BannerKind.NO_PACKET), Phrase.Verbatim("Nothing for $seconds s"))
+                ThingsTheme(isDark = false) { BannerHost(BannerQueue().with(listOf(silent)), {}) }
+            }
+            mainClock.advanceTimeByFrame()
+            onNode(told).assertExists()
+            mainClock.advanceTimeBy(3_000)
+            seconds = 40
+            mainClock.advanceTimeByFrame()
+            onNodeWithText("Nothing for 40 s").assertExists()
+            onNode(told).assertDoesNotExist()
         }
 
     /** REQ-F-170, F-171. */

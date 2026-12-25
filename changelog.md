@@ -340,6 +340,12 @@ software. Design documents carry their own revision table in their header.
   a map and a server of their own (REQ-F-061, 069, 086); and switches the uploads on and
   off, with a question when measurements would be given up. The installation id can be
   copied and not reset.
+- WP-2.11, fourth step, banners and summary: while mapping, the app tells when the
+  connection or the position is gone for 30 s, nothing was heard for 5 minutes, a
+  certificate is not accepted, messages cannot be read or uploads are paused, each with
+  the button that helps (REQ-F-091). It tells once when a node turns out to send its own
+  position, with *Undo*, and when one that should does not (REQ-F-190). After *Stop* a
+  summary shows, with *Upload again* for what was not sent (REQ-F-082).
 - A measurement that waits for a new attempt after a failure now counts as *waiting* in
   the line on the uploads of a session. Coordinates on the screen are rounded, no longer cut off.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in

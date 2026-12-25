@@ -8,12 +8,14 @@ import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LastPacket
 import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.Measurement
+import nl.pe1mew.thingsmapper.core.NodeHint
 import nl.pe1mew.thingsmapper.core.NodePosition
 import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.Session
+import nl.pe1mew.thingsmapper.core.SessionAlerts
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.core.SessionSummary
 import nl.pe1mew.thingsmapper.core.StartProblem
@@ -39,6 +41,7 @@ internal data class HomeState(
     val missing: StartProblem? = null,
     val banners: BannerQueue = BannerQueue(),
     val live: LiveView = LiveView(),
+    val ended: EndedSession? = null,
     /** The active one. */
     val profile: Profile? = null,
     /** Such as "Things Mapper 1.0.0". */
@@ -51,6 +54,31 @@ internal sealed interface HomeEvent {
     data object Stop : HomeEvent
 
     data object ShowPoints : HomeEvent
+
+    /** *Retry now* of a target that is paused. */
+    data class RetryNow(
+        val target: TargetId,
+    ) : HomeEvent
+
+    /** The node takes the position of the app again. */
+    data class UndoMode(
+        val hint: NodeHint.SendsPosition,
+    ) : HomeEvent
+
+    data object UploadAgain : HomeEvent
+
+    data object CloseSummary : HomeEvent
+
+    /** To the editor of the active profile, a page of the settings or the help on nodes. */
+    sealed interface Leads : HomeEvent
+
+    data object EditProfile : Leads
+
+    data class OpenSettings(
+        val page: SettingsPage,
+    ) : Leads
+
+    data object ShowHelp : Leads
 
     data class Close(
         val banner: BannerKey,
@@ -79,6 +107,14 @@ internal class Surroundings(
     val position: PositionState?,
     val uploads: Map<TargetId, UploadStatus>,
     val hidesPoints: Boolean,
+    val notices: Notices,
+)
+
+/** What the app has to say besides the indicators. */
+internal class Notices(
+    val alerts: SessionAlerts,
+    val hints: List<NodeHint>,
+    val ended: EndedSession?,
 )
 
 internal val SessionState.session: Session?

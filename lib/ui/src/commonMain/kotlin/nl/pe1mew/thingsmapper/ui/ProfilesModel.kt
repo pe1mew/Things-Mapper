@@ -96,6 +96,9 @@ internal sealed interface ProfilesEvent {
 
     data object Cancel : ProfilesEvent
 
+    /** The active one, because of what went wrong with it. */
+    data object EditActive : ProfilesEvent
+
     /** What the map says to be missing for a start. */
     data class Solve(
         val problem: StartProblem,
@@ -144,6 +147,7 @@ internal class ProfilesModel(
                 ProfilesEvent.Confirm -> confirm()
                 ProfilesEvent.Cancel -> question.value = null
                 is ProfilesEvent.Solve -> solve(event.problem)
+                ProfilesEvent.EditActive -> solve(null)
             }
         }
     }
@@ -172,7 +176,7 @@ internal class ProfilesModel(
         }
     }
 
-    private suspend fun solve(problem: StartProblem) {
+    private suspend fun solve(problem: StartProblem?) {
         // What the user was typing comes first
         if (editor.value != null) return
         val profile = app.activeProfile.first()

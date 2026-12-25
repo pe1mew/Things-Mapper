@@ -7,12 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,13 +134,18 @@ private fun ModeChoice(
 
 /** *Setting up an application for mapping* (FDS-1.7). */
 @Composable
-internal fun HelpSheet(onClose: () -> Unit) =
-    Sheet(stringResource(Res.string.help_title), onClose) {
-        val points = Res.string.run { listOf(help_1, help_2, help_3, help_4, help_5, help_6) }
-        for ((index, point) in points.withIndex()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("${index + 1}", style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(point), style = MaterialTheme.typography.bodyMedium)
-            }
+internal fun HelpSheet(
+    /** The one that matters now, from 1 on. */
+    step: Int? = null,
+    onClose: () -> Unit,
+) = Sheet(stringResource(Res.string.help_title), onClose) {
+    val points = Res.string.run { listOf(help_1, help_2, help_3, help_4, help_5, help_6) }
+    for ((index, point) in points.withIndex()) {
+        val requester = remember { BringIntoViewRequester() }
+        if (index + 1 == step) LaunchedEffect(Unit) { requester.bringIntoView() }
+        Row(Modifier.bringIntoViewRequester(requester), Arrangement.spacedBy(12.dp)) {
+            Text("${index + 1}", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(point), style = MaterialTheme.typography.bodyMedium)
         }
     }
+}

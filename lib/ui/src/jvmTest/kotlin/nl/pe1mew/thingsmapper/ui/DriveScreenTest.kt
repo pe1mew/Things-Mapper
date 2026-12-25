@@ -138,8 +138,19 @@ class DriveScreenTest : MapperOnScreen() {
                 for (free in listOf("Connection, ", "Position, ", "Upload, ", "Start", "BEST RSSI")) {
                     assertFalse(banner.overlaps(place(free)), "$size: $free at ${place(free)}, banner at $banner")
                 }
+                // Nothing that leads away from here; the map has it
+                assertFalse(has("Edit profile"))
                 onNodeWithContentDescription("Close").performClick()
                 waitUntil(timeoutMillis = LONG) { !has("Mapping stopped") }
+                onNodeWithText("Start").performClick()
+                awaitNamed("Connection, Van, connected")
+                onNodeWithText("Stop").performClick()
+                await("0 packets")
+                val summary = place("Close").let { it.copy(left = place("0 packets").left) }
+                for (free in listOf("Connection, ", "Position, ", "Upload, ", "Start")) {
+                    assertFalse(summary.overlaps(place(free)), "$size: $free at ${place(free)}, summary at $summary")
+                }
+                onNodeWithContentDescription("Close").performClick()
             }
         }
     }

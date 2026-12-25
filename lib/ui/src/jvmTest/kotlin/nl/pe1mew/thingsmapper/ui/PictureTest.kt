@@ -115,19 +115,22 @@ class PictureTest : ScreenPicture() {
                     BannerKey(BannerKind.UPLOAD_PAUSED),
                     words("Uploads to ttnmapper.org are paused"),
                     words("Endpoint not found (404). Your measurements are kept and sent when it works again."),
-                    listOf(BannerButton(words("Retry now")) {}, BannerButton(words("Details")) {}),
+                    listOf(
+                        BannerButton(words("Retry now"), HomeEvent.ShowPoints),
+                        BannerButton(words("Edit endpoint"), HomeEvent.ShowPoints),
+                    ),
                 )
             val ended =
                 Banner(
                     BannerKey(BannerKind.SESSION_ENDED),
                     words("Mapping stopped: the server refused the key."),
-                    buttons = listOf(BannerButton(words("Edit profile")) {}),
+                    buttons = listOf(BannerButton(words("Edit profile"), HomeEvent.ShowPoints)),
                 )
             val hidden =
                 Banner(
                     BannerKey(BannerKind.POINTS_HIDDEN),
                     words("Your points are hidden"),
-                    buttons = listOf(BannerButton(words("Show")) {}),
+                    buttons = listOf(BannerButton(words("Show"), HomeEvent.ShowPoints)),
                 )
             Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) {
                 BannerHost(BannerQueue().with(listOf(paused, hidden)), {})

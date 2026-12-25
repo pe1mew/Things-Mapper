@@ -519,4 +519,36 @@
     <string name="theme_auto_computer">Auto follows this computer.</string>
     <string name="theme_auto_kiosk">Auto follows the sun.</string>
     <string name="theme_drive">The drive view is always dark between sunset and sunrise.</string>
+
+    <!-- Alerts and hints -->
+    <string name="alert_link">No connection to %1$s for %2$s</string>
+    <string name="keeps_trying">The app keeps trying.</string>
+    <string name="alert_certificate">The certificate of %1$s is not accepted</string>
+    <string name="alert_certificate_text">It is for %1$s, issued by %2$s. The app keeps trying.</string>
+    <string name="alert_unreadable">Messages arrive that the app cannot read</string>
+    <string name="alert_unreadable_text">Check which network server the profile is for.</string>
+    <string name="alert_silent">Nothing heard for %1$s</string>
+    <string name="alert_position">No position for %1$s</string>
+    <string name="alert_position_text">New points have no place on the map.</string>
+    <string name="position_source">Position source</string>
+    <string name="paused_public">Uploads to ttnmapper.org are paused</string>
+    <string name="paused_custom">Uploads to your server are paused</string>
+    <string name="paused_not_found">Nothing takes uploads at this address. Your measurements are kept.</string>
+    <string name="paused_refused">The server refuses access. Your measurements are kept.</string>
+    <string name="paused_refused_custom">The server refuses access. Check the address, the authorisation and the headers. Your measurements are kept.</string>
+    <string name="paused_unexpected">Something else answers at this address. Your measurements are kept.</string>
+    <string name="paused_no_answer">The server has not answered for a day. Your measurements are kept.</string>
+    <string name="retry_now">Retry now</string>
+    <string name="edit_endpoint">Edit endpoint</string>
+    <string name="hint_sends">%1$s sends its own position</string>
+    <string name="hint_sends_text">Its points now appear there.</string>
+    <string name="undo">Undo</string>
+    <string name="hint_not_decoded">Your network server does not decode the messages of %1$s</string>
+    <string name="hint_no_fields">The app finds no position in the messages of %1$s</string>
+    <string name="hint_no_fix">%1$s has no GPS position yet</string>
+    <string name="what_to_do">What to do</string>
+    <string name="ended_title">Mapping stopped</string>
+    <string name="not_sent_phone">What was not sent is kept on this phone.</string>
+    <string name="not_sent_computer">What was not sent is kept on this computer.</string>
+    <string name="upload_again">Upload again (%1$s)</string>
 </resources>

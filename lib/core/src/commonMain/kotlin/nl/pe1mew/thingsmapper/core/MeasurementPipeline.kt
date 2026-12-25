@@ -211,7 +211,7 @@ internal class MeasurementPipeline(
             storing { services.stores.profiles.update(from.binding.profile.id) { it.withMode(device, mode) } }
             from.profile.update { it.withMode(device, mode) }
             // The first uplink decides without a word; only a change is news
-            if (known != null) emit(SessionEvent.SendsPosition(from.id, device))
+            if (known != null) emit(SessionEvent.SendsPosition(session.id, from.binding.profile.id, device))
         }
         return NodeMode.effective(mode)
     }
@@ -232,8 +232,6 @@ internal class MeasurementPipeline(
 
         @OptIn(ExperimentalUuidApi::class)
         fun newId() = MeasurementId(Uuid.random().toString())
-
-        fun DeviceIds.name() = devId ?: devEui?.value
     }
 }
 

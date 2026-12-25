@@ -63,6 +63,7 @@ Status: **Draft**
 | 0.57 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the profiles: FDS-1.1 the name changes at once, a duplicate asks for its key, what *Save* and *Delete* ask; FDS-1.2 a host typed by hand gets the key only on request, `RIGHT_APPLICATION_LINK` also reads uplinks; FDS-1.4 nodes of the profile that were not heard stay in it |
 | 0.58 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles: FDS-1.5 what an import refuses, a profile of the provisioning file is not exported, the kiosk; §3.7 how the members are read, limits, only certificates are kept |
 | 0.59 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, settings: FDS-4.1 when a fixed position counts, FDS-8.2 what the form of the own map asks and that its address is a secret, FDS-12.2 *Follow rotation* only on a phone, numbers from a list, what a build leaves out |
+| 0.60 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and the summary after *Stop*: FDS-2.1 what the summary says, FDS-3.4 the words of the banner, FDS-11 when each alert begins and ends |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -971,8 +972,11 @@ finished, nothing is received, measured or sent any more. In the state
    and closes the session with its end time.
 
 While uploads still wait, the primary control asks nothing, but the summary
-after the stop names them: "42 points were not sent. They are kept on this
-phone." with *Upload again* (FDS-10.2). *Realises* REQ-F-010, REQ-F-012,
+after the stop offers them: "What was not sent is kept on this phone." with
+*Upload again (42)* (FDS-10.2). The summary also gives the duration, the
+distance, the gateways, the packets with those without a position, and what
+the uploads came to; this follows what happens after *Upload again*. It stays
+until the user closes it or starts again. *Realises* REQ-F-010, REQ-F-012,
 REQ-F-082, REQ-F-191.
 
 #### FDS-2.2 Session state
@@ -1067,8 +1071,8 @@ profile (FDS-1.3). *Realises* REQ-F-023, REQ-F-024.
 A parse error increments the *parse errors* counter, stores a redacted
 sample (masked as in FDS-13.2, truncated to 4 kB) in the diagnostics ring
 buffer (last 20), and leaves the session running. Ten consecutive parse
-errors raise the *format mismatch* warning ("Messages arrive but cannot be
-read — check the profile type"). *Realises* REQ-F-022, REQ-F-112.
+errors raise the *format mismatch* warning ("Messages arrive that the app
+cannot read. Check which network server the profile is for."). *Realises* REQ-F-022, REQ-F-112.
 
 #### FDS-3.5 Duplicate merge (optional)
 Two parsed uplinks with the same device, `fCnt` and `time` within 30 s are
@@ -1855,7 +1859,12 @@ Per-packet sound (and vibration on phones) when enabled; alert conditions
 *GNSS lost > 30 s* (only in a session that uses the app's position,
 FDS-4.6), *link down > 30 s*, *no packet for N min* (N default 5) raise a
 visual banner and, when enabled, a distinct sound; alerts clear
-automatically when the condition ends. Sounds respect the platform's audio
+automatically when the condition ends. The link counts as down from the start of
+the session until the first connection, and trying again does not begin the count
+anew. The position counts from the last fix, the silence from the last packet or
+the start of the session. A certificate that is not accepted is told at once
+instead of the link that is down, and stays while the link tries again. Only a
+session that runs has alerts. Sounds respect the platform's audio
 focus and silent mode. *Realises* REQ-F-090, REQ-F-091.
 
 ### FDS-12 Settings and onboarding
@@ -2529,7 +2538,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | Proxy gives no answer, none yet in this session | three connections in a row closed without an answer (FDS-3.6) | Session → Error: "The proxy does not answer for this stream code". Button: edit profile | User checks the code with the proxy's operator, restarts |
 | Proxy no longer answers | as above, after an earlier answer in this session | Link `reconnecting (n)`, warning "The proxy no longer answers — still trying", session continues | Automatic backoff; catch-up from the last cursor |
 | Broker or proxy unreachable | DNS/TCP/timeout | Link `reconnecting (n)`, session continues | Automatic backoff |
-| Messages not parseable | 10 consecutive parse errors | Warning banner "format mismatch", diagnostics show sample | User checks profile type |
+| Messages not parseable | 10 consecutive parse errors | Warning banner "Messages arrive that the app cannot read", diagnostics show sample | User checks profile type |
 | No fix | no position within 60 s of start, in a session that uses the app's position | GNSS indicator `searching`, banner after 60 s, with *Position source* on desktop and Pi | Automatic |
 | A node with GPS sends no valid position | three uplinks in a row of a node in mode `NODE` (FDS-4.6) | Measurements stored without position; banner with the reason: not decoded, no known fields, or no fix yet | Payload formatter or codec on the network server; automatic once the node has a fix |
 | Fix too old / inaccurate | FDS-4.3 / 4.4 | Measurement stored without position; indicator `stale`/`poor` | Automatic |
@@ -2540,7 +2549,7 @@ in *Pending* or *Retry*, except the probe, and stops their 24 h expiry.
 | Upload access refused | three consecutive answers of FDS-10.2 that pause a target, the last one HTTP 401 or 403 | Upload indicator `paused`; one notice per pause asking to check the URL, the authorisation and the headers, with *Edit endpoint* for the custom endpoint; diagnostics as above | Correct the target's settings (ends the pause); probe at session start and at most once every 24 h; *retry now* |
 | Upload target does not answer | timeout, connection error, HTTP 5xx or 429 three times in a row while the device has a network (FDS-10.2) | Indicator `retrying`; after 24 h `paused`, with one notice that the service has not answered for a day and that the measurements are kept | Only the oldest item is tried until the pause, then the probe at session start and at most once every 24 h; *retry now* |
 | Upload expired | 24 h in which sending was possible, while the target answers other items | Indicator; sessions screen shows count | *Retry now*, or *Upload again* after the session |
-| Uploads waiting at a stop | FDS-2.1 | Summary after the stop: "42 points were not sent. They are kept on this phone." with *Upload again* | *Upload again* in the summary or in the session's detail |
+| Uploads waiting at a stop | FDS-2.1 | Summary after the stop: "What was not sent is kept on this phone." with *Upload again (42)* | *Upload again* in the summary or in the session's detail |
 | Process ended during a session | session without an end time at start-up (FDS-2.5) | Notice with the time of the interruption and the number of points still being sent | Automatic; the kiosk starts a new session |
 | Storage full / DB error | write failure | Session → Error with reason; export offered; the kiosk tries again every 10 minutes | Free space |
 | Location permission revoked (Android) | callback | In a session that uses the app's position: Session → Error with the reason and *Allow location*; a session with GPS nodes only goes on (FDS-4.6) | Re-grant |

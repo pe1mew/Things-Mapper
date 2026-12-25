@@ -3,6 +3,11 @@ public final class nl/pe1mew/thingsmapper/core/AdapterRegistry {
 	public final fun get (Lnl/pe1mew/thingsmapper/core/NetworkServerType;)Lnl/pe1mew/thingsmapper/core/UplinkAdapter;
 }
 
+public final class nl/pe1mew/thingsmapper/core/AlertWatch {
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun lasting-X5LacvY (J)J
+}
+
 public final class nl/pe1mew/thingsmapper/core/AppInfo {
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -1140,11 +1145,13 @@ public final class nl/pe1mew/thingsmapper/core/Mapper {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/AppInfo;Ljava/util/List;Lnl/pe1mew/thingsmapper/core/MapperStores;Lnl/pe1mew/thingsmapper/core/MapperNetwork;Lnl/pe1mew/thingsmapper/core/MapperDevice;Lkotlinx/coroutines/CoroutineScope;)V
 	public final fun ageOf-5sfh64U (Lnl/pe1mew/thingsmapper/core/LastPacket;)J
 	public final fun getActiveProfile ()Lkotlinx/coroutines/flow/Flow;
+	public final fun getAlerts ()Lnl/pe1mew/thingsmapper/core/AlertWatch;
 	public final fun getApp ()Lnl/pe1mew/thingsmapper/core/AppInfo;
 	public final fun getChoices ()Lnl/pe1mew/thingsmapper/core/UploadChoices;
 	public final fun getClock ()Lnl/pe1mew/thingsmapper/core/Clock;
 	public final fun getDiagnostics ()Lnl/pe1mew/thingsmapper/core/Diagnostics;
 	public final fun getEndpoint ()Lnl/pe1mew/thingsmapper/core/CustomEndpoint;
+	public final fun getHints ()Lnl/pe1mew/thingsmapper/core/NodeHints;
 	public final fun getInstallation ()Lnl/pe1mew/thingsmapper/core/InstallationIdStore;
 	public final fun getLast ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPosition ()Lnl/pe1mew/thingsmapper/core/CurrentPosition;
@@ -1375,6 +1382,41 @@ public final class nl/pe1mew/thingsmapper/core/NoPositionReason : java/lang/Enum
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/NoPositionReason;
 	public static fun values ()[Lnl/pe1mew/thingsmapper/core/NoPositionReason;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/core/NodeHint {
+	public abstract fun getDevice ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/NodeHint$NoPosition : nl/pe1mew/thingsmapper/core/NodeHint {
+	public fun <init> (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/NoPositionReason;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Lnl/pe1mew/thingsmapper/core/NoPositionReason;
+	public final fun copy (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/NoPositionReason;)Lnl/pe1mew/thingsmapper/core/NodeHint$NoPosition;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/NodeHint$NoPosition;Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/NoPositionReason;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/NodeHint$NoPosition;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDevice ()Ljava/lang/String;
+	public final fun getReason ()Lnl/pe1mew/thingsmapper/core/NoPositionReason;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/NodeHint$SendsPosition : nl/pe1mew/thingsmapper/core/NodeHint {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2-RmBWCqU ()Ljava/lang/String;
+	public final fun copy-RuXUaPA (Ljava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/NodeHint$SendsPosition;
+	public static synthetic fun copy-RuXUaPA$default (Lnl/pe1mew/thingsmapper/core/NodeHint$SendsPosition;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/NodeHint$SendsPosition;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getDevice ()Ljava/lang/String;
+	public final fun getProfile-RmBWCqU ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/NodeHints {
+	public final fun getHints ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun undo (Lnl/pe1mew/thingsmapper/core/NodeHint$SendsPosition;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/core/NodeIdentity {
@@ -2273,6 +2315,27 @@ public final class nl/pe1mew/thingsmapper/core/Session {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/SessionAlerts {
+	public fun <init> ()V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/Since;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/Since;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public final fun component2 ()Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;
+	public final fun component3-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public final fun component4-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public final fun component5 ()Z
+	public final fun copy-Xuram8k (Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/Since;Z)Lnl/pe1mew/thingsmapper/core/SessionAlerts;
+	public static synthetic fun copy-Xuram8k$default (Lnl/pe1mew/thingsmapper/core/SessionAlerts;Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;Lnl/pe1mew/thingsmapper/core/Since;Lnl/pe1mew/thingsmapper/core/Since;ZILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/SessionAlerts;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCertificate ()Lnl/pe1mew/thingsmapper/core/LinkError$Certificate;
+	public final fun getLinkDown-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public final fun getNoPosition-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public final fun getSilent-Dc54zK0 ()Lnl/pe1mew/thingsmapper/core/Since;
+	public fun hashCode ()I
+	public final fun isUnreadable ()Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class nl/pe1mew/thingsmapper/core/SessionController {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionServices;Lkotlinx/coroutines/CoroutineScope;)V
 	public final fun close ()V
@@ -2354,14 +2417,16 @@ public final class nl/pe1mew/thingsmapper/core/SessionEvent$Changed : nl/pe1mew/
 }
 
 public final class nl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition : nl/pe1mew/thingsmapper/core/SessionEvent {
-	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun component1-tFuMAJg ()Ljava/lang/String;
-	public final fun component2 ()Ljava/lang/String;
-	public final fun copy-1j3rq3U (Ljava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;
-	public static synthetic fun copy-1j3rq3U$default (Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-kVKx3CA ()Ljava/lang/String;
+	public final fun component2-RmBWCqU ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy-WKIKLn8 (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;
+	public static synthetic fun copy-WKIKLn8$default (Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/SessionEvent$SendsPosition;
 	public fun equals (Ljava/lang/Object;)Z
-	public final fun getBinding-tFuMAJg ()Ljava/lang/String;
 	public final fun getDevice ()Ljava/lang/String;
+	public final fun getProfile-RmBWCqU ()Ljava/lang/String;
+	public final fun getSession-kVKx3CA ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
@@ -2559,6 +2624,20 @@ public abstract interface class nl/pe1mew/thingsmapper/core/SettingsStore {
 
 public final class nl/pe1mew/thingsmapper/core/SettingsStore$DefaultImpls {
 	public static fun isFixed (Lnl/pe1mew/thingsmapper/core/SettingsStore;Lnl/pe1mew/thingsmapper/core/SettingKey;)Z
+}
+
+public final class nl/pe1mew/thingsmapper/core/Since {
+	public static final synthetic fun box-impl (J)Lnl/pe1mew/thingsmapper/core/Since;
+	public static fun constructor-impl (J)J
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (JLjava/lang/Object;)Z
+	public static final fun equals-impl0 (JJ)Z
+	public final fun getNanos ()J
+	public fun hashCode ()I
+	public static fun hashCode-impl (J)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (J)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()J
 }
 
 public final class nl/pe1mew/thingsmapper/core/SourceProblem : java/lang/Enum {

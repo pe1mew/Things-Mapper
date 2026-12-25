@@ -28,6 +28,9 @@ internal enum class BannerKind(
     SETTINGS_FILE(tone = Tone.ERROR),
     LINK_DOWN,
     CERTIFICATE(Hides.FOR_THE_SESSION),
+
+    /** Messages arrive, of another kind of server than the profile says (FDS-3.4). */
+    UNREADABLE,
     NO_PACKET,
     NO_POSITION,
     UPLOAD_PAUSED,
@@ -60,7 +63,7 @@ internal data class Banner(
 @Immutable
 internal data class BannerButton(
     val text: Phrase,
-    val onClick: () -> Unit,
+    val event: HomeEvent,
 )
 
 /** Which banners show, out of those whose cause is there, and which the user has closed. */
@@ -79,6 +82,25 @@ internal data class BannerQueue(
     }
 
     fun without(key: BannerKey): BannerQueue = copy(closed = closed + key)
+
+    /**
+     * For the drive view. Whether the map shows points matters on the map only, and nobody edits a profile at the
+     * wheel.
+     */
+    fun atTheWheel(): BannerQueue =
+        without(BannerKey(BannerKind.POINTS_HIDDEN)).run {
+            copy(
+                present =
+                    present.map {
+                        it.copy(
+                            buttons =
+                                it.buttons.filter { button ->
+                                    button.event !is HomeEvent.Leads
+                                },
+                        )
+                    },
+            )
+        }
 
     fun sessionStarted(): BannerQueue = copy(closed = closed.filter { it.kind.hides != Hides.FOR_THE_SESSION }.toSet())
 }

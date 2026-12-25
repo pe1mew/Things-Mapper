@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.BindingId
 import nl.pe1mew.thingsmapper.core.Db
@@ -72,7 +73,11 @@ class DrivePictureTest : ScreenPicture() {
         fontScale: Float = 1f,
         insets: WindowInsets = WindowInsets(),
     ) = compare(name, size, fontScale) {
-        AppFrame(FrameState(AppLayout.PHONE, Screen.DRIVE), {}, insets) { room -> DriveScreen(state, {}, room) }
+        CompositionLocalProvider(LocalIsPhone provides true) {
+            AppFrame(FrameState(AppLayout.PHONE, Screen.DRIVE), {}, insets) { room ->
+                DriveScreen(state, {}, room, figures = SessionFigures(12_300.0, 14))
+            }
+        }
     }
 
     @Test
@@ -87,8 +92,17 @@ class DrivePictureTest : ScreenPicture() {
     @Test
     fun withABanner() {
         val ended = SessionState.Error(exampleSession(), SessionError.Link(BindingId("b"), LinkError.NotAuthorised))
-        val banners = BannerQueue().with(listOfNotNull(endedBanner(ended)))
+        val banners = BannerQueue().with(listOfNotNull(endedBanner(ended, Remedies(van, isPhone = true))))
         draw("drive-banner", running.copy(control = Control.START, banners = banners), 360 to 640)
+    }
+
+    @Test
+    fun afterTheStop() {
+        val summary = live(128).run { copy(session = session.copy(endedAt = session.startedAt + 42.minutes)) }
+        val state = running.copy(control = Control.START, ended = EndedSession(summary, again = 7))
+        for ((name, size) in mapOf("drive-summary" to (360 to 640), "drive-summary-sideways" to (740 to 360))) {
+            draw(name, state, size)
+        }
     }
 
     @Test

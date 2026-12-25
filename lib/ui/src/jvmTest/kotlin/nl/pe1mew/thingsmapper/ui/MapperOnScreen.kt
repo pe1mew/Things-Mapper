@@ -234,6 +234,7 @@ abstract class MapperOnScreen {
         reception: Reception = heard(),
         number: Long = ++count,
         networkId: String = "NS_TTS_V3://ttn@000013",
+        nodePosition: NodePosition = NodePosition.Missing(NoPositionReason.NOT_DECODED),
     ) {
         waitUntil(timeoutMillis = LONG) { network.links.isNotEmpty() }
         val uplink =
@@ -243,7 +244,7 @@ abstract class MapperOnScreen {
                 clock.now(),
                 RadioParams(),
                 listOf(reception),
-                NodePosition.Missing(NoPositionReason.NOT_DECODED),
+                nodePosition,
                 fCnt = number,
                 networkId = networkId,
             )

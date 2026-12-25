@@ -143,17 +143,24 @@ public class Mapper(
         }
     }
 
-    /** For the editing of one profile. */
-    public fun linking(): ProfileLinking = ProfileLinking(networks, network, deps, device.redactor)
-
-    /** How long ago the [packet] arrived. */
-    public fun ageOf(packet: LastPacket): Duration = (clock.monotonicNanos() - packet.arrivedAt).nanoseconds
-
     /** The one of the settings (FDS-1.6), or the first when that one is gone; null without any. */
     public val activeProfile: Flow<Profile?> =
         combine(stores.session.profiles.profiles(), settings.observe(AppSettings.activeProfile)) { profiles, active ->
             profiles.find { it.id.value == active } ?: profiles.firstOrNull()
         }.distinctUntilChanged()
+
+    /** What goes wrong in the session, for the banners and the sounds (FDS-11). */
+    public val alerts: AlertWatch =
+        AlertWatch(sessions, last, activeProfile, position, AlertTools(diagnostics, clock, scope))
+
+    /** What the nodes with GPS send (FDS-4.6). */
+    public val hints: NodeHints = NodeHints(sessions, stores.session.profiles, scope)
+
+    /** For the editing of one profile. */
+    public fun linking(): ProfileLinking = ProfileLinking(networks, network, deps, device.redactor)
+
+    /** How long ago the [packet] arrived. */
+    public fun ageOf(packet: LastPacket): Duration = (clock.monotonicNanos() - packet.arrivedAt).nanoseconds
 
     /** Puts in order what an interruption has left (FDS-2.5), and starts the uploads. Before everything else. */
     public suspend fun open(): Recovery {

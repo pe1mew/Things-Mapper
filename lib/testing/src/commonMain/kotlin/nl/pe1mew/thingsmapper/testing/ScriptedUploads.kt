@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.testing
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 import nl.pe1mew.thingsmapper.core.Connectivity
 import nl.pe1mew.thingsmapper.core.HttpAnswer
 import nl.pe1mew.thingsmapper.core.HttpHeader
@@ -78,25 +79,33 @@ public class ScriptedConnectivity : Connectivity {
     }
 }
 
-/** Settings that a test can carry over a restart, as text like the file has them. */
+/**
+ * Settings that a test can carry over a restart, as text like the file has them. The maps are replaced and never
+ * changed, because the upload workers of a test may read them on another thread.
+ */
 public class MemorySettings(
     private val stored: MutableMap<String, String> = mutableMapOf(),
 ) : SettingsStore {
-    private val watched = mutableMapOf<SettingKey<*>, MutableStateFlow<Any?>>()
+    private val texts = MutableStateFlow(stored.toMap())
+    private val watched = MutableStateFlow(emptyMap<SettingKey<*>, MutableStateFlow<Any?>>())
 
     @Suppress("UNCHECKED_CAST") // Each key has values of its own type only
-    override fun <T> observe(key: SettingKey<T>): StateFlow<T> =
-        watched.getOrPut(key) { MutableStateFlow(key.fromText(stored[key.name])) } as StateFlow<T>
+    override fun <T> observe(key: SettingKey<T>): StateFlow<T> {
+        watched.update { if (key in it) it else it + (key to MutableStateFlow(key.fromText(texts.value[key.name]))) }
+        val flow = watched.value.getValue(key)
+        // It may have been set in between
+        flow.value = key.fromText(texts.value[key.name])
+        return flow as StateFlow<T>
+    }
 
     override suspend fun <T> set(
         key: SettingKey<T>,
         value: T,
     ) {
-        stored[key.name] = key.toText(value)
-        watched.filterKeys { it.name == key.name }.forEach { (other, flow) ->
-            flow.value =
-                other.fromText(stored[key.name])
-        }
+        val text = key.toText(value)
+        stored[key.name] = text
+        texts.update { it + (key.name to text) }
+        for ((other, flow) in watched.value) if (other.name == key.name) flow.value = other.fromText(text)
     }
 }
 

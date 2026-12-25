@@ -948,6 +948,43 @@ sealed interface nl.pe1mew.thingsmapper.core/LinkState { // nl.pe1mew.thingsmapp
     }
 }
 
+sealed interface nl.pe1mew.thingsmapper.core/NodeHint { // nl.pe1mew.thingsmapper.core/NodeHint|null[0]
+    abstract val device // nl.pe1mew.thingsmapper.core/NodeHint.device|{}device[0]
+        abstract fun <get-device>(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.device.<get-device>|<get-device>(){}[0]
+
+    final class NoPosition : nl.pe1mew.thingsmapper.core/NodeHint { // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition|null[0]
+        constructor <init>(kotlin/String, nl.pe1mew.thingsmapper.core/NoPositionReason) // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.<init>|<init>(kotlin.String;nl.pe1mew.thingsmapper.core.NoPositionReason){}[0]
+
+        final val device // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.device|{}device[0]
+            final fun <get-device>(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.device.<get-device>|<get-device>(){}[0]
+        final val reason // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.reason|{}reason[0]
+            final fun <get-reason>(): nl.pe1mew.thingsmapper.core/NoPositionReason // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.component1|component1(){}[0]
+        final fun component2(): nl.pe1mew.thingsmapper.core/NoPositionReason // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., nl.pe1mew.thingsmapper.core/NoPositionReason = ...): nl.pe1mew.thingsmapper.core/NodeHint.NoPosition // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.copy|copy(kotlin.String;nl.pe1mew.thingsmapper.core.NoPositionReason){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.NoPosition.toString|toString(){}[0]
+    }
+
+    final class SendsPosition : nl.pe1mew.thingsmapper.core/NodeHint { // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition|null[0]
+        constructor <init>(kotlin/String, nl.pe1mew.thingsmapper.core/ProfileId) // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.<init>|<init>(kotlin.String;nl.pe1mew.thingsmapper.core.ProfileId){}[0]
+
+        final val device // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.device|{}device[0]
+            final fun <get-device>(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.device.<get-device>|<get-device>(){}[0]
+        final val profile // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.profile|{}profile[0]
+            final fun <get-profile>(): nl.pe1mew.thingsmapper.core/ProfileId // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.profile.<get-profile>|<get-profile>(){}[0]
+
+        final fun component1(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.component1|component1(){}[0]
+        final fun component2(): nl.pe1mew.thingsmapper.core/ProfileId // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., nl.pe1mew.thingsmapper.core/ProfileId = ...): nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.copy|copy(kotlin.String;nl.pe1mew.thingsmapper.core.ProfileId){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition.toString|toString(){}[0]
+    }
+}
+
 sealed interface nl.pe1mew.thingsmapper.core/NodePosition { // nl.pe1mew.thingsmapper.core/NodePosition|null[0]
     final class Found : nl.pe1mew.thingsmapper.core/NodePosition { // nl.pe1mew.thingsmapper.core/NodePosition.Found|null[0]
         constructor <init>(kotlin/Double, kotlin/Double, kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Double? = ..., kotlin/Int? = ...) // nl.pe1mew.thingsmapper.core/NodePosition.Found.<init>|<init>(kotlin.Double;kotlin.Double;kotlin.Double?;kotlin.Double?;kotlin.Double?;kotlin.Int?){}[0]
@@ -1206,16 +1243,19 @@ sealed interface nl.pe1mew.thingsmapper.core/SessionEvent { // nl.pe1mew.thingsm
     }
 
     final class SendsPosition : nl.pe1mew.thingsmapper.core/SessionEvent { // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition|null[0]
-        constructor <init>(nl.pe1mew.thingsmapper.core/BindingId, kotlin/String) // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.<init>|<init>(nl.pe1mew.thingsmapper.core.BindingId;kotlin.String){}[0]
+        constructor <init>(nl.pe1mew.thingsmapper.core/SessionId, nl.pe1mew.thingsmapper.core/ProfileId, kotlin/String) // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionId;nl.pe1mew.thingsmapper.core.ProfileId;kotlin.String){}[0]
 
-        final val binding // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.binding|{}binding[0]
-            final fun <get-binding>(): nl.pe1mew.thingsmapper.core/BindingId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.binding.<get-binding>|<get-binding>(){}[0]
         final val device // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.device|{}device[0]
             final fun <get-device>(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.device.<get-device>|<get-device>(){}[0]
+        final val profile // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.profile|{}profile[0]
+            final fun <get-profile>(): nl.pe1mew.thingsmapper.core/ProfileId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.profile.<get-profile>|<get-profile>(){}[0]
+        final val session // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.session|{}session[0]
+            final fun <get-session>(): nl.pe1mew.thingsmapper.core/SessionId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.session.<get-session>|<get-session>(){}[0]
 
-        final fun component1(): nl.pe1mew.thingsmapper.core/BindingId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.component1|component1(){}[0]
-        final fun component2(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.component2|component2(){}[0]
-        final fun copy(nl.pe1mew.thingsmapper.core/BindingId = ..., kotlin/String = ...): nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.copy|copy(nl.pe1mew.thingsmapper.core.BindingId;kotlin.String){}[0]
+        final fun component1(): nl.pe1mew.thingsmapper.core/SessionId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.component1|component1(){}[0]
+        final fun component2(): nl.pe1mew.thingsmapper.core/ProfileId // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.component2|component2(){}[0]
+        final fun component3(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.component3|component3(){}[0]
+        final fun copy(nl.pe1mew.thingsmapper.core/SessionId = ..., nl.pe1mew.thingsmapper.core/ProfileId = ..., kotlin/String = ...): nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.copy|copy(nl.pe1mew.thingsmapper.core.SessionId;nl.pe1mew.thingsmapper.core.ProfileId;kotlin.String){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.toString|toString(){}[0]
@@ -1557,6 +1597,13 @@ final class nl.pe1mew.thingsmapper.core/AdapterRegistry { // nl.pe1mew.thingsmap
     constructor <init>(kotlin.collections/Collection<nl.pe1mew.thingsmapper.core/UplinkAdapter>) // nl.pe1mew.thingsmapper.core/AdapterRegistry.<init>|<init>(kotlin.collections.Collection<nl.pe1mew.thingsmapper.core.UplinkAdapter>){}[0]
 
     final fun get(nl.pe1mew.thingsmapper.core/NetworkServerType): nl.pe1mew.thingsmapper.core/UplinkAdapter? // nl.pe1mew.thingsmapper.core/AdapterRegistry.get|get(nl.pe1mew.thingsmapper.core.NetworkServerType){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/AlertWatch { // nl.pe1mew.thingsmapper.core/AlertWatch|null[0]
+    final val state // nl.pe1mew.thingsmapper.core/AlertWatch.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/SessionAlerts> // nl.pe1mew.thingsmapper.core/AlertWatch.state.<get-state>|<get-state>(){}[0]
+
+    final fun lasting(nl.pe1mew.thingsmapper.core/Since): kotlin.time/Duration // nl.pe1mew.thingsmapper.core/AlertWatch.lasting|lasting(nl.pe1mew.thingsmapper.core.Since){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/AppInfo { // nl.pe1mew.thingsmapper.core/AppInfo|null[0]
@@ -2182,6 +2229,8 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
 
     final val activeProfile // nl.pe1mew.thingsmapper.core/Mapper.activeProfile|{}activeProfile[0]
         final fun <get-activeProfile>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Profile?> // nl.pe1mew.thingsmapper.core/Mapper.activeProfile.<get-activeProfile>|<get-activeProfile>(){}[0]
+    final val alerts // nl.pe1mew.thingsmapper.core/Mapper.alerts|{}alerts[0]
+        final fun <get-alerts>(): nl.pe1mew.thingsmapper.core/AlertWatch // nl.pe1mew.thingsmapper.core/Mapper.alerts.<get-alerts>|<get-alerts>(){}[0]
     final val app // nl.pe1mew.thingsmapper.core/Mapper.app|{}app[0]
         final fun <get-app>(): nl.pe1mew.thingsmapper.core/AppInfo // nl.pe1mew.thingsmapper.core/Mapper.app.<get-app>|<get-app>(){}[0]
     final val choices // nl.pe1mew.thingsmapper.core/Mapper.choices|{}choices[0]
@@ -2192,6 +2241,8 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
         final fun <get-diagnostics>(): nl.pe1mew.thingsmapper.core/Diagnostics // nl.pe1mew.thingsmapper.core/Mapper.diagnostics.<get-diagnostics>|<get-diagnostics>(){}[0]
     final val endpoint // nl.pe1mew.thingsmapper.core/Mapper.endpoint|{}endpoint[0]
         final fun <get-endpoint>(): nl.pe1mew.thingsmapper.core/CustomEndpoint // nl.pe1mew.thingsmapper.core/Mapper.endpoint.<get-endpoint>|<get-endpoint>(){}[0]
+    final val hints // nl.pe1mew.thingsmapper.core/Mapper.hints|{}hints[0]
+        final fun <get-hints>(): nl.pe1mew.thingsmapper.core/NodeHints // nl.pe1mew.thingsmapper.core/Mapper.hints.<get-hints>|<get-hints>(){}[0]
     final val installation // nl.pe1mew.thingsmapper.core/Mapper.installation|{}installation[0]
         final fun <get-installation>(): nl.pe1mew.thingsmapper.core/InstallationIdStore // nl.pe1mew.thingsmapper.core/Mapper.installation.<get-installation>|<get-installation>(){}[0]
     final val last // nl.pe1mew.thingsmapper.core/Mapper.last|{}last[0]
@@ -2365,6 +2416,13 @@ final class nl.pe1mew.thingsmapper.core/NetworkState { // nl.pe1mew.thingsmapper
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/NetworkState.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/NetworkState.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/NetworkState.toString|toString(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/NodeHints { // nl.pe1mew.thingsmapper.core/NodeHints|null[0]
+    final val hints // nl.pe1mew.thingsmapper.core/NodeHints.hints|{}hints[0]
+        final fun <get-hints>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<nl.pe1mew.thingsmapper.core/NodeHint>> // nl.pe1mew.thingsmapper.core/NodeHints.hints.<get-hints>|<get-hints>(){}[0]
+
+    final suspend fun undo(nl.pe1mew.thingsmapper.core/NodeHint.SendsPosition) // nl.pe1mew.thingsmapper.core/NodeHints.undo|undo(nl.pe1mew.thingsmapper.core.NodeHint.SendsPosition){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/NodeIdentity { // nl.pe1mew.thingsmapper.core/NodeIdentity|null[0]
@@ -2991,6 +3049,31 @@ final class nl.pe1mew.thingsmapper.core/Session { // nl.pe1mew.thingsmapper.core
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Session.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.core/SessionAlerts { // nl.pe1mew.thingsmapper.core/SessionAlerts|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/Since? = ..., nl.pe1mew.thingsmapper.core/LinkError.Certificate? = ..., nl.pe1mew.thingsmapper.core/Since? = ..., nl.pe1mew.thingsmapper.core/Since? = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.core/SessionAlerts.<init>|<init>(nl.pe1mew.thingsmapper.core.Since?;nl.pe1mew.thingsmapper.core.LinkError.Certificate?;nl.pe1mew.thingsmapper.core.Since?;nl.pe1mew.thingsmapper.core.Since?;kotlin.Boolean){}[0]
+
+    final val certificate // nl.pe1mew.thingsmapper.core/SessionAlerts.certificate|{}certificate[0]
+        final fun <get-certificate>(): nl.pe1mew.thingsmapper.core/LinkError.Certificate? // nl.pe1mew.thingsmapper.core/SessionAlerts.certificate.<get-certificate>|<get-certificate>(){}[0]
+    final val isUnreadable // nl.pe1mew.thingsmapper.core/SessionAlerts.isUnreadable|{}isUnreadable[0]
+        final fun <get-isUnreadable>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionAlerts.isUnreadable.<get-isUnreadable>|<get-isUnreadable>(){}[0]
+    final val linkDown // nl.pe1mew.thingsmapper.core/SessionAlerts.linkDown|{}linkDown[0]
+        final fun <get-linkDown>(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.linkDown.<get-linkDown>|<get-linkDown>(){}[0]
+    final val noPosition // nl.pe1mew.thingsmapper.core/SessionAlerts.noPosition|{}noPosition[0]
+        final fun <get-noPosition>(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.noPosition.<get-noPosition>|<get-noPosition>(){}[0]
+    final val silent // nl.pe1mew.thingsmapper.core/SessionAlerts.silent|{}silent[0]
+        final fun <get-silent>(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.silent.<get-silent>|<get-silent>(){}[0]
+
+    final fun component1(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.component1|component1(){}[0]
+    final fun component2(): nl.pe1mew.thingsmapper.core/LinkError.Certificate? // nl.pe1mew.thingsmapper.core/SessionAlerts.component2|component2(){}[0]
+    final fun component3(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.component3|component3(){}[0]
+    final fun component4(): nl.pe1mew.thingsmapper.core/Since? // nl.pe1mew.thingsmapper.core/SessionAlerts.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionAlerts.component5|component5(){}[0]
+    final fun copy(nl.pe1mew.thingsmapper.core/Since? = ..., nl.pe1mew.thingsmapper.core/LinkError.Certificate? = ..., nl.pe1mew.thingsmapper.core/Since? = ..., nl.pe1mew.thingsmapper.core/Since? = ..., kotlin/Boolean = ...): nl.pe1mew.thingsmapper.core/SessionAlerts // nl.pe1mew.thingsmapper.core/SessionAlerts.copy|copy(nl.pe1mew.thingsmapper.core.Since?;nl.pe1mew.thingsmapper.core.LinkError.Certificate?;nl.pe1mew.thingsmapper.core.Since?;nl.pe1mew.thingsmapper.core.Since?;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionAlerts.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SessionAlerts.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionAlerts.toString|toString(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.core/SessionController { // nl.pe1mew.thingsmapper.core/SessionController|null[0]
     constructor <init>(nl.pe1mew.thingsmapper.core/SessionServices, kotlinx.coroutines/CoroutineScope) // nl.pe1mew.thingsmapper.core/SessionController.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionServices;kotlinx.coroutines.CoroutineScope){}[0]
 
@@ -3461,6 +3544,17 @@ final value class nl.pe1mew.thingsmapper.core/SessionId { // nl.pe1mew.thingsmap
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionId.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SessionId.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionId.toString|toString(){}[0]
+}
+
+final value class nl.pe1mew.thingsmapper.core/Since { // nl.pe1mew.thingsmapper.core/Since|null[0]
+    constructor <init>(kotlin/Long) // nl.pe1mew.thingsmapper.core/Since.<init>|<init>(kotlin.Long){}[0]
+
+    final val nanos // nl.pe1mew.thingsmapper.core/Since.nanos|{}nanos[0]
+        final fun <get-nanos>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Since.nanos.<get-nanos>|<get-nanos>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Since.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Since.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Since.toString|toString(){}[0]
 }
 
 final object nl.pe1mew.thingsmapper.core/AppSettings { // nl.pe1mew.thingsmapper.core/AppSettings|null[0]

@@ -203,7 +203,7 @@ class MeasurementPipelineTest {
             receive(seconds = 0.0, nodePosition = elsewhere)
             receive(seconds = 0.0, device = "node-2", nodePosition = elsewhere)
             val news = events.filterIsInstance<SessionEvent.SendsPosition>()
-            assertEquals(listOf(SessionEvent.SendsPosition(BindingId("b1"), "node-1")), news)
+            assertEquals(listOf(SessionEvent.SendsPosition(session.id, profile.id, "node-1")), news)
             val expected =
                 mapOf(
                     "node-3" to NodeMode(PositionMode.APP, setByUser = true),

@@ -53,6 +53,7 @@ Status: **Draft**
 | 0.47 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-07 and SCR-08 as built: *Enter the key*, the button on the card of the map, the line *Still to fill in*, the questions of *Save* and *Back*, wide windows, large letters and the keyboard; *Port* stands under *More options* for The Things Stack |
 | 0.48 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: export, QR code and import as built (SCR-07, SCR-08): what the sheets say, *Save* stays in reach, what a refused file reads, the code on the kiosk, the certificate authority |
 | 0.49 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the settings as built (SCR-09): the overview, the page *Own map*, clearing the tiles on *Map*, texts of the questions, what the kiosk leaves out, what follows later; *Map layers*: four small pictures, on the kiosk with the name beside the picture (SCR-02) |
+| 0.50 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-13 the banners as built, with a new one for messages that cannot be read, their buttons and what waits; the summary after *Stop* (SCR-02); a banner in the drive view has no button that leads away (SCR-03) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -365,7 +366,7 @@ and upgrade entry), [gui/support-and-costs.svg](gui/support-and-costs.svg)
 | Legend (bottom-left, optional) | Seven colour swatches with dBm labels, the last one black: *≤ −140, unknown*; collapsible |
 | Attribution (strip along the lower edge of the map, always) | Source attribution text; nothing covers it; tap opens the source's page; the tap target reaches 48 dp up |
 | Session pill (right of the primary control, while running) | Duration and distance, e.g. `42 min · 6.3 km`; tap opens SCR-04 |
-| Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); both states work from the first moment, also while connecting; during *Stopping* it is disabled with a spinner. After the stop a short summary appears with, when points were not sent, *Upload again* (FDS-2.1, FDS-10.2) |
+| Primary control (bottom centre, 72 dp) | `Start` (primary colour, play icon) ⇄ `Stop` (stop colour, stop icon); both states work from the first moment, also while connecting; during *Stopping* it is disabled with a spinner. After the stop a short summary appears (below) |
 | Bottom navigation | Map · Drive · Sessions · More |
 | Banner (below the indicator bar) | One at a time, per SCR-13 |
 
@@ -375,6 +376,14 @@ mapping" and a button), *incomplete profile* (the card "Choose your node"),
 session (FDS §5.1): a banner in the `stop` colour gives the reason with
 *Edit profile* — or the button that helps, SCR-13 — and *Close*. The primary
 control reads *Start*; pressing it closes the error and tries again.
+
+**Summary after *Stop*** (FDS-2.1), in the place of the banners and below one if
+there is one, on the map of every layout and in the drive view: the title *Mapping
+stopped* with a cross, and "42 min · 12 km · 14 GW · 128 packets (3 without
+position) · 86 sent". When something can be sent again, a row below it says "What
+was not sent is kept on this phone" (or *computer*) with the button *Upload again
+(42)*. When room is short, the words scroll; the row with the button stays in
+sight. With letters larger than 1.3 times the button stands below its words.
 
 Controls, indicator bar, legend and attribution never overlap one another; zoom
 buttons, where shown, sit with the other map controls on the right.
@@ -443,7 +452,9 @@ which also counts the SNR), gateway count, packet age (counting up every
 second), packets in session, session duration, upload queue. Link and GNSS
 stand at the top as full-width bars with state colour, session and queue in
 a bar above the primary control, all in the style *Drive bar* (24 sp). A
-banner covers the lower numerals, never the bars or the control. Primary
+banner covers the lower numerals, never the bars or the control; it has only
+buttons that act at once, such as *Retry now*, and none that leads to another
+screen, because nobody edits a profile at the wheel: the map has them. Primary
 control at the bottom, 96 dp on phones. No map. Rotates with the device; in
 landscape the numerals form two rows, link and GNSS stand side by side, and at
 the right session and queue stand one above the other over the primary control.
@@ -800,11 +811,12 @@ the table names none.
 | Order | Banner | Text | Buttons | Goes away |
 |---|---|---|---|---|
 | 1 Errors | The session ended | "Mapping stopped: the server refused the key.", "… the proxy does not answer.", "… location access was withdrawn.", "… the storage is full." | *Edit profile*, *Allow location* or *Sessions*, whichever helps; *Close* | with *Close* or *Start* |
-| 2 Link | Link down > 30 s | "No connection to eu1 for 2 minutes. The app keeps trying." | *Details* | by itself; the cross hides it until the next time |
-| | Certificate not accepted | "The certificate of chirpstack.lab.example is not accepted." with subject and issuer | *Edit profile* | by itself; the cross hides it for this session |
-| | No packet for N min | "Nothing heard for 5 minutes." | *Details* | by itself; the cross hides it until the next time |
-| 3 GNSS | GNSS lost > 30 s | "No position for 40 seconds. New points have no place on the map." | *Position source* (desktop, kiosk) | by itself; the cross hides it until the next time |
-| 4 Upload | A target pauses (FDS-10.2) | "Uploads to ttnmapper.org are paused" with the reason | *Retry now*, *Details*, *Edit endpoint* | when the pause ends, or with the cross |
+| 2 Link | Link down > 30 s | "No connection to Van for 2 min" (the name of the profile), "The app keeps trying." | *Details* | by itself; the cross hides it until the next time |
+| | Certificate not accepted | "The certificate of chirpstack.lab.example is not accepted", "It is for lab.example, issued by Home CA. The app keeps trying." In place of *Link down* | *Edit profile* | by itself; the cross hides it for this session |
+| | Messages that cannot be read (FDS-3.4) | "Messages arrive that the app cannot read", "Check which network server the profile is for." | *Edit profile* | by itself; the cross hides it until the next time |
+| | No packet for N min | "Nothing heard for 5 min" | *Details* | by itself; the cross hides it until the next time |
+| 3 GNSS | GNSS lost > 30 s | "No position for 40 s", "New points have no place on the map." | *Position source* (desktop, kiosk) | by itself; the cross hides it until the next time |
+| 4 Upload | A target pauses (FDS-10.2) | "Uploads to ttnmapper.org are paused" or "Uploads to your server are paused", with the reason and "Your measurements are kept." One for each target | *Retry now*, *Details*, *Edit endpoint* (own server) | when the pause ends, or with the cross |
 | 5 Hints | Interrupted session (FDS-2.5) | "Mapping was interrupted at 14:32. 42 points are still being sent." | *Open session* | with the cross |
 | | Database size (FDS-6.3) | "Sessions take 512 MB." | *Sessions* | with the cross, until the next start |
 | | Node hints (FDS-1.7, FDS-4.6) | as there | as there | with the cross, once per node and session |
@@ -812,6 +824,16 @@ the table names none.
 | | Mistakes in the settings file (FDS §3.7) | "The settings file has mistakes" with a line for each | | with the cross, until the next start |
 | | Keys in a file (TDS-5.4) | "Keys are stored in a file" and why | | with the cross, for good |
 | | The upload check is overridden in the settings file (FDS-10.5) | that failing measurements are sent as well | | with the cross, until the next start |
+
+A time in a banner goes in steps of 10 s, and from a minute on in minutes. A
+screen reader tells a banner once, not every step. A profile of the provisioning
+file has no *Edit profile*. After an error of the storage no button helps. A node
+that turned out to send its position reads "tracker-7 sends its own position", "Its
+points now appear there." with *Undo*.
+
+*As built (WP-2.11).* Still to come: *Details* with the diagnostics, *Allow
+location* with the phone (WP-2.12), and *Sessions*, *Open session* and the banner on
+the database size with the sessions (WP-2.13).
 
 The cards *Ready to map*, *Choose your node* and "Add a profile" (§6, §10)
 are not banners: they show only on a map without a session, below a banner

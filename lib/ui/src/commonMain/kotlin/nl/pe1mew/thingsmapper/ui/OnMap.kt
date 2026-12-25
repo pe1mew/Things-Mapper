@@ -85,7 +85,12 @@ internal fun Notices(
     parts: MapParts,
     modifier: Modifier,
 ) = Box(modifier.fillMaxWidth()) {
-    BannerHost(parts.home.banners, { parts.on(HomeEvent.Close(it)) }, Modifier.widthIn(max = WIDEST_BANNER))
+    Column(Modifier.widthIn(max = WIDEST_BANNER), Arrangement.spacedBy(8.dp)) {
+        BannerHost(parts.home.banners, parts.on)
+        parts.home.ended?.let {
+            EndedCard(it, parts.state.figures, parts.on, Modifier.weight(1f, fill = false))
+        }
+    }
     parts.home.missing?.let { missing ->
         val remedy = missing.remedy?.let { Remedy(it) { parts.onSolve(missing) } }
         NoticeCard(missing.phrase(), Modifier.align(Alignment.Center), remedy)

@@ -5,6 +5,20 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### An upload test failed once in many full checks (2026-12-25, R. Welling (with Claude))
+**Problem**: `UploadsOnDatabaseTest.aStopIsAStop` failed twice in one day while everything compiled, and passed alone.
+**Root cause**: `MemorySettings` of `:testing` kept ordinary maps. The upload workers read a setting on another thread
+while the test set one: `ConcurrentModificationException`. The app is not affected; its own store is in a file.
+**Fix**: the maps are replaced, never changed; `aSettingCanBeReadWhileAnotherIsSet` fails on the old code each time. A
+stand-in that a test with real threads uses must stand that too. Read the stack trace before running a test again.
+
+### A sheet looked tested on a small screen and was not (2026-12-25, R. Welling (with Claude))
+**Problem**: the test that the help opens at its fifth step also passed without the code that scrolls to it.
+**Root cause**: two things. A sheet is a dialog with a window of its own, so the size given to `onScreen` in the tests does
+not make it smaller. And `assertIsDisplayed` is content with one line of a text in sight.
+**Fix**: test a sheet by itself with `runSkikoComposeUiTest(Size(…))` and compare `boundsInRoot.height` with `size.height`
+of its node. Try such a test with the code taken out before trusting it.
+
 ### A measurement that waits for a new attempt was not counted (2026-12-25, R. Welling (with Claude))
 **Problem**: After a failed upload the line on the uploads said nothing of the measurement that was still waiting.
 **Root cause**: `uploadWords` counted `PENDING` and `IN_FLIGHT`; after a failure the row has the state `RETRY`. The tests had no failure.

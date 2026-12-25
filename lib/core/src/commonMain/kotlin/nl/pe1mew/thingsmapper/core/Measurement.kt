@@ -9,6 +9,9 @@ public data class DeviceIds(
     val devEui: Eui?,
 )
 
+/** By which the profile and the user know a node; null when the message does not say. */
+internal fun DeviceIds.name(): String? = devId ?: devEui?.value
+
 public enum class Modulation {
     LORA,
     FSK,
