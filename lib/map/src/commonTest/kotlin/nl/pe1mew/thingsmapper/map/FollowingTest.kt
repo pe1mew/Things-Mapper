@@ -8,6 +8,7 @@ import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.PositionLabel
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -139,6 +140,58 @@ class FollowingTest {
         newPoint(edge.first, edge.second + 0.001)
         state.following.resume()
         assertTrue(state.isAt(edge.first, edge.second + 0.001), "the control brings it to the centre")
+    }
+
+    /** Beside a sheet the map follows in the part that is left (04 GUI design, SCR-02). */
+    @Test
+    fun theMapFollowsInThePartThatIsNotCovered() {
+        state.position = fix(52.01, 5.01)
+
+        fun place() =
+            state.camera.run {
+                val x = WebMercator.x(5.01)
+                val y = WebMercator.y(52.01)
+                screenX(x, y).roundToInt() to screenY(x, y).roundToInt()
+            }
+        assertEquals(200 to 150, place())
+        state.margins = Margins(top = 40, bottom = 100)
+        assertEquals(200 to 120, place())
+        state.zoomBy(1.0, Offset(10f, 10f))
+        assertEquals(200 to 120, place(), "zooming")
+        state.margins = Margins(right = 120)
+        assertEquals(140 to 150, place())
+        state.dragged(Offset(30f, 0f))
+        val away = state.camera
+        state.margins = Margins()
+        assertEquals(away, state.camera, "a map that was dragged away stays")
+    }
+
+    @Test
+    fun aPointUnderASheetIsOutside() {
+        state.following.mode = FollowMode.NEWEST_POINT_OUTSIDE
+        val low = state.camera.run { WebMercator.lat(worldY(0.0, 230.0)) to WebMercator.lon(worldX(200.0, 0.0)) }
+        newPoint(low.first, low.second)
+        assertEquals(camera, state.camera)
+        state.margins = Margins(bottom = 120)
+        newPoint(low.first, low.second)
+        assertNotEquals(camera, state.camera)
+    }
+
+    /** The next session has its own points, on the map as the user left it. */
+    @Test
+    fun theMapOfTheNextSessionShowsTheSamePlace() {
+        state.position = fix(52.01, 5.01)
+        state.dragged(Offset(30f, 0f))
+        state.layers = MapLayers(lines = false)
+        val next = state.next(MapScene())
+        assertEquals(state.camera, next.camera)
+        assertEquals(MapLayers(lines = false), next.layers)
+        assertFalse(next.following.isOn || next.isNew)
+        next.following.resume()
+        assertTrue(next.isAt(52.01, 5.01))
+        assertTrue(MapState(scene, camera, isNew = true).next(MapScene()).isNew)
+        val nodes = MapState(scene, camera).apply { following.mode = FollowMode.NEWEST_POINT }.next(MapScene())
+        assertEquals(FollowMode.NEWEST_POINT, nodes.following.mode)
     }
 
     /** A picture that takes longer than a second would never be finished if every step began a new one. */

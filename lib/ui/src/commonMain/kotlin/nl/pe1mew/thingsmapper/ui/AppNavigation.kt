@@ -26,13 +26,14 @@ internal fun AppNavigation(
     modifier: Modifier = Modifier,
     controller: NavHostController = rememberNavController(),
     insets: WindowInsets = WindowInsets.safeDrawing,
-    screens: @Composable (Screen, PaddingValues) -> Unit,
+    screens: @Composable (Screen, ScreenPlace) -> Unit,
 ) {
     val entry by controller.currentBackStackEntryAsState()
     val screen = Screen.entries.firstOrNull { it.route == entry?.destination?.route } ?: Screen.MAP
     BoxWithConstraints(modifier) {
         val state = FrameState(AppLayout.of(maxWidth, maxHeight, isKiosk), screen, session)
         AppFrame(state, controller::open, insets) { room ->
+            val place = ScreenPlace(state.layout, room, controller::open)
             // Without moving pictures, which a Raspberry Pi shows as a few jerks
             NavHost(
                 controller,
@@ -40,7 +41,7 @@ internal fun AppNavigation(
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },
             ) {
-                Screen.entries.forEach { screen -> composable(screen.route) { screens(screen, room) } }
+                Screen.entries.forEach { screen -> composable(screen.route) { screens(screen, place) } }
             }
         }
     }

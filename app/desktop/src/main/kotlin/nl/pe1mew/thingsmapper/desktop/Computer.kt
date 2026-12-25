@@ -10,8 +10,10 @@ import nl.pe1mew.thingsmapper.core.Connectivity
 import nl.pe1mew.thingsmapper.core.HttpPort
 import nl.pe1mew.thingsmapper.core.InterfaceModule
 import nl.pe1mew.thingsmapper.core.LinkTransport
+import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.interfaces.InstalledInterfaces
 import nl.pe1mew.thingsmapper.net.DesktopConnectivity
+import nl.pe1mew.thingsmapper.net.HttpTiles
 import nl.pe1mew.thingsmapper.net.HttpUploads
 import nl.pe1mew.thingsmapper.net.MqttTransport
 import java.nio.file.Files
@@ -31,6 +33,7 @@ internal class Computer(
         val mqtt: (Clock) -> LinkTransport = ::MqttTransport,
         val http: (userAgent: String) -> HttpPort = ::HttpUploads,
         val connectivity: (CoroutineScope) -> Connectivity = ::DesktopConnectivity,
+        val tiles: (userAgent: String) -> TilePort = ::HttpTiles,
     )
 
     private val isLinux = Files.exists(root.resolve("proc/version"))

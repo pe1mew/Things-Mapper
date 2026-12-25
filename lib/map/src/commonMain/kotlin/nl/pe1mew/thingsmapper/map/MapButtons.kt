@@ -16,10 +16,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -67,6 +72,24 @@ public fun RecentreButton(
         drawCircle(colour, TARGET * dp, style = Stroke(STROKE * dp))
         for (way in listOf(Offset(1f, 0f), Offset(0f, 1f), Offset(-1f, 0f), Offset(0f, -1f))) {
             drawLine(colour, center + way * (TARGET * dp), center + way * (TICK * dp), STROKE * dp, StrokeCap.Round)
+        }
+    }
+}
+
+/** A control with an [icon] of the application, which looks like the others on the map. */
+@Composable
+public fun MapButton(
+    state: MapState,
+    icon: ImageVector,
+    name: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val picture = rememberVectorPainter(icon)
+    MapButton(name, state, modifier, onClick) { colour, dp ->
+        val side = Size(icon.defaultWidth.value * dp, icon.defaultHeight.value * dp)
+        translate((size.width - side.width) / 2, (size.height - side.height) / 2) {
+            with(picture) { draw(side, colorFilter = ColorFilter.tint(colour)) }
         }
     }
 }

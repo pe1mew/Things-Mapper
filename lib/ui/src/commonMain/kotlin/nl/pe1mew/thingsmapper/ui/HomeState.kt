@@ -8,11 +8,13 @@ import nl.pe1mew.thingsmapper.core.LastPacket
 import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.NodePosition
+import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.Session
 import nl.pe1mew.thingsmapper.core.SessionState
+import nl.pe1mew.thingsmapper.core.SessionSummary
 import nl.pe1mew.thingsmapper.core.StartProblem
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.UploadStatus
@@ -35,12 +37,19 @@ internal data class HomeState(
     /** Has to be done before a session can start. */
     val missing: StartProblem? = null,
     val banners: BannerQueue = BannerQueue(),
+    val live: LiveView = LiveView(),
+    /** The active one. */
+    val profile: Profile? = null,
+    /** Such as "Things Mapper 1.0.0". */
+    val version: String = "",
 )
 
 internal sealed interface HomeEvent {
     data object Start : HomeEvent
 
     data object Stop : HomeEvent
+
+    data object ShowPoints : HomeEvent
 
     data class Close(
         val banner: BannerKey,
@@ -52,14 +61,19 @@ internal class RunView(
     val state: SessionState,
     val links: Collection<LinkState>,
     val last: LastPacket?,
-    val rejected: Map<TargetId, Int>,
-)
+    val summary: SessionSummary?,
+) {
+    /** Refused since the start of the session. */
+    val rejected: Map<TargetId, Int>
+        get() = summary?.uploads.orEmpty().mapValues { (_, counts) -> counts[OutboxState.REJECTED]?.toInt() ?: 0 }
+}
 
 internal class Surroundings(
     val profile: Profile?,
     /** Null while every node of the profile sends its own. */
     val position: PositionState?,
     val uploads: Map<TargetId, UploadStatus>,
+    val hidesPoints: Boolean,
 )
 
 internal val SessionState.session: Session?

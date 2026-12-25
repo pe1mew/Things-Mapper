@@ -10,13 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.pe1mew.thingsmapper.core.DisplaySettings
-import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.map.touched
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -25,18 +26,24 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 public fun ThingsMapperApp(
-    app: Mapper,
-    report: StartReport,
+    shell: Shell,
     isDark: Boolean,
     modifier: Modifier = Modifier,
-    isKiosk: Boolean = false,
 ) {
+    val app = shell.mapper
     val theme by app.settings.observe(DisplaySettings.theme).collectAsState()
-    val home = viewModel { HomeModel(app, report, isKiosk) }
+    val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
+    val map = viewModel { MapModel(app, shell.tiles) }
     val state by home.state.collectAsState()
-    ThingsTheme(theme.isDark(isDark), if (isKiosk) Measures.KIOSK else Measures.USUAL) {
-        AppNavigation(isKiosk, state.session, modifier) { screen, room ->
-            if (screen.hasPrimaryControl) HomeScreen(state, home::on, room) else Coming(screen, room)
+    val mapState by map.state.collectAsState()
+    LaunchedEffect(shell) { shell.fingers.collect { mapState.map.touched(it) } }
+    ThingsTheme(theme.isDark(isDark), if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
+        AppNavigation(shell.isKiosk, state.session, modifier) { screen, place ->
+            when (screen) {
+                Screen.MAP -> MapScreen(MapParts(state, mapState, home::on, map::on, place))
+                Screen.DRIVE -> DriveScreen(state, home::on, place.room)
+                else -> Coming(screen, place.room)
+            }
         }
     }
 }

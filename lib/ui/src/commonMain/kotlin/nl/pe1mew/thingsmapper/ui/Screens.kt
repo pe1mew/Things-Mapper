@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -83,3 +84,12 @@ internal data class FrameState(
 ) {
     val bar: SessionLine? get() = session.takeIf { !screen.hasPrimaryControl }
 }
+
+/** What a screen gets from the frame around it. */
+@Immutable
+internal class ScreenPlace(
+    val layout: AppLayout,
+    /** Covered by the system: what can be read or tapped keeps clear of it. */
+    val room: PaddingValues,
+    val onOpen: (Screen) -> Unit,
+)

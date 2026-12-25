@@ -74,4 +74,18 @@ class MapSceneTest {
                 .toList(),
         )
     }
+
+    /** A copy of an uplink can bring a better level; the pictures of before show the old one. */
+    @Test
+    fun aPointChangesItsLook() {
+        val scene = MapScene()
+        val point = scene.addPoint(52.0, 5.0, LevelClass.BLUE, PointLook.PACKET_BROKER_ONLY)
+        val before = scene.snapshot()
+        scene.change(point, LevelClass.BLUE, PointLook.PACKET_BROKER_ONLY)
+        assertEquals(before.version, scene.version)
+        scene.change(point, LevelClass.RED, PointLook.LIVE)
+        val after = scene.snapshot()
+        assertEquals(PointStyle.of(LevelClass.RED, PointLook.LIVE), after.data.points.style[0])
+        assertTrue(after.version > before.version && after.corrections > before.corrections)
+    }
 }

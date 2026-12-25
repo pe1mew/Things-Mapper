@@ -37,8 +37,12 @@ private const val FULL_CIRCLE = 360.0
 /** Keeps the map at the own position or the newest point, until the user drags it away (FDS-8.4). */
 public class Following internal constructor(
     private val map: MapState,
-    private var isNew: Boolean,
+    isNew: Boolean,
 ) {
+    /** Whether the map still waits for its first place: nobody has moved it, and nothing was there to follow. */
+    internal var isNew = isNew
+        private set
+
     public var isOn: Boolean by mutableStateOf(true)
         private set
 
@@ -98,6 +102,13 @@ public class Following internal constructor(
         isNew = false
     }
 
+    /** Goes on as [other] did, for the map of another session. */
+    internal fun like(other: Following) {
+        isOn = other.isOn
+        turns = other.turns
+        mode = other.mode
+    }
+
     private fun northUp() {
         map.camera = map.camera.copy(rotationDeg = 0.0)
     }
@@ -116,9 +127,11 @@ public class Following internal constructor(
     internal fun step(always: Boolean = false) {
         val to = goal?.takeIf { isOn } ?: return
         val from = map.camera
-        val stays = mode == FollowMode.NEWEST_POINT_OUTSIDE && !always && !isNew && from.shows(to)
+        val stays = mode == FollowMode.NEWEST_POINT_OUTSIDE && !always && !isNew && from.shows(to, map.margins)
         val zoom = if (isNew) STREET_LEVEL else from.zoom
-        val next = from.copy(x = to.x, y = to.y, zoom = zoom, rotationDeg = rotation(always))
+        val centred = from.copy(x = to.x, y = to.y, zoom = zoom, rotationDeg = rotation(always))
+        val aside = map.margins.aside
+        val next = if (aside == Offset.Zero) centred else centred.panned(aside.x.toDouble(), aside.y.toDouble())
         isNew = false
         if (stays || next == from) return
         if (from !== step) before = from
@@ -139,10 +152,14 @@ private fun angle(
     other: Double,
 ): Double = (one - other).mod(FULL_CIRCLE).let { min(it, FULL_CIRCLE - it) }
 
-private fun Camera.shows(place: Offset64): Boolean {
+private fun Camera.shows(
+    place: Offset64,
+    margins: Margins,
+): Boolean {
     val edge = EDGE * viewport.density
     val at = Offset(screenX(place.x, place.y).toFloat(), screenY(place.x, place.y).toFloat())
-    return at.x in edge..viewport.width - edge && at.y in edge..viewport.height - edge
+    return at.x in margins.left + edge..viewport.width - margins.right - edge &&
+        at.y in margins.top + edge..viewport.height - margins.bottom - edge
 }
 
 /** A drag with one finger or the mouse moves the map away from what it follows. */
@@ -174,5 +191,6 @@ internal fun MapState.zoomTo(
     zoom: Double,
     at: Offset,
 ) {
-    camera = if (following.isBusy) camera.zoomed(zoom) else camera.zoomed(zoom, at.x.toDouble(), at.y.toDouble())
+    val around = if (following.isBusy) camera.centre() + margins.aside else at
+    camera = camera.zoomed(zoom, around.x.toDouble(), around.y.toDouble())
 }

@@ -31,9 +31,9 @@ import nl.pe1mew.thingsmapper.ui.resources.start
 import nl.pe1mew.thingsmapper.ui.resources.stop
 import org.jetbrains.compose.resources.stringResource
 
-/** What stands on the map and in the drive view: the indicators, a banner and the primary control. */
+/** The drive view as far as it is built: the indicators, a banner and the primary control. */
 @Composable
-internal fun HomeScreen(
+internal fun DriveScreen(
     state: HomeState,
     on: (HomeEvent) -> Unit,
     room: PaddingValues,
@@ -48,52 +48,15 @@ internal fun HomeScreen(
                 .padding(MARGIN)
                 .fillMaxSize(),
         ) {
-            BannerHost(state.banners, { on(HomeEvent.Close(it)) }, Modifier.widthIn(max = WIDEST))
+            // Whether the map shows points matters on the map only
+            val banners = state.banners.without(BannerKey(BannerKind.POINTS_HIDDEN))
+            BannerHost(banners, { on(HomeEvent.Close(it)) }, Modifier.widthIn(max = WIDEST))
             Box(Modifier.weight(1f).align(Alignment.CenterHorizontally), Alignment.Center) {
-                state.missing?.let { Card(it.phrase()) }
+                state.missing?.let { NoticeCard(it.phrase()) }
             }
-            PrimaryControl(state.control, on, Modifier.align(Alignment.CenterHorizontally))
+            WidePrimaryControl(state.control, on, Modifier.align(Alignment.CenterHorizontally))
         }
         IndicatorBar(state.indicators, {}, room = room)
-    }
-}
-
-@Composable
-private fun Card(phrase: Phrase) {
-    val colours = LocalColours.current
-    val shape = RoundedCornerShape(12.dp)
-    val place = Modifier.background(colours.card, shape).border(1.dp, colours.outline, shape).padding(MARGIN)
-    Text(phrase.text(), place, style = MaterialTheme.typography.titleSmall)
-}
-
-@Composable
-private fun PrimaryControl(
-    control: Control,
-    on: (HomeEvent) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colours = LocalColours.current
-    val (ground, letters) =
-        if (control == Control.START) colours.primary to colours.onPrimary else colours.stop to colours.onStop
-    val word =
-        when (control) {
-            Control.START -> Res.string.start
-            Control.STOP -> Res.string.stop
-            Control.BUSY -> Res.string.session_stopping
-        }
-    Button(
-        { on(if (control == Control.START) HomeEvent.Start else HomeEvent.Stop) },
-        modifier.heightIn(min = HIGH).widthIn(min = WIDE),
-        enabled = control != Control.BUSY,
-        colors = ButtonDefaults.buttonColors(ground, letters),
-    ) {
-        Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            if (control != Control.BUSY) {
-                val symbol = if (control == Control.START) Symbol.START else Symbol.STOP
-                Icon(symbol.vector, null, Modifier.size(LocalMeasures.current.icon))
-            }
-            Text(stringResource(word), style = MaterialTheme.typography.titleSmall)
-        }
     }
 }
 
@@ -101,5 +64,3 @@ private val MARGIN = 12.dp
 
 /** A banner over a whole desktop could not be read at a glance. */
 private val WIDEST = 560.dp
-private val HIGH = 72.dp
-private val WIDE = 160.dp

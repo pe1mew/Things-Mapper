@@ -6,7 +6,8 @@ package nl.pe1mew.thingsmapper.core
 /** The classes of the ttnmapper.org legend with their colours (REQ-F-040); [rgb] is `0xRRGGBB`. */
 public enum class LevelClass(
     public val rgb: Int,
-    private val above: Double,
+    /** The class begins above this level, in dBm. */
+    public val above: Double,
 ) {
     RED(rgb = 0xFF0000, above = -100.0),
     ORANGE(rgb = 0xFF7F00, above = -105.0),

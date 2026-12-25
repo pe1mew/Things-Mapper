@@ -92,6 +92,7 @@ Status: **Draft**
 | 0.86 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, first step: TDS-3.31 and §9.3 as built; §4.2: `PositionSourceModule`, `faulty`, `InterfaceDeps.builtAt`; TDS-7.3: the 10 degrees of *Follow rotation* confirmed by a real drive |
 | 0.87 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, second step, as built: TDS-5.3 more keys, `tomlj` instead of `tomlkt`; TDS-5.4 when the keyring is used and what happens when it fails; TDS-9.3 the module `jdk.security.auth`; TDS-10.2 log files of our own instead of Kermit on the desktop; §12 |
 | 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step, as built: TDS-10.1 wiring by hand with `Mapper` instead of Koin; TDS-9.3 the order of the start, one copy, the window of the kiosk without a frame; TDS-5.3 two notes of the app; TDS-5.4 only a session bus that the system names; §12 Java modules, without Koin |
+| 0.89 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, as built: TDS-8 the map screen, its model and what it costs on both Raspberry Pis; TDS-2.3 a read after the end of the database |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -254,7 +255,8 @@ a broker and a GPS receiver; no app package contains it (REQ-C-015).
   with a parallelism of 1 (`DbWriter`). With a single writer a transaction
   never meets a database that changed since it began, so SQLite has no
   reason to answer *busy*; reads use their own connections (WAL) and never
-  turn into writes. A *busy* that comes from outside (a copy tool on the Pi)
+  turn into writes. A read that meets the closed database, because a window still
+  shows while the app ends, ends like a cancellation. A *busy* that comes from outside (a copy tool on the Pi)
   is waited for up to 5 s and tried once more; after that the session ends
   in *Error* (FDS §6).
 - **Upload workers:** one per target, in the application scope, because they
@@ -1491,8 +1493,24 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   still smooths them in its own way: where a second drawing with a coloured
   ground shows letters, squares of 8 × 8 pixels are compared by their mean
   colour, so that an absent or wrongly coloured word is found.
-- **Map screen:** `MapView` (module `map`) with overlays for the indicator bar, controls,
-  legend and attribution.
+- **Map screen:** `MapScreen` puts the indicator bar, the controls, the legend and
+  the banner on the `MapView` of the module `map`, in one arrangement for each
+  layout (`PhoneMap`, `DesktopMap`, `KioskMap`). What a sheet covers goes to the map
+  as `Margins`, so that following keeps the position in the part that is left.
+  `MapModel` lives as long as the window and not only while the map shows: it
+  reads the measurements of the session from the store, then takes the events of
+  the session, and `SessionOnMap` turns both into points, lines and gateways. Each
+  session gets a `MapScene` of its own with the view of the one before. The
+  layers and the last view are settings (`MapSettings`); the view is stored 2 s
+  after the map came to rest, and while the map follows every 5 minutes at most.
+  A view that nobody moved is not stored, so that the first position still brings
+  the map to street level. `SessionRoute` in `core` adds up the distance. The shell
+  supplies a `TileSupply`: the port and the store of the tiles.
+- **Measured (2026-12-25)** on the kiosk with a made-up drive, a fix each second
+  and an uplink with three gateways every 4 s, half a minute after the start:
+  following on the map takes 42 % of one core on the Pi 3B and 22 % on the Pi 4;
+  the process has 311 and 332 MB in memory. The limits are checked with the
+  package, in the last step of WP-2.11.
 
 ## 9. Platform shells (TDS-9)
 

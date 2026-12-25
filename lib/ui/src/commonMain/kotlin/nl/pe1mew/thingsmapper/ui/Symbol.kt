@@ -40,6 +40,8 @@ internal enum class Symbol(
     ),
     FOLD_OUT("M-6 -3L0 3L6 -3"),
     FOLD_IN("M-6 3L0 -3L6 3"),
+    LAYERS("M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2", width = 1.8f),
+    TICK("M-6 0L-2 5L7 -5", width = 2.4f),
     CLOSE("M-5 -5L5 5M5 -5L-5 5"),
     START("M-5 -8L8 0L-5 8Z", width = 2.2f),
     STOP("M-7 -7H7V7H-7Z", width = 2.2f),

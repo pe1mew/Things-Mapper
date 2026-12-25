@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+package nl.pe1mew.thingsmapper.ui
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import nl.pe1mew.thingsmapper.core.AppInfo
+import nl.pe1mew.thingsmapper.core.Clock
+import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.core.InstallationId
+import nl.pe1mew.thingsmapper.core.InstallationIdStore
+import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.core.MapperDevice
+import nl.pe1mew.thingsmapper.core.MapperNetwork
+import nl.pe1mew.thingsmapper.core.MapperStores
+import nl.pe1mew.thingsmapper.core.NetworkServerType
+import nl.pe1mew.thingsmapper.core.NodeMode
+import nl.pe1mew.thingsmapper.core.PositionMode
+import nl.pe1mew.thingsmapper.core.Profile
+import nl.pe1mew.thingsmapper.core.ProfileId
+import nl.pe1mew.thingsmapper.core.ReceiverPort
+import nl.pe1mew.thingsmapper.core.ReceiverSettings
+import nl.pe1mew.thingsmapper.core.Recovery
+import nl.pe1mew.thingsmapper.core.Secret
+import nl.pe1mew.thingsmapper.core.SecretRef
+import nl.pe1mew.thingsmapper.core.SessionStores
+import nl.pe1mew.thingsmapper.core.SourceStatus
+import nl.pe1mew.thingsmapper.core.TileAnswer
+import nl.pe1mew.thingsmapper.core.TilePort
+import nl.pe1mew.thingsmapper.core.TileValidators
+import nl.pe1mew.thingsmapper.map.TileStore
+import nl.pe1mew.thingsmapper.testing.EXAMPLE_START
+import nl.pe1mew.thingsmapper.testing.MemorySecrets
+import nl.pe1mew.thingsmapper.testing.MemorySettings
+import nl.pe1mew.thingsmapper.testing.MemoryStorage
+import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
+import nl.pe1mew.thingsmapper.testing.ScriptedHttp
+import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
+import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
+import nl.pe1mew.thingsmapper.testing.ScriptedTransport
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.io.path.createTempDirectory
+import kotlin.test.AfterTest
+import kotlin.time.TimeSource
+
+/** The whole application on the screen, on a real [Mapper], whose servers and receivers are stand-ins. */
+@OptIn(ExperimentalTestApi::class)
+abstract class MapperOnScreen {
+    /** The tiles of the map wait for time to pass. */
+    protected val clock =
+        object : Clock {
+            private val mark = TimeSource.Monotonic.markNow()
+
+            override fun now() = EXAMPLE_START + mark.elapsedNow()
+
+            override fun monotonicNanos() = mark.elapsedNow().inWholeNanoseconds
+        }
+
+    /** *Back* of the phone; the window of the desktop turns *Escape* into it. */
+    protected val back = DirectNavigationEventInput()
+    protected val stores = MemoryStorage(clock).stores
+    protected val settings = MemorySettings()
+    protected val network = ScriptedNetwork()
+    protected val receivers = ScriptedReceivers()
+    protected val secrets = MemorySecrets()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val installation =
+        object : InstallationIdStore {
+            override suspend fun get() = InstallationId("id-1")
+        }
+    protected val app =
+        Mapper(
+            AppInfo("1.0", "linux", "Debian 12", EpochNanos(0)),
+            listOf(network, receivers),
+            MapperStores(
+                stores.run { SessionStores(sessions, measurements, fixes, outbox, profiles) },
+                stores.targets,
+                stores.events,
+            ),
+            MapperNetwork(ScriptedTransport(), ScriptedHttp(), ScriptedConnectivity()),
+            MapperDevice(settings, secrets, installation, clock),
+            scope,
+        )
+    private val nothing = Recovery(emptyList(), 0)
+
+    /** Which tiles the map asked for; it gets none. */
+    protected val asked: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val tiles =
+        object : TilePort {
+            override suspend fun get(
+                url: String,
+                validators: TileValidators,
+            ): TileAnswer {
+                asked += url
+                return TileAnswer.Refused(NOT_FOUND)
+            }
+        }
+    private val folder = createTempDirectory("tiles").toFile()
+    protected val supply = TileSupply(tiles, TileStore(folder.path, 1_000_000))
+
+    @AfterTest
+    fun end() {
+        scope.cancel()
+        folder.deleteRecursively()
+    }
+
+    protected fun prepare(profile: Profile = van) =
+        runBlocking {
+            stores.profiles.save(profile)
+            secrets.put(SecretRef("key"), Secret("a-long-key"))
+            settings.set(ReceiverSettings.source, "position-fake")
+            settings.set(ReceiverSettings.port, "/dev/one")
+        }
+
+    protected fun onScreen(
+        report: StartReport = StartReport(nothing),
+        isKiosk: Boolean = false,
+        size: DpSize = DpSize(800.dp, 480.dp),
+        isDark: Boolean = false,
+        test: ComposeUiTest.() -> Unit,
+    ) = inLanguage("en") {
+        runComposeUiTest {
+            val shell = Shell(app, report, supply, isKiosk)
+            setContent {
+                val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
+                DisposableEffect(dispatcher) {
+                    dispatcher.addInput(back)
+                    onDispose { dispatcher.removeInput(back) }
+                }
+                ThingsMapperApp(shell, isDark, Modifier.size(size))
+            }
+            test()
+        }
+    }
+
+    protected fun ComposeUiTest.await(text: String) = waitUntil(timeoutMillis = LONG) { has(text) }
+
+    protected fun ComposeUiTest.has(text: String) =
+        onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    protected fun ComposeUiTest.isNamed(name: String) =
+        onAllNodes(hasContentDescription(name, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    protected fun ComposeUiTest.awaitNamed(name: String) = waitUntil(timeoutMillis = LONG) { isNamed(name) }
+
+    protected fun ComposeUiTest.press(name: String) = onNodeWithContentDescription(name).performClick()
+
+    protected fun ComposeUiTest.awaitReceiver(status: SourceStatus) =
+        waitUntil(timeoutMillis = LONG) { receivers.sources[ReceiverPort("/dev/one")]?.status?.value == status }
+
+    protected companion object {
+        const val LONG = 5000L
+        private const val NOT_FOUND = 404
+    }
+}
+
+internal val van =
+    Profile(
+        ProfileId("p1"),
+        "Van",
+        NetworkServerType.TTS_V3,
+        "host",
+        8883,
+        deviceIds = listOf("node-1"),
+        secretRef = SecretRef("key"),
+    )
+
+/** When [node] sends its position itself. */
+internal fun Profile.withOwnPosition(node: String): Profile =
+    withMode(node, NodeMode(PositionMode.NODE, setByUser = true))

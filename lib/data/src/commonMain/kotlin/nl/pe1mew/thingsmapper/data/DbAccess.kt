@@ -7,6 +7,7 @@ import app.cash.sqldelight.Query
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlCursor
 import app.cash.sqldelight.db.SqlDriver
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CloseableCoroutineDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -22,6 +23,7 @@ import kotlinx.coroutines.newFixedThreadPoolContext
 import kotlinx.coroutines.newSingleThreadContext
 import kotlinx.coroutines.withContext
 import nl.pe1mew.thingsmapper.data.db.ThingsMapperDb
+import kotlin.concurrent.Volatile
 
 /** How long another program may hold the file before a write fails; it is then tried once more. */
 internal const val BUSY_TIMEOUT_MS = 5000
@@ -42,6 +44,9 @@ internal class DbAccess private constructor(
     private val readers = newFixedThreadPoolContext(READERS, "db-read")
     val reader: CoroutineDispatcher get() = readers
 
+    @Volatile
+    private var isClosed = false
+
     /** Runs [block] in a transaction, to its end also when the caller is cancelled meanwhile. */
     suspend fun <T> write(block: ThingsMapperDb.() -> T): T {
         currentCoroutineContext().ensureActive()
@@ -56,7 +61,16 @@ internal class DbAccess private constructor(
         }
     }
 
-    suspend fun <T> read(block: ThingsMapperDb.() -> T): T = withContext(reader) { db.block() }
+    /** Ends its caller like a cancellation once the database is closed: a screen may still ask while the app ends. */
+    suspend fun <T> read(block: ThingsMapperDb.() -> T): T =
+        withContext(reader) {
+            @Suppress("TooGenericExceptionCaught") // Every platform has an exception of its own for this
+            try {
+                db.block()
+            } catch (e: Exception) {
+                throw if (isClosed) CancellationException("The database is closed", e) else e
+            }
+        }
 
     /** Reads now, and again after changes of the [tables]; a slow reader skips what lies between. */
     fun <T> watch(
@@ -76,6 +90,7 @@ internal class DbAccess private constructor(
         }
 
     suspend fun close() {
+        isClosed = true
         withContext(writer + NonCancellable) { driver.close() }
         readers.close()
         writer.close()

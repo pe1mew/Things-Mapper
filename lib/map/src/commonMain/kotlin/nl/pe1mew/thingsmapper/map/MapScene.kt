@@ -39,7 +39,7 @@ public class MapScene {
     internal var newest = -1
         private set
 
-    /** Counts the points that moved after they had settled: pictures show them at their old place. */
+    /** Counts the points that moved after they had settled, or changed: pictures show them as they were. */
     private var corrections = 0
 
     /** The ids of the gateways, which stand beside their symbols. */
@@ -81,6 +81,20 @@ public class MapScene {
             data.points.y[point] = WebMercator.y(lat)
             corrections++
         }
+        version++
+    }
+
+    /** Gives a point another colour and look, after a copy of its uplink brought more receptions. */
+    public fun change(
+        point: Int,
+        level: LevelClass,
+        look: PointLook,
+    ) {
+        require(point in 0..<pointCount)
+        val style = PointStyle.of(level, look)
+        if (data.points.style[point] == style) return
+        data.points.style[point] = style
+        corrections++
         version++
     }
 

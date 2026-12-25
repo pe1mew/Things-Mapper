@@ -20,14 +20,16 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nl.pe1mew.thingsmapper.core.AppSettings
+import nl.pe1mew.thingsmapper.core.LastPacket
 import nl.pe1mew.thingsmapper.core.Mapper
-import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.SessionError
 import nl.pe1mew.thingsmapper.core.SessionState
+import nl.pe1mew.thingsmapper.core.SessionSummary
 import nl.pe1mew.thingsmapper.core.StartProblem
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.UploadStatus
+import nl.pe1mew.thingsmapper.map.MapSettings
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -43,6 +45,8 @@ internal class HomeModel(
     private val atStart =
         report.notices.map { it.banner() } + listOfNotNull(interruptedBanner(report.recovery).takeUnless { isKiosk })
 
+    private val hidden = hiddenPointsBanner { on(HomeEvent.ShowPoints) }
+
     override val state: StateFlow<HomeState> =
         combine(session(), surroundings(), refused, seconds()) { session, surroundings, refused, _ ->
             homeState(session, surroundings, refused)
@@ -56,6 +60,7 @@ internal class HomeModel(
             when (event) {
                 HomeEvent.Start -> refused.value = app.start()
                 HomeEvent.Stop -> app.sessions.stop()
+                HomeEvent.ShowPoints -> app.settings.set(MapSettings.points, true)
                 is HomeEvent.Close -> close(event.banner)
             }
         }
@@ -97,21 +102,45 @@ internal class HomeModel(
                 control = run.state.control,
                 session = sessionLine(run.state, link.tone, app.clock.now()),
                 missing = missing(run.state, around.profile, refused),
+                live = liveView(run, around, last),
+                profile = around.profile,
+                version = "Things Mapper ${app.app.version}",
             )
-        return home to listOfNotNull(endedBanner(run.state)) + atStart
+        return home to listOfNotNull(endedBanner(run.state), hidden.takeIf { around.hidesPoints }) + atStart
+    }
+
+    private fun liveView(
+        run: RunView,
+        around: Surroundings,
+        last: LastPacket?,
+    ): LiveView {
+        val fix = around.position?.fix
+        return LiveView(
+            last = last?.measurement,
+            age = last?.let(app::ageOf) ?: Duration.ZERO,
+            fix = fix,
+            fixAge = fix?.let { app.position.now() - it.time } ?: Duration.ZERO,
+            running = run.state.session?.let { app.clock.now() - it.startedAt },
+            summary = run.summary,
+        )
     }
 
     private fun session(): Flow<RunView> =
-        combine(app.sessions.state, app.sessions.links, app.last, rejected()) { state, links, last, rejected ->
+        combine(app.sessions.state, app.sessions.links, app.last, summary()) { state, links, last, summary ->
             // The links tell of the last session until the next one starts
-            RunView(state, if (state is SessionState.Idle) emptyList() else links.values, last, rejected)
+            RunView(state, if (state is SessionState.Idle) emptyList() else links.values, last, summary)
         }
 
-    private fun surroundings(): Flow<Surroundings> = combine(app.activeProfile, position(), uploads(), ::Surroundings)
+    private fun surroundings(): Flow<Surroundings> =
+        combine(
+            app.activeProfile,
+            position(),
+            uploads(),
+            app.settings.observe(MapSettings.points),
+        ) { profile, position, uploads, showsPoints -> Surroundings(profile, position, uploads, !showsPoints) }
 
-    /** Refused since the start of the session. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    private fun rejected(): Flow<Map<TargetId, Int>> =
+    private fun summary(): Flow<SessionSummary?> =
         app.sessions.state
             .map { it.session?.id }
             .distinctUntilChanged()
@@ -122,8 +151,6 @@ internal class HomeModel(
                     app.stores.session.sessions
                         .summary(id)
                 }
-            }.map { summary ->
-                summary?.uploads.orEmpty().mapValues { (_, counts) -> counts[OutboxState.REJECTED]?.toInt() ?: 0 }
             }
 
     /** Null while the nodes send positions of their own. Without a session the receiver works for the map. */

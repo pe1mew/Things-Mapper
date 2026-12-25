@@ -7,23 +7,35 @@ import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.v2.runAndroidComposeUiTest
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
+import nl.pe1mew.thingsmapper.map.Camera
+import nl.pe1mew.thingsmapper.map.MapScene
+import nl.pe1mew.thingsmapper.map.MapState
+import nl.pe1mew.thingsmapper.map.MapStyle
+import nl.pe1mew.thingsmapper.map.TileId
+import nl.pe1mew.thingsmapper.map.TileImages
+import nl.pe1mew.thingsmapper.map.Viewport
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** TC-MA-20 for the frame and the indicators, with the bars, the buttons and the camera of the phone itself. */
+/** TC-MA-20, with the bars, the buttons and the camera of the phone itself. */
 @OptIn(ExperimentalTestApi::class)
 class PhoneFrameTest {
     private val indicators =
@@ -41,30 +53,85 @@ class PhoneFrameTest {
             var opened = 0
             setContent {
                 ThingsTheme(isDark = false) {
-                    AppNavigation(false, SessionLine(Phrase.Verbatim("Mapping · 42 min"), Tone.OK)) { _, room ->
-                        IndicatorBar(indicators, { opened++ }, room = room, isOpenAtFirst = true)
+                    AppNavigation(false, SessionLine(Phrase.Verbatim("Mapping · 42 min"), Tone.OK)) { _, place ->
+                        IndicatorBar(indicators, { opened++ }, room = place.room, isOpenAtFirst = true)
                     }
                 }
             }
-            for ((name, orientation) in orientations) {
-                runOnUiThread { checkNotNull(activity).requestedOrientation = orientation }
-                val isUpright = orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-                waitUntil(timeoutMillis = 20_000) { free().let { (it.height > it.width) == isUpright } }
-                waitForIdle()
+            onEachSide { name ->
                 opened = 0
-                val free = free()
                 // The bar, its four rows and the four screens
-                for (index in 0..8) {
-                    val control = onAllNodes(hasClickAction())[index]
-                    val node = control.fetchSemanticsNode()
-                    val what = "$name: ${node.config.getOrNull(SemanticsProperties.Text)} at ${node.boundsInWindow}"
-                    assertTrue(node.boundsInWindow in free, "$what, free is $free")
-                }
+                controlsAreFree(name, 9)
                 for (index in 1..4) onAllNodes(hasClickAction())[index].performClick()
                 assertEquals(4, opened, name)
-                keepPicture(name)
             }
         }
+
+    @Test
+    fun nothingOnTheMapLiesUnderTheSystemOrOverlaps() =
+        runAndroidComposeUiTest<ComponentActivity> {
+            runOnUiThread { checkNotNull(activity).enableEdgeToEdge() }
+            val camera = Camera.at(52.0, 5.0, 14.0, Viewport(1, 1))
+            val map = MapState(MapScene(), camera)
+            val home = HomeState(indicators, Control.START, profile = null)
+            setContent {
+                ThingsTheme(isDark = false) {
+                    AppNavigation(false, null) { _, place ->
+                        MapScreen(MapParts(home, MapScreenState(map, noTiles), {}, {}, place))
+                    }
+                }
+            }
+            // A map that was moved has the way back
+            onRoot().performTouchInput { swipe(center, center + Offset(0f, -100f)) }
+            onEachSide { name ->
+                // The bar and the four screens; the legend, Start, the layers, the way back and the credit of the map
+                val places = controlsAreFree(name, 10)
+                for ((i, one) in places.withIndex()) {
+                    // The name of the source can be tapped a little above its strip, where the controls go first
+                    val others = places.drop(i + 1).filter { "©" !in one.first && "©" !in it.first }
+                    others.forEach {
+                        assertFalse(
+                            one.second.overlaps(it.second),
+                            "$name: ${one.first} and ${it.first}",
+                        )
+                    }
+                }
+            }
+        }
+
+    private val noTiles =
+        object : TileImages {
+            override val style = MapStyle.STANDARD
+
+            override fun image(id: TileId) = null
+        }
+
+    private fun AndroidComposeUiTest<ComponentActivity>.onEachSide(test: (String) -> Unit) {
+        for ((name, orientation) in orientations) {
+            runOnUiThread { checkNotNull(activity).requestedOrientation = orientation }
+            val isUpright = orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            waitUntil(timeoutMillis = 20_000) { free().let { (it.height > it.width) == isUpright } }
+            waitForIdle()
+            test(name)
+            keepPicture(name)
+        }
+    }
+
+    /** What each control is, and where. */
+    private fun AndroidComposeUiTest<ComponentActivity>.controlsAreFree(
+        name: String,
+        atLeast: Int,
+    ): List<Pair<String, Rect>> {
+        val free = free()
+        val nodes = onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertTrue(nodes.size >= atLeast, "$name: ${nodes.size} controls")
+        return nodes.map { node ->
+            val words = listOf(SemanticsProperties.Text, SemanticsProperties.ContentDescription)
+            val what = "${words.map { node.config.getOrNull(it) }}"
+            assertTrue(node.boundsInWindow in free, "$name: $what at ${node.boundsInWindow}, free is $free")
+            what to node.boundsInWindow
+        }
+    }
 
     private val orientations =
         mapOf(

@@ -74,6 +74,7 @@ Status: **Draft**
 | 0.68 | 2026-12-25 | R. Welling (with Claude) | WP-2.11 has begun: `position-serial` and the fixed position are built (TC-PO-06, TC-PO-20, TC-RT-02). WP-2.4: the real drive is done, 10 degrees stay |
 | 0.69 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: folders, settings, secrets, provisioning file and log of the desktop are built (not yet wired into the app) |
 | 0.70 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the desktop application is wired together: it opens its files, starts and stops sessions and ends in order (TC-SO-13, TC-SE-12). The screens are next |
+| 0.71 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the map screen with the layers sheet is built for phone, desktop and kiosk, and shows the running session (TC-MA-06). The drive view, profiles, settings, About and diagnostics are next |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

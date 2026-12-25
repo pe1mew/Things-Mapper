@@ -29,8 +29,10 @@ import nl.pe1mew.thingsmapper.ui.resources.missing_profile
 import nl.pe1mew.thingsmapper.ui.resources.missing_secret
 import nl.pe1mew.thingsmapper.ui.resources.plain_secrets
 import nl.pe1mew.thingsmapper.ui.resources.plain_secrets_text
+import nl.pe1mew.thingsmapper.ui.resources.points_hidden
 import nl.pe1mew.thingsmapper.ui.resources.sends_failing
 import nl.pe1mew.thingsmapper.ui.resources.sends_failing_text
+import nl.pe1mew.thingsmapper.ui.resources.show_points
 import kotlin.time.Instant
 
 /** Why the session ended by itself (04 GUI design, SCR-13); null as long as it did not. */
@@ -75,6 +77,14 @@ internal fun interruptedBanner(
             if (waiting > 0) phrase(Res.string.interrupted_waiting, phrase(waiting)) else null,
         )
     }
+
+/** A map without points could look broken, and the choice survives a restart (04 GUI design, SCR-02). */
+internal fun hiddenPointsBanner(onShow: () -> Unit) =
+    Banner(
+        BannerKey(BannerKind.POINTS_HIDDEN),
+        phrase(Res.string.points_hidden),
+        buttons = listOf(BannerButton(phrase(Res.string.show_points), onShow)),
+    )
 
 internal fun StartNotice.banner(): Banner =
     when (this) {

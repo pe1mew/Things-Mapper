@@ -116,6 +116,8 @@ final enum class nl.pe1mew.thingsmapper.core/LevelClass : kotlin/Enum<nl.pe1mew.
     enum entry UNKNOWN // nl.pe1mew.thingsmapper.core/LevelClass.UNKNOWN|null[0]
     enum entry YELLOW // nl.pe1mew.thingsmapper.core/LevelClass.YELLOW|null[0]
 
+    final val above // nl.pe1mew.thingsmapper.core/LevelClass.above|{}above[0]
+        final fun <get-above>(): kotlin/Double // nl.pe1mew.thingsmapper.core/LevelClass.above.<get-above>|<get-above>(){}[0]
     final val entries // nl.pe1mew.thingsmapper.core/LevelClass.entries|#static{}entries[0]
         final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.core/LevelClass> // nl.pe1mew.thingsmapper.core/LevelClass.entries.<get-entries>|<get-entries>#static(){}[0]
     final val rgb // nl.pe1mew.thingsmapper.core/LevelClass.rgb|{}rgb[0]
@@ -2832,6 +2834,16 @@ final class nl.pe1mew.thingsmapper.core/SessionRecovery { // nl.pe1mew.thingsmap
     constructor <init>(nl.pe1mew.thingsmapper.core/SessionStore, nl.pe1mew.thingsmapper.core/MeasurementStore, nl.pe1mew.thingsmapper.core/FixStore, nl.pe1mew.thingsmapper.core/OutboxStore, nl.pe1mew.thingsmapper.core/OutboxPlan, nl.pe1mew.thingsmapper.core/PositionSettings = ...) // nl.pe1mew.thingsmapper.core/SessionRecovery.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionStore;nl.pe1mew.thingsmapper.core.MeasurementStore;nl.pe1mew.thingsmapper.core.FixStore;nl.pe1mew.thingsmapper.core.OutboxStore;nl.pe1mew.thingsmapper.core.OutboxPlan;nl.pe1mew.thingsmapper.core.PositionSettings){}[0]
 
     final suspend fun run(kotlin.collections/Set<nl.pe1mew.thingsmapper.core/TargetId>): nl.pe1mew.thingsmapper.core/Recovery // nl.pe1mew.thingsmapper.core/SessionRecovery.run|run(kotlin.collections.Set<nl.pe1mew.thingsmapper.core.TargetId>){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/SessionRoute { // nl.pe1mew.thingsmapper.core/SessionRoute|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.core/SessionRoute.<init>|<init>(){}[0]
+
+    final val length // nl.pe1mew.thingsmapper.core/SessionRoute.length|{}length[0]
+        final fun <get-length>(): kotlin/Double // nl.pe1mew.thingsmapper.core/SessionRoute.length.<get-length>|<get-length>(){}[0]
+
+    final fun add(nl.pe1mew.thingsmapper.core/Measurement) // nl.pe1mew.thingsmapper.core/SessionRoute.add|add(nl.pe1mew.thingsmapper.core.Measurement){}[0]
+    final fun remove(nl.pe1mew.thingsmapper.core/Measurement) // nl.pe1mew.thingsmapper.core/SessionRoute.remove|remove(nl.pe1mew.thingsmapper.core.Measurement){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/SessionServices { // nl.pe1mew.thingsmapper.core/SessionServices|null[0]

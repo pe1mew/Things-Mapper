@@ -863,6 +863,7 @@ public final class nl/pe1mew/thingsmapper/core/LevelClass : java/lang/Enum {
 	public static final field RED Lnl/pe1mew/thingsmapper/core/LevelClass;
 	public static final field UNKNOWN Lnl/pe1mew/thingsmapper/core/LevelClass;
 	public static final field YELLOW Lnl/pe1mew/thingsmapper/core/LevelClass;
+	public final fun getAbove ()D
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getRgb ()I
 	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/LevelClass;
@@ -2216,6 +2217,13 @@ public final class nl/pe1mew/thingsmapper/core/SessionRecovery {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lnl/pe1mew/thingsmapper/core/PositionSettings;)V
 	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/SessionStore;Lnl/pe1mew/thingsmapper/core/MeasurementStore;Lnl/pe1mew/thingsmapper/core/FixStore;Lnl/pe1mew/thingsmapper/core/OutboxStore;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lnl/pe1mew/thingsmapper/core/PositionSettings;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun run (Ljava/util/Set;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/core/SessionRoute {
+	public fun <init> ()V
+	public final fun add (Lnl/pe1mew/thingsmapper/core/Measurement;)V
+	public final fun getLength ()D
+	public final fun remove (Lnl/pe1mew/thingsmapper/core/Measurement;)V
 }
 
 public final class nl/pe1mew/thingsmapper/core/SessionServices {

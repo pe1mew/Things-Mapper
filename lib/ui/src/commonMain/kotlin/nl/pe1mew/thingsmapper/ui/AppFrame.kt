@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,7 +82,9 @@ private fun PhoneFrame(
     val colours = LocalColours.current
     val sides = insets.only(WindowInsetsSides.Horizontal)
     Column {
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The navigation has taken the room of the lower edge already
+        val lower = insets.only(WindowInsetsSides.Bottom)
+        Box(Modifier.weight(1f).fillMaxWidth().consumeWindowInsets(lower)) {
             content(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top).asPaddingValues())
         }
         Column(Modifier.background(colours.card)) {

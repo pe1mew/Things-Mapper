@@ -17,6 +17,9 @@ import nl.pe1mew.thingsmapper.core.RawMessage
 import nl.pe1mew.thingsmapper.core.SessionEnd
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.core.StartProblem
+import nl.pe1mew.thingsmapper.core.TileAnswer
+import nl.pe1mew.thingsmapper.core.TilePort
+import nl.pe1mew.thingsmapper.core.TileValidators
 import nl.pe1mew.thingsmapper.data.openDatabase
 import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
@@ -80,10 +83,18 @@ class DesktopAppTest {
             override suspend fun release() = Unit
         }
 
+    private val noTiles =
+        object : TilePort {
+            override suspend fun get(
+                url: String,
+                validators: TileValidators,
+            ) = TileAnswer.NoAnswer("no server in a test")
+        }
+
     private fun computer(keyring: Keyring? = null) =
         Computer(
             folders,
-            network = Computer.Network({ broker }, { http }, { ScriptedConnectivity() }),
+            network = Computer.Network({ broker }, { http }, { ScriptedConnectivity() }, { noTiles }),
             keyring = { keyring },
             root = root,
         )
@@ -158,8 +169,12 @@ class DesktopAppTest {
         test {
             provision()
             val app = open()
-            assertFalse(app.isKiosk)
-            assertTrue(app.report.notices.isEmpty(), "${app.report}")
+            assertFalse(app.shell.isKiosk)
+            assertTrue(
+                app.shell.report.notices
+                    .isEmpty(),
+                "${app.shell.report}",
+            )
             assertNull(app.mapper.start())
             app.awaitRunning()
             broker.last.receive(uplink())
@@ -204,7 +219,7 @@ class DesktopAppTest {
             database.close()
             assertEquals(SessionEnd.INTERRUPTED, session.endedBy)
             val next = open()
-            val told = next.report.recovery.sessions
+            val told = next.shell.report.recovery.sessions
             assertEquals(session.id, told.single().session)
             assertIs<SessionState.Idle>(next.mapper.sessions.state.value)
         }
@@ -242,12 +257,12 @@ class DesktopAppTest {
             assertIs<SessionState.Idle>(desktop.mapper.sessions.state.value)
             desktop.close()
             val kiosk = open("--kiosk")
-            assertTrue(kiosk.isKiosk)
+            assertTrue(kiosk.shell.isKiosk)
             kiosk.awaitRunning()
             kiosk.close()
             provision(app = "kiosk = true", upload = "")
             val waiting = open()
-            assertTrue(waiting.isKiosk)
+            assertTrue(waiting.shell.isKiosk)
             assertIs<SessionState.Idle>(waiting.mapper.sessions.state.value)
         }
 
@@ -256,7 +271,11 @@ class DesktopAppTest {
         test {
             provision(gnss = "source = \"nmea\"", app = "colour = \"red\"")
             val app = open()
-            val problems = assertIs<StartNotice.FileProblems>(app.report.notices.single()).problems
+            val problems =
+                assertIs<StartNotice.FileProblems>(
+                    app.shell.report.notices
+                        .single(),
+                ).problems
             assertTrue(problems.any { "nmea_device" in it && "MISSING" in it }, "$problems")
             assertTrue(problems.any { it.startsWith("line 2") && "colour" in it }, "$problems")
             assertEquals(StartProblem.NO_POSITION_SOURCE, app.mapper.start())
@@ -272,7 +291,7 @@ class DesktopAppTest {
             assertTrue(
                 open()
                     .also { it.close() }
-                    .report.notices
+                    .shell.report.notices
                     .isEmpty(),
             )
             folders.config.createDirectories()
@@ -281,14 +300,18 @@ class DesktopAppTest {
             assertTrue(
                 open(keyring = MemoryKeyring())
                     .also { it.close() }
-                    .report.notices
+                    .shell.report.notices
                     .isEmpty(),
             )
             val app = open()
-            assertEquals(listOf(StartNotice.PlainSecrets), app.report.notices)
+            assertEquals(listOf(StartNotice.PlainSecrets), app.shell.report.notices)
             app.mapper.settings.set(AppSettings.knowsPlainSecrets, true)
             app.close()
-            assertTrue(open().report.notices.isEmpty())
+            assertTrue(
+                open()
+                    .shell.report.notices
+                    .isEmpty(),
+            )
         }
 
     @Test
@@ -296,9 +319,22 @@ class DesktopAppTest {
         test {
             val custom = "[upload.custom]\nurl = \"https://example.org/up\"\nsend_failing_check = true\nenabled = "
             provision(upload = custom + "true")
-            repeat(2) { assertEquals(listOf(StartNotice.SendsFailing), open().also { it.close() }.report.notices) }
+            repeat(
+                2,
+            ) {
+                assertEquals(
+                    listOf(StartNotice.SendsFailing),
+                    open()
+                        .also { it.close() }
+                        .shell.report.notices,
+                )
+            }
             provision(upload = custom + "false")
-            assertTrue(open().report.notices.isEmpty())
+            assertTrue(
+                open()
+                    .shell.report.notices
+                    .isEmpty(),
+            )
         }
 
     /** REQ-C-012: a copied home folder gets an id of its own. */

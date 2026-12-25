@@ -12,6 +12,12 @@
     <string name="kilometres">%1$s km</string>
     <string name="dbm">%1$s dBm</string>
     <string name="parts">%1$s · %2$s</string>
+    <string name="db">%1$s dB</string>
+    <string name="mhz">%1$s MHz</string>
+    <string name="kmh">%1$s km/h</string>
+    <string name="ago">%1$s ago</string>
+    <string name="unit_dbm">dBm</string>
+    <string name="unit_db">dB</string>
 
     <!-- Screens -->
     <string name="screen_map">Map</string>
@@ -86,11 +92,62 @@
     <!-- Map -->
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <string name="start_mapping">Start mapping</string>
+    <string name="stop_mapping">Stop mapping</string>
+    <string name="stop_question">Stop mapping?</string>
+    <string name="cancel">Cancel</string>
+    <string name="recentre">Back to my position</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="shortcuts">Space: start or stop · F: follow · L: layers</string>
+    <string name="status_profile">Profile: %1$s</string>
+    <string name="no_encryption">no encryption</string>
     <string name="missing_profile">Add a profile to start mapping</string>
     <string name="missing_node">Choose your node</string>
     <string name="missing_module">This version cannot use this kind of profile</string>
     <string name="missing_secret">The key of this profile is missing</string>
     <string name="missing_position_source">Choose where the position comes from</string>
+
+    <!-- Map layers and legend -->
+    <string name="map_layers">Map layers</string>
+    <string name="base_map_standard">Standard</string>
+    <string name="base_map_grey">Grey</string>
+    <string name="base_map_night">Night</string>
+    <string name="layer_points">Points</string>
+    <string name="layer_lines">Lines</string>
+    <string name="layer_gateways">Gateways</string>
+    <string name="layer_legend">Legend</string>
+    <string name="points_hidden">Your points are hidden</string>
+    <string name="show_points">Show</string>
+    <string name="legend_above">&gt; %1$s</string>
+    <string name="legend_rest">≤ %1$s, unknown</string>
+    <string name="legend_fold">Fold or unfold the legend</string>
+
+    <!-- Beside the map -->
+    <string name="session">Session</string>
+    <string name="frame_counter">FCnt %1$s</string>
+    <string name="packets">Packets</string>
+    <string name="without_position">%1$s (%2$s without position)</string>
+    <string name="packets_one">%1$s packet</string>
+    <string name="packets_many">%1$s packets</string>
+    <string name="unique_gateways">Unique gateways</string>
+    <string name="best_worst_level">Best / worst level</string>
+    <string name="best_and_worst">%1$s / %2$s</string>
+    <string name="uploads_sent">%1$s sent</string>
+    <string name="uploads_waiting">%1$s waiting</string>
+    <string name="uploads_withheld">%1$s withheld</string>
+    <string name="position_coordinates">Coordinates</string>
+    <string name="position_accuracy">Accuracy</string>
+    <string name="position_movement">Movement</string>
+    <string name="position_age">Age</string>
+    <string name="source_receiver">GNSS receiver</string>
+    <string name="source_system">position of the system</string>
+    <string name="source_car">car</string>
+    <string name="source_fixed">fixed position</string>
+    <string name="tile_rssi">BEST RSSI</string>
+    <string name="tile_snr">BEST SNR</string>
+    <string name="tile_gateways">GATEWAYS</string>
+    <string name="tile_age">AGE</string>
 
     <!-- Why the session ended -->
     <string name="ended_key_refused">Mapping stopped: the server refused the key.</string>

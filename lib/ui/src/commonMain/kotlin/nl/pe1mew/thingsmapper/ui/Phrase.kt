@@ -98,6 +98,10 @@ internal fun distance(metres: Double): Phrase {
     }
 }
 
+internal fun whole(value: Double): Phrase = phrase(value.roundToInt())
+
+internal fun decimal(value: Double): Phrase = Phrase.Decimal((value * TENTHS).roundToLong())
+
 internal fun dbm(value: Double): Phrase = phrase(Res.string.dbm, phrase(value.roundToInt()))
 
 /** With the minus sign, which is as wide as a figure; a hyphen is not. */

@@ -12,6 +12,9 @@ internal enum class Hides {
 
     /** A new session has begun. */
     FOR_THE_SESSION,
+
+    /** It has no cross: its button takes the cause away. */
+    NEVER,
 }
 
 /** In the order in which they show: errors, the link, the position, the uploads, hints. */
@@ -37,7 +40,7 @@ internal enum class BannerKind(
     SENDS_FAILING,
     DATABASE_SIZE(tone = Tone.NEUTRAL),
     NODE_HINT(Hides.FOR_THE_SESSION, Tone.NEUTRAL),
-    POINTS_HIDDEN(tone = Tone.NEUTRAL),
+    POINTS_HIDDEN(Hides.NEVER, Tone.NEUTRAL),
 }
 
 /** [about] tells banners of one kind apart, such as two targets that pause or two nodes. */

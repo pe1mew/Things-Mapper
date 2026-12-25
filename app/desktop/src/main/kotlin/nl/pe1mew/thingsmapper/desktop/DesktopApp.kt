@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.pe1mew.thingsmapper.core.AppSettings
@@ -29,8 +30,12 @@ import nl.pe1mew.thingsmapper.data.LocalDatabase
 import nl.pe1mew.thingsmapper.data.openDatabase
 import nl.pe1mew.thingsmapper.desktop.provisioning.Provisioning
 import nl.pe1mew.thingsmapper.desktop.provisioning.ProvisioningReader
+import nl.pe1mew.thingsmapper.map.TileStore
+import nl.pe1mew.thingsmapper.map.TouchScreen
+import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartNotice
 import nl.pe1mew.thingsmapper.ui.StartReport
+import nl.pe1mew.thingsmapper.ui.TileSupply
 import java.nio.file.Files
 import kotlin.time.Duration.Companion.seconds
 
@@ -39,11 +44,11 @@ internal class AlreadyRunning : Exception("Things Mapper is running already")
 
 /** The application on this computer with all its files open; [close] it in the end. */
 internal class DesktopApp private constructor(
-    val mapper: Mapper,
-    val report: StartReport,
-    val isKiosk: Boolean,
+    val shell: Shell,
     private val open: OpenParts,
 ) : AutoCloseable {
+    val mapper: Mapper get() = shell.mapper
+
     /**
      * When the process ends without a *Stop*: the session ends in order, and what waits for upload goes on waiting
      * (FDS-2.5). Safe to call again, and then it returns when the first call is ready.
@@ -56,6 +61,9 @@ internal class DesktopApp private constructor(
 
     companion object {
         private val LONGEST_END = 10.seconds
+
+        /** In bytes: 1 GB (FDS-8.2). */
+        private const val MOST_TILES = 1_000_000_000L
 
         /** Throws an [AlreadyRunning], or whatever keeps the files from being opened. */
         @Suppress("TooGenericExceptionCaught") // Whatever it is, the files have to be closed
@@ -119,7 +127,11 @@ internal class DesktopApp private constructor(
             if (isKiosk && file.kiosk.startsMapping) {
                 mapper.start()?.let { mapper.diagnostics.record(EventKind.SESSION, "Not started: $it") }
             }
-            return DesktopApp(mapper, report, isKiosk, open)
+            val tiles =
+                TileSupply(computer.network.tiles(computer.app.userAgent), TileStore("${folders.tiles}", MOST_TILES))
+            // Compose gives a window one finger only, and the kiosk knows its display (TDS-7.3)
+            val fingers = if (isKiosk) TouchScreen().fingers() else emptyFlow()
+            return DesktopApp(Shell(mapper, report, tiles, isKiosk, fingers), open)
         }
 
         private fun scope(log: LogFiles): CoroutineScope {

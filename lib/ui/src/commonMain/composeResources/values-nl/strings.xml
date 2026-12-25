@@ -11,6 +11,12 @@
     <string name="kilometres">%1$s km</string>
     <string name="dbm">%1$s dBm</string>
     <string name="parts">%1$s · %2$s</string>
+    <string name="db">%1$s dB</string>
+    <string name="mhz">%1$s MHz</string>
+    <string name="kmh">%1$s km/h</string>
+    <string name="ago">%1$s geleden</string>
+    <string name="unit_dbm">dBm</string>
+    <string name="unit_db">dB</string>
 
     <!-- Screens -->
     <string name="screen_map">Kaart</string>
@@ -85,11 +91,62 @@
     <!-- Map -->
     <string name="start">Start</string>
     <string name="stop">Stop</string>
+    <string name="start_mapping">Start de sessie</string>
+    <string name="stop_mapping">Stop de sessie</string>
+    <string name="stop_question">De sessie stoppen?</string>
+    <string name="cancel">Annuleren</string>
+    <string name="recentre">Terug naar mijn positie</string>
+    <string name="zoom_in">Inzoomen</string>
+    <string name="zoom_out">Uitzoomen</string>
+    <string name="shortcuts">Spatie: start of stop · F: volgen · L: lagen</string>
+    <string name="status_profile">Profiel: %1$s</string>
+    <string name="no_encryption">geen versleuteling</string>
     <string name="missing_profile">Voeg een profiel toe om te beginnen</string>
     <string name="missing_node">Kies je node</string>
     <string name="missing_module">Deze versie kan dit soort profiel niet gebruiken</string>
     <string name="missing_secret">De sleutel van dit profiel ontbreekt</string>
     <string name="missing_position_source">Kies waar de positie vandaan komt</string>
+
+    <!-- Map layers and legend -->
+    <string name="map_layers">Kaartlagen</string>
+    <string name="base_map_standard">Standaard</string>
+    <string name="base_map_grey">Grijs</string>
+    <string name="base_map_night">Nacht</string>
+    <string name="layer_points">Punten</string>
+    <string name="layer_lines">Lijnen</string>
+    <string name="layer_gateways">Gateways</string>
+    <string name="layer_legend">Legenda</string>
+    <string name="points_hidden">Je punten zijn verborgen</string>
+    <string name="show_points">Tonen</string>
+    <string name="legend_above">&gt; %1$s</string>
+    <string name="legend_rest">≤ %1$s, onbekend</string>
+    <string name="legend_fold">De legenda in- of uitklappen</string>
+
+    <!-- Beside the map -->
+    <string name="session">Sessie</string>
+    <string name="frame_counter">FCnt %1$s</string>
+    <string name="packets">Pakketten</string>
+    <string name="without_position">%1$s (%2$s zonder positie)</string>
+    <string name="packets_one">%1$s pakket</string>
+    <string name="packets_many">%1$s pakketten</string>
+    <string name="unique_gateways">Unieke gateways</string>
+    <string name="best_worst_level">Beste / slechtste niveau</string>
+    <string name="best_and_worst">%1$s / %2$s</string>
+    <string name="uploads_sent">%1$s verzonden</string>
+    <string name="uploads_waiting">%1$s wachten</string>
+    <string name="uploads_withheld">%1$s achtergehouden</string>
+    <string name="position_coordinates">Coördinaten</string>
+    <string name="position_accuracy">Nauwkeurigheid</string>
+    <string name="position_movement">Beweging</string>
+    <string name="position_age">Leeftijd</string>
+    <string name="source_receiver">GNSS-ontvanger</string>
+    <string name="source_system">positie van het systeem</string>
+    <string name="source_car">auto</string>
+    <string name="source_fixed">vaste positie</string>
+    <string name="tile_rssi">BESTE RSSI</string>
+    <string name="tile_snr">BESTE SNR</string>
+    <string name="tile_gateways">GATEWAYS</string>
+    <string name="tile_age">LEEFTIJD</string>
 
     <!-- Why the session ended -->
     <string name="ended_key_refused">Sessie gestopt: de server weigerde de sleutel.</string>

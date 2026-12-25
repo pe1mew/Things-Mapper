@@ -26,6 +26,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
+            api(project(":map"))
             api(libs.compose.ui)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -33,6 +34,7 @@ kotlin {
             implementation(libs.datetime)
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.navigation.compose)
+            implementation(libs.navigationevent.compose)
         }
         commonTest.dependencies {
             implementation(project(":testing"))

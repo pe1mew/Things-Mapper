@@ -75,7 +75,7 @@ fun main(args: Array<String>) {
                 exitApplication()
             }
         }
-        MapperWindow(options.isKiosk || app?.isKiosk == true, icon, close) {
+        MapperWindow(options.isKiosk || app?.shell?.isKiosk == true, icon, close) {
             when (val now = state) {
                 Started.Busy -> Opening(icon)
                 is Started.Ready -> Ready(now.app)
@@ -109,8 +109,7 @@ private fun MapperWindow(
 }
 
 @Composable
-private fun Ready(app: DesktopApp) =
-    ThingsMapperApp(app.mapper, app.report, isSystemInDarkTheme(), isKiosk = app.isKiosk)
+private fun Ready(app: DesktopApp) = ThingsMapperApp(app.shell, isSystemInDarkTheme())
 
 /** While the files open; on a Raspberry Pi that takes a few seconds. */
 @Composable

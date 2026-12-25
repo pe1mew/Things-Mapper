@@ -48,6 +48,7 @@ Status: **Draft**
 | 0.42 | 2026-12-24 | R. Welling (with Claude) | §3, phone: controls keep clear of the buttons of the system, also in landscape (TC-MA-20) |
 | 0.43 | 2026-12-24 | R. Welling (with Claude) | WP-2.10, with the maintainer's remarks on the S9 and both Pis: one indicator bar that folds out instead of four chips (§2.4, SCR-02, 20, 30), larger letters on the kiosk (§2.2); the drawings show both. Icons of the project's own instead of Material Symbols (§2.3); new texts `accuracy unknown` and `no network 4`; session bar on the kiosk and after an error, no movement between screens (§3) |
 | 0.44 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: SCR-13 three banners about the settings file and the keys, what the card says after a refused *Start*, and the window when the app cannot open |
+| 0.45 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the map: SCR-02 where the *Map layers* sheet lies on each layout; SCR-13 a banner of one line; SCR-20 what the desktop shows so far |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -407,8 +408,9 @@ control:
 - *Behaviour.* The sheet leaves the upper part of the map visible and does
   not dim it, so that every change shows at once; while follow is on, the
   own position moves to the visible part. A swipe down, the cross or *Back*
-  closes it. There is no *Apply*. Desktop: a card beside the map; kiosk: an
-  overlay card.
+  closes it, on the desktop also *Escape*. There is no *Apply*. Desktop: a card
+  on the map beside the controls; kiosk: a card in place of the four tiles, so
+  that the map and *Stop* stay free; phone on its side: a card at the right.
 - *Base map.* Four small pictures: *Standard*, *Grey*, *Night* and *Own
   map* (FDS-8.2); the chosen one has a tick. *Own map* opens the settings of
   the source as long as none is entered. While the app shows its dark
@@ -711,7 +713,9 @@ session, best level with colour swatch, first/last seen, location source;
 kiosk) and over the lower numerals in the drive view. One banner shows at a
 time. When several apply, the first of this order shows, with the number of
 the others (*1 of 3*); a tap on the number opens them as a list. Buttons
-stand below the text, the cross at the upper right.
+stand below the text, the cross at the upper right. A banner of one line, such
+as *Your points are hidden*, has its button beside the text, and no cross where
+the table names none.
 
 | Order | Banner | Text | Buttons | Goes away |
 |---|---|---|---|---|
@@ -762,7 +766,10 @@ in the level colour, RSSI and SNR — and the packet's upload state — e.g.
 below the tabs, so that it is visible on all three (principle 1). A status
 bar at the bottom shows profile, database size, tile cache and version; the
 attribution stays on the map. Keyboard: `Space` toggles start/stop (with
-confirmation on stop), `F` follow, `L` layers, `+/-` zoom.
+confirmation on stop), `F` follow, `L` layers, `+/-` zoom. So far (WP-2.11) the
+panel shows *Live* without the upload state of the packet, and the status bar
+the profile and the version; the tabs come with their content (WP-2.13,
+WP-2.14).
 
 ### SCR-30 Raspberry Pi kiosk
 

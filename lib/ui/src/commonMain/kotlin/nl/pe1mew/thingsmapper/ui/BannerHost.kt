@@ -71,31 +71,37 @@ private fun BannerCard(
 ) {
     val colours = LocalColours.current
     val target = LocalMeasures.current.target
+    val hasCross = banner.key.kind.hides != Hides.NEVER
+    // Without a cross there is room for a word beside the title
+    val isOneLine = !hasCross && banner.text == null && count == 1
     Column(
         modifier
             .fillMaxWidth()
             .background(colours.card, shape)
             .border(LINE, colours.of(banner.key.kind.tone), shape)
-            .padding(bottom = 4.dp),
+            .padding(bottom = if (isOneLine) 0.dp else 4.dp),
     ) {
         Row {
             Column(
                 Modifier
-                    .weight(
-                        1f,
-                    ).padding(start = MARGIN, top = 14.dp)
+                    .weight(1f)
+                    .padding(start = MARGIN, top = 14.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
                 Arrangement.spacedBy(4.dp),
             ) {
                 Text(banner.title.text(), style = MaterialTheme.typography.titleSmall)
                 banner.text?.let { Text(it.text(), style = MaterialTheme.typography.bodyMedium) }
             }
-            IconButton(onClose, Modifier.size(target)) {
-                Icon(Symbol.CLOSE.vector, stringResource(Res.string.close), tint = colours.onSurfaceVariant)
+            if (isOneLine) Row(Modifier.padding(end = MARGIN - AROUND_WORD)) { Buttons(banner) }
+            if (hasCross) {
+                IconButton(onClose, Modifier.size(target)) {
+                    Icon(Symbol.CLOSE.vector, stringResource(Res.string.close), tint = colours.onSurfaceVariant)
+                }
             }
         }
+        if (isOneLine) return@Column
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = MARGIN - AROUND_WORD), Arrangement.spacedBy(8.dp)) {
-            for (button in banner.buttons) LinkButton(button.text.text(), button.onClick)
+            Buttons(banner)
             if (count > 1) {
                 val all = stringResource(Res.string.show_all_banners)
                 val number = phrase(Res.string.banner_count, phrase(1), phrase(count)).text()
@@ -104,6 +110,9 @@ private fun BannerCard(
         }
     }
 }
+
+@Composable
+private fun Buttons(banner: Banner) = banner.buttons.forEach { LinkButton(it.text.text(), it.onClick) }
 
 /** A word that can be tapped, in a place that a finger finds. */
 @Composable

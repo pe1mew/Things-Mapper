@@ -311,6 +311,13 @@ software. Design documents carry their own revision table in their header.
   the next start says so once (REQ-F-010, REQ-F-012, REQ-F-013, REQ-NF-010).
   Only one copy runs for each user. The other screens, the map among them,
   still show only their name.
+- WP-2.11, fourth step, the map: the running session shows on the map, with its
+  points, lines and gateways, the own position and the legend (REQ-F-060…067).
+  The sheet *Map layers* switches them and chooses the base map at once; the
+  choice and the place of the map survive a restart. The desktop shows the
+  last packet, the session and the position beside the map and has keys for
+  the map; the kiosk shows four large figures. What the main screen showed before
+  is on *Drive* for now. An application that is ended no longer reads from its closed database.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

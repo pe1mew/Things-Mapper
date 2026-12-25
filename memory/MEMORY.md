@@ -22,7 +22,7 @@ disagree about current state, this index wins — then fix the topic file.
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
   MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
-  stops sessions but lacks most screens, `app/ios` is a skeleton
+  stops sessions and shows them on the map but lacks the other screens, `app/ios` is a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
@@ -34,11 +34,18 @@ disagree about current state, this index wins — then fix the topic file.
   both Pis (2026-12-25): `Options`, `Folders`, `LogFiles`, `DesktopSecrets` with the Secret Service,
   and `provisioning/`. Step 3 is built (2026-12-25): `Mapper` and `ChosenSource` in `core` (TDS-10.1, no
   Koin), `DesktopApp`, `Start` and `Main` in `app/desktop`, the main screen without the map in
-  `lib/ui` (`HomeModel`, `HomeScreen`). Tried on the Mac (connected to The Things Stack for 13 min
+  `lib/ui` (`HomeModel`). Tried on the Mac (connected to The Things Stack for 13 min
   without a window, but no node sent: a real uplink through the whole app is still to be seen) and on both Pis with a server that is not there. The arm64 package with its own Java runtime
   is not tried yet (CI does that at the next push): on the Pis the modules `java.sql` and `jdk.unsupported` were lent from the Mac.
-  Next, step 4: the screens (`Coming` in `ThingsMapperApp.kt` stands where they go), the other banners of
-  SCR-13 with their buttons, the summary after *Stop*. Then step 5: packages and measuring.
+  Step 4, the screens, has begun: the map with the layers sheet is built for the three layouts
+  (`MapScreen`, `MapModel`, `SessionOnMap`; TDS-8) and tried on both Pis with a made-up drive and made-up
+  tiles. `DriveScreen` holds what the main screen showed before. `PhoneFrameTest` has the whole map screen but
+  has not run on the S9 yet, which was locked. Still to do in step 4: drive view, profiles and their editor,
+  settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
+  where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
+  bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
+  the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has
+  311 MB in memory on the Pi 3B and 332 on the Pi 4.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.

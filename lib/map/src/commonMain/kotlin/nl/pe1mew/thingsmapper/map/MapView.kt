@@ -66,6 +66,17 @@ private const val REST_MS = 100L
 /** The sharp picture is kept so many times as long as it took to draw: a tenth of the time of one processor core. */
 private const val PAUSE = 10
 
+/** How much of the map something else covers along its edges, in pixels, such as a sheet (04 GUI design, SCR-02). */
+public data class Margins(
+    val left: Int = 0,
+    val top: Int = 0,
+    val right: Int = 0,
+    val bottom: Int = 0,
+) {
+    /** From the centre of the map to the centre of the part that can be seen. */
+    internal val aside: Offset get() = Offset((left - right) / 2f, (top - bottom) / 2f)
+}
+
 /**
  * What the map shows; the screen around it changes the scene and calls [changed]. When the camera [isNew], and not
  * the one of an earlier use, the first position brings the map to street level.
@@ -100,6 +111,9 @@ public class MapState(
     /** The share of the map, 0…1, on which lines, gateways and points are drawn; for measuring. */
     public val covered: Double get() = shown().maxOfOrNull { it.share(camera) } ?: 0.0
 
+    /** Whether nothing moves and nothing is being drawn in the background; for measuring. */
+    public val isFinished: Boolean get() = rests && !misses() && scene.slides.isEmpty
+
     public val following: Following = Following(this, isNew)
 
     private var fix by mutableStateOf<Fix?>(null)
@@ -111,6 +125,33 @@ public class MapState(
             fix = value
             following.step()
         }
+
+    /** What the map follows stays in the middle of the part that is left. */
+    public var margins: Margins = Margins()
+        set(value) {
+            if (value == field) return
+            field = value
+            following.step()
+        }
+
+    /** Whether nobody has moved the map yet, and nothing was there to follow; then it is not worth keeping. */
+    public val isNew: Boolean get() = following.isNew
+
+    /** The same view of another [scene], for the next session. */
+    public fun next(scene: MapScene): MapState =
+        MapState(scene, camera, isNew).also {
+            it.layers = layers
+            it.colours = colours
+            it.margins = margins
+            it.following.like(following)
+            it.position = position
+        }
+
+    /** To the next whole zoom level, as the buttons do. */
+    public fun zoom(
+        scope: CoroutineScope,
+        levels: Int,
+    ): Unit = motion.zoom(scope, levels)
 
     /** Shows the changes to the scene. */
     public fun changed() {

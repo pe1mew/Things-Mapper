@@ -21,6 +21,9 @@ internal class Folders(
     val secrets: Path = config / "secrets.json"
     val log: Path = state / "log"
     val database: Path = data / "thingsmapper.db"
+
+    /** The tiles of the map; whoever deletes them loses nothing. */
+    val tiles: Path = cache / "tiles"
     val installation: Path = data / "installation.json"
 
     /** Held by the one copy of the app that runs. */

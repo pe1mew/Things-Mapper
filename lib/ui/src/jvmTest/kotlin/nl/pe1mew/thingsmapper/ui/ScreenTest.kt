@@ -73,7 +73,7 @@ class ScreenTest {
                         false,
                         session,
                         Modifier.size(360.dp, 640.dp),
-                    ) { screen, room -> Screens(screen, room) }
+                    ) { screen, place -> Screens(screen, place.room) }
                 }
             }
             onAllNodesWithText("Open map").assertCountEquals(0)
@@ -100,7 +100,7 @@ class ScreenTest {
                         false,
                         session,
                         Modifier.size(360.dp, 640.dp),
-                    ) { screen, room -> Screens(screen, room) }
+                    ) { screen, place -> Screens(screen, place.room) }
                 }
             }
             onNodeWithText("Sessions").performClick()
@@ -116,7 +116,11 @@ class ScreenTest {
         onScreen {
             setContent {
                 ThingsTheme(isDark = false) {
-                    AppNavigation(false, null, Modifier.size(1024.dp, 600.dp)) { screen, room -> Screens(screen, room) }
+                    AppNavigation(
+                        false,
+                        null,
+                        Modifier.size(1024.dp, 600.dp),
+                    ) { screen, place -> Screens(screen, place.room) }
                 }
             }
             onNodeWithText("Profiles").performClick()

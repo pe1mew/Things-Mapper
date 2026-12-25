@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The pictures of the map differed from run to run (2026-12-25, R. Welling (with Claude))
+**Problem**: In one run in three a picture showed thinner or older lines than the approved one, however long
+the test waited for the map to finish.
+**Root cause**: `ImageComposeScene` runs coroutines on any thread unless told otherwise. The state of the map
+then changed while a frame was made, and the frame that should follow was never asked for.
+**Fix**: `OneThread` in `ScreenPicture.kt`: the work of the scene runs between its frames, as in a window.
+
+### A flow kept watching the map of the session before (2026-12-25, R. Welling (with Claude))
+**Problem**: After a second session began, what the user did with the map was no longer stored.
+**Root cause**: `snapshotFlow` follows Compose states only. The map itself came from a `StateFlow`, so a
+new map did not start it again.
+**Fix**: Collect the flow of maps with `collectLatest`, and make a `snapshotFlow` for each.
+
 ### The app waited for the network before it opened (2026-12-25, R. Welling (with Claude))
 **Problem**: On the Mac the packaged app stayed at its icon; nothing was in the log after the first line.
 **Root cause**: Without a session bus in the environment `dbus-java` makes up an address from the name
@@ -584,4 +597,4 @@ matches nothing is an error instead of being passed through as text.
 | Identifier clash between parallel branches | 2 (2026-12-19, 2026-12-22 with a revision number) | `AGENTS.md` § Ripple checklist ("next free number on the current `main`"; since 2026-12-22 also for revision numbers, with `git fetch` first); `scripts/check-docs.py` |
 | A 200 from a catch-all server proves nothing | 1 | REQ-F-174 and FDS-10.2 success rule (unexpected answers) |
 | The design gains things the app does not need | 5 cases in one entry (2026-12-22) | `AGENTS.md` § Hard constraints, rule 10 |
-| zsh changes an unquoted pattern, or `$VAR:` before a path | 3 (2026-12-19, 2026-12-23 twice) | `AGENTS.md` § Conventions |
+| zsh changes an unquoted pattern, or `$VAR:` before a path | 4 (2026-12-19, 2026-12-23 twice, 2026-12-25: `rsync` made a local folder) | `AGENTS.md` § Conventions |
