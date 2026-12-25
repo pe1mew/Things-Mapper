@@ -9,8 +9,9 @@ import kotlin.test.assertNull
 
 /** TC-PR-04. */
 class ProfileFieldSpecTest {
-    private val host = ProfileFieldRule(ProfileField.HOST, required = true, check = ProfileFieldSpec::checkHost)
-    private val name = ProfileFieldRule(ProfileField.NETWORK_NAME)
+    private val host =
+        ProfileFieldRule(ProfileField.HOST, DetailLevel.BASIC, required = true, check = ProfileFieldSpec::checkHost)
+    private val name = ProfileFieldRule(ProfileField.NETWORK_NAME, DetailLevel.BASIC)
     private val spec = ProfileFieldSpec(NetworkServerType.CHIRPSTACK_V4, listOf(host, name))
 
     @Test

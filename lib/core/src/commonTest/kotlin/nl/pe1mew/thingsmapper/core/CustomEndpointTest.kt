@@ -80,7 +80,7 @@ class CustomEndpointTest {
     @Test
     fun findsWhatIsWrong(): TestResult =
         runTest {
-            fun problems(input: EndpointInput) = endpoint.problems(input)
+            fun problems(input: EndpointInput) = input.problems()
             assertEquals(emptySet(), problems(input()))
             listOf(
                 "",

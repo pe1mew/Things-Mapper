@@ -39,6 +39,8 @@ public enum class FieldProblem(
 
 public data class ProfileFieldRule(
     val field: ProfileField,
+    /** [DetailLevel.ALL] stands under *More options*. */
+    val level: DetailLevel,
     val required: Boolean = false,
     val default: String = "",
     val presets: List<String> = emptyList(),

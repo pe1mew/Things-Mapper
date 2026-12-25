@@ -31,7 +31,44 @@ public data class EndpointInput(
     val headers: List<HttpHeader> = emptyList(),
     /** The user accepts a connection without encryption. */
     val insecureAcknowledged: Boolean = false,
-)
+) {
+    /** What is wrong with it; empty when it can be used. */
+    public fun problems(): Set<EndpointProblem> =
+        buildSet {
+            val address = url.reveal()
+            when {
+                !addressForm.matches(address) -> add(EndpointProblem.URL)
+                !address.isAllowed(insecureAcknowledged) -> add(EndpointProblem.NOT_ENCRYPTED)
+            }
+            val given = credentials?.reveal().orEmpty()
+            val isUsable =
+                when (auth) {
+                    EndpointAuth.NONE -> true
+                    EndpointAuth.BEARER -> given.isNotEmpty() && given.all { it in printable && it != ' ' }
+                    EndpointAuth.BASIC -> ':' in given
+                }
+            if (!isUsable) add(EndpointProblem.CREDENTIALS)
+            val names = headers.map { it.name.lowercase() }
+            val taken = if (auth == EndpointAuth.NONE) reserved else reserved + "authorization"
+            if (names.any { it in taken || !headerName.matches(it) } || names.toSet().size < names.size) {
+                add(EndpointProblem.HEADER_NAME)
+            }
+            if (headers.any { header -> header.value.reveal().any { it !in printable } }) {
+                add(EndpointProblem.HEADER_VALUE)
+            }
+        }
+
+    /** Sets the endpoint in [values], as [CustomEndpoint.save] would store it. */
+    public fun fix(values: FixedValues) {
+        require(problems().isEmpty()) { "The endpoint has problems: ${problems()}" }
+        values[urlRef] = url
+        credentials?.takeIf { auth != EndpointAuth.NONE }?.let { values[credentialsRef] = it }
+        headers.forEach { values[valueRef(it.name)] = it.value }
+        values[UploadSettings.auth] = auth
+        values[UploadSettings.headers] = headers.joinToString(",") { it.name }
+        values[UploadSettings.insecureAcknowledged] = insecureAcknowledged
+    }
+}
 
 public enum class EndpointProblem {
     /** No `http` or `https` address, or one with a user name in it. */
@@ -80,35 +117,9 @@ public class CustomEndpoint(
         }
     }
 
-    /** What is wrong with an [input]; empty when it can be saved. */
-    public fun problems(input: EndpointInput): Set<EndpointProblem> =
-        buildSet {
-            val url = input.url.reveal()
-            when {
-                !address.matches(url) -> add(EndpointProblem.URL)
-                !url.isAllowed(input.insecureAcknowledged) -> add(EndpointProblem.NOT_ENCRYPTED)
-            }
-            val credentials = input.credentials?.reveal().orEmpty()
-            val isUsable =
-                when (input.auth) {
-                    EndpointAuth.NONE -> true
-                    EndpointAuth.BEARER -> credentials.isNotEmpty() && credentials.all { it in printable && it != ' ' }
-                    EndpointAuth.BASIC -> ':' in credentials
-                }
-            if (!isUsable) add(EndpointProblem.CREDENTIALS)
-            val names = input.headers.map { it.name.lowercase() }
-            val taken = if (input.auth == EndpointAuth.NONE) reserved else reserved + "authorization"
-            if (names.any { it in taken || !headerName.matches(it) } || names.toSet().size < names.size) {
-                add(EndpointProblem.HEADER_NAME)
-            }
-            if (input.headers.any { header -> header.value.reveal().any { it !in printable } }) {
-                add(EndpointProblem.HEADER_VALUE)
-            }
-        }
-
     /** Stores an [input] without problems. The workers have to know of it: [UploadWorkers.retryNow]. */
     public suspend fun save(input: EndpointInput) {
-        val problems = problems(input)
+        val problems = input.problems()
         require(problems.isEmpty()) { "The endpoint has problems: $problems" }
         val old = config.headers
         secrets.put(urlRef, input.url)
@@ -122,35 +133,33 @@ public class CustomEndpoint(
             secrets.delete(it)
         }
     }
-
-    private companion object {
-        val urlRef = SecretRef("upload.custom.url")
-        val credentialsRef = SecretRef("upload.custom.credentials")
-        val address = Regex("https?://[^/?#@\\s]+([/?#]\\S*)?", RegexOption.IGNORE_CASE)
-        val headerName = Regex("[a-z0-9!#$%&'*+.^_`|~-]+")
-        val printable = ' '..'~'
-
-        /** Set by the app, or part of the connection itself. */
-        val reserved =
-            setOf("host", "connection", "content-type", "content-length", "transfer-encoding", "user-agent", "accept")
-
-        fun valueRef(header: String) = SecretRef("upload.custom.header.${header.lowercase()}")
-
-        fun String.isAllowed(insecure: Boolean) = insecure || startsWith("https://", ignoreCase = true)
-
-        fun Secret.toHeader(auth: EndpointAuth) =
-            HttpHeader(
-                "Authorization",
-                Secret(
-                    if (auth == EndpointAuth.BASIC) {
-                        "Basic ${Base64.encode(reveal().encodeToByteArray())}"
-                    } else {
-                        "Bearer ${reveal()}"
-                    },
-                ),
-            )
-    }
 }
+
+private val urlRef = SecretRef("upload.custom.url")
+private val credentialsRef = SecretRef("upload.custom.credentials")
+private val addressForm = Regex("https?://[^/?#@\\s]+([/?#]\\S*)?", RegexOption.IGNORE_CASE)
+private val headerName = Regex("[a-z0-9!#$%&'*+.^_`|~-]+")
+private val printable = ' '..'~'
+
+/** Set by the app, or part of the connection itself. */
+private val reserved =
+    setOf("host", "connection", "content-type", "content-length", "transfer-encoding", "user-agent", "accept")
+
+private fun valueRef(header: String) = SecretRef("upload.custom.header.${header.lowercase()}")
+
+private fun String.isAllowed(insecure: Boolean) = insecure || startsWith("https://", ignoreCase = true)
+
+private fun Secret.toHeader(auth: EndpointAuth) =
+    HttpHeader(
+        "Authorization",
+        Secret(
+            if (auth == EndpointAuth.BASIC) {
+                "Basic ${Base64.encode(reveal().encodeToByteArray())}"
+            } else {
+                "Bearer ${reveal()}"
+            },
+        ),
+    )
 
 /**
  * The headers for a measurement of [session]: `{experiment}` becomes the name of its experiment, or

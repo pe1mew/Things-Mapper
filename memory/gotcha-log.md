@@ -5,6 +5,20 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Every deliberate mistake was "caught", by a build that never started (2026-12-25, R. Welling (with Claude))
+**Problem**: Twenty mistakes on a copy of the project all counted as caught, without a name of a test.
+**Root cause**: The copy lacked `tools/`, so Gradle stopped before compiling, and the script took every
+failed build for a failed test. With `tools/` a test failed that needs a git commit.
+**Fix**: Run the unchanged copy first and stop when that fails; count a mistake as caught only when a
+test is named. A copy needs `tools/`, `gradle.properties` and a commit of its own.
+
+### A secret file was refused and read all the same (2026-12-25, R. Welling (with Claude))
+**Problem**: The reader reported a secret file that others can read, and then read it.
+**Root cause**: `refusal?.let { report(it); null } ?: read(file)`: the block gives null, so the part
+after `?:` runs as well.
+**Fix**: Do not use `?.let { … } ?: …` as if and else when the block can give null; write `if`. The
+test also checks that the refused secret is nowhere, not only that it is reported.
+
 ### Three CI runs failed on one commit, each for its own reason (2026-12-25, R. Welling (with Claude))
 **Problem**: `desktop` stopped at `actions/setup-java` with HTTP 403; `lib` failed in
 `SessionOnDatabaseTest`; the iOS jobs were cancelled. The first was taken for the reason of all.

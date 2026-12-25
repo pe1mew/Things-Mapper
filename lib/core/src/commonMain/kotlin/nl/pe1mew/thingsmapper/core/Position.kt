@@ -98,7 +98,13 @@ public data class PositionSettings(
     val liveThreshold: Duration = 10.seconds,
 ) {
     init {
-        require(freshnessWindow in 5.seconds..30.seconds) { "freshness window $freshnessWindow is not 5 to 30 s" }
-        require(liveThreshold in 5.seconds..60.seconds) { "live threshold $liveThreshold is not 5 to 60 s" }
+        require(freshnessWindow in FRESHNESS_WINDOW) { "freshness window $freshnessWindow is not 5 to 30 s" }
+        require(liveThreshold in LIVE_THRESHOLD) { "live threshold $liveThreshold is not 5 to 60 s" }
+    }
+
+    public companion object {
+        /** What the settings allow (FDS-12.2). */
+        public val FRESHNESS_WINDOW: ClosedRange<Duration> = 5.seconds..30.seconds
+        public val LIVE_THRESHOLD: ClosedRange<Duration> = 5.seconds..60.seconds
     }
 }

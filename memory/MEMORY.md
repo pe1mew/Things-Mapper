@@ -30,8 +30,12 @@ disagree about current state, this index wins — then fix the topic file.
 - **WP-2.11 is under way.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
-  do not open that port while it runs. Next: settings, secrets, provisioning file and logging of the
-  desktop; then the wiring (the shell gives `InterfaceDeps.builtAt`), the screens, the packages.
+  do not open that port while it runs. Step 2 is built in `app/desktop` and tested on the Mac and
+  both Pis (2026-12-25): `Options`, `Folders`, `LogFiles`, `DesktopSecrets` with the Secret Service,
+  and `provisioning/`. The window does not use it yet. Next: the wiring (the shell gives
+  `InterfaceDeps.builtAt`; call `Provisioning.store` before a session can start, put
+  `Provisioning.values` over the settings and secrets, warn once without a keyring and once per start
+  for `send_failing_check`), then the screens, then the packages.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.
@@ -217,8 +221,8 @@ disagree about current state, this index wins — then fix the topic file.
     12 sp (`Credit.kt`, `Texts.kt` in `lib/map`; 04 §2.2).
   - **For WP-2.11 and WP-2.12:** the settings come in two levels of detail
     (REQ-F-197, FDS-12.2). Every setting and profile field needs a
-    `DetailLevel`; `ProfileFieldRule` and `SettingKey` in `lib/core` do not
-    have it yet. The theme is *Light*, *Dark* or *Auto* (`DisplaySettings` in
+    `DetailLevel`, and `DetailLevel.isShown` is the only rule for showing it.
+    The theme is *Light*, *Dark* or *Auto* (`DisplaySettings` in
     `core`; REQ-NF-031, FDS-12.3). The pages of the settings and the sheet
     behind the GNSS indicator are drawn in `design/gui/phone-screens-4.svg`; 04
     §2.4 has the texts.

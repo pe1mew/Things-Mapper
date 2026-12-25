@@ -3,6 +3,15 @@ public final class nl/pe1mew/thingsmapper/core/AdapterRegistry {
 	public final fun get (Lnl/pe1mew/thingsmapper/core/NetworkServerType;)Lnl/pe1mew/thingsmapper/core/UplinkAdapter;
 }
 
+public final class nl/pe1mew/thingsmapper/core/AppSettings {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/AppSettings;
+	public final fun getActiveProfile ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getLanguage ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getLogLevel ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getShowAll ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getStorageLimit ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+}
+
 public final class nl/pe1mew/thingsmapper/core/Binding {
 	public synthetic fun <init> (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Profile;Lnl/pe1mew/thingsmapper/core/LinkPort;Lnl/pe1mew/thingsmapper/core/LinkConfig;Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/UplinkAdapter;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1-tFuMAJg ()Ljava/lang/String;
@@ -145,7 +154,6 @@ public final class nl/pe1mew/thingsmapper/core/CurrentPosition {
 public final class nl/pe1mew/thingsmapper/core/CustomEndpoint {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/SettingsStore;Lnl/pe1mew/thingsmapper/core/SecretStore;)V
 	public final fun getConfig ()Lnl/pe1mew/thingsmapper/core/CustomEndpointConfig;
-	public final fun problems (Lnl/pe1mew/thingsmapper/core/EndpointInput;)Ljava/util/Set;
 	public final fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun save (Lnl/pe1mew/thingsmapper/core/EndpointInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -219,6 +227,15 @@ public final class nl/pe1mew/thingsmapper/core/DeliveryDelays {
 	public final fun getPercentile95Ms ()Ljava/lang/Long;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/DetailLevel : java/lang/Enum {
+	public static final field ALL Lnl/pe1mew/thingsmapper/core/DetailLevel;
+	public static final field BASIC Lnl/pe1mew/thingsmapper/core/DetailLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun isShown (ZZ)Z
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/DetailLevel;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/DetailLevel;
 }
 
 public final class nl/pe1mew/thingsmapper/core/DeviceHeard {
@@ -339,12 +356,14 @@ public final class nl/pe1mew/thingsmapper/core/EndpointInput {
 	public final fun copy (Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/EndpointAuth;Lnl/pe1mew/thingsmapper/core/Secret;Ljava/util/List;Z)Lnl/pe1mew/thingsmapper/core/EndpointInput;
 	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/EndpointInput;Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/EndpointAuth;Lnl/pe1mew/thingsmapper/core/Secret;Ljava/util/List;ZILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/EndpointInput;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun fix (Lnl/pe1mew/thingsmapper/core/FixedValues;)V
 	public final fun getAuth ()Lnl/pe1mew/thingsmapper/core/EndpointAuth;
 	public final fun getCredentials ()Lnl/pe1mew/thingsmapper/core/Secret;
 	public final fun getHeaders ()Ljava/util/List;
 	public final fun getInsecureAcknowledged ()Z
 	public final fun getUrl ()Lnl/pe1mew/thingsmapper/core/Secret;
 	public fun hashCode ()I
+	public final fun problems ()Ljava/util/Set;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -485,6 +504,15 @@ public final class nl/pe1mew/thingsmapper/core/FixedPosition {
 	public final fun getLon ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/FixedValues {
+	public fun <init> ()V
+	public final fun contains (Lnl/pe1mew/thingsmapper/core/SettingKey;)Z
+	public final fun over (Lnl/pe1mew/thingsmapper/core/SecretStore;)Lnl/pe1mew/thingsmapper/core/SecretStore;
+	public final fun over (Lnl/pe1mew/thingsmapper/core/SettingsStore;)Lnl/pe1mew/thingsmapper/core/SettingsStore;
+	public final fun set (Lnl/pe1mew/thingsmapper/core/SettingKey;Ljava/lang/Object;)V
+	public final fun set-j0cgakg (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Secret;)V
 }
 
 public final class nl/pe1mew/thingsmapper/core/Freshness {
@@ -1013,6 +1041,16 @@ public final class nl/pe1mew/thingsmapper/core/ManualSource : nl/pe1mew/thingsma
 	public fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
 	public fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/core/MappingSettings {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/MappingSettings;
+	public final fun getExperimentName ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getFreshnessWindow ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getLiveThreshold ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getMergeDuplicates ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun isExperiment ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun read (Lnl/pe1mew/thingsmapper/core/SettingsStore;)Lnl/pe1mew/thingsmapper/core/SessionSettings;
 }
 
 public final class nl/pe1mew/thingsmapper/core/Measurement {
@@ -1565,6 +1603,7 @@ public final class nl/pe1mew/thingsmapper/core/PositionMode : java/lang/Enum {
 }
 
 public final class nl/pe1mew/thingsmapper/core/PositionSettings {
+	public static final field Companion Lnl/pe1mew/thingsmapper/core/PositionSettings$Companion;
 	public fun <init> ()V
 	public synthetic fun <init> (JJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JJLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1577,6 +1616,11 @@ public final class nl/pe1mew/thingsmapper/core/PositionSettings {
 	public final fun getLiveThreshold-UwyO8pc ()J
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/PositionSettings$Companion {
+	public final fun getFRESHNESS_WINDOW ()Lkotlin/ranges/ClosedRange;
+	public final fun getLIVE_THRESHOLD ()Lkotlin/ranges/ClosedRange;
 }
 
 public abstract interface class nl/pe1mew/thingsmapper/core/PositionSource {
@@ -1718,19 +1762,21 @@ public final class nl/pe1mew/thingsmapper/core/ProfileField : java/lang/Enum {
 }
 
 public final class nl/pe1mew/thingsmapper/core/ProfileFieldRule {
-	public fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
-	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;Lnl/pe1mew/thingsmapper/core/DetailLevel;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/ProfileField;Lnl/pe1mew/thingsmapper/core/DetailLevel;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/ProfileField;
-	public final fun component2 ()Z
-	public final fun component3 ()Ljava/lang/String;
-	public final fun component4 ()Ljava/util/List;
-	public final fun component5 ()Lkotlin/jvm/functions/Function1;
-	public final fun copy (Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
-	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;Lnl/pe1mew/thingsmapper/core/ProfileField;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
+	public final fun component2 ()Lnl/pe1mew/thingsmapper/core/DetailLevel;
+	public final fun component3 ()Z
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/util/List;
+	public final fun component6 ()Lkotlin/jvm/functions/Function1;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/ProfileField;Lnl/pe1mew/thingsmapper/core/DetailLevel;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;Lnl/pe1mew/thingsmapper/core/ProfileField;Lnl/pe1mew/thingsmapper/core/DetailLevel;ZLjava/lang/String;Ljava/util/List;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/ProfileFieldRule;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCheck ()Lkotlin/jvm/functions/Function1;
 	public final fun getDefault ()Ljava/lang/String;
 	public final fun getField ()Lnl/pe1mew/thingsmapper/core/ProfileField;
+	public final fun getLevel ()Lnl/pe1mew/thingsmapper/core/DetailLevel;
 	public final fun getPresets ()Ljava/util/List;
 	public final fun getRequired ()Z
 	public fun hashCode ()I
@@ -1819,6 +1865,17 @@ public final class nl/pe1mew/thingsmapper/core/ReceiverPort {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/ReceiverSettings {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/ReceiverSettings;
+	public static final field MANUAL Ljava/lang/String;
+	public final fun getAltitude ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getBaud ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getLatitude ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getLongitude ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getPort ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getSource ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+}
+
 public final class nl/pe1mew/thingsmapper/core/Reception {
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lnl/pe1mew/thingsmapper/core/EpochNanos;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lnl/pe1mew/thingsmapper/core/Dbm;Lnl/pe1mew/thingsmapper/core/Dbm;Lnl/pe1mew/thingsmapper/core/Db;Lnl/pe1mew/thingsmapper/core/GatewayLocation;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lnl/pe1mew/thingsmapper/core/EpochNanos;Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;Lnl/pe1mew/thingsmapper/core/Dbm;Lnl/pe1mew/thingsmapper/core/Dbm;Lnl/pe1mew/thingsmapper/core/Db;Lnl/pe1mew/thingsmapper/core/GatewayLocation;Ljava/lang/String;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -1888,6 +1945,13 @@ public final class nl/pe1mew/thingsmapper/core/Recovery {
 public final class nl/pe1mew/thingsmapper/core/Redaction {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/Redaction;
 	public final fun json (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/Redactor {
+	public fun <init> ()V
+	public final fun clean (Ljava/lang/String;)Ljava/lang/String;
+	public final fun remember (Lnl/pe1mew/thingsmapper/core/Secret;)V
+	public final fun watch (Lnl/pe1mew/thingsmapper/core/SecretStore;)Lnl/pe1mew/thingsmapper/core/SecretStore;
 }
 
 public final class nl/pe1mew/thingsmapper/core/Rfc3339 {
@@ -2216,15 +2280,17 @@ public final class nl/pe1mew/thingsmapper/core/SettingKey {
 	public static final field Companion Lnl/pe1mew/thingsmapper/core/SettingKey$Companion;
 	public final fun fromText (Ljava/lang/String;)Ljava/lang/Object;
 	public final fun getDefault ()Ljava/lang/Object;
+	public final fun getLevel ()Lnl/pe1mew/thingsmapper/core/DetailLevel;
 	public final fun getName ()Ljava/lang/String;
 	public final fun toText (Ljava/lang/Object;)Ljava/lang/String;
 }
 
 public final class nl/pe1mew/thingsmapper/core/SettingKey$Companion {
-	public final fun choice (Ljava/lang/String;Ljava/lang/Enum;Ljava/util/List;)Lnl/pe1mew/thingsmapper/core/SettingKey;
-	public final fun flag (Ljava/lang/String;Z)Lnl/pe1mew/thingsmapper/core/SettingKey;
-	public final fun number (Ljava/lang/String;I)Lnl/pe1mew/thingsmapper/core/SettingKey;
-	public final fun text (Ljava/lang/String;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun choice (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/DetailLevel;Ljava/lang/Enum;Ljava/util/List;)Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun decimal (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/DetailLevel;)Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun flag (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/DetailLevel;Z)Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun number (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/DetailLevel;I)Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun text (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/DetailLevel;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/SettingKey;
 }
 
 public abstract interface class nl/pe1mew/thingsmapper/core/SettingsStore {

@@ -90,6 +90,15 @@ abstract class nl.pe1mew.thingsmapper.testing/ProfileStoreContract : nl.pe1mew.t
     final fun profilesComeBackAsTheyWereInTheOrderOfMaking() // nl.pe1mew.thingsmapper.testing/ProfileStoreContract.profilesComeBackAsTheyWereInTheOrderOfMaking|profilesComeBackAsTheyWereInTheOrderOfMaking(){}[0]
 }
 
+abstract class nl.pe1mew.thingsmapper.testing/SecretStoreContract { // nl.pe1mew.thingsmapper.testing/SecretStoreContract|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/SecretStoreContract.<init>|<init>(){}[0]
+
+    abstract fun open(): nl.pe1mew.thingsmapper.core/SecretStore // nl.pe1mew.thingsmapper.testing/SecretStoreContract.open|open(){}[0]
+    final fun aNewValueTakesThePlaceOfTheOld() // nl.pe1mew.thingsmapper.testing/SecretStoreContract.aNewValueTakesThePlaceOfTheOld|aNewValueTakesThePlaceOfTheOld(){}[0]
+    final fun aSecretSurvivesARestart() // nl.pe1mew.thingsmapper.testing/SecretStoreContract.aSecretSurvivesARestart|aSecretSurvivesARestart(){}[0]
+    final fun whatIsDeletedIsGone() // nl.pe1mew.thingsmapper.testing/SecretStoreContract.whatIsDeletedIsGone|whatIsDeletedIsGone(){}[0]
+}
+
 abstract class nl.pe1mew.thingsmapper.testing/SessionRecoveryContract : nl.pe1mew.thingsmapper.testing/StorageContract { // nl.pe1mew.thingsmapper.testing/SessionRecoveryContract|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/SessionRecoveryContract.<init>|<init>(){}[0]
 

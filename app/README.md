@@ -61,7 +61,10 @@ installed there, it says so. CI keeps the packages for amd64 and arm64
 of every run for 14 days as artifacts, and installs and starts them on every
 supported release with `desktop/packaging/test-install.sh`.
 
-The tests of `ios-kit` need a Mac with Xcode; on Linux they are skipped.
+The tests of `ios-kit` need a Mac with Xcode; on Linux they are skipped. The
+tests of the keyring start a GNOME Keyring of their own and are skipped where
+`dbus-daemon` and `gnome-keyring-daemon` are absent; with `REQUIRE_KEYRING=1`
+they fail there instead.
 
 Each shell lists its interface modules in its `build.gradle.kts`, in the
 block `thingsmapper { interfaces(...) }`; see

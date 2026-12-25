@@ -7,6 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.InstallationIdNotice
 import nl.pe1mew.thingsmapper.core.InstallationIdStore
 import nl.pe1mew.thingsmapper.core.SettingKey
@@ -40,8 +41,8 @@ class FileSettingsTest : SettingsStoreContract() {
     @Test
     fun theFileIsEasyToRead() =
         runTest {
-            open().set(SettingKey.text("b", ""), "two\nlines")
-            open().set(SettingKey.flag("a", false), true)
+            open().set(SettingKey.text("b", DetailLevel.BASIC, ""), "two\nlines")
+            open().set(SettingKey.flag("a", DetailLevel.BASIC, false), true)
             assertEquals("a=true\nb=two\\nlines\n", FileSystem.SYSTEM.read(path) { readUtf8() })
             assertEquals(listOf(path), FileSystem.SYSTEM.list(path.parent!!))
         }
@@ -59,7 +60,7 @@ class FileSettingsWriteTest {
     fun theFileIsWholeAtEveryMoment() =
         runTest {
             val settings = FileSettings(path.toString())
-            val text = SettingKey.text("text", "")
+            val text = SettingKey.text("text", DetailLevel.BASIC, "")
             val sizes = setOf(20_000, 40_000)
             settings.set(text, "x".repeat(sizes.first()))
             val seen = mutableSetOf<Int>()

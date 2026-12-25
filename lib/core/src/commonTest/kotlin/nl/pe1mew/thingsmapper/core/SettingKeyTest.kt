@@ -9,10 +9,10 @@ import kotlin.test.assertEquals
 class SettingKeyTest {
     private val keys =
         listOf(
-            SettingKey.flag("flag", default = true) to listOf(true, false),
-            SettingKey.number("number", default = 7) to listOf(0, -1, Int.MAX_VALUE),
-            SettingKey.text("text", default = "none") to listOf("", " a=b\n"),
-            SettingKey.choice("choice", LogLevel.INFO, LogLevel.entries) to LogLevel.entries,
+            SettingKey.flag("flag", DetailLevel.BASIC, default = true) to listOf(true, false),
+            SettingKey.number("number", DetailLevel.BASIC, default = 7) to listOf(0, -1, Int.MAX_VALUE),
+            SettingKey.text("text", DetailLevel.BASIC, default = "none") to listOf("", " a=b\n"),
+            SettingKey.choice("choice", DetailLevel.BASIC, LogLevel.INFO, LogLevel.entries) to LogLevel.entries,
         )
 
     @Test

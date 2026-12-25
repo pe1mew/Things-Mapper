@@ -296,6 +296,15 @@ software. Design documents carry their own revision table in their header.
   position (REQ-F-030, REQ-F-032). The port is only read, and locked for
   other programs; a receiver that is unplugged is tried again every 5 s. No
   screen uses it yet.
+- WP-2.11, second step: what the desktop application stands on. The
+  provisioning file is read as FDS §3.7 says, with the line of every mistake,
+  and a mistake in a profile leaves out that profile only (REQ-F-131). Secrets
+  go into the keyring of the desktop, or into a file that only the user can
+  read (REQ-NF-021). The log rotates and holds no secrets, the files stand
+  where Linux expects them, and `--config`, `--kiosk` and `--version` are
+  understood. Every setting and field of a profile now says whether it is
+  shown always or only with *Show all settings* (REQ-F-197). The window does
+  not use any of it yet.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

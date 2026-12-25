@@ -58,6 +58,7 @@ Status: **Draft**
 | 0.52 | 2026-12-24 | R. Welling (with Claude) | WP-2.8: which network id a measurement needs for each target (FDS-10.1); one request at a time after a first failure, `Retry-After` holds the target for at most a day, what counts as *in a row* (FDS-10.2); which headers can be set and how `{experiment}` is written in them (FDS-10.4); the location of a gateway in the uplink-message format (FDS-10.6) |
 | 0.53 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: FDS-16 describes the replay tool as built: four modes, `local` with a broker of its own, times as recorded or as if it happens now |
 | 0.54 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: FDS-9.1 also has the state *no network* of the Upload indicator, which the workers already knew (FDS-10.2), and counts a fix without accuracy as `poor` |
+| 0.55 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: FDS §3.7 says what the app does with a mistake in the provisioning file, and what happens to its profiles |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -650,6 +651,23 @@ expected owner and mode. The application never runs as root — the kiosk runs
 as its autologin user — so a secret under `/etc/thingsmapper/` must be owned
 by that user (`chown <kiosk-user>: …; chmod 0600 …`); a root-owned `0600`
 file would be unreadable.
+
+A mistake costs no more than what it is about, and each is reported with its
+line and key, never with a secret:
+
+| Mistake | The application |
+|---|---|
+| the file cannot be read, or is not TOML | uses nothing of it; the profiles of its last right version stay |
+| a key that is not known, or that this version does not use yet | goes on without that key |
+| a wrong value in `[app]`, `[gnss]`, `[storage]` or `[upload]` | goes on without that value, as if it were not written |
+| anything wrong in a profile, its secret included | leaves out that profile |
+| anything wrong in `[upload.custom]`, its secret included | keeps the custom endpoint off; uploads to ttnmapper.org go on |
+
+The profiles of the file stand beside those the user made, and only the file
+changes them. One that is no longer in the file goes at the next start; the
+position modes that the app found out itself (FDS-4.6) stay. Names in the file
+are unique: of two profiles with the same name the second is left out.
+`active` names the profile to start with; without it that is the first one.
 
 ### 3.8 Installation id
 

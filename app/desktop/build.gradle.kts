@@ -26,9 +26,17 @@ kotlin.sourceSets.named("mapTrial") { kotlin.srcDir("../../tools/map-trial/src/c
 
 dependencies {
     implementation("nl.pe1mew.thingsmapper:core")
+    implementation("nl.pe1mew.thingsmapper:data")
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
+    // The keyring of the desktop, over D-Bus
+    implementation(libs.dbus.java.core)
+    runtimeOnly(libs.dbus.java.unixsocket)
+    // The provisioning file
+    implementation(libs.tomlj)
     testImplementation(kotlin("test"))
+    testImplementation("nl.pe1mew.thingsmapper:testing")
+    testImplementation(libs.coroutines.test)
     "iconImplementation"(libs.compose.ui)
     "mapTrialImplementation"("nl.pe1mew.thingsmapper:map")
     "mapTrialImplementation"("nl.pe1mew.thingsmapper:net")
@@ -112,6 +120,8 @@ compose.desktop.application {
         description = "Maps LoRaWAN coverage from received uplinks and a position"
         vendor = "Things Mapper"
         licenseFile = rootDir.resolve("../LICENSE")
+        // The user id for signing in to D-Bus, where the keyring is (TDS-5.4)
+        modules("jdk.security.auth")
         // No target: only to try the bundled runtime on a Mac, where a version may not start with 0
         macOS { packageVersion = "1.0.0" }
         linux {

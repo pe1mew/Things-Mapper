@@ -20,10 +20,16 @@ public enum class Theme {
 
 /** The settings of the group *Display* (FDS-12.2). */
 public object DisplaySettings {
-    public val theme: SettingKey<Theme> = SettingKey.choice("display.theme", Theme.AUTO, Theme.entries)
+    public val theme: SettingKey<Theme> =
+        SettingKey.choice(
+            "display.theme",
+            DetailLevel.BASIC,
+            Theme.AUTO,
+            Theme.entries,
+        )
 
     /** What the kiosk showed last; not a choice of the user. */
-    internal val wasNight = SettingKey.flag("display.wasNight", default = false)
+    internal val wasNight = SettingKey.flag("display.wasNight", DetailLevel.BASIC, default = false)
 }
 
 /** Where the sun is asked for, in degrees. */

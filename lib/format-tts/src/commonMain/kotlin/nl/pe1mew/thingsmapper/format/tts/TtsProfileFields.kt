@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.format.tts
 
+import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.FieldProblem
 import nl.pe1mew.thingsmapper.core.NetworkServerType
 import nl.pe1mew.thingsmapper.core.ProfileField
@@ -26,18 +27,23 @@ public val ttsV3Fields: ProfileFieldSpec =
             listOf(
                 ProfileFieldRule(
                     ProfileField.HOST,
+                    DetailLevel.BASIC,
                     required = true,
                     presets = listOf("eu1", "nam1", "au1").map { "$it.cloud.thethings.network" },
                     check = ProfileFieldSpec::checkHost,
                 ),
-                ProfileFieldRule(ProfileField.SECRET, required = true, check = ::checkApiKey),
-                ProfileFieldRule(ProfileField.APPLICATION_ID, required = true, check = ::checkId),
-                ProfileFieldRule(ProfileField.TENANT_ID, default = "ttn", check = ::checkId),
-                ProfileFieldRule(ProfileField.DEVICE_IDS, check = ::checkId),
-                ProfileFieldRule(ProfileField.TLS, default = "true"),
-                ProfileFieldRule(ProfileField.PORT, default = ProfileFieldSpec.MQTT_TLS_PORT.toString()),
-                ProfileFieldRule(ProfileField.CA_CERTIFICATE),
-                ProfileFieldRule(ProfileField.TOPIC_OVERRIDE),
+                ProfileFieldRule(ProfileField.SECRET, DetailLevel.BASIC, required = true, check = ::checkApiKey),
+                ProfileFieldRule(ProfileField.APPLICATION_ID, DetailLevel.BASIC, required = true, check = ::checkId),
+                ProfileFieldRule(ProfileField.TENANT_ID, DetailLevel.BASIC, default = "ttn", check = ::checkId),
+                ProfileFieldRule(ProfileField.DEVICE_IDS, DetailLevel.BASIC, check = ::checkId),
+                ProfileFieldRule(ProfileField.TLS, DetailLevel.BASIC, default = "true"),
+                ProfileFieldRule(
+                    ProfileField.PORT,
+                    DetailLevel.BASIC,
+                    default = ProfileFieldSpec.MQTT_TLS_PORT.toString(),
+                ),
+                ProfileFieldRule(ProfileField.CA_CERTIFICATE, DetailLevel.ALL),
+                ProfileFieldRule(ProfileField.TOPIC_OVERRIDE, DetailLevel.ALL),
             ),
         paste = ::pasted,
     )

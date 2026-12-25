@@ -17,6 +17,7 @@ android-targetSdk = "36"
 clikt = "5.2.1"
 compose = "1.13.0"
 coroutines = "1.11.0"
+dbus-java = "5.2.2"
 detekt = "1.23.8"
 hivemq = "1.4.2"
 jdk = "21"
@@ -35,6 +36,7 @@ pdfbox = "3.0.5"
 serialization = "1.13.0"
 sqldelight = "2.4.1"
 sqlite-jdbc = "3.55.0.0"
+tomlj = "2.2.0"
 
 [libraries]
 androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "androidx-sqlite" }
@@ -49,6 +51,8 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+dbus-java-core = { module = "com.github.hypfvieh:dbus-java-core", version.ref = "dbus-java" }
+dbus-java-unixsocket = { module = "com.github.hypfvieh:dbus-java-transport-native-unixsocket", version.ref = "dbus-java" }
 jserialcomm = { module = "com.fazecast:jSerialComm", version.ref = "jserialcomm" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
@@ -66,6 +70,7 @@ sqldelight-jvm = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "
 sqldelight-native = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelight" }
 sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
+tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 
 # Gradle plugins, for the convention plugins in build-logic/
 plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }

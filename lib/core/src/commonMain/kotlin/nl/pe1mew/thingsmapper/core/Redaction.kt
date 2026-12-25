@@ -8,7 +8,7 @@ public object Redaction {
     private const val MASK = "\"***\""
     private val secretName =
         Regex("key|password|token|secret|authorization|stream[_-]?code", RegexOption.IGNORE_CASE)
-    private val apiKey = Regex("""NNSXS\.[^\s"']*""", RegexOption.IGNORE_CASE)
+    private val apiKey = Regex("""NNSXS[^\s"',;<>)}\]]*""", RegexOption.IGNORE_CASE)
 
     /**
      * Masks the whole value of every member of [text] whose name points to a secret, and every API

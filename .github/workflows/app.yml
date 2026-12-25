@@ -42,8 +42,11 @@ jobs:
           key: gradle-app-shells-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: gradle-app-shells-${{ runner.os }}-${{ runner.arch }}-
       # Skia draws the application icon during the build
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libfontconfig1
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libfontconfig1 dbus gnome-keyring
       - name: Lint and tests
+        env:
+          # The keyring of the tests has to be there (TC-LB-03)
+          REQUIRE_KEYRING: 1
         run: ./gradlew -p app check --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()

@@ -7,6 +7,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.SettingKey
 import nl.pe1mew.thingsmapper.core.StoredUplink
@@ -68,7 +69,7 @@ internal const val BATCH = 2
 private const val ANSWER_MS = 3
 private const val DAY = 86_400
 
-internal val COUNTER = SettingKey.number("counter", -1)
+internal val COUNTER = SettingKey.number("counter", DetailLevel.BASIC, -1)
 
 /** The system keeps what a killed process has written, unlike after a power cut. */
 private fun Path.note(

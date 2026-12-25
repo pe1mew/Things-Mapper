@@ -72,6 +72,7 @@ Status: **Draft**
 | 0.66 | 2026-12-24 | R. Welling (with Claude) | WP-2.9 is built; the serial half of TC-RT-02 moves to WP-2.11 |
 | 0.67 | 2026-12-24 | R. Welling (with Claude) | WP-2.10 is built. TC-IS-07, TC-SO-05 and the rest of TC-MA-20 need whole screens and are done in WP-2.11 and WP-2.12 |
 | 0.68 | 2026-12-25 | R. Welling (with Claude) | WP-2.11 has begun: `position-serial` and the fixed position are built (TC-PO-06, TC-PO-20, TC-RT-02). WP-2.4: the real drive is done, 10 degrees stay |
+| 0.69 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: folders, settings, secrets, provisioning file and log of the desktop are built (not yet wired into the app) |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.format.chirpstack
 
+import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.Eui
 import nl.pe1mew.thingsmapper.core.FieldProblem
 import nl.pe1mew.thingsmapper.core.NetworkServerType
@@ -18,20 +19,29 @@ public val chirpStackV4Fields: ProfileFieldSpec =
         type = NetworkServerType.CHIRPSTACK_V4,
         fields =
             listOf(
-                ProfileFieldRule(ProfileField.HOST, required = true, check = ProfileFieldSpec::checkHost),
-                ProfileFieldRule(ProfileField.TLS, default = "true"),
-                ProfileFieldRule(ProfileField.PORT, default = ProfileFieldSpec.MQTT_TLS_PORT.toString()),
-                ProfileFieldRule(ProfileField.CA_CERTIFICATE),
-                ProfileFieldRule(ProfileField.USERNAME),
-                ProfileFieldRule(ProfileField.SECRET),
-                ProfileFieldRule(ProfileField.APPLICATION_ID, required = true) {
+                ProfileFieldRule(
+                    ProfileField.HOST,
+                    DetailLevel.BASIC,
+                    required = true,
+                    check = ProfileFieldSpec::checkHost,
+                ),
+                ProfileFieldRule(ProfileField.TLS, DetailLevel.BASIC, default = "true"),
+                ProfileFieldRule(
+                    ProfileField.PORT,
+                    DetailLevel.BASIC,
+                    default = ProfileFieldSpec.MQTT_TLS_PORT.toString(),
+                ),
+                ProfileFieldRule(ProfileField.CA_CERTIFICATE, DetailLevel.ALL),
+                ProfileFieldRule(ProfileField.USERNAME, DetailLevel.ALL),
+                ProfileFieldRule(ProfileField.SECRET, DetailLevel.BASIC),
+                ProfileFieldRule(ProfileField.APPLICATION_ID, DetailLevel.BASIC, required = true) {
                     FieldProblem.UUID_FORMAT.takeUnless { _ -> uuid.matches(it) }
                 },
-                ProfileFieldRule(ProfileField.DEVICE_IDS) {
+                ProfileFieldRule(ProfileField.DEVICE_IDS, DetailLevel.BASIC) {
                     FieldProblem.EUI_FORMAT.takeIf { _ -> Eui.parse(it) == null }
                 },
-                ProfileFieldRule(ProfileField.NETWORK_NAME),
-                ProfileFieldRule(ProfileField.TOPIC_PREFIX),
-                ProfileFieldRule(ProfileField.TOPIC_OVERRIDE),
+                ProfileFieldRule(ProfileField.NETWORK_NAME, DetailLevel.BASIC),
+                ProfileFieldRule(ProfileField.TOPIC_PREFIX, DetailLevel.ALL),
+                ProfileFieldRule(ProfileField.TOPIC_OVERRIDE, DetailLevel.ALL),
             ),
     )
