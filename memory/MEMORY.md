@@ -35,12 +35,15 @@ disagree about current state, this index wins — then fix the topic file.
   and `provisioning/`. Step 3 is built (2026-12-25): `Mapper` and `ChosenSource` in `core` (TDS-10.1, no
   Koin), `DesktopApp`, `Start` and `Main` in `app/desktop`, the main screen without the map in
   `lib/ui` (`HomeModel`). Tried on the Mac (connected to The Things Stack for 13 min
-  without a window, but no node sent: a real uplink through the whole app is still to be seen) and on both Pis with a server that is not there. The arm64 package with its own Java runtime
+  without a window, but no node sent) and on both Pis with a server that is not there. The arm64 package with its own Java runtime
   is not tried yet (CI does that at the next push): on the Pis the modules `java.sql` and `jdk.unsupported` were lent from the Mac.
   Step 4, the screens, has begun: the map with the layers sheet is built for the three layouts
   (`MapScreen`, `MapModel`, `SessionOnMap`; TDS-8) and tried on both Pis with a made-up drive and made-up
-  tiles. `DriveScreen` holds what the main screen showed before. `PhoneFrameTest` has the whole map screen but
-  has not run on the S9 yet, which was locked. Still to do in step 4: drive view, profiles and their editor,
+  tiles. `DriveScreen` holds what the main screen showed before. `PhoneFrameTest` passes on the S9 with the whole
+  map screen in the three positions (2026-12-25). Real uplinks of a ChirpStack node went through the whole
+  app on the Mac (2026-12-25): five stored, three of them compared with a recording of `thingsmapper-replay`
+  and equal in receptions, gateways, radio and the node's own position; not yet done with The Things Stack.
+  `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it. Still to do in step 4: drive view, profiles and their editor,
   settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
   where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and

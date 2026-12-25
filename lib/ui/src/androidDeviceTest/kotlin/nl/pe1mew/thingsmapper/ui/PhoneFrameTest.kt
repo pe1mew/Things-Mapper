@@ -28,6 +28,7 @@ import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.MapStyle
 import nl.pe1mew.thingsmapper.map.TileId
 import nl.pe1mew.thingsmapper.map.TileImages
+import nl.pe1mew.thingsmapper.map.TileSource
 import nl.pe1mew.thingsmapper.map.Viewport
 import java.io.File
 import kotlin.test.Test
@@ -58,7 +59,7 @@ class PhoneFrameTest {
                     }
                 }
             }
-            onEachSide { name ->
+            onEachSide("frame") { name ->
                 opened = 0
                 // The bar, its four rows and the four screens
                 controlsAreFree(name, 9)
@@ -83,7 +84,7 @@ class PhoneFrameTest {
             }
             // A map that was moved has the way back
             onRoot().performTouchInput { swipe(center, center + Offset(0f, -100f)) }
-            onEachSide { name ->
+            onEachSide("map") { name ->
                 // The bar and the four screens; the legend, Start, the layers, the way back and the credit of the map
                 val places = controlsAreFree(name, 10)
                 for ((i, one) in places.withIndex()) {
@@ -102,18 +103,22 @@ class PhoneFrameTest {
     private val noTiles =
         object : TileImages {
             override val style = MapStyle.STANDARD
+            override val attribution = TileSource.OPEN_STREET_MAP.attribution
 
             override fun image(id: TileId) = null
         }
 
-    private fun AndroidComposeUiTest<ComponentActivity>.onEachSide(test: (String) -> Unit) {
+    private fun AndroidComposeUiTest<ComponentActivity>.onEachSide(
+        screen: String,
+        test: (String) -> Unit,
+    ) {
         for ((name, orientation) in orientations) {
             runOnUiThread { checkNotNull(activity).requestedOrientation = orientation }
             val isUpright = orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             waitUntil(timeoutMillis = 20_000) { free().let { (it.height > it.width) == isUpright } }
             waitForIdle()
             test(name)
-            keepPicture(name)
+            keepPicture("$screen-$name")
         }
     }
 
