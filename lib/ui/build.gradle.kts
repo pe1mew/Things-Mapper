@@ -30,6 +30,8 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.resources)
+            implementation(libs.datetime)
+            implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.navigation.compose)
         }
         commonTest.dependencies {

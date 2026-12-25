@@ -20,12 +20,21 @@ internal enum class BannerKind(
     val tone: Tone = Tone.WARN,
 ) {
     SESSION_ENDED(tone = Tone.ERROR),
+
+    /** The provisioning file has mistakes. */
+    SETTINGS_FILE(tone = Tone.ERROR),
     LINK_DOWN,
     CERTIFICATE(Hides.FOR_THE_SESSION),
     NO_PACKET,
     NO_POSITION,
     UPLOAD_PAUSED,
     INTERRUPTED(tone = Tone.NEUTRAL),
+
+    /** Without a keyring the secrets stand in a file. */
+    PLAIN_SECRETS,
+
+    /** The upload check is overridden in the provisioning file (FDS-10.5). */
+    SENDS_FAILING,
     DATABASE_SIZE(tone = Tone.NEUTRAL),
     NODE_HINT(Hides.FOR_THE_SESSION, Tone.NEUTRAL),
     POINTS_HIDDEN(tone = Tone.NEUTRAL),

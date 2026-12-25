@@ -76,4 +76,7 @@ public interface SettingsStore {
         key: SettingKey<T>,
         value: T,
     )
+
+    /** Set by the owner of the device in a provisioning file: the user sees it and cannot change it (FDS §3.7). */
+    public fun isFixed(key: SettingKey<*>): Boolean = false
 }

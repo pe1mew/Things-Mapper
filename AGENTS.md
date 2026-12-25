@@ -14,7 +14,7 @@ device and — when the user wants — contributes it to ttnmapper.org or anothe
 endpoint (a standalone survey tool, ADR-0012). Targets: Android (+ Android Auto), Linux desktop / Raspberry
 Pi kiosk, later iOS. **Status: phase 2 has started**, with WP-2.1: Kotlin
 Multiplatform libraries in `lib/` (so far `core`, `testing` and a first interface module) and app shells in `app/`
-(so far a bare `desktop` window and an iOS skeleton). The design in `design/` stays leading: code follows it.
+(so far a `desktop` application without most of its screens and an iOS skeleton). The design in `design/` stays leading: code follows it.
 
 ## Hard constraints
 

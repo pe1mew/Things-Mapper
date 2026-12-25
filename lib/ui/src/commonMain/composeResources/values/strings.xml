@@ -82,4 +82,33 @@
     <!-- Secret fields -->
     <string name="secret_show">Show</string>
     <string name="secret_hide">Hide</string>
+
+    <!-- Map -->
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="missing_profile">Add a profile to start mapping</string>
+    <string name="missing_node">Choose your node</string>
+    <string name="missing_module">This version cannot use this kind of profile</string>
+    <string name="missing_secret">The key of this profile is missing</string>
+    <string name="missing_position_source">Choose where the position comes from</string>
+
+    <!-- Why the session ended -->
+    <string name="ended_key_refused">Mapping stopped: the server refused the key.</string>
+    <string name="ended_topic_refused">Mapping stopped: the server refused access to the messages.</string>
+    <string name="ended_not_encrypted">Mapping stopped: the connection is not encrypted.</string>
+    <string name="ended_no_answer">Mapping stopped: the proxy does not answer for this stream code.</string>
+    <string name="ended_permission">Mapping stopped: location access was withdrawn.</string>
+    <string name="ended_storage">Mapping stopped: the measurements cannot be stored.</string>
+    <string name="ended_internal">Mapping stopped by a fault in the app.</string>
+
+    <!-- Messages at the start -->
+    <string name="already_running">Things Mapper is already running</string>
+    <string name="cannot_start">Things Mapper cannot start</string>
+    <string name="interrupted">Mapping was interrupted at %1$s.</string>
+    <string name="interrupted_waiting">Points that are still being sent: %1$s</string>
+    <string name="file_problems">The settings file has mistakes</string>
+    <string name="plain_secrets">Keys are stored in a file</string>
+    <string name="plain_secrets_text">This computer has no keyring that is open. Other programs that you run can read the file.</string>
+    <string name="sends_failing">Uploads without the check</string>
+    <string name="sends_failing_text">Measurements that fail the upload check also go to your own server. The settings file asks for that.</string>
 </resources>

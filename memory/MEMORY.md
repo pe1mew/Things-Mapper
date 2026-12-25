@@ -21,8 +21,8 @@ disagree about current state, this index wins — then fix the topic file.
   MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.10 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
-  MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` is a
-  bare window, `app/ios` a skeleton
+  MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
+  stops sessions but lacks most screens, `app/ios` is a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
@@ -32,10 +32,13 @@ disagree about current state, this index wins — then fix the topic file.
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
   do not open that port while it runs. Step 2 is built in `app/desktop` and tested on the Mac and
   both Pis (2026-12-25): `Options`, `Folders`, `LogFiles`, `DesktopSecrets` with the Secret Service,
-  and `provisioning/`. The window does not use it yet. Next: the wiring (the shell gives
-  `InterfaceDeps.builtAt`; call `Provisioning.store` before a session can start, put
-  `Provisioning.values` over the settings and secrets, warn once without a keyring and once per start
-  for `send_failing_check`), then the screens, then the packages.
+  and `provisioning/`. Step 3 is built (2026-12-25): `Mapper` and `ChosenSource` in `core` (TDS-10.1, no
+  Koin), `DesktopApp`, `Start` and `Main` in `app/desktop`, the main screen without the map in
+  `lib/ui` (`HomeModel`, `HomeScreen`). Tried on the Mac (connected to The Things Stack for 13 min
+  without a window, but no node sent: a real uplink through the whole app is still to be seen) and on both Pis with a server that is not there. The arm64 package with its own Java runtime
+  is not tried yet (CI does that at the next push): on the Pis the modules `java.sql` and `jdk.unsupported` were lent from the Mac.
+  Next, step 4: the screens (`Coming` in `ThingsMapperApp.kt` stands where they go), the other banners of
+  SCR-13 with their buttons, the summary after *Stop*. Then step 5: packages and measuring.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.

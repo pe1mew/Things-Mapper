@@ -19,12 +19,17 @@ public data class FixedPosition(
     val alt: Double? = null,
 ) {
     init {
-        require(lat in -MAX_LAT..MAX_LAT && lon in -MAX_LON..MAX_LON) { "$lat, $lon is no position" }
+        require(isValid(lat, lon)) { "$lat, $lon is no position" }
     }
 
-    private companion object {
-        const val MAX_LAT = 90.0
-        const val MAX_LON = 180.0
+    internal companion object {
+        private const val MAX_LAT = 90.0
+        private const val MAX_LON = 180.0
+
+        fun isValid(
+            lat: Double,
+            lon: Double,
+        ) = lat in -MAX_LAT..MAX_LAT && lon in -MAX_LON..MAX_LON
     }
 }
 

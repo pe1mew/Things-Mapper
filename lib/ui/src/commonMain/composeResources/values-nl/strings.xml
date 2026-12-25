@@ -81,4 +81,33 @@
     <!-- Secret fields -->
     <string name="secret_show">Tonen</string>
     <string name="secret_hide">Verbergen</string>
+
+    <!-- Map -->
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="missing_profile">Voeg een profiel toe om te beginnen</string>
+    <string name="missing_node">Kies je node</string>
+    <string name="missing_module">Deze versie kan dit soort profiel niet gebruiken</string>
+    <string name="missing_secret">De sleutel van dit profiel ontbreekt</string>
+    <string name="missing_position_source">Kies waar de positie vandaan komt</string>
+
+    <!-- Why the session ended -->
+    <string name="ended_key_refused">Sessie gestopt: de server weigerde de sleutel.</string>
+    <string name="ended_topic_refused">Sessie gestopt: de server gaf geen toegang tot de berichten.</string>
+    <string name="ended_not_encrypted">Sessie gestopt: de verbinding is niet versleuteld.</string>
+    <string name="ended_no_answer">Sessie gestopt: de proxy antwoordt niet op deze streamcode.</string>
+    <string name="ended_permission">Sessie gestopt: de toegang tot de locatie is ingetrokken.</string>
+    <string name="ended_storage">Sessie gestopt: de metingen kunnen niet worden bewaard.</string>
+    <string name="ended_internal">Sessie gestopt door een fout in de app.</string>
+
+    <!-- Messages at the start -->
+    <string name="already_running">Things Mapper is al geopend</string>
+    <string name="cannot_start">Things Mapper kan niet starten</string>
+    <string name="interrupted">De sessie werd om %1$s onderbroken.</string>
+    <string name="interrupted_waiting">Punten die nog worden verzonden: %1$s</string>
+    <string name="file_problems">Het instellingenbestand bevat fouten</string>
+    <string name="plain_secrets">Sleutels staan in een bestand</string>
+    <string name="plain_secrets_text">Deze computer heeft geen geopende sleutelbos. Andere programma’s die je gebruikt kunnen het bestand lezen.</string>
+    <string name="sends_failing">Uploads zonder controle</string>
+    <string name="sends_failing_text">Metingen die niet door de uploadcontrole komen, gaan toch naar je eigen server. Dat staat in het instellingenbestand.</string>
 </resources>

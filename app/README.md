@@ -1,8 +1,8 @@
 # app/
 
-Application shells of Things Mapper. Work package WP-2.1 has started:
-`desktop` exists as a bare window, `ios-kit` and `ios` as a skeleton app;
-`android` follows.
+Application shells of Things Mapper. `desktop` starts and stops sessions, but
+most of its screens show only their name yet (WP-2.11); `ios-kit` and `ios` are
+a skeleton app; `android` follows.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
 together and own the platform lifecycle and packaging. `app/` is a Gradle
@@ -47,6 +47,13 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 
+The desktop application needs a profile, and until its screens are there that
+comes from a provisioning file ([FDS §3.7](../design/03-fds.md)), by
+`--args="--config=/path/to/config.toml"`. To leave your own settings and
+measurements alone, point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`
+and `XDG_STATE_HOME` at empty folders. Trying it out uploads nothing without
+`consent = true` in the group `[upload]`; keep it that way.
+
 On the phone the map trial has three icons: *Map trial* measures, *Map by hand* is
 for trying the gestures, and *Map drive* follows the receiver of the phone, to see
 the map turn; it keeps speeds and directions in a file, but no places.
@@ -71,9 +78,8 @@ block `thingsmapper { interfaces(...) }`; see
 [lib/README.md](../lib/README.md#adding-an-interface-module).
 
 The iOS app needs a Mac with Xcode; see [`ios/README.md`](ios/README.md)
-and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). The
-desktop window and the iOS app exist as skeletons from WP-2.1, so CI
-packages and builds them on every pull request.
+and [ADR-0010](../design/adr/ADR-0010-ios-development-setup.md). CI
+packages the desktop application and builds the iOS app on every pull request.
 
 The Gradle wrapper, the version catalogue (`gradle/libs.versions.toml`)
 and the convention plugins (`build-logic/`) sit at the repository root and

@@ -20,6 +20,8 @@ public sealed interface SourceStatus {
 }
 
 public enum class SourceProblem {
+    /** The user has not said where the position comes from (FDS-4.1). */
+    NOT_CHOSEN,
     NO_PERMISSION,
     SWITCHED_OFF,
     NOT_CONNECTED,

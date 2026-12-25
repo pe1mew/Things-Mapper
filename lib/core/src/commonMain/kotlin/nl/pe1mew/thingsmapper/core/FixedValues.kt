@@ -46,9 +46,11 @@ private class FixedSettings(
         key: SettingKey<T>,
         value: T,
     ) {
-        check(key.name !in texts) { "${key.name} is set by the provisioning file" }
+        check(!isFixed(key)) { "${key.name} is set by the provisioning file" }
         stored.set(key, value)
     }
+
+    override fun isFixed(key: SettingKey<*>): Boolean = key.name in texts
 }
 
 private class FixedSecrets(

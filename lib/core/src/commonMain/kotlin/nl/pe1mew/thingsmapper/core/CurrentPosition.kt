@@ -73,7 +73,7 @@ public class CurrentPosition(
     }
 
     /** Now, on the time scale of the fixes. */
-    internal fun now(): EpochNanos = time.now()
+    public fun now(): EpochNanos = time.now()
 
     private suspend fun run() {
         val arrived = Channel<Fix>(Channel.UNLIMITED)

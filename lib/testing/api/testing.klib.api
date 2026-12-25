@@ -225,6 +225,18 @@ final class nl.pe1mew.thingsmapper.testing/ReplayPositionSource : nl.pe1mew.thin
     final suspend fun stop() // nl.pe1mew.thingsmapper.testing/ReplayPositionSource.stop|stop(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.testing/ScriptedAdapter : nl.pe1mew.thingsmapper.core/UplinkAdapter { // nl.pe1mew.thingsmapper.testing/ScriptedAdapter|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/NetworkServerType = ...) // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.<init>|<init>(nl.pe1mew.thingsmapper.core.NetworkServerType){}[0]
+
+    final val type // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.type|{}type[0]
+        final fun <get-type>(): nl.pe1mew.thingsmapper.core/NetworkServerType // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.type.<get-type>|<get-type>(){}[0]
+
+    final fun deviceOf(nl.pe1mew.thingsmapper.core/RawMessage): kotlin/String? // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.deviceOf|deviceOf(nl.pe1mew.thingsmapper.core.RawMessage){}[0]
+    final fun message(kotlin/String?, nl.pe1mew.thingsmapper.core/ParseResult, nl.pe1mew.thingsmapper.core/EpochNanos): nl.pe1mew.thingsmapper.core/RawMessage // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.message|message(kotlin.String?;nl.pe1mew.thingsmapper.core.ParseResult;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
+    final fun parse(nl.pe1mew.thingsmapper.core/RawMessage, nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/ParseResult // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.parse|parse(nl.pe1mew.thingsmapper.core.RawMessage;nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun topics(nl.pe1mew.thingsmapper.core/Profile): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.testing/ScriptedAdapter.topics|topics(nl.pe1mew.thingsmapper.core.Profile){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.testing/ScriptedConnectivity : nl.pe1mew.thingsmapper.core/Connectivity { // nl.pe1mew.thingsmapper.testing/ScriptedConnectivity|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedConnectivity.<init>|<init>(){}[0]
 
@@ -274,6 +286,25 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedLink : nl.pe1mew.thingsmapper
     final suspend fun disconnect() // nl.pe1mew.thingsmapper.testing/ScriptedLink.disconnect|disconnect(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.testing/ScriptedNetwork : nl.pe1mew.thingsmapper.core/NetworkSourceModule { // nl.pe1mew.thingsmapper.testing/ScriptedNetwork|null[0]
+    constructor <init>(kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val adapter // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.adapter|{}adapter[0]
+        final fun <get-adapter>(): nl.pe1mew.thingsmapper.testing/ScriptedAdapter // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.adapter.<get-adapter>|<get-adapter>(){}[0]
+    final val fields // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.fields|{}fields[0]
+        final fun <get-fields>(): nl.pe1mew.thingsmapper.core/ProfileFieldSpec // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.fields.<get-fields>|<get-fields>(){}[0]
+    final val id // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.id|{}id[0]
+        final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.id.<get-id>|<get-id>(){}[0]
+    final val links // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.links|{}links[0]
+        final fun <get-links>(): kotlin.collections/MutableList<nl.pe1mew.thingsmapper.testing/ScriptedLink> // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.links.<get-links>|<get-links>(){}[0]
+    final val secrets // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets|{}secrets[0]
+        final fun <get-secrets>(): kotlin.collections/MutableList<nl.pe1mew.thingsmapper.core/Secret> // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets.<get-secrets>|<get-secrets>(){}[0]
+
+    final fun bind(nl.pe1mew.thingsmapper.core/BindingId, nl.pe1mew.thingsmapper.core/Profile, nl.pe1mew.thingsmapper.core/Secret, nl.pe1mew.thingsmapper.core/OutboxPlan, nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/Binding // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.bind|bind(nl.pe1mew.thingsmapper.core.BindingId;nl.pe1mew.thingsmapper.core.Profile;nl.pe1mew.thingsmapper.core.Secret;nl.pe1mew.thingsmapper.core.OutboxPlan;nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
+    final fun config(nl.pe1mew.thingsmapper.core/Profile): nl.pe1mew.thingsmapper.core/LinkConfig // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.config|config(nl.pe1mew.thingsmapper.core.Profile){}[0]
+    final fun link(nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.core/LinkPort // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.link|link(nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.<init>|<init>(){}[0]
 
@@ -290,6 +321,19 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.th
 
     final suspend fun start() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.start|start(){}[0]
     final suspend fun stop() // nl.pe1mew.thingsmapper.testing/ScriptedPositionSource.stop|stop(){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.testing/ScriptedReceivers : nl.pe1mew.thingsmapper.core/PositionSourceModule { // nl.pe1mew.thingsmapper.testing/ScriptedReceivers|null[0]
+    constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.<init>|<init>(){}[0]
+
+    final val id // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.id|{}id[0]
+        final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.id.<get-id>|<get-id>(){}[0]
+    final val label // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.label|{}label[0]
+        final fun <get-label>(): nl.pe1mew.thingsmapper.core/PositionLabel // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.label.<get-label>|<get-label>(){}[0]
+    final val sources // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.sources|{}sources[0]
+        final fun <get-sources>(): kotlin.collections/MutableMap<nl.pe1mew.thingsmapper.core/ReceiverPort?, nl.pe1mew.thingsmapper.testing/ScriptedPositionSource> // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.sources.<get-sources>|<get-sources>(){}[0]
+
+    final fun source(nl.pe1mew.thingsmapper.core/ReceiverPort?, nl.pe1mew.thingsmapper.core/InterfaceDeps): nl.pe1mew.thingsmapper.testing/ScriptedPositionSource // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.source|source(nl.pe1mew.thingsmapper.core.ReceiverPort?;nl.pe1mew.thingsmapper.core.InterfaceDeps){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.testing/ScriptedTransport : nl.pe1mew.thingsmapper.core/LinkTransport { // nl.pe1mew.thingsmapper.testing/ScriptedTransport|null[0]

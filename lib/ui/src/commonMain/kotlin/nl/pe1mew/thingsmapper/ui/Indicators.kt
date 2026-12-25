@@ -99,7 +99,7 @@ internal fun linkIndicator(
     }
 }
 
-private val Profile.hasNode get() = allNodes || deviceIds.isNotEmpty()
+internal val Profile.hasNode get() = allNodes || deviceIds.isNotEmpty()
 
 /** The position of the app; [now] is on the time scale of its fixes, [poorAboveM] the threshold of FDS-12.2. */
 internal fun positionIndicator(

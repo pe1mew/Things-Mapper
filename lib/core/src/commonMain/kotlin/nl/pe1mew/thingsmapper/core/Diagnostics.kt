@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 public enum class EventKind {
+    /** The start of the app: its files, its installation id. */
+    APP,
     SESSION,
     LINK,
     POSITION,
@@ -94,6 +96,7 @@ public class DeliveryDelays private constructor(
 public class Diagnostics(
     private val store: EventStore,
     private val clock: Clock,
+    private val clean: (String) -> String = Redaction::json,
 ) {
     private val mutableCounters = MutableStateFlow(Counters())
     private val mutableSamples = MutableStateFlow(emptyList<ParseSample>())
@@ -110,7 +113,7 @@ public class Diagnostics(
     ) {
         @Suppress("TooGenericExceptionCaught") // Every database has exceptions of its own
         try {
-            store.add(DiagnosticsEvent(clock.now(), kind, Redaction.json(message)))
+            store.add(DiagnosticsEvent(clock.now(), kind, clean(message)))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

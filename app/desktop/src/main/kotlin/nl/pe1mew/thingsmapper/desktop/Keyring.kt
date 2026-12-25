@@ -18,6 +18,8 @@ import org.freedesktop.dbus.interfaces.DBusInterface
 import org.freedesktop.dbus.interfaces.Properties
 import org.freedesktop.dbus.messages.MethodCall
 import org.freedesktop.dbus.types.Variant
+import kotlin.io.path.Path
+import kotlin.io.path.exists
 
 private const val SERVICE = "org.freedesktop.secrets"
 private const val NOTHING = "/"
@@ -85,18 +87,28 @@ internal class SecretServiceKeyring private constructor(
          * Null without a keyring, and when it is locked: opening it takes a question to the user, which a
          * device without a keyboard could not answer.
          */
-        fun open(address: String? = null): SecretServiceKeyring? {
+        fun open(address: String? = sessionBus()): SecretServiceKeyring? {
+            if (address == null) return null
             MethodCall.setDefaultTimeout(ANSWER_MS)
             val bus =
                 try {
-                    (address?.let(DBusConnectionBuilder::forAddress) ?: DBusConnectionBuilder.forSessionBus())
-                        .withShared(false)
-                        .build()
+                    DBusConnectionBuilder.forAddress(address).withShared(false).build()
                 } catch (_: DBusException) {
                     null
                 }
             return bus?.let { connection -> open(connection) ?: null.also { connection.close() } }
         }
+
+        /**
+         * Where the system says that it is; null without one. The library would go on and look for it by the name of
+         * the computer, and asking the network for that can take minutes.
+         */
+        internal fun sessionBus(environment: (String) -> String? = System::getenv): String? =
+            environment("DBUS_SESSION_BUS_ADDRESS")?.ifBlank { null }
+                ?: environment("XDG_RUNTIME_DIR")
+                    ?.let { Path(it, "bus") }
+                    ?.takeIf { it.exists() }
+                    ?.let { "unix:path=$it" }
 
         private fun open(bus: DBusConnection): SecretServiceKeyring? =
             try {

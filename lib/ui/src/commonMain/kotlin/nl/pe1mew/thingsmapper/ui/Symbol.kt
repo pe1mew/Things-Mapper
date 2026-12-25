@@ -41,6 +41,8 @@ internal enum class Symbol(
     FOLD_OUT("M-6 -3L0 3L6 -3"),
     FOLD_IN("M-6 3L0 -3L6 3"),
     CLOSE("M-5 -5L5 5M5 -5L-5 5"),
+    START("M-5 -8L8 0L-5 8Z", width = 2.2f),
+    STOP("M-7 -7H7V7H-7Z", width = 2.2f),
     SHOWN("M-10 0C-6 -7 6 -7 10 0C6 7 -6 7 -10 0ZM3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0", width = 2f),
     HIDDEN("M-10 0C-6 -7 6 -7 10 0C6 7 -6 7 -10 0ZM3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0M-8 8L8 -8", width = 2f),
     ;

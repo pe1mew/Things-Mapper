@@ -16,6 +16,14 @@ public object AppSettings {
 
     /** The id of the active profile (FDS-1.6). */
     public val activeProfile: SettingKey<String> = SettingKey.text("app.activeProfile", DetailLevel.BASIC, default = "")
+
+    /** The user has closed the warning that the secrets stand in a file (TDS-5.4); no choice of the user. */
+    public val knowsPlainSecrets: SettingKey<Boolean> =
+        SettingKey.flag("app.knowsPlainSecrets", DetailLevel.ALL, default = false)
+
+    /** The id of the session whose interruption was told last (FDS-2.5); no choice of the user. */
+    internal val toldInterruption: SettingKey<String> =
+        SettingKey.text("app.toldInterruption", DetailLevel.ALL, default = "")
     public val logLevel: SettingKey<LogLevel> =
         SettingKey.choice("log.level", DetailLevel.ALL, LogLevel.INFO, LogLevel.entries)
 

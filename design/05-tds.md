@@ -91,6 +91,7 @@ Status: **Draft**
 | 0.85 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: TDS-8 as built: `AppLayout` and `AppFrame` instead of `WindowSizeClass`, `Phrase`, `SunTheme`, `ScreenModel`, a check of its own for texts in the code, approved pictures of the screens; dependency for tests PDFBox |
 | 0.86 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, first step: TDS-3.31 and §9.3 as built; §4.2: `PositionSourceModule`, `faulty`, `InterfaceDeps.builtAt`; TDS-7.3: the 10 degrees of *Follow rotation* confirmed by a real drive |
 | 0.87 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, second step, as built: TDS-5.3 more keys, `tomlj` instead of `tomlkt`; TDS-5.4 when the keyring is used and what happens when it fails; TDS-9.3 the module `jdk.security.auth`; TDS-10.2 log files of our own instead of Kermit on the desktop; §12 |
+| 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step, as built: TDS-10.1 wiring by hand with `Mapper` instead of Koin; TDS-9.3 the order of the start, one copy, the window of the kiosk without a frame; TDS-5.3 two notes of the app; TDS-5.4 only a session bus that the system names; §12 Java modules, without Koin |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -892,7 +893,8 @@ differs from the default. The screens ask only this function, so a new
 setting cannot be forgotten: without a level it does not compile.
 
 **Other settings:** `AppSettings` (*Show all settings*, language, active
-profile, log level, size limit), `MappingSettings` (freshness window, live
+profile, log level, size limit, and two notes of the app itself: the warning
+about keys in a file was closed, and which interruption was told last), `MappingSettings` (freshness window, live
 threshold, merging, experiment) and `ReceiverSettings` (source, port, baud
 rate, fixed position). A number out of its range counts as the nearest one in
 it.
@@ -925,7 +927,10 @@ because sessions refer to them; their secrets stay in memory.
   under the config directory with mode `0600` (`PosixFilePermissions`) and a
   one-time warning in the UI. A locked keyring is not opened, because that
   asks the user a question that a kiosk cannot answer: a device that signs in
-  without a password thus uses the file. A call waits 5 s at most. When the
+  without a password thus uses the file. The app asks only a session bus that
+  the system names (`DBUS_SESSION_BUS_ADDRESS`, or `bus` in
+  `XDG_RUNTIME_DIR`); without one, `dbus-java` would look up the name of the
+  computer on the network, which can take very long. A call waits 5 s at most. When the
   keyring fails later, the secret goes to the file; the file is asked first
   and is emptied of a secret that the keyring takes, so the newest value
   counts. Kiosk
@@ -1495,7 +1500,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 
 | Element | Design |
 |---|---|
-| `ThingsMapperApp : Application` | Starts Koin with modules `core`, `data`, `net`, `map`, `androidPlatform`; creates notification channels |
+| `ThingsMapperApp : Application` | Makes the one `Mapper` (TDS-10.1) with the stores and ports of Android; creates notification channels |
 | `MainActivity` | Single activity, `setContent { App() }`, edge-to-edge (the map runs under the bars of the system; controls and texts take the `safeDrawing` insets, TC-MA-20), handles permission results and the QR scanner (`ML Kit`-free: uses `zxing-android-embedded`, Apache-2.0) |
 | `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; `onStartCommand` returns `START_NOT_STICKY`, so Android does not start it again by itself after the process died — a `location` service may not be started from the background — and the next start of the app runs `SessionRecovery` instead; posts the notification again only when its content changes; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
 | Position sources | Module `position-android`: `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), module `position-fused`: `FusedSource`, in the variants `play` only. `alt` is above mean sea level ([document 13](13-gnss-receiver.md) §5): from Android 14 on through `android.location.altitude.AltitudeConverter`, before that `getAltitude()` minus the geoidal separation in the `GGA` sentences of `OnNmeaMessageListener`, else null |
@@ -1524,11 +1529,11 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 
 | Element | Design |
 |---|---|
-| Entry | `main()` parses `--config`, `--kiosk`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlj`, precedence of FDS §3.7); an argument it does not know ends it with a message and exit code 2; starts Koin; `application { Window(...) }` with `undecorated`/`fullscreen` in kiosk mode |
+| Entry | `main()` parses `--config`, `--kiosk`, `--headless-status`, `--version` (prints the version and git SHA and exits without opening a window — used by the package install test); loads the provisioning file (`tomlj`, precedence of FDS §3.7); an argument it does not know ends it with a message and exit code 2; `application { Window(...) }` shows the icon while `DesktopApp.open` works in the background, in this order: the lock of the only copy (`thingsmapper/lock` in the data folder, a file lock that the system releases when the process ends), settings, provisioning file, log, keyring, installation id, database, `Mapper`. What was opened is closed again when a later part fails, and the window tells why. The kiosk has a window without a frame (`undecorated`) that fills the screen: a full-screen window with a frame gets a content that is too small by the size of that frame (labwc, both Pis, 2026-12-25). Closing the window runs *Stop* first |
 | Rendering | Skiko default (OpenGL) with automatic fallback to software (`skiko.renderApi=SOFTWARE`) when GL is unavailable; the default on the Pi follows from WP-2.4 (§7.3): the graphics chip on the Pi 4, where it is two to three times as fast, and `SKIKO_RENDER_API=SOFTWARE` on the Pi 3B, set by the systemd unit on that model only. On the Pi 3B under labwc the default fails with *Cannot create surface* (Skiko 0.156.1); the window still appears, but takes about 60 MB more than with `SOFTWARE` |
 | Java | `-XX:TieredStopAtLevel=1`: only the quick compiler of the JVM, because the application draws mostly in native code; on the Pi 3B that is faster in every phase and takes 40 MB less (§7.3). `MALLOC_MMAP_THRESHOLD_=131072` in the menu entry, and with WP-3.1 in the unit of the kiosk: the memory of large pictures goes back to the system at once. Without it the C library keeps it: 253 to 288 MB instead of 201 to 217 on the Pi 4 with `SOFTWARE` |
 | Memory on the Raspberry Pi 3B | 1 GB for everything; the kiosk's system with its test screen used about 217 MB (maintainer's measurement, 2026-12-22, kiosk repository at `e5e23a2`). Budget for the application: 400 MB of resident memory (REQ-NF-004). The heap limit in the launcher and the size of the tile cache in memory follow from the measurements of WP-2.1 and WP-2.4. Measured with the bare window of `9369fab` and `SOFTWARE` (2026-12-23): 112 MB, and 84 MB for Xwayland, which starts with the first X11 window; no swapping |
-| Start time on the Raspberry Pi 3B | Same measurement, from the start of the program to the first picture: 12.0–12.2 s with the files of the application read from the SD card, 8.5 s when they are still in memory; the window itself appears after 9.5 s and 6.3 s. With the class archives that the package contains since then (*Packaging*, below) 6.7–7.1 s and 3.7 s, and 103 MB. **The first start after booting took 37–41 s**, with either rendering: for 25 s the application waits for D-Bus. Skiko asks for the light or dark theme (`SystemThemeHelper.getCurrentSystemTheme`), which starts `xdg-desktop-portal`; under labwc that starts its wlroots part, which fails because the kiosk's session has stopped PipeWire. Without access to the session bus the application starts in 12.2 s in the same state. WP-3.1 therefore sees to it that the kiosk starts without this wait: no portal in its session, or the unit without the session bus, which then also excludes the Secret Service (TDS-5.4) |
+| Start time on the Raspberry Pi 3B | Same measurement, from the start of the program to the first picture: 12.0–12.2 s with the files of the application read from the SD card, 8.5 s when they are still in memory; the window itself appears after 9.5 s and 6.3 s. With the class archives that the package contains since then (*Packaging*, below) 6.7–7.1 s and 3.7 s, and 103 MB. **The first start after booting took 37–41 s**, with either rendering: for 25 s the application waits for D-Bus. Skiko asks for the light or dark theme (`SystemThemeHelper.getCurrentSystemTheme`), which starts `xdg-desktop-portal`; under labwc that starts its wlroots part, which fails because the kiosk's session has stopped PipeWire. Without access to the session bus the application starts in 12.2 s in the same state. WP-3.1 therefore sees to it that the kiosk starts without this wait: no portal in its session, or the unit without the session bus, which then also excludes the Secret Service (TDS-5.4). Taking the address away is not enough for that: on X11 the question of Skiko then starts a bus of its own (`dbus-launch --autolaunch`), with the portal on it, and both stay after the application has ended (both Pis, 2026-12-25) |
 | Position source | Module `position-serial`: `NmeaSerialSource` (jSerialComm) reads GGA, RMC and GSA from the port of the settings, for a shield `/dev/serial0`, for USB the lasting name under `/dev/serial/by-id/`; the list for the form of FDS-4.1 holds just these and is made without opening a port. The rules for the sentences are in [document 13](13-gnss-receiver.md), as a parser without a port of its own, so that TC-PO-20 needs none. It never writes to the port and leaves the lock of jSerialComm on (`disableExclusiveLock` stays off); a port locked by another program is a value of its own in `SourceProblem`, `IN_USE`, told by the error number of the system. After an error it tries the same port again every 5 s, and tells `NO_PERMISSION` after the port has worked only at the second refusal in a row, because a session ends on it. jSerialComm unpacks its native library into the folder for temporary files. The user of the app needs the group `dialout`; without it the form says that the port may not be read. `ManualSource` in `core`, also used on the phone, repeats the fixed position every 4 s, within the shortest freshness window |
 | Files | Provisioning: the first existing of `--config`, `$XDG_CONFIG_HOME/thingsmapper/config.toml`, `/etc/thingsmapper/config.toml` (one file, never merged, FDS §3.7); settings `$XDG_CONFIG_HOME/thingsmapper/settings.properties` (TDS-5.3); secret fallback `$XDG_CONFIG_HOME/thingsmapper/secrets.json` (TDS-5.4); data `$XDG_DATA_HOME/thingsmapper/thingsmapper.db`, cache `$XDG_CACHE_HOME/thingsmapper/tiles/`, logs `$XDG_STATE_HOME/thingsmapper/log/` (rotating 10 MB × 5, `thingsmapper.0.log` is the newest). An `XDG_…` value that is not an absolute path is ignored, as its specification says |
 | Kiosk | `thingsmapper-kiosk.service`, a systemd user unit installed to `/usr/lib/systemd/user/` and **not enabled** by the package (no `[Install]` section): `PartOf=graphical-session.target`, `After=graphical-session.target`, `ExecStart=… --kiosk`, `Restart=on-failure`, `RestartSec=5`, `WatchdogSec=120` and `NotifyAccess=all` with a heartbeat that the app sends through `systemd-notify` every 30 s while its window and its pipeline answer, `StartLimitIntervalSec=120`, `StartLimitBurst=10`, on the Pi 3B `SKIKO_RENDER_API=SOFTWARE` (row *Rendering*) and, in the environment of labwc, `WLR_XWAYLAND` for an X server with shared memory (§7.3). A user manager started at login has no `WAYLAND_DISPLAY`/`DISPLAY`, so the unit is started **by the graphical session**, not by `default.target`: the kiosk user's compositor autostart (labwc: `~/.config/labwc/autostart`) runs `systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XAUTHORITY` and then `systemctl --user start thingsmapper-kiosk.service`; the package ships these two lines as `/usr/share/thingsmapper/kiosk/autostart`. systemd supervises restarts inside the session; `PartOf` stops the unit with sessions that run `graphical-session.target`, and the start limit ends a restart loop after the display is gone in sessions that do not. Autologin, the labwc session and the X11 equivalent are documented in `documentation/raspberry-pi-kiosk.md`; one finger works through the toolkit's pointer events, two through `TouchScreen` (§7.3); screen rotation via the display stack, not the app |
@@ -1750,12 +1755,25 @@ REQ-P-010).
 ## 10. Cross-cutting mechanisms (TDS-10)
 
 ### 10.1 Dependency injection
-Koin (KMP). Scopes: *application* (stores, settings, secret store, HTTP,
-tile cache, diagnostics, `SessionController`, upload workers, `DbWriter`),
-*session* (link, pipeline, fix selector, alert engine). Koin is used by the
-shells and `ui` only; `core` and the other libraries take their dependencies
-as constructor parameters. Shells register platform implementations of the
-ports; tests register fakes from `testing`.
+By hand, through constructors (*changed 2026-12-25 in WP-2.11*, was Koin: all
+objects of the application are made in two places, so a library would add a
+second way to do it and find a missing part only while running).
+
+- `Mapper` in `core` is the application without its screens. It takes the
+  modules of the build and what the platform offers (`MapperStores`,
+  `MapperNetwork`, `MapperDevice`) and makes the rest: `CurrentPosition`,
+  `UploadWorkers`, `UploadChoices`, `Diagnostics`, `SessionController`. `open()`
+  first repairs what an interruption left (TDS-5.2) and then starts the
+  uploads. `start()` begins a session with the active profile or returns a
+  `StartProblem`. Everything lives in one scope that the shell cancels.
+- `ChosenSource` in `core` is the position source of the settings (FDS-4.1). It
+  follows them while it runs. After a change it waits half a second, because
+  the parts of a choice are stored one by one: a fixed position never gets the
+  old longitude with a new latitude.
+- What belongs to a session (link, pipeline, fixes) is made at its start by the
+  `SessionController` and ends with it.
+- Each shell makes one `Mapper`: the desktop in `DesktopApp`. Tests make it with
+  the stand-ins of `testing` (`ScriptedNetwork`, `ScriptedReceivers`).
 
 ### 10.2 Logging and redaction
 The `Log` port is implemented in the shells. On the desktop `LogFiles` does it
@@ -1848,12 +1866,12 @@ SemVer for the software (`MAJOR.MINOR.PATCH`), Android `versionCode` =
 | HiveMQ MQTT Client | net | Apache-2.0 | Netty transitively |
 | Ktor client (OkHttp engine), Ktor server CIO (status page) | net, desktop | Apache-2.0 | OkHttp is Apache-2.0 as well |
 | Okio | map, data | Apache-2.0 | files of the tile store, settings and installation id; OkHttp needs it too |
-| Koin | ui, shells | Apache-2.0 | `core` and the other libraries do not depend on it (TDS-10.1) |
 | Kermit | Android | Apache-2.0 | behind the `Log` port, if WP-2.12 needs it; the desktop does without (TDS-10.2) |
 | tomlj | desktop | Apache-2.0 | provisioning file; contains the ANTLR 4 runtime (BSD-3-Clause) |
 | XcodeGen | build tool (`app/ios`) | MIT | generates the Xcode project from `project.yml`; not shipped in the app |
 | jSerialComm | `position-serial` (desktop, Pi) | LGPL-3.0 / Apache-2.0 (dual) | dynamically linked, GPL-compatible |
 | dbus-java | desktop | MIT | Secret Service; needs the Java module `jdk.security.auth` in the packaged runtime |
+| Java modules of the packaged runtime | desktop | GPL-2.0 with Classpath Exception | besides the usual ones `java.sql` (sqlite-jdbc), `jdk.unsupported` (Netty) and `jdk.security.auth` (dbus-java); `suggestRuntimeModules` of Compose lists what the code asks for |
 | zxing-android-embedded | android | Apache-2.0 | QR import |
 | ZXing core | ui (Android, JVM) | Apache-2.0 | QR code for display (`QrEncoder`) |
 | AndroidX Car App Library (`app`, `app-projected`, `app-testing`) | android | Apache-2.0 | |

@@ -15,6 +15,7 @@ public final class nl/pe1mew/thingsmapper/data/FileSecrets : nl/pe1mew/thingsmap
 public final class nl/pe1mew/thingsmapper/data/FileSettings : nl/pe1mew/thingsmapper/core/SettingsStore {
 	public fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;)V
 	public synthetic fun <init> (Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun isFixed (Lnl/pe1mew/thingsmapper/core/SettingKey;)Z
 	public fun observe (Lnl/pe1mew/thingsmapper/core/SettingKey;)Lkotlinx/coroutines/flow/StateFlow;
 	public fun set (Lnl/pe1mew/thingsmapper/core/SettingKey;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }

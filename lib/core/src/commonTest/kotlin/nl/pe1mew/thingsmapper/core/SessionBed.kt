@@ -13,37 +13,13 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import nl.pe1mew.thingsmapper.testing.MemoryStorage
+import nl.pe1mew.thingsmapper.testing.ScriptedAdapter
 import nl.pe1mew.thingsmapper.testing.ScriptedLink
 import nl.pe1mew.thingsmapper.testing.ScriptedPositionSource
 import nl.pe1mew.thingsmapper.testing.VirtualClock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
-
-/** An adapter whose messages are the uplinks themselves. */
-internal class FakeAdapter(
-    override val type: NetworkServerType = NetworkServerType.TTS_V3,
-) : UplinkAdapter {
-    private val results = mutableListOf<ParseResult>()
-
-    fun message(
-        device: String?,
-        result: ParseResult,
-        receivedAt: EpochNanos,
-    ): RawMessage {
-        results += result
-        return RawMessage(device, "${results.lastIndex}".encodeToByteArray(), receivedAt)
-    }
-
-    override fun topics(profile: Profile): List<String> = profile.deviceIds
-
-    override fun deviceOf(raw: RawMessage): String? = raw.topic
-
-    override fun parse(
-        raw: RawMessage,
-        profile: Profile,
-    ): ParseResult = results[raw.payload.decodeToString().toInt()]
-}
 
 internal class FakeUploads : UploadControl {
     var wakes = 0
@@ -107,7 +83,7 @@ internal class SessionBed(
     val session = session()
     val profile = Profile(ProfileId("p1"), "TTN", NetworkServerType.TTS_V3, "host", 8883, deviceIds = listOf("node-1"))
     var link = ScriptedLink()
-    val adapter = FakeAdapter()
+    val adapter = ScriptedAdapter()
 
     init {
         scope.backgroundScope.launch { controller.events.collect { events += it } }

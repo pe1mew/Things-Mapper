@@ -12,6 +12,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import nl.pe1mew.thingsmapper.testing.ScriptedAdapter
 import nl.pe1mew.thingsmapper.testing.ScriptedLink
 import nl.pe1mew.thingsmapper.testing.exampleItem
 import nl.pe1mew.thingsmapper.testing.exampleMeasurement
@@ -352,7 +353,7 @@ class SessionControllerTest {
     fun twoBindingsSideBySide() =
         onBed {
             val links = List(2) { ScriptedLink() }
-            val adapters = listOf(FakeAdapter(), FakeAdapter(NetworkServerType.CHIRPSTACK_V4))
+            val adapters = listOf(ScriptedAdapter(), ScriptedAdapter(NetworkServerType.CHIRPSTACK_V4))
             val targets = listOf(TargetId.TTNMAPPER, TargetId.CUSTOM)
             val bindings =
                 List(2) {

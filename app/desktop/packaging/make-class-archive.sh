@@ -7,7 +7,7 @@
 # files again by path, size and time. So the archives are made in a copy at the place
 # where the package installs the application, and no jar file may change afterwards.
 # An archive that does not fit is ignored: the application only starts slower.
-# Opens the window once, on $DISPLAY or else in Xvfb.
+# Opens the window once, on $DISPLAY or else in Xvfb, with folders of its own instead of those of the user.
 # Usage: make-class-archive.sh <application folder> [place of installation]
 set -euo pipefail
 
@@ -25,7 +25,10 @@ if ! mkdir -p "$installed" 2>/dev/null; then
     exit 0
 fi
 xvfb=
-trap 'rm -rf "$installed"; [ -z "$xvfb" ] || kill "$xvfb"' EXIT
+files=$(mktemp -d)
+trap 'rm -rf "$installed" "$files"; [ -z "$xvfb" ] || kill "$xvfb"' EXIT
+export XDG_CONFIG_HOME="$files/config" XDG_DATA_HOME="$files/data"
+export XDG_CACHE_HOME="$files/cache" XDG_STATE_HOME="$files/state"
 cp -a "$app/." "$installed"
 
 # The JVM's own classes; jpackage leaves this archive out. G1 is named because only it

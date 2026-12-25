@@ -112,6 +112,7 @@ public final class nl/pe1mew/thingsmapper/testing/MemorySettings : nl/pe1mew/thi
 	public fun <init> ()V
 	public fun <init> (Ljava/util/Map;)V
 	public synthetic fun <init> (Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun isFixed (Lnl/pe1mew/thingsmapper/core/SettingKey;)Z
 	public fun observe (Lnl/pe1mew/thingsmapper/core/SettingKey;)Lkotlinx/coroutines/flow/StateFlow;
 	public fun set (Lnl/pe1mew/thingsmapper/core/SettingKey;Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -196,6 +197,18 @@ public final class nl/pe1mew/thingsmapper/testing/ReplayPositionSource : nl/pe1m
 	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class nl/pe1mew/thingsmapper/testing/ScriptedAdapter : nl/pe1mew/thingsmapper/core/UplinkAdapter {
+	public fun <init> ()V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/NetworkServerType;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/NetworkServerType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun accepts (Lnl/pe1mew/thingsmapper/core/Profile;Ljava/lang/String;)Z
+	public fun deviceOf (Lnl/pe1mew/thingsmapper/core/RawMessage;)Ljava/lang/String;
+	public fun getType ()Lnl/pe1mew/thingsmapper/core/NetworkServerType;
+	public final fun message-WiZp5tk (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/ParseResult;J)Lnl/pe1mew/thingsmapper/core/RawMessage;
+	public fun parse (Lnl/pe1mew/thingsmapper/core/RawMessage;Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/ParseResult;
+	public fun topics (Lnl/pe1mew/thingsmapper/core/Profile;)Ljava/util/List;
+}
+
 public final class nl/pe1mew/thingsmapper/testing/ScriptedConnectivity : nl/pe1mew/thingsmapper/core/Connectivity {
 	public fun <init> ()V
 	public final fun change (Lnl/pe1mew/thingsmapper/core/NetworkKind;)V
@@ -231,6 +244,22 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedLink : nl/pe1mew/thing
 	public final fun setBeforeDisconnect (Lkotlin/jvm/functions/Function1;)V
 }
 
+public final class nl/pe1mew/thingsmapper/testing/ScriptedNetwork : nl/pe1mew/thingsmapper/core/NetworkSourceModule {
+	public fun <init> ()V
+	public fun <init> (Z)V
+	public synthetic fun <init> (ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun bind-9gZerm4 (Ljava/lang/String;Lnl/pe1mew/thingsmapper/core/Profile;Lnl/pe1mew/thingsmapper/core/Secret;Lnl/pe1mew/thingsmapper/core/OutboxPlan;Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/Binding;
+	public fun config (Lnl/pe1mew/thingsmapper/core/Profile;)Lnl/pe1mew/thingsmapper/core/LinkConfig;
+	public synthetic fun getAdapter ()Lnl/pe1mew/thingsmapper/core/UplinkAdapter;
+	public fun getAdapter ()Lnl/pe1mew/thingsmapper/testing/ScriptedAdapter;
+	public fun getFields ()Lnl/pe1mew/thingsmapper/core/ProfileFieldSpec;
+	public fun getId-iwCC9cU ()Ljava/lang/String;
+	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public final fun getLinks ()Ljava/util/List;
+	public final fun getSecrets ()Ljava/util/List;
+	public fun link (Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/LinkPort;
+}
+
 public final class nl/pe1mew/thingsmapper/testing/ScriptedPositionSource : nl/pe1mew/thingsmapper/core/PositionSource {
 	public fun <init> ()V
 	public final fun getAtStart ()Lnl/pe1mew/thingsmapper/core/SourceStatus;
@@ -243,6 +272,17 @@ public final class nl/pe1mew/thingsmapper/testing/ScriptedPositionSource : nl/pe
 	public final fun setAtStart (Lnl/pe1mew/thingsmapper/core/SourceStatus;)V
 	public fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/testing/ScriptedReceivers : nl/pe1mew/thingsmapper/core/PositionSourceModule {
+	public fun <init> ()V
+	public fun getId-iwCC9cU ()Ljava/lang/String;
+	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
+	public fun getLabel ()Lnl/pe1mew/thingsmapper/core/PositionLabel;
+	public final fun getSources ()Ljava/util/Map;
+	public fun ports ()Ljava/util/List;
+	public synthetic fun source (Lnl/pe1mew/thingsmapper/core/ReceiverPort;Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/core/PositionSource;
+	public fun source (Lnl/pe1mew/thingsmapper/core/ReceiverPort;Lnl/pe1mew/thingsmapper/core/InterfaceDeps;)Lnl/pe1mew/thingsmapper/testing/ScriptedPositionSource;
 }
 
 public final class nl/pe1mew/thingsmapper/testing/ScriptedTransport : nl/pe1mew/thingsmapper/core/LinkTransport {

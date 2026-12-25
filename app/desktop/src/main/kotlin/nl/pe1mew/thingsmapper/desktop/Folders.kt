@@ -20,6 +20,11 @@ internal class Folders(
     val settings: Path = config / "settings.properties"
     val secrets: Path = config / "secrets.json"
     val log: Path = state / "log"
+    val database: Path = data / "thingsmapper.db"
+    val installation: Path = data / "installation.json"
+
+    /** Held by the one copy of the app that runs. */
+    val lock: Path = data / "lock"
 
     /** The places of the provisioning file; the first that exists is read. */
     val provisioning: List<Path> = listOf(config / "config.toml", Path("/etc/$NAME/config.toml"))

@@ -69,7 +69,7 @@ class StoredFormTest {
         assertWords("ENDPOINT_NOT_FOUND ACCESS_REFUSED UNEXPECTED_ANSWER NO_ANSWER", PauseReason.entries)
         assertWords("TTS_V3 CHIRPSTACK_V4 TTS_V3_PROXY CHIRPSTACK_V4_PROXY", NetworkServerType.entries)
         assertWords("APP NODE", PositionMode.entries)
-        assertWords("SESSION LINK POSITION UPLOAD PARSE_ERROR QUEUE", EventKind.entries)
+        assertWords("APP SESSION LINK POSITION UPLOAD PARSE_ERROR QUEUE", EventKind.entries)
         assertEquals("gps nmea car fused network manual node", PositionLabel.entries.joinToString(" ") { it.label })
     }
 

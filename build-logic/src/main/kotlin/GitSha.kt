@@ -3,6 +3,7 @@
 
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
+import java.time.OffsetDateTime
 
 private const val SHA_LENGTH = 12
 
@@ -18,3 +19,19 @@ fun ProviderFactory.gitSha(): Provider<String> =
         }.standardOutput.asText
             .map { it.trim().ifEmpty { "unknown" } },
     )
+
+/**
+ * When that commit was made, in seconds since 1970, or empty when neither CI nor git tells. Not the time of the build:
+ * the same commit gives the same package.
+ */
+fun ProviderFactory.commitTime(): Provider<String> =
+    environmentVariable("COMMIT_TIME")
+        .filter { it.isNotBlank() }
+        .map { OffsetDateTime.parse(it).toEpochSecond().toString() }
+        .orElse(
+            exec {
+                commandLine("git", "log", "-1", "--format=%ct")
+                isIgnoreExitValue = true
+            }.standardOutput.asText
+                .map { it.trim() },
+        )

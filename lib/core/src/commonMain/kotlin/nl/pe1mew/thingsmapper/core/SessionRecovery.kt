@@ -32,7 +32,7 @@ public data class Recovery(
 public data class InterruptedSession(
     val session: SessionId,
     val endedAt: EpochNanos,
-    /** Upload items that are still to be sent. */
+    /** Measurements that are still to be sent, to the target that waits for most of them. */
     val waiting: Long,
 )
 
@@ -60,6 +60,17 @@ public class SessionRecovery(
         return Recovery(interrupted, givenUp)
     }
 
+    /**
+     * The last session, when the system has closed the app and it could end that session in order: nothing has to be
+     * put right then, but the user has to hear of it as well. Null for one of [known]; after [run].
+     */
+    internal suspend fun endedInOrder(known: Set<SessionId>): InterruptedSession? {
+        val last = sessions.sessions().first().firstOrNull()
+        val endedAt = last?.endedAt
+        val isNews = last?.endedBy == SessionEnd.INTERRUPTED && last.id !in known
+        return if (isNews && endedAt != null) InterruptedSession(last.id, endedAt, waiting(last.id)) else null
+    }
+
     private suspend fun settle(
         measurement: Measurement,
         session: Session,
@@ -79,5 +90,8 @@ public class SessionRecovery(
             ?.uploads
             .orEmpty()
             .values
-            .sumOf { counts -> counts.filterKeys { it == OutboxState.PENDING || it == OutboxState.RETRY }.values.sum() }
+            .maxOfOrNull { counts ->
+                counts.filterKeys { it == OutboxState.PENDING || it == OutboxState.RETRY }.values.sum()
+            }
+            ?: 0
 }

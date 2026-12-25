@@ -59,6 +59,7 @@ Status: **Draft**
 | 0.53 | 2026-12-24 | R. Welling (with Claude) | WP-2.9: FDS-16 describes the replay tool as built: four modes, `local` with a broker of its own, times as recorded or as if it happens now |
 | 0.54 | 2026-12-24 | R. Welling (with Claude) | WP-2.10: FDS-9.1 also has the state *no network* of the Upload indicator, which the workers already knew (FDS-10.2), and counts a fix without accuracy as `poor` |
 | 0.55 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: FDS §3.7 says what the app does with a mistake in the provisioning file, and what happens to its profiles |
+| 0.56 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: FDS-2.5 closing the window of the desktop is *Stop*, an interruption that the app ended in order is told as well, one copy of the app for each user; FDS §3.7 where the mistakes are shown |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -668,6 +669,8 @@ changes them. One that is no longer in the file goes at the next start; the
 position modes that the app found out itself (FDS-4.6) stay. Names in the file
 are unique: of two profiles with the same name the second is left out.
 `active` names the profile to start with; without it that is the first one.
+The app tells the mistakes in a banner at every start until they are gone, and
+in the diagnostics together with the file it used.
 
 ### 3.8 Installation id
 
@@ -988,8 +991,15 @@ by itself; the kiosk does (FDS-2.4).
 somebody else shuts the Raspberry Pi down, or the user logs out — the app
 uses at most 10 s to do it in order: steps 1–3 and 5 of *Stop* (FDS-2.1).
 Step 4 is left out, so that the queue stays as it is, and the session is
-marked *interrupted*. The next start goes on as above. *Realises* REQ-F-012,
-REQ-F-082, REQ-NF-010, REQ-F-192.
+marked *interrupted*. The next start goes on as above, and says so once as
+well. Closing the window of the desktop app is no such request but the user's
+own wish: it runs *Stop* first, as *Exit* does on the kiosk (FDS-15.1).
+
+*One copy at a time.* On a computer only one copy of the app runs for each
+user. A second one would take the session of the first for an interrupted one
+and send its uploads again, so it only says "Things Mapper is already
+running" and opens nothing. *Realises* REQ-F-012, REQ-F-082, REQ-NF-010,
+REQ-F-192.
 
 ### FDS-3 Ingest
 

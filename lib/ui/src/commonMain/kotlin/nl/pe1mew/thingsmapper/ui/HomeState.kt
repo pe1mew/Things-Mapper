@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+package nl.pe1mew.thingsmapper.ui
+
+import androidx.compose.runtime.Immutable
+import nl.pe1mew.thingsmapper.core.LastPacket
+import nl.pe1mew.thingsmapper.core.LinkState
+import nl.pe1mew.thingsmapper.core.Measurement
+import nl.pe1mew.thingsmapper.core.NodePosition
+import nl.pe1mew.thingsmapper.core.PositionMethod
+import nl.pe1mew.thingsmapper.core.PositionState
+import nl.pe1mew.thingsmapper.core.Profile
+import nl.pe1mew.thingsmapper.core.Session
+import nl.pe1mew.thingsmapper.core.SessionState
+import nl.pe1mew.thingsmapper.core.StartProblem
+import nl.pe1mew.thingsmapper.core.TargetId
+import nl.pe1mew.thingsmapper.core.UploadStatus
+
+/** What the primary control does now. */
+internal enum class Control {
+    START,
+    STOP,
+
+    /** *Stop* is at work. */
+    BUSY,
+}
+
+/** What the map and the drive view share, and the bar on the other screens. */
+@Immutable
+internal data class HomeState(
+    val indicators: List<Indicator> = emptyList(),
+    val control: Control = Control.START,
+    val session: SessionLine? = null,
+    /** Has to be done before a session can start. */
+    val missing: StartProblem? = null,
+    val banners: BannerQueue = BannerQueue(),
+)
+
+internal sealed interface HomeEvent {
+    data object Start : HomeEvent
+
+    data object Stop : HomeEvent
+
+    data class Close(
+        val banner: BannerKey,
+    ) : HomeEvent
+}
+
+/** The session, or the one that has just ended with an error. */
+internal class RunView(
+    val state: SessionState,
+    val links: Collection<LinkState>,
+    val last: LastPacket?,
+    val rejected: Map<TargetId, Int>,
+)
+
+internal class Surroundings(
+    val profile: Profile?,
+    /** Null while every node of the profile sends its own. */
+    val position: PositionState?,
+    val uploads: Map<TargetId, UploadStatus>,
+)
+
+internal val SessionState.session: Session?
+    get() =
+        when (this) {
+            is SessionState.Idle -> null
+            is SessionState.Starting -> session
+            is SessionState.Running -> session
+            is SessionState.Stopping -> session
+            is SessionState.Error -> session
+        }
+
+internal val SessionState.control: Control
+    get() =
+        when (this) {
+            is SessionState.Idle, is SessionState.Error -> Control.START
+            is SessionState.Starting, is SessionState.Running -> Control.STOP
+            is SessionState.Stopping -> Control.BUSY
+        }
+
+/** What the user can see to be missing, or else what the last *Start* was [refused] for. */
+internal fun missing(
+    state: SessionState,
+    profile: Profile?,
+    refused: StartProblem?,
+): StartProblem? =
+    when {
+        state.control != Control.START -> null
+
+        profile == null -> StartProblem.NO_PROFILE
+
+        !profile.hasNode -> StartProblem.NO_NODE
+
+        // Has been solved since
+        refused == StartProblem.NO_PROFILE || refused == StartProblem.NO_NODE -> null
+
+        else -> refused
+    }
+
+/** What a node said of its position in this measurement (FDS-4.6). */
+internal fun Measurement.nodePosition(): NodePosition? {
+    val position = position?.takeIf { it.method == PositionMethod.NODE }
+    return if (position == null) {
+        noPositionReason?.let(NodePosition::Missing)
+    } else {
+        NodePosition.Found(position.lat, position.lon, satellites = position.satellites)
+    }
+}

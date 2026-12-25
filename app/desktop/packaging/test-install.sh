@@ -60,4 +60,42 @@ echo "--- class archives: the JVM ignores one that does not fit, and starts slow
 awk '/ source: / { all++ } / source: shared objects file/ { shared++ } / source: shared objects file \(top\)/ { top++ }
     END { print shared + 0 " of " all + 0 " classes from the archives, " top + 0 " of them from that of the application"
           exit !(top > 0 && shared >= 0.9 * all) }' /tmp/classes.log
+
+echo "--- the end: SIGTERM closes the files in order"
+kill -TERM "$app"
+timeout 15 tail --pid="$app" -f /dev/null
+data=~/.local/share/thingsmapper
+test -s "$data/thingsmapper.db"
+test ! -e "$data/thingsmapper.db-wal"
+test -s "$data/installation.json"
+
+# Nothing listens there: what counts is that the MQTT client, the module for The Things Stack and the
+# database work with the Java runtime of the package
+echo "--- kiosk with a provisioning file starts a session by itself"
+cat >/tmp/kiosk.toml <<'TOML'
+[app]
+kiosk = true
+auto_start_mapping = true
+[gnss]
+source = "manual"
+latitude = 52.0
+longitude = 5.0
+[[profiles]]
+name = "Test"
+type = "tts_v3"
+host = "127.0.0.1"
+application_id = "test"
+tenant_id = "ttn"
+api_key_file = "key"
+device_ids = ["test"]
+TOML
+(umask 077 && echo "not-a-key" >/tmp/key)
+SKIKO_RENDER_API=SOFTWARE thingsmapper --config=/tmp/kiosk.toml &
+log=~/.local/state/thingsmapper/log/thingsmapper.0.log
+for _ in $(seq 120); do
+    grep -q ' link: .*UNREACHABLE' "$log" && break
+    sleep 0.25
+done
+tail -5 "$log"
+grep -q ' link: .*UNREACHABLE' "$log"
 echo "--- passed"

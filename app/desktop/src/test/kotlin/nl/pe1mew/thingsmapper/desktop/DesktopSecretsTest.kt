@@ -23,35 +23,6 @@ internal object Quiet : Log {
 }
 
 class DesktopSecretsTest {
-    private class MemoryKeyring : Keyring {
-        val stored = mutableMapOf<SecretRef, Secret>()
-        var works = true
-
-        private fun check() {
-            if (!works) throw KeyringException(IllegalStateException("locked"))
-        }
-
-        override fun put(
-            ref: SecretRef,
-            value: Secret,
-        ) {
-            check()
-            stored[ref] = value
-        }
-
-        override fun get(ref: SecretRef): Secret? {
-            check()
-            return stored[ref]
-        }
-
-        override fun delete(ref: SecretRef) {
-            check()
-            stored.remove(ref)
-        }
-
-        override fun close() = Unit
-    }
-
     private val ref = SecretRef("a")
     private val keyring = MemoryKeyring()
     private val file = MemorySecrets()

@@ -5,6 +5,27 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The app waited for the network before it opened (2026-12-25, R. Welling (with Claude))
+**Problem**: On the Mac the packaged app stayed at its icon; nothing was in the log after the first line.
+**Root cause**: Without a session bus in the environment `dbus-java` makes up an address from the name
+of the computer, and asks the network for that (`InetAddress.getLocalHost`). A thread dump
+(`kill -QUIT`) showed it at once.
+**Fix**: `SecretServiceKeyring.sessionBus()` connects only to a bus that the system names. Nothing at
+the start of the app may ask the network.
+
+### The kiosk window was smaller than the screen (2026-12-25, R. Welling (with Claude))
+**Problem**: Full screen on both Pis, but with a black edge of some pixels at the right and at the bottom.
+**Root cause**: The window had a frame. Under labwc its content keeps the size without that frame.
+**Fix**: `undecorated = true` in kiosk mode, set when the window is made; it cannot change later.
+
+### A trial script ended the shell and left the app running (2026-12-25, R. Welling (with Claude))
+**Problem**: `kill -TERM $!` "ended" the app in 4 ms; two copies ran on both Pis until they were looked for.
+**Root cause**: `$!` of a shell function in the background is the subshell, not the program in it.
+**Fix**: `exec` the program in such a function, and check afterwards that nothing is left. That goes for
+helpers too: a trial without a session bus made X11 start one (`dbus-launch --autolaunch`) with portals
+and mounts in the folder of the trial, and a file in `~/.dbus`. Look for them by `XDG_RUNTIME_DIR` in
+`/proc/*/environ`.
+
 ### Every deliberate mistake was "caught", by a build that never started (2026-12-25, R. Welling (with Claude))
 **Problem**: Twenty mistakes on a copy of the project all counted as caught, without a name of a test.
 **Root cause**: The copy lacked `tools/`, so Gradle stopped before compiling, and the script took every

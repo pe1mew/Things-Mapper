@@ -47,6 +47,7 @@ Status: **Draft**
 | 0.41 | 2026-12-24 | R. Welling (with Claude) | *Position source*: the text for a port that another program uses; the altitude is above sea level (document 13) |
 | 0.42 | 2026-12-24 | R. Welling (with Claude) | §3, phone: controls keep clear of the buttons of the system, also in landscape (TC-MA-20) |
 | 0.43 | 2026-12-24 | R. Welling (with Claude) | WP-2.10, with the maintainer's remarks on the S9 and both Pis: one indicator bar that folds out instead of four chips (§2.4, SCR-02, 20, 30), larger letters on the kiosk (§2.2); the drawings show both. Icons of the project's own instead of Material Symbols (§2.3); new texts `accuracy unknown` and `no network 4`; session bar on the kiosk and after an error, no movement between screens (§3) |
+| 0.44 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: SCR-13 three banners about the settings file and the keys, what the card says after a refused *Start*, and the window when the app cannot open |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -724,10 +725,19 @@ stand below the text, the cross at the upper right.
 | | Database size (FDS-6.3) | "Sessions take 512 MB." | *Sessions* | with the cross, until the next start |
 | | Node hints (FDS-1.7, FDS-4.6) | as there | as there | with the cross, once per node and session |
 | | Points hidden | "Your points are hidden" | *Show* | when points show |
+| | Mistakes in the settings file (FDS §3.7) | "The settings file has mistakes" with a line for each | | with the cross, until the next start |
+| | Keys in a file (TDS-5.4) | "Keys are stored in a file" and why | | with the cross, for good |
+| | The upload check is overridden in the settings file (FDS-10.5) | that failing measurements are sent as well | | with the cross, until the next start |
 
 The cards *Ready to map*, *Choose your node* and "Add a profile" (§6, §10)
 are not banners: they show only on a map without a session, below a banner
-if there is one.
+if there is one. The same place tells after *Start* what else is missing: the
+key of the profile, the position source, or a build without a module for this
+kind of server.
+
+When the app itself cannot open, the window says so in place of everything
+else: that it is running already (FDS-2.5), or that its files cannot be opened,
+with the reason of the system.
 
 **Dialogs** ask before something that cannot be undone or that leaves the
 phone: switching an upload off or *Discard* with measurements waiting

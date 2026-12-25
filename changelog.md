@@ -303,8 +303,14 @@ software. Design documents carry their own revision table in their header.
   read (REQ-NF-021). The log rotates and holds no secrets, the files stand
   where Linux expects them, and `--config`, `--kiosk` and `--version` are
   understood. Every setting and field of a profile now says whether it is
-  shown always or only with *Show all settings* (REQ-F-197). The window does
-  not use any of it yet.
+  shown always or only with *Show all settings* (REQ-F-197).
+- WP-2.11, third step: the desktop application runs. It opens its files, says
+  what is missing before the first session, starts and stops a session with
+  the active profile and shows the four live indicators; on the kiosk it can
+  start by itself. When the system ends it, the session is closed in order, and
+  the next start says so once (REQ-F-010, REQ-F-012, REQ-F-013, REQ-NF-010).
+  Only one copy runs for each user. The other screens, the map among them,
+  still show only their name.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import nl.pe1mew.thingsmapper.testing.ScriptedAdapter
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
 import nl.pe1mew.thingsmapper.testing.VirtualClock
 import kotlin.test.Test
@@ -21,7 +22,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConnectionTestTest {
     private val broker = ScriptedTransport()
-    private val messages = FakeAdapter()
+    private val messages = ScriptedAdapter()
     private val profile =
         Profile(ProfileId("p"), "TTN", NetworkServerType.TTS_V3, "host", 8883, deviceIds = listOf("node-1"))
 

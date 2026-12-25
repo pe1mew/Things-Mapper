@@ -27,8 +27,12 @@ kotlin.sourceSets.named("mapTrial") { kotlin.srcDir("../../tools/map-trial/src/c
 dependencies {
     implementation("nl.pe1mew.thingsmapper:core")
     implementation("nl.pe1mew.thingsmapper:data")
+    implementation("nl.pe1mew.thingsmapper:net")
+    implementation("nl.pe1mew.thingsmapper:ui")
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
+    // The main thread for the models of the screens
+    runtimeOnly(libs.coroutines.swing)
     // The keyring of the desktop, over D-Bus
     implementation(libs.dbus.java.core)
     runtimeOnly(libs.dbus.java.unixsocket)
@@ -94,9 +98,10 @@ registerDrawIcon(
 )
 
 val gitSha = providers.gitSha()
+val commitTime = providers.commitTime()
 
 tasks.processResources {
-    val values = mapOf("version" to version.toString(), "gitSha" to gitSha.get())
+    val values = mapOf("version" to version.toString(), "gitSha" to gitSha.get(), "builtAt" to commitTime.get())
     inputs.properties(values)
     filesMatching("build.properties") { expand(values) }
     from(drawIcon)
@@ -120,8 +125,8 @@ compose.desktop.application {
         description = "Maps LoRaWAN coverage from received uplinks and a position"
         vendor = "Things Mapper"
         licenseFile = rootDir.resolve("../LICENSE")
-        // The user id for signing in to D-Bus, where the keyring is (TDS-5.4)
-        modules("jdk.security.auth")
+        // The database, what the MQTT client does without the garbage collector, and the user id for D-Bus (TDS-5.4)
+        modules("java.sql", "jdk.unsupported", "jdk.security.auth")
         // No target: only to try the bundled runtime on a Mac, where a version may not start with 0
         macOS { packageVersion = "1.0.0" }
         linux {
