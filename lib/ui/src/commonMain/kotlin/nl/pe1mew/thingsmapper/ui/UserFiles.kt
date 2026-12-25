@@ -3,6 +3,8 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import nl.pe1mew.thingsmapper.core.ReportFile
+
 /** The files of the user, which they point out themselves in the dialogs of the platform. */
 public interface UserFiles {
     /** Null when the user has chosen none after all. */
@@ -16,6 +18,12 @@ public interface UserFiles {
         name: String,
         text: String,
         isPrivate: Boolean,
+    ): SaveResult
+
+    /** Packs the [files] into one ZIP file where the user wants it; they are offered this [name]. */
+    public suspend fun savePacked(
+        name: String,
+        files: List<ReportFile>,
     ): SaveResult
 }
 

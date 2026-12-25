@@ -550,4 +550,106 @@
     <string name="not_sent_phone">Wat niet is verzonden, blijft op deze telefoon bewaard.</string>
     <string name="not_sent_computer">Wat niet is verzonden, blijft op deze computer bewaard.</string>
     <string name="upload_again">Opnieuw uploaden (%1$s)</string>
+
+    <!-- Diagnostics -->
+    <string name="screen_about">Over deze app</string>
+    <string name="details">Details</string>
+    <string name="last_session">Laatste sessie</string>
+    <string name="no_session_yet">Geen sessie sinds de app is gestart</string>
+    <string name="figure_received">ontvangen</string>
+    <string name="figure_other_nodes">van andere nodes</string>
+    <string name="figure_unreadable">onleesbaar</string>
+    <string name="figure_dropped">weggevallen</string>
+    <string name="figure_queue">in de wachtrij</string>
+    <string name="figure_reconnects">opnieuw verbonden</string>
+    <string name="delivery_delay">Tijd onderweg</string>
+    <string name="delay_median">mediaan %1$s</string>
+    <string name="delay_high">95 % binnen %1$s</string>
+    <string name="delay_late">%1$s te laat</string>
+    <string name="uploads_failed">%1$s mislukt</string>
+    <string name="withheld_for">Tegengehouden om: %1$s</string>
+    <string name="withheld_satellites">satellieten %1$s</string>
+    <string name="withheld_accuracy">nauwkeurigheid %1$s</string>
+    <string name="withheld_hdop">HDOP %1$s</string>
+    <string name="withheld_position">positie %1$s</string>
+    <string name="last_answer">Laatste antwoord: %1$s, %2$s</string>
+    <string name="hdop">HDOP %1$s</string>
+    <string name="log_level">Logniveau</string>
+    <string name="log_folder">Het log staat in %1$s</string>
+    <string name="log_verbose">Alles</string>
+    <string name="log_debug">Debug</string>
+    <string name="log_info">Info</string>
+    <string name="log_warn">Waarschuwingen</string>
+    <string name="log_error">Fouten</string>
+    <string name="events">Gebeurtenissen</string>
+    <string name="no_events">Nog geen gebeurtenissen</string>
+    <string name="filter_all">Alles</string>
+    <string name="filter_messages">Berichten</string>
+
+    <!-- Diagnostics: the events -->
+    <string name="event_settings_file">Instellingenbestand</string>
+    <string name="event_id_renewed">Nieuw installatie-id voor deze kopie</string>
+    <string name="event_id_not_guarded">Een kopie van de bestanden van de app is hier niet te merken</string>
+    <string name="event_interrupted">Het meten is onderbroken</string>
+    <string name="event_not_started">Het meten is niet gestart</string>
+    <string name="event_session_failed">Het meten is gestopt door een fout</string>
+    <string name="event_connecting">Verbinden</string>
+    <string name="event_subscribing">Om de berichten vragen</string>
+    <string name="event_connected">Verbonden</string>
+    <string name="event_link_retry">Geen verbinding, probeert opnieuw</string>
+    <string name="event_link_failed">Verbinding geweigerd</string>
+    <string name="event_searching">Zoekt een positie</string>
+    <string name="event_fix">Positie gevonden</string>
+    <string name="event_fix_expired">Positie kwijt</string>
+    <string name="event_no_source">Geen positiebron</string>
+    <string name="event_upload_paused">Uploads gepauzeerd</string>
+    <string name="event_upload_resumed">Uploads gaan verder</string>
+    <string name="event_upload_rejected">Upload geweigerd</string>
+    <string name="event_unreadable">Bericht is niet te lezen</string>
+    <string name="event_left_out">Waarden overgeslagen</string>
+    <string name="event_dropped">Te veel berichten, sommige weggevallen</string>
+    <string name="event_other">Gebeurtenis</string>
+
+    <!-- Diagnostics: the bug report -->
+    <string name="export_report">Foutrapport opslaan</string>
+    <string name="report_title">Foutrapport</string>
+    <string name="report_text">Een ZIP-bestand met de versie van de app, de instellingen, de tellers en de gebeurtenissen. De app stuurt het naar niemand: jij bepaalt wie het krijgt.</string>
+    <string name="report_messages">De laatste ruwe berichten meesturen</string>
+    <string name="report_messages_help">Daarin staat waar je nodes en gateways zijn</string>
+    <string name="report_redaction">Sleutels, wachtwoorden en streamcodes gaan er altijd uit, net als de plaatsen in je instellingen. De id’s van je applicatie en nodes en de namen van je servers blijven erin.</string>
+    <string name="report_utc">Tijden in het bestand zijn in UTC; dit scherm toont de lokale tijd.</string>
+
+    <!-- About -->
+    <string name="version">Versie %1$s</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_help">Wat bewaard wordt, wat verstuurd wordt en naar wie</string>
+    <string name="report_problem">Probleem melden</string>
+    <string name="report_problem_help">Foutrapport, zonder de sleutels</string>
+    <string name="source_code">Broncode</string>
+    <string name="libraries">Bibliotheken en kaartgegevens</string>
+    <string name="libraries_help">Hun makers en licenties</string>
+    <string name="libraries_text">In Things Mapper zit het werk van deze mensen. Tik er een aan voor de licentie, die in het Engels is.</string>
+    <string name="free_software">Vrije software onder de GNU GPL, versie 3</string>
+    <string name="free_software_text">© 2026 Remko Welling (PE1MEW). Je mag het gebruiken, bestuderen, delen en aanpassen volgens die licentie. Er is geen enkele garantie.</string>
+    <string name="origin">Een onafhankelijke nieuwe versie van TTN Mapper van JP Meijers, gemaakt met toestemming van de auteur.</string>
+    <string name="read_licence">Lees de licentie</string>
+    <string name="licence_gpl">GNU GPL, versie 3</string>
+    <string name="licence_apache">Apache License 2.0</string>
+    <string name="licence_mit">MIT License</string>
+    <string name="licence_mit_0">MIT No Attribution</string>
+    <string name="licence_bsd_2">BSD 2-Clause License</string>
+    <string name="licence_bsd_3">BSD 3-Clause License</string>
+
+    <!-- About: privacy -->
+    <string name="privacy_kept">Wat bij jou blijft</string>
+    <string name="privacy_kept_text">De app bewaart je metingen met plaats en tijd, de route van je sessies, de gateways die ontvingen, je profielen en instellingen, en een lijst van wat er gebeurde. Sleutels en wachtwoorden staan apart, in de beveiligde opslag van het systeem als die er is. Dit alles blijft hier, behalve wat hieronder staat.</string>
+    <string name="privacy_network">Je netwerkserver</string>
+    <string name="privacy_network_text">De app meldt zich met je sleutel of wachtwoord aan bij de server van je profiel en ontvangt daar de berichten van je nodes. Als je een API-sleutel plakt, vraagt de app aan die server waar de sleutel voor is.</string>
+    <string name="privacy_public_text">Alleen als je dat hebt aangezet. Het krijgt dan elke meting met plaats en tijd, het signaal en de gateways, de id’s van de node en de applicatie, de versie van de app en het installatie-id van deze kopie. ttnmapper.org toont metingen aan iedereen. Wat daar is aangekomen, kan de app niet terughalen.</string>
+    <string name="privacy_own">Je eigen server</string>
+    <string name="privacy_own_text">Alleen als je een adres hebt ingevuld en dat hebt aangezet. Die krijgt dezelfde metingen.</string>
+    <string name="privacy_map">De kaart</string>
+    <string name="privacy_map_text">De plaatjes van de kaart komen van OpenStreetMap, of van de aanbieder die je zelf hebt ingevuld. De aanbieder ziet je internetadres en welk deel van de kaart je bekijkt. De app bewaart de plaatjes een tijd, zodat ze minder vaak nodig zijn.</string>
+    <string name="privacy_nothing_else">Verder niets</string>
+    <string name="privacy_nothing_else_text">Er is geen account, er zijn geen advertenties en niemand volgt hoe je de app gebruikt. De makers van Things Mapper ontvangen niets. Een foutrapport is een bestand dat alleen jij kunt versturen.</string>
 </resources>

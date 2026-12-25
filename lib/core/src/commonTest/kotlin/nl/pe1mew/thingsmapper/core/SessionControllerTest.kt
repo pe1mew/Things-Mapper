@@ -140,7 +140,7 @@ class SessionControllerTest {
             assertIs<SessionState.Error>(controller.state.value)
             assertEquals(PositionMethod.NEAREST, stored().single().position?.method)
             assertEquals(mapOf(OutboxState.PENDING to 1L), items())
-            assertTrue("LINK Tries again: Transport(problem=LOST, message=reset)" in log())
+            assertTrue("LINK Tries again: LOST, reset" in log())
         }
 
     /** TC-SE-01. */

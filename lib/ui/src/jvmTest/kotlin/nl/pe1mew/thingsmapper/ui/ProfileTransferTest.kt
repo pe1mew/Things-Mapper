@@ -47,10 +47,6 @@ class ProfileTransferTest : MapperOnScreen() {
 
     private fun found(text: String) = assertIs<ProfileReading.Found>(app.profiles.read(text), text)
 
-    private fun ComposeUiTest.click(text: String) = onNodeWithText(text).performClick()
-
-    private fun ComposeUiTest.awaitGone(text: String) = waitUntil(timeoutMillis = LONG) { !has(text) }
-
     private fun ComposeUiTest.includeKey() = onNode(isToggleable() and hasText("Include key"))
 
     private fun onProfiles(test: ComposeUiTest.() -> Unit) =

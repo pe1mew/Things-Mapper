@@ -66,13 +66,14 @@ internal class AnswerDesk(
         result: UploadResult,
         answer: HttpAnswer,
     ) {
-        val text =
+        val happened =
             when (change) {
-                HealthChange.PAUSED -> "paused: ${health.state.pauseReason}, ${answer.text()}"
-                HealthChange.RECOVERED -> "goes on: ${answer.text()}"
-                HealthChange.NONE -> if (result is UploadResult.Rejected) "rejected: ${answer.text(result)}" else null
+                HealthChange.PAUSED -> EventType.UPLOAD_PAUSED to "${health.state.pauseReason}, ${answer.text()}"
+                HealthChange.RECOVERED -> EventType.UPLOAD_RESUMED to answer.text()
+                HealthChange.NONE -> EventType.UPLOAD_REJECTED to answer.text(result)
             }
-        if (text != null) services.diagnostics.record(EventKind.UPLOAD, "${health.state.target} $text")
+        val isNews = change != HealthChange.NONE || result is UploadResult.Rejected
+        if (isNews) services.diagnostics.record(happened.first, "${health.state.target}, ${happened.second}")
     }
 
     private fun OutboxItem.with(

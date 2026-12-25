@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,7 +69,7 @@ internal fun PhoneMap(
             }
         }
     }
-    IndicatorBar(parts.home.indicators, {}, room = room)
+    IndicatorBar(parts.home.indicators, parts.details(), room = room)
     if (sheet.isOpen && isUpright) {
         val place = Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = maxHeight * MOST_OF_HEIGHT)
         LayersSheet(parts.state, parts.onMap, sheet.close, place.onSizeChanged { height = it.height })

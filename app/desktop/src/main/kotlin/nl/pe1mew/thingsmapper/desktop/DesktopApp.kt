@@ -12,7 +12,8 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.pe1mew.thingsmapper.core.AppSettings
-import nl.pe1mew.thingsmapper.core.EventKind
+import nl.pe1mew.thingsmapper.core.Diagnostics
+import nl.pe1mew.thingsmapper.core.EventType
 import nl.pe1mew.thingsmapper.core.InstallationIdNotice
 import nl.pe1mew.thingsmapper.core.LogLevel
 import nl.pe1mew.thingsmapper.core.Mapper
@@ -125,13 +126,14 @@ internal class DesktopApp private constructor(
                     MapperDevice(settings, file.values.over(secrets), id, computer.clock, redactor),
                     scope,
                 )
-            val report = StartReport(mapper.open(), notices(file, settings, secrets.hasKeyring))
+            val report =
+                StartReport(mapper.open(), notices(file, settings, secrets.hasKeyring), logs = "${folders.log}")
             file.tell(mapper)
-            idNotices.forEach { mapper.diagnostics.record(EventKind.APP, it.text()) }
+            idNotices.forEach { it.record(mapper.diagnostics) }
 
             val isKiosk = options.isKiosk || file.kiosk.isOn
             if (isKiosk && file.kiosk.startsMapping) {
-                mapper.start()?.let { mapper.diagnostics.record(EventKind.SESSION, "Not started: $it") }
+                mapper.start()?.let { mapper.diagnostics.record(EventType.NOT_STARTED, "$it") }
             }
             val tiles =
                 TileSupply(computer.network.tiles(computer.app.userAgent), TileStore("${folders.tiles}", MOST_TILES))
@@ -179,14 +181,14 @@ internal class DesktopApp private constructor(
         /** Which file was used, and everything that is wrong in it (FDS-15.2). */
         private suspend fun Provisioning.tell(mapper: Mapper) {
             val places = listOfNotNull(options.config).ifEmpty { folders.provisioning }.joinToString()
-            mapper.diagnostics.record(EventKind.APP, "Settings file: ${file ?: "none"}, out of $places")
-            problems.forEach { mapper.diagnostics.record(EventKind.APP, "Settings file: $it") }
+            mapper.diagnostics.record(EventType.SETTINGS_FILE, "${file ?: "none"}, out of $places")
+            problems.forEach { mapper.diagnostics.record(EventType.SETTINGS_FILE, "$it") }
         }
 
-        private fun InstallationIdNotice.text() =
+        private suspend fun InstallationIdNotice.record(to: Diagnostics) =
             when (this) {
-                is InstallationIdNotice.Renewed -> "INSTALLATION_ID_RENEWED: ${old?.value} to ${new.value}"
-                InstallationIdNotice.MachineUnknown -> "This computer has no machine id: a copy cannot be noticed"
+                is InstallationIdNotice.Renewed -> to.record(EventType.ID_RENEWED, "${old?.value} to ${new.value}")
+                InstallationIdNotice.MachineUnknown -> to.record(EventType.ID_NOT_GUARDED)
             }
     }
 }

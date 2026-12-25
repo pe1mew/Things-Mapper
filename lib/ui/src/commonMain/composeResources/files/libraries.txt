@@ -1,0 +1,29 @@
+# What the app is made of, for About (04 GUI design, SCR-11): name | holder | licence | where | Maven groups.
+# Where: all, or some of computer, android and ios. A test of app/desktop finds a library that is missing here.
+Kotlin and kotlinx | Copyright JetBrains s.r.o. and contributors | Apache-2.0 | all | org.jetbrains.kotlin org.jetbrains.kotlinx org.jetbrains
+Compose Multiplatform and Skiko | Copyright JetBrains s.r.o. and contributors | Apache-2.0 | all | org.jetbrains.compose org.jetbrains.androidx org.jetbrains.skiko org.jetbrains.runtime
+AndroidX | Copyright The Android Open Source Project | Apache-2.0 | all | androidx
+Skia | Copyright (c) 2011 Google Inc. All rights reserved. | BSD-3-Clause | computer ios |
+Ktor | Copyright JetBrains s.r.o. and contributors | Apache-2.0 | all | io.ktor
+OkHttp | Copyright Square, Inc. | Apache-2.0 | computer android | com.squareup.okhttp3
+Okio | Copyright Square, Inc. | Apache-2.0 | all | com.squareup.okio
+SQLDelight | Copyright Square, Inc. | Apache-2.0 | all | app.cash.sqldelight
+SQLite JDBC | Copyright Taro L. Saito and contributors | Apache-2.0 | computer | org.xerial
+SQLite JDBC, first version | Copyright (c) 2006, David Crawshaw. All rights reserved. | BSD-2-Clause | computer |
+SQLite | Dedicated to the public domain by its authors | Public domain | computer |
+HiveMQ MQTT Client | Copyright HiveMQ and the HiveMQ Community | Apache-2.0 | computer android | com.hivemq
+Netty | Copyright The Netty Project | Apache-2.0 | computer android | io.netty
+RxJava | Copyright (c) 2016-present, RxJava Contributors | Apache-2.0 | computer android | io.reactivex.rxjava2
+JCTools | Copyright the JCTools authors | Apache-2.0 | computer android | org.jctools
+Dagger | Copyright The Dagger Authors | Apache-2.0 | computer android | com.google.dagger
+javax.inject | Copyright The JSR-330 Expert Group | Apache-2.0 | computer android | javax.inject
+JSpecify | Copyright The JSpecify Authors | Apache-2.0 | computer android | org.jspecify
+Reactive Streams | Reactive Streams Special Interest Group | MIT-0 | computer android | org.reactivestreams
+SLF4J | Copyright (c) 2004-2023 QOS.ch. All rights reserved. | MIT | computer android | org.slf4j
+ZXing | Copyright ZXing authors | Apache-2.0 | computer android | com.google.zxing
+tomlj | Copyright Chris Leishman, Tobias Schmidt and contributors | Apache-2.0 | computer | org.tomlj
+ANTLR 4 | Copyright (c) 2012-present The ANTLR Project. All rights reserved. | BSD-3-Clause | computer |
+dbus-java | Copyright David M. and contributors | MIT | computer | com.github.hypfvieh
+jSerialComm | Copyright Fazecast, Inc. | Apache-2.0 | computer | com.fazecast
+OpenJDK | Copyright Oracle and contributors | GPL-2.0 with Classpath Exception | computer |
+OpenStreetMap | © OpenStreetMap contributors | ODbL-1.0 | all |

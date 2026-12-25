@@ -551,4 +551,106 @@
     <string name="not_sent_phone">What was not sent is kept on this phone.</string>
     <string name="not_sent_computer">What was not sent is kept on this computer.</string>
     <string name="upload_again">Upload again (%1$s)</string>
+
+    <!-- Diagnostics -->
+    <string name="screen_about">About</string>
+    <string name="details">Details</string>
+    <string name="last_session">Last session</string>
+    <string name="no_session_yet">No session since the app was started</string>
+    <string name="figure_received">received</string>
+    <string name="figure_other_nodes">of other nodes</string>
+    <string name="figure_unreadable">not readable</string>
+    <string name="figure_dropped">dropped</string>
+    <string name="figure_queue">in the queue</string>
+    <string name="figure_reconnects">reconnected</string>
+    <string name="delivery_delay">Time on the way</string>
+    <string name="delay_median">median %1$s</string>
+    <string name="delay_high">95 % within %1$s</string>
+    <string name="delay_late">%1$s late</string>
+    <string name="uploads_failed">%1$s failed</string>
+    <string name="withheld_for">Withheld for: %1$s</string>
+    <string name="withheld_satellites">satellites %1$s</string>
+    <string name="withheld_accuracy">accuracy %1$s</string>
+    <string name="withheld_hdop">HDOP %1$s</string>
+    <string name="withheld_position">position %1$s</string>
+    <string name="last_answer">Last answer: %1$s, %2$s</string>
+    <string name="hdop">HDOP %1$s</string>
+    <string name="log_level">Log level</string>
+    <string name="log_folder">The log is in %1$s</string>
+    <string name="log_verbose">Everything</string>
+    <string name="log_debug">Debug</string>
+    <string name="log_info">Info</string>
+    <string name="log_warn">Warnings</string>
+    <string name="log_error">Errors</string>
+    <string name="events">Events</string>
+    <string name="no_events">No events yet</string>
+    <string name="filter_all">All</string>
+    <string name="filter_messages">Messages</string>
+
+    <!-- Diagnostics: the events -->
+    <string name="event_settings_file">Settings file</string>
+    <string name="event_id_renewed">New installation id for this copy</string>
+    <string name="event_id_not_guarded">A copy of the app’s files cannot be noticed here</string>
+    <string name="event_interrupted">Mapping was interrupted</string>
+    <string name="event_not_started">Mapping did not start</string>
+    <string name="event_session_failed">Mapping stopped by an error</string>
+    <string name="event_connecting">Connecting</string>
+    <string name="event_subscribing">Asking for the messages</string>
+    <string name="event_connected">Connected</string>
+    <string name="event_link_retry">No connection, tries again</string>
+    <string name="event_link_failed">Connection refused</string>
+    <string name="event_searching">Searching for a position</string>
+    <string name="event_fix">Position found</string>
+    <string name="event_fix_expired">Position lost</string>
+    <string name="event_no_source">No position source</string>
+    <string name="event_upload_paused">Uploads paused</string>
+    <string name="event_upload_resumed">Uploads go on</string>
+    <string name="event_upload_rejected">Upload rejected</string>
+    <string name="event_unreadable">Message cannot be read</string>
+    <string name="event_left_out">Values left out</string>
+    <string name="event_dropped">Too many messages, some dropped</string>
+    <string name="event_other">Event</string>
+
+    <!-- Diagnostics: the bug report -->
+    <string name="export_report">Export bug report</string>
+    <string name="report_title">Bug report</string>
+    <string name="report_text">A ZIP file with the version of the app, the settings, the counters and the events. The app sends it to nobody: you decide who gets it.</string>
+    <string name="report_messages">Include the last raw messages</string>
+    <string name="report_messages_help">They tell where your nodes and gateways are</string>
+    <string name="report_redaction">Keys, passwords and stream codes are always taken out, and so are the places in your settings. The ids of your application and nodes and the names of your servers stay in it.</string>
+    <string name="report_utc">Times in the file are in UTC; this screen shows local time.</string>
+
+    <!-- About -->
+    <string name="version">Version %1$s</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_help">What is stored, what is sent, and to whom</string>
+    <string name="report_problem">Report a problem</string>
+    <string name="report_problem_help">Bug report, with the keys removed</string>
+    <string name="source_code">Source code</string>
+    <string name="libraries">Libraries and map data</string>
+    <string name="libraries_help">Their authors and licences</string>
+    <string name="libraries_text">Things Mapper contains the work of these people. Tap one to read its licence, which is in English.</string>
+    <string name="free_software">Free software under the GNU GPL, version 3</string>
+    <string name="free_software_text">© 2026 Remko Welling (PE1MEW). You may use, study, share and change it under the terms of that licence. It comes without any warranty.</string>
+    <string name="origin">An independent remake of TTN Mapper by JP Meijers, made with the author’s permission.</string>
+    <string name="read_licence">Read the licence</string>
+    <string name="licence_gpl">GNU GPL, version 3</string>
+    <string name="licence_apache">Apache License 2.0</string>
+    <string name="licence_mit">MIT License</string>
+    <string name="licence_mit_0">MIT No Attribution</string>
+    <string name="licence_bsd_2">BSD 2-Clause License</string>
+    <string name="licence_bsd_3">BSD 3-Clause License</string>
+
+    <!-- About: privacy -->
+    <string name="privacy_kept">What stays with you</string>
+    <string name="privacy_kept_text">The app keeps your measurements with their places and times, the track of your sessions, the gateways that were heard, your profiles and settings, and a list of what happened. Keys and passwords are kept apart, in the secure storage of the system where there is one. All of this stays here, except for what is named below.</string>
+    <string name="privacy_network">Your network server</string>
+    <string name="privacy_network_text">The app signs in to the server of your profile with your key or password, and receives the messages of your nodes from it. When you paste an API key, the app asks that server what the key is for.</string>
+    <string name="privacy_public_text">Only when you have switched it on. It then gets each measurement with its place and time, the signal and the gateways, the ids of the node and its application, the version of the app and the installation id of this copy. ttnmapper.org shows measurements to everyone. What it has received, the app cannot take back.</string>
+    <string name="privacy_own">Your own server</string>
+    <string name="privacy_own_text">Only when you have entered an address and switched it on. It gets the same measurements.</string>
+    <string name="privacy_map">The map</string>
+    <string name="privacy_map_text">The pictures of the map come from OpenStreetMap, or from the provider that you entered. The provider sees your internet address and which part of the map you look at. The app keeps the pictures for some time, so that it asks less often.</string>
+    <string name="privacy_nothing_else">Nothing else</string>
+    <string name="privacy_nothing_else_text">There is no account, there are no advertisements, and nobody follows how you use the app. The makers of Things Mapper receive nothing. A bug report is a file that only you can send.</string>
 </resources>

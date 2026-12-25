@@ -21,6 +21,7 @@ import nl.pe1mew.thingsmapper.ui.resources.alert_position_text
 import nl.pe1mew.thingsmapper.ui.resources.alert_silent
 import nl.pe1mew.thingsmapper.ui.resources.alert_unreadable
 import nl.pe1mew.thingsmapper.ui.resources.alert_unreadable_text
+import nl.pe1mew.thingsmapper.ui.resources.details
 import nl.pe1mew.thingsmapper.ui.resources.edit_endpoint
 import nl.pe1mew.thingsmapper.ui.resources.hint_no_fields
 import nl.pe1mew.thingsmapper.ui.resources.hint_no_fix
@@ -53,7 +54,12 @@ internal fun SessionAlerts.banners(
             ?: linkDown?.let {
                 val name = Phrase.Verbatim(remedies.profile?.name.orEmpty())
                 val title = phrase(Res.string.alert_link, name, rough(lasting(it)))
-                Banner(BannerKey(BannerKind.LINK_DOWN), title, phrase(Res.string.keeps_trying))
+                Banner(
+                    BannerKey(BannerKind.LINK_DOWN),
+                    title,
+                    phrase(Res.string.keeps_trying),
+                    details(EventFilter.LINK),
+                )
             }
     return listOfNotNull(
         link,
@@ -63,7 +69,10 @@ internal fun SessionAlerts.banners(
             phrase(Res.string.alert_unreadable_text),
             remedies.editProfile,
         ).takeIf { isUnreadable },
-        silent?.let { Banner(BannerKey(BannerKind.NO_PACKET), phrase(Res.string.alert_silent, rough(lasting(it)))) },
+        silent?.let {
+            val title = phrase(Res.string.alert_silent, rough(lasting(it)))
+            Banner(BannerKey(BannerKind.NO_PACKET), title, buttons = details(EventFilter.ALL))
+        },
         noPosition?.let {
             Banner(
                 BannerKey(BannerKind.NO_POSITION),
@@ -74,6 +83,10 @@ internal fun SessionAlerts.banners(
         },
     )
 }
+
+/** To what happened before. */
+private fun details(filter: EventFilter) =
+    listOf(BannerButton(phrase(Res.string.details), HomeEvent.ShowDetails(filter)))
 
 private fun certificateBanner(
     certificate: LinkError.Certificate,
@@ -107,6 +120,7 @@ internal fun UploadStatus.banner(): Banner? {
         phrase(text),
         listOfNotNull(
             BannerButton(phrase(Res.string.retry_now), HomeEvent.RetryNow(state.target)),
+            details(EventFilter.UPLOAD).single(),
             edit.takeIf { isCustom },
         ),
     )

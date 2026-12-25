@@ -9,27 +9,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-public enum class EventKind {
-    /** The start of the app: its files, its installation id. */
-    APP,
-    SESSION,
-    LINK,
-    POSITION,
-    UPLOAD,
-    PARSE_ERROR,
-    QUEUE,
-}
-
-public data class DiagnosticsEvent(
-    val at: EpochNanos,
-    val kind: EventKind,
-    val message: String,
-)
-
 /** The start of a message that could not be read, without secrets (FDS-3.4). */
 public data class ParseSample(
     val at: EpochNanos,
     val reason: ParseError,
+    val text: String,
+)
+
+/** The start of a message as it came in, without secrets. */
+public data class KeptMessage(
+    val at: EpochNanos,
+    /** Null from a proxy. */
+    val topic: String?,
     val text: String,
 )
 
@@ -48,6 +39,10 @@ public data class Counters(
     val dropped: Long = 0,
     val reconnects: Long = 0,
     val delays: DeliveryDelays = DeliveryDelays(),
+    /** Under way for longer than the position of the app counts as that of the moment (REQ-F-181). */
+    val late: Long = 0,
+    /** By the upload check (FDS-10.5). */
+    val withheld: Map<TargetId, Map<WithheldReason, Long>> = emptyMap(),
 )
 
 /** How long uplinks were under way, counted in steps of 0.1 s, so that a long session needs little memory. */
@@ -59,7 +54,7 @@ public class DeliveryDelays private constructor(
     public val medianMs: Long? get() = percentile(MEDIAN)
     public val percentile95Ms: Long? get() = percentile(HIGH)
 
-    internal fun with(delayMs: Long): DeliveryDelays {
+    public fun with(delayMs: Long): DeliveryDelays {
         val step = minOf(delayMs, LONGEST_MS).floorDiv(STEP_MS)
         return DeliveryDelays(counts + (step to (counts[step] ?: 0) + 1))
     }
@@ -96,10 +91,11 @@ public class DeliveryDelays private constructor(
 public class Diagnostics(
     private val store: EventStore,
     private val clock: Clock,
-    private val clean: (String) -> String = Redaction::json,
+    internal val clean: (String) -> String = Redaction::json,
 ) {
     private val mutableCounters = MutableStateFlow(Counters())
     private val mutableSamples = MutableStateFlow(emptyList<ParseSample>())
+    private val raw = MutableStateFlow(emptyList<RawMessage>())
 
     public val counters: StateFlow<Counters> = mutableCounters.asStateFlow()
 
@@ -108,12 +104,12 @@ public class Diagnostics(
 
     /** Keeps an event, without its secrets. An event that cannot be stored never stops what it is about. */
     public suspend fun record(
-        kind: EventKind,
-        message: String,
+        type: EventType,
+        detail: String? = null,
     ) {
         @Suppress("TooGenericExceptionCaught") // Every database has exceptions of its own
         try {
-            store.add(DiagnosticsEvent(clock.now(), kind, clean(message)))
+            store.add(DiagnosticsEvent(clock.now(), type.kind, clean(DiagnosticsEvent.message(type, detail))))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -129,16 +125,47 @@ public class Diagnostics(
         mutableCounters.update(change)
     }
 
+    internal fun delayed(
+        delayMs: Long,
+        isLate: Boolean,
+    ) = count { copy(delays = delays.with(delayMs), late = if (isLate) late + 1 else late) }
+
+    internal fun withheld(items: List<OutboxItem>) {
+        for (item in items) {
+            val reason = item.checkResult?.reason?.takeIf { item.state == OutboxState.WITHHELD } ?: continue
+            count {
+                val reasons = withheld[item.target].orEmpty()
+                val more = reasons + (reason to (reasons[reason] ?: 0) + 1)
+                copy(withheld = withheld + (item.target to more))
+            }
+        }
+    }
+
+    /** For a bug report, when the user puts them in (FDS-13.2). */
+    internal fun keep(message: RawMessage) {
+        raw.update { (it + message).takeLast(SAMPLES) }
+    }
+
+    /** The last 20 of the mapped nodes, oldest first; only in memory. */
+    public fun messages(): List<KeptMessage> =
+        raw.value.map {
+            val text = it.payload.decodeToString(0, minOf(it.payload.size, LONGEST_TEXT))
+            KeptMessage(it.receivedAt, it.topic?.let(clean), clean(text))
+        }
+
     internal suspend fun parseError(
         error: ParseResult.Error,
         at: EpochNanos,
     ) {
         count { copy(parseErrors = parseErrors + 1, parseErrorsInARow = parseErrorsInARow + 1) }
-        mutableSamples.update { (it + ParseSample(at, error.reason, error.sample)).takeLast(SAMPLES) }
-        record(EventKind.PARSE_ERROR, error.reason.name)
+        mutableSamples.update { (it + ParseSample(at, error.reason, clean(error.sample))).takeLast(SAMPLES) }
+        record(EventType.UNREADABLE, error.reason.name)
     }
 
     private companion object {
         const val SAMPLES = 20
+
+        /** In bytes: an uplink that a hundred gateways have heard. */
+        const val LONGEST_TEXT = 64 * 1024
     }
 }

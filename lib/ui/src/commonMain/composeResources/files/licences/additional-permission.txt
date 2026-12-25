@@ -1,0 +1,28 @@
+Additional permission under GNU GPL version 3 section 7
+
+As copyright holders of Things Mapper we grant the following additional
+permissions:
+
+(a) Store and platform libraries. You may combine Things Mapper with
+libraries that are published by the vendor of an operating system or of an
+application store for use by applications on that platform — for example
+Google Play services and the Google Play Billing Library — and convey the
+combination, even though those libraries are not available under
+GPL-compatible terms. This permission does not extend to advertising,
+analytics, tracking or crash-reporting libraries.
+
+(b) Application stores. You may convey Things Mapper in object code form
+through application stores whose terms of service impose restrictions on
+recipients that the GPL would otherwise not allow (for example the Apple
+App Store), provided that the Corresponding Source is available to
+everyone under the terms of this licence, free of charge.
+
+The libraries in (a) remain under their own terms; these permissions grant
+no rights to them. When you convey a copy of Things Mapper you may, at your
+option, remove these additional permissions from that copy (GPLv3 section
+7). These permissions apply to the parts of Things Mapper of which we are
+the copyright holders. They do not apply to material taken from
+ttnmapper-android-v3 — the excerpts in the evaluation document and the
+recorded test messages in the test-only directory
+testing/upstream-fixtures/ — which is used under the plain GPL-3.0 and is
+never part of a distributed application.

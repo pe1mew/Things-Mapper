@@ -6,7 +6,6 @@ package nl.pe1mew.thingsmapper.core
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.BufferOverflow
@@ -149,7 +148,7 @@ public class SessionController(
         reason: Ending,
         notSent: Int,
     ) {
-        if (reason is Ending.Failed) services.diagnostics.record(EventKind.SESSION, "Error: ${reason.error}")
+        if (reason is Ending.Failed) services.diagnostics.record(EventType.SESSION_FAILED, reason.error.text())
         this.life = null
         mutableState.value =
             when (reason) {

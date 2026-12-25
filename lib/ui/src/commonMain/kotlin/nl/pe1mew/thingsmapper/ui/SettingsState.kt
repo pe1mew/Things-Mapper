@@ -42,6 +42,8 @@ internal class SettingsQuestion(
 internal data class SettingsFacts(
     val profile: String? = null,
     val installation: String = "",
+    /** Such as `1.0.0`. */
+    val version: String = "",
     /** The targets of this build (REQ-C-014). */
     val targets: Set<TargetId> = emptySet(),
     /** The name of the custom endpoint; null while there is none. */

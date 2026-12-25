@@ -8,10 +8,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.ui.resources.Res
+import nl.pe1mew.thingsmapper.ui.resources.screen_about
 import nl.pe1mew.thingsmapper.ui.resources.screen_diagnostics
 import nl.pe1mew.thingsmapper.ui.resources.screen_drive
 import nl.pe1mew.thingsmapper.ui.resources.screen_map
-import nl.pe1mew.thingsmapper.ui.resources.screen_more
 import nl.pe1mew.thingsmapper.ui.resources.screen_profiles
 import nl.pe1mew.thingsmapper.ui.resources.screen_sessions
 import nl.pe1mew.thingsmapper.ui.resources.screen_settings
@@ -33,6 +33,9 @@ internal enum class Screen(
     STATISTICS("statistics", Res.string.screen_statistics, Symbol.STATISTICS),
     DIAGNOSTICS("diagnostics", Res.string.screen_diagnostics, Symbol.DIAGNOSTICS),
     SETTINGS("settings", Res.string.screen_settings, Symbol.SETTINGS),
+
+    /** Opens from the settings only. */
+    ABOUT("about", Res.string.screen_about, Symbol.ABOUT),
     ;
 
     companion object {

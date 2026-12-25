@@ -69,7 +69,7 @@ internal sealed interface HomeEvent {
 
     data object CloseSummary : HomeEvent
 
-    /** To the editor of the active profile, a page of the settings or the help on nodes. */
+    /** To the editor of the active profile, a page of the settings, the diagnostics or the help on nodes. */
     sealed interface Leads : HomeEvent
 
     data object EditProfile : Leads
@@ -79,6 +79,10 @@ internal sealed interface HomeEvent {
     ) : Leads
 
     data object ShowHelp : Leads
+
+    data class ShowDetails(
+        val filter: EventFilter,
+    ) : Leads
 
     data class Close(
         val banner: BannerKey,

@@ -9,6 +9,8 @@ import nl.pe1mew.thingsmapper.core.Recovery
 public data class StartReport(
     val recovery: Recovery,
     val notices: List<StartNotice> = emptyList(),
+    /** The folder with the log; null where the app keeps none. */
+    val logs: String? = null,
 )
 
 /** Something the user has to know at the start; a banner each. */

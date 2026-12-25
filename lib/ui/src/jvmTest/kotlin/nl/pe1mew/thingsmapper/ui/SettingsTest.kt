@@ -3,10 +3,8 @@
 
 package nl.pe1mew.thingsmapper.ui
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -22,7 +20,6 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
@@ -78,20 +75,6 @@ class SettingsTest : MapperOnScreen() {
         value: T,
     ) = waitUntil("${key.name} is ${now(key)}", LONG) { now(key) == value }
 
-    /** Scrolls to it where that can be done. */
-    private fun SemanticsNodeInteraction.inSight() =
-        apply {
-            val around = generateSequence(fetchSemanticsNode()) { it.parent }
-            if (around.any { SemanticsActions.ScrollBy in it.config }) performScrollTo()
-        }
-
-    private fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-        waitUntil(matcher.description, LONG) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
-        return onNode(matcher).inSight()
-    }
-
-    private fun ComposeUiTest.click(text: String) = awaitNode(hasText(text)).performClick()
-
     private fun ComposeUiTest.answer(text: String) = onAllNodesWithText(text).onLast().performClick()
 
     private fun ComposeUiTest.switch(text: String): SemanticsNodeInteraction =
@@ -102,8 +85,6 @@ class SettingsTest : MapperOnScreen() {
 
     private fun ComposeUiTest.field(label: String): SemanticsNodeInteraction =
         awaitNode(hasSetTextAction() and hasText(label, substring = true))
-
-    private fun ComposeUiTest.awaitGone(text: String) = waitUntil(timeoutMillis = LONG) { !has(text) }
 
     private fun onPage(
         vararg pages: String,

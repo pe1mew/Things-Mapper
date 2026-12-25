@@ -56,7 +56,7 @@ internal fun DesktopMap(
                         Controls(parts, sheet)
                     }
                 }
-                IndicatorBar(parts.home.indicators, {}, room = top)
+                IndicatorBar(parts.home.indicators, parts.details(), room = top)
                 if (sheet.isOpen) {
                     val place = Modifier.padding(top).padding(top = LocalMeasures.current.bar, end = BESIDE)
                     LayersCard(parts, sheet, place.padding(bottom = creditHeight()))

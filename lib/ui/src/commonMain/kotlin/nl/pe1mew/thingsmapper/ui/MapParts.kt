@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import nl.pe1mew.thingsmapper.core.StartProblem
 
@@ -17,6 +18,32 @@ internal class MapParts(
     /** Leads to where the user can put right what is missing. */
     val onSolve: (StartProblem) -> Unit = {},
 )
+
+/** What a tap on the row of an indicator opens: what happened, or the setting that it is about. */
+@Composable
+internal fun MapParts.details(): (IndicatorKind) -> Unit {
+    val isPhone = LocalIsPhone.current
+    return { on(home.detailsOf(it, isPhone)) }
+}
+
+internal fun HomeState.detailsOf(
+    kind: IndicatorKind,
+    isPhone: Boolean,
+): HomeEvent =
+    when (kind) {
+        IndicatorKind.LINK if profile == null -> HomeEvent.EditProfile
+
+        // The page also says what the source brings now
+        IndicatorKind.POSITION if !isPhone -> HomeEvent.OpenSettings(SettingsPage.MAPPING)
+
+        IndicatorKind.LINK -> HomeEvent.ShowDetails(EventFilter.LINK)
+
+        IndicatorKind.POSITION -> HomeEvent.ShowDetails(EventFilter.POSITION)
+
+        IndicatorKind.UPLOAD -> HomeEvent.ShowDetails(EventFilter.UPLOAD)
+
+        IndicatorKind.PACKET -> HomeEvent.ShowDetails(EventFilter.ALL)
+    }
 
 /** Whether *Map layers* is open. */
 internal class LayersToggle(

@@ -64,6 +64,7 @@ Status: **Draft**
 | 0.58 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles: FDS-1.5 what an import refuses, a profile of the provisioning file is not exported, the kiosk; §3.7 how the members are read, limits, only certificates are kept |
 | 0.59 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, settings: FDS-4.1 when a fixed position counts, FDS-8.2 what the form of the own map asks and that its address is a secret, FDS-12.2 *Follow rotation* only on a phone, numbers from a list, what a build leaves out |
 | 0.60 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and the summary after *Stop*: FDS-2.1 what the summary says, FDS-3.4 the words of the banner, FDS-11 when each alert begins and ends |
+| 0.61 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, diagnostics: FDS-13.1 which events there are, what is counted instead, and the detail in English; FDS-13.2 what the report has, what it leaves out, and its name |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -2042,12 +2043,30 @@ errors, queue drops) with timestamps, and the counters of REQ-NF-050:
 messages, parse errors, queue depth and drops, uploads done, failed and
 withheld per reason and target, reconnects, delivery delay (FDS-4.3). The
 screen shows local time; the bug report and the log files use UTC; persisted
-logs on desktop/Pi rotate at 10 MB × 5. *Realises* REQ-F-110, REQ-NF-050.
+logs on desktop/Pi rotate at 10 MB × 5.
+
+An event is a change: of the connection, the position source or an upload
+target, a message that cannot be read, a drop, a mistake in the settings file, an
+error that ended a session. A single uplink, upload or withheld measurement is no
+event, because 500 of them would push everything else out within hours; the
+counters tell them, with the reasons of what was withheld. Every event has a type,
+which the screen says in the language of the user, and a detail, such as the
+answer of a server, which stays as it is. The database, the log and the report
+have both in English. *Realises* REQ-F-110, REQ-NF-050.
 
 #### FDS-13.2 Bug-report bundle and redaction
 A ZIP with `report.txt` (versions, platform, settings without secrets,
 counters), `events.log` (redacted), optionally `messages.json` (last 20 raw
 messages, redacted, only when the user ticks the option).
+
+The settings are those that differ from their default. The report says of the
+fixed position, the last view of the map, the own map and the name of an
+experiment only that they are set, of a profile everything but its name, and of
+the position its quality but not the place. The messages do tell where the user
+was: therefore the option is off each time, and says so. All times are in UTC. The
+file is `thingsmapper-report-<time>.zip`, with the time as `20261220T110441Z`,
+and only its owner can read it, where the file system knows such rights. The app
+sends it to nobody.
 
 *Redaction* masks, always the whole value:
 

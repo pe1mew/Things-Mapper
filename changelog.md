@@ -346,6 +346,14 @@ software. Design documents carry their own revision table in their header.
   the button that helps (REQ-F-091). It tells once when a node turns out to send its own
   position, with *Undo*, and when one that should does not (REQ-F-190). After *Stop* a
   summary shows, with *Upload again* for what was not sent (REQ-F-082).
+- WP-2.11, fourth step, diagnostics: counters, delays, the state of every upload target
+  and of the position source, and the last 500 events with filters; the log level
+  (REQ-F-110). *Export bug report* saves a ZIP file without keys and, unless the user
+  asks for the last messages, without places (REQ-F-111, REQ-F-112). *Details* of a
+  banner and the rows of the indicators lead there.
+- WP-2.11, fourth step, About: version, installation id, privacy, source code, the
+  libraries with their licences, and the licence of the app with its additional
+  permission, all readable without a connection (REQ-F-101, REQ-NF-023).
 - A measurement that waits for a new attempt after a failure now counts as *waiting* in
   the line on the uploads of a session. Coordinates on the screen are rounded, no longer cut off.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in

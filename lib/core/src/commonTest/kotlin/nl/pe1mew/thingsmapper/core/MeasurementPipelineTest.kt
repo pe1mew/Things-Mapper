@@ -113,6 +113,7 @@ class MeasurementPipelineTest {
                 assertEquals(PositionMethod.INTERPOLATED, it.position?.method)
                 assertEquals(setOf(MeasurementFlag.LATE), it.flags)
             }
+            assertEquals(2, diagnostics.counters.value.late)
             assertEquals(
                 600_000 to 600_000,
                 diagnostics.counters.value.delays
@@ -336,8 +337,36 @@ class MeasurementPipelineTest {
             val counted = diagnostics.counters.value
             assertEquals(listOf(8L, 1L, 1L, 4L), counted.run { listOf(messages, notMapped, ignored, parseErrors) })
             assertEquals(0, counted.parseErrorsInARow)
+            // For a bug report: not those of other nodes, but also one whose node is unknown
+            assertEquals(setOf("node-1", null), diagnostics.messages().map { it.topic }.toSet())
             assertEquals(2, stored().size)
             assertEquals(1, log().count { it == "PARSE_ERROR Left out: rx_metadata[0].snr" })
+        }
+
+    /** Once for a measurement, whether its position is final at once or later. */
+    @Test
+    fun countsWhatIsWithheldWhenItsItemsAreMade() =
+        onBed {
+            fun count() =
+                diagnostics.counters.value.withheld[TargetId.CUSTOM]
+                    ?.get(WithheldReason.SATELLITES) ?: 0
+            val check = CheckResult.Withheld(1, WithheldReason.SATELLITES, "3")
+            val withholds =
+                binding().copy(
+                    outbox = { measurement, _ ->
+                        val item = OutboxItem(measurement.id, TargetId.CUSTOM, OutboxState.WITHHELD, start)
+                        listOf(item.copy(checkResult = check))
+                    },
+                )
+            start(withholds)
+            move(10)
+            receive(seconds = 5.0)
+            assertEquals(1, count())
+            pass(500.milliseconds)
+            receive(seconds = 10.4)
+            assertEquals(1, count())
+            pass(3.seconds)
+            assertEquals(2, count())
         }
 
     /** A profile changes while the session runs (FDS-1.1). */

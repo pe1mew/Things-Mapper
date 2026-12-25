@@ -6,12 +6,18 @@ package nl.pe1mew.thingsmapper.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -53,6 +59,7 @@ import nl.pe1mew.thingsmapper.core.ReceiverPort
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
 import nl.pe1mew.thingsmapper.core.Reception
 import nl.pe1mew.thingsmapper.core.Recovery
+import nl.pe1mew.thingsmapper.core.ReportFile
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.SecretRef
 import nl.pe1mew.thingsmapper.core.SessionStores
@@ -110,6 +117,7 @@ abstract class MapperOnScreen {
     protected var chosen: ChosenFile? = null
     protected var result = SaveResult.SAVED
     protected val written: MutableList<Triple<String, String, Boolean>> = Collections.synchronizedList(mutableListOf())
+    protected val packed: MutableList<Pair<String, List<ReportFile>>> = Collections.synchronizedList(mutableListOf())
     private val files =
         object : UserFiles {
             override suspend fun open() = chosen
@@ -119,6 +127,11 @@ abstract class MapperOnScreen {
                 text: String,
                 isPrivate: Boolean,
             ) = result.also { if (it == SaveResult.SAVED) written += Triple(name, text, isPrivate) }
+
+            override suspend fun savePacked(
+                name: String,
+                files: List<ReportFile>,
+            ) = result.also { if (it == SaveResult.SAVED) packed += name to files }
         }
     private val installation =
         object : InstallationIdStore {
@@ -204,6 +217,29 @@ abstract class MapperOnScreen {
 
     protected fun ComposeUiTest.has(text: String) =
         onAllNodes(hasText(text, substring = true)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Scrolls to it where that can be done. */
+    protected fun SemanticsNodeInteraction.inSight() =
+        apply {
+            val around = generateSequence(fetchSemanticsNode()) { it.parent }
+            if (around.any { SemanticsActions.ScrollBy in it.config }) performScrollTo()
+        }
+
+    protected fun ComposeUiTest.awaitNode(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+        waitUntil(matcher.description, LONG) { onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        return onNode(matcher).inSight()
+    }
+
+    protected fun ComposeUiTest.click(text: String) = awaitNode(hasText(text)).performClick()
+
+    protected fun ComposeUiTest.awaitGone(text: String) = waitUntil(timeoutMillis = LONG) { !has(text) }
+
+    /** Scrolls to it on a page that makes only what is in sight. */
+    protected fun ComposeUiTest.awaitRow(text: String) =
+        waitUntil(text, LONG) {
+            val list = onNode(hasScrollToIndexAction())
+            has(text) || runCatching { list.performScrollToNode(hasText(text, substring = true)) }.isSuccess
+        }
 
     protected fun ComposeUiTest.isNamed(name: String) =
         onAllNodes(hasContentDescription(name, substring = true)).fetchSemanticsNodes().isNotEmpty()

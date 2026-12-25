@@ -5,6 +5,19 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A message that cannot be read could show a key (2026-12-25, R. Welling (with Claude))
+**Problem**: `BugReportTest` found a key of the profile in `messages.json`, while the events had none.
+**Root cause**: the sample of an unreadable message was cleaned where it was made, in the format modules. Those know what a
+key looks like, not which secrets the app has used; only the redactor of the app knows both.
+**Fix**: `Diagnostics` cleans the sample again when it keeps it. A test on secrets puts every kind of them in every way in,
+and looks in every file; it also needs a mistake put in on purpose to show that it looks.
+
+### A row further down a long page could not be found by a test (2026-12-25, R. Welling (with Claude))
+**Problem**: a screen test waited 5 s for an event that was in the list, on a page given 1500 dp of height.
+**Root cause**: the window of `runComposeUiTest` is 1024 × 768 and cuts what is larger, and a lazy list (`LongPage`) makes only
+the rows in sight.
+**Fix**: `awaitRow` in `MapperOnScreen` scrolls to it. `assertFalse(has(…))` on such a page says little without scrolling.
+
 ### An upload test failed once in many full checks (2026-12-25, R. Welling (with Claude))
 **Problem**: `UploadsOnDatabaseTest.aStopIsAStop` failed twice in one day while everything compiled, and passed alone.
 **Root cause**: `MemorySettings` of `:testing` kept ordinary maps. The upload workers read a setting on another thread

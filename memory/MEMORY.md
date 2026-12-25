@@ -22,7 +22,7 @@ disagree about current state, this index wins — then fix the topic file.
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
   MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
-  stops sessions and shows them on the map but lacks the other screens, `app/ios` is a skeleton
+  stops sessions and has its screens but for the sessions and the statistics, `app/ios` is a skeleton
   app of both editions; there is no Android app yet. The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
@@ -55,12 +55,13 @@ disagree about current state, this index wins — then fix the topic file.
   scanner; for WP-3.1 the USB stick (`Shell.files` is null on the kiosk).
   The settings are built (2026-12-25; TDS-8 *Settings*): `SettingsModel`, `SettingsPage`, `PageForm`. `SettingValues` alone
   says what is shown and what the file fixes. Not tried: a real receiver, a real map of a provider, the kiosk itself. Left out
-  until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language, log level (04 SCR-09 *As built*).
+  until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language (04 SCR-09 *As built*).
   The banners of SCR-13 and the summary after *Stop* are built (2026-12-25): `AlertWatch` and `NodeHints` in `core`,
   `SessionBanners`, `EndedSession` and `Ways` in `ui`. Not tried in a real session or on the Pis and the S9. Buttons
-  that wait: *Details* (diagnostics), *Allow location* (WP-2.12), *Open session* and the database size (WP-2.13).
-  Still to do in step 4: About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
-  where they go) with *Details*. Later work packages
+  that wait: *Allow location* (WP-2.12), *Open session* and the database size (WP-2.13).
+  Diagnostics and About are built (2026-12-25): `EventType` and `bugReport` in `core`, `DiagnosticsModel`, `AboutScreen` and
+  `composeResources/files` in `ui`. A new library goes into `libraries.txt` there, else `LibrariesTest` fails. Not tried: a report of a
+  real session, the pages on the Pis and the S9. **Step 4 is complete** but for what later packages bring. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
   the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has
   311 MB in memory on the Pi 3B and 332 on the Pi 4.

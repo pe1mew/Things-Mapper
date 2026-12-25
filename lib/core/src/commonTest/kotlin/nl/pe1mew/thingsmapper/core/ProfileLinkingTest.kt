@@ -79,9 +79,9 @@ class ProfileLinkingTest {
             use(Lookup(KeyAnswer.Unknown))
             app.linking().ask(type, "eu1", key)
             app.linking().test(profile, Secret("tested-key"))
-            app.diagnostics.record(EventKind.LINK, "refused a-long-key and tested-key")
+            app.diagnostics.record(EventType.LINK_FAILED, "refused a-long-key and tested-key")
             pass()
-            assertEquals(listOf("LINK refused *** and ***"), log())
+            assertEquals(listOf("LINK Failed: refused *** and ***"), log())
         }
 
     @Test

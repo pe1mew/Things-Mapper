@@ -30,6 +30,7 @@ import nl.pe1mew.thingsmapper.ui.resources.choose
 import nl.pe1mew.thingsmapper.ui.resources.field_port
 import nl.pe1mew.thingsmapper.ui.resources.fixed_position
 import nl.pe1mew.thingsmapper.ui.resources.fixed_position_help
+import nl.pe1mew.thingsmapper.ui.resources.hdop
 import nl.pe1mew.thingsmapper.ui.resources.latitude
 import nl.pe1mew.thingsmapper.ui.resources.longitude
 import nl.pe1mew.thingsmapper.ui.resources.no_place
@@ -116,11 +117,12 @@ private fun Place(
     }
 }
 
-/** What the source brings now, or what is wrong with it. */
+/** What the source brings now, or what is wrong with it; with [isWhole] all that a fix tells. */
 @Composable
 internal fun StatusCard(
     status: PositionStatus,
     values: SettingValues,
+    isWhole: Boolean = false,
 ) = Card {
     val (words, tone) = status.words(values)
     val fix = status.position.fix
@@ -131,8 +133,11 @@ internal fun StatusCard(
     ) {
         ToneDot(tone)
         Column {
+            if (isWhole) Note((fix?.source?.words() ?: phrase(sourceName(values))).text())
             Text(words.text(), style = MaterialTheme.typography.bodyLarge)
             fix?.let { Note(coordinates(it.lat, it.lon).text()) }
+            val hdop = fix?.hdop?.takeIf { isWhole }
+            hdop?.let { Note(phrase(Res.string.hdop, decimal(it)).text()) }
         }
     }
 }

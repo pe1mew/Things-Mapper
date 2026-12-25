@@ -168,7 +168,7 @@ public class Mapper(
         installation.get()
         val recovery = recover()
         recovery.sessions.forEach {
-            diagnostics.record(EventKind.SESSION, "Interrupted: ${it.session.value}, ${it.waiting} uploads wait")
+            diagnostics.record(EventType.INTERRUPTED, "${it.session.value}, ${it.waiting} uploads wait")
         }
         uploads.start()
         return recovery

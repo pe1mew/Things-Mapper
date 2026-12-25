@@ -75,7 +75,7 @@ internal fun SettingsPageOf(
 
 /** Nothing is hidden without a word (FDS-12.2). */
 @Composable
-private fun Hidden(
+internal fun Hidden(
     parts: SettingsParts,
     count: Int,
 ) {

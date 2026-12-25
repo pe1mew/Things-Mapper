@@ -22,12 +22,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import nl.pe1mew.thingsmapper.core.AppSettings
 import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.core.MappingSettings
+import nl.pe1mew.thingsmapper.core.ReceiverSettings
+import nl.pe1mew.thingsmapper.core.SettingKey
 import nl.pe1mew.thingsmapper.core.SettingsStore
 import nl.pe1mew.thingsmapper.map.MapSettings
 import kotlin.time.Duration.Companion.seconds
 
 /** Everything the user can set, and the switch that shows all of it. */
-private val everything = SettingsPage.entries.flatMap { it.keys } + AppSettings.showAll + MapSettings.view
+private val everything =
+    SettingsPage.entries.flatMap { it.keys } + AppSettings.showAll + AppSettings.logLevel + MapSettings.view
 
 internal fun SettingsStore.values(): SettingValues =
     SettingValues(everything.associateWith { observe(it).value }, everything.filter(::isFixed).toSet())
@@ -47,6 +51,7 @@ internal class SettingsFactsSource(
             val first =
                 SettingsFacts(
                     installation = app.installation.get().value,
+                    version = app.app.version,
                     targets = app.uploads.status.keys,
                     isServerFixed = app.endpoint.isFixed,
                     usualCache = cache.usualMb,
@@ -63,7 +68,11 @@ internal class SettingsFactsSource(
     fun of(page: Flow<SettingsPage>): Flow<SettingsFacts> {
         val source =
             page.map { it == SettingsPage.MAPPING }.distinctUntilChanged().flatMapLatest { isOpen ->
-                if (isOpen) combine(offered(), position(), ::Pair) else flowOf(emptyList<SourceOffer>() to null)
+                if (isOpen) {
+                    combine(offered(), app.positionStatus(), ::Pair)
+                } else {
+                    flowOf(emptyList<SourceOffer>() to null)
+                }
             }
         return combine(fixed, source) { facts, (offers, position) -> facts.copy(offers = offers, position = position) }
     }
@@ -89,20 +98,39 @@ internal class SettingsFactsSource(
             }
         }.distinctUntilChanged()
 
-    private fun position(): Flow<PositionStatus> =
-        channelFlow {
-            launch { app.position.fixes.collect {} }
-            while (true) {
-                send(PositionStatus(app.position.state.value, app.position.now()))
-                withTimeoutOrNull(1.seconds) {
-                    val seen = app.position.state.value
-                    app.position.state.first { it != seen }
-                }
-            }
-        }
-
     private companion object {
         /** So that a receiver shows soon after it was plugged in. */
         val LOOK_AGAIN = 2.seconds
+    }
+}
+
+/** What the chosen source brings, with an age that counts up. The receiver works for as long as somebody looks. */
+internal fun Mapper.positionStatus(): Flow<PositionStatus> =
+    channelFlow {
+        launch { position.fixes.collect {} }
+        while (true) {
+            send(PositionStatus(position.state.value, position.now()))
+            withTimeoutOrNull(1.seconds) {
+                val seen = position.state.value
+                position.state.first { it != seen }
+            }
+        }
+    }
+
+/** Where the user is or lives, and what they wrote themselves: that is nobody's business. */
+private val personal: Set<SettingKey<*>> =
+    with(ReceiverSettings) { setOf(latitude, longitude, altitude) } +
+        setOf(MapSettings.view, MapSettings.own, MappingSettings.experimentName)
+
+/** For a bug report: everything that is not at its default, without what is personal. */
+internal fun SettingsStore.reportLines(): List<String> =
+    everything.mapNotNull { key -> line(key)?.let { if (isFixed(key)) "$it (by the settings file)" else it } }
+
+private fun <T> SettingsStore.line(key: SettingKey<T>): String? {
+    val value = observe(key).value
+    return when {
+        value == key.default -> null
+        key in personal -> "${key.name} is set"
+        else -> "${key.name} = ${key.toText(value)}"
     }
 }

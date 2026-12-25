@@ -95,11 +95,7 @@ class ProfilesTest : MapperOnScreen() {
     private fun ComposeUiTest.field(label: String): SemanticsNodeInteraction =
         onNode(hasSetTextAction() and hasText(label))
 
-    private fun ComposeUiTest.click(text: String) = onNodeWithText(text).performClick()
-
     private fun ComposeUiTest.toggle(text: String) = onNode(isToggleable() and hasText(text)).performScrollTo()
-
-    private fun ComposeUiTest.awaitGone(text: String) = waitUntil(timeoutMillis = LONG) { !has(text) }
 
     private fun onProfiles(test: ComposeUiTest.() -> Unit) =
         onScreen(size = desk) {

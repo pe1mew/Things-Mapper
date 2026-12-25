@@ -17,6 +17,22 @@ thingsmapper {
     interfaces("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
 }
 
+// Whose work goes into the package: a test compares it with the list that About shows (04 GUI design, SCR-11)
+val shipped =
+    configurations.runtimeClasspath.map { classpath ->
+        classpath.incoming.artifacts.resolvedArtifacts.map { artifacts ->
+            artifacts
+                .mapNotNull { (it.id.componentIdentifier as? ModuleComponentIdentifier)?.group }
+                .toSortedSet()
+                .joinToString(",")
+        }
+    }
+tasks.test {
+    val groups = shipped.flatMap { it }
+    inputs.property("shippedGroups", groups)
+    jvmArgumentProviders.add { listOf("-DshippedGroups=${groups.get()}") }
+}
+
 // Draws the icons from the master drawing (04 GUI design, section 2.5)
 val icon = sourceSets.create("icon")
 

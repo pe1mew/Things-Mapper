@@ -119,6 +119,7 @@ internal class MeasurementPipeline(
             diagnostics.count { copy(notMapped = notMapped + 1) }
             return
         }
+        diagnostics.keep(raw)
         when (val result = adapter.parse(raw, profile)) {
             is ParseResult.Error -> {
                 diagnostics.parseError(result, raw.receivedAt)
@@ -143,7 +144,7 @@ internal class MeasurementPipeline(
     ) {
         val from = message.from
         val placement = tagger.place(uplink, mode(from, device, uplink.nodePosition), message.at)
-        placement.deliveryDelayMs?.let { delay -> diagnostics.count { copy(delays = delays.with(delay)) } }
+        placement.deliveryDelayMs?.let { diagnostics.delayed(it, MeasurementFlag.LATE in placement.flags) }
         val origin = Measurement.Origin(newId(), from.id, message.raw.receivedAt)
         val new = Measurement.of(uplink, placement, session, origin)
         val first = duplicates.firstOf(new)
@@ -163,6 +164,7 @@ internal class MeasurementPipeline(
         val items = from.binding.outbox.finalItems(measurement, session)
         val seen = gateways.seen(measurement.receptions, measurement.time)
         storing { measurements.storeUplink(StoredUplink(measurement, seen, items)) }
+        diagnostics.withheld(items)
         emit(SessionEvent.Stored(measurement))
         if (items.isNotEmpty()) services.uploads.wake()
     }
@@ -192,6 +194,7 @@ internal class MeasurementPipeline(
                 waits.from.binding.outbox
                     .finalItems(settled, session)
             storing { measurements.settle(settled, items) }
+            diagnostics.withheld(items)
             tagger.done(settled)
             duplicates.settled(settled)
             emit(SessionEvent.Changed(settled))
@@ -219,7 +222,7 @@ internal class MeasurementPipeline(
     /** Once for every value that a network server writes in a way the app cannot read. */
     private suspend fun report(paths: List<String>) {
         val new = paths.filter { malformed.size < MALFORMED && malformed.add(it) }
-        if (new.isNotEmpty()) diagnostics.record(EventKind.PARSE_ERROR, "Left out: ${new.joinToString()}")
+        if (new.isNotEmpty()) diagnostics.record(EventType.LEFT_OUT, new.joinToString())
     }
 
     private companion object {
@@ -248,7 +251,7 @@ private class DropReport(
         val now = clock.monotonicNanos()
         val isTime = isLast || last?.let { (now - it).nanoseconds >= PAUSE } ?: true
         if (dropped > reported && isTime) {
-            diagnostics.record(EventKind.QUEUE, "Messages dropped: ${dropped - reported}")
+            diagnostics.record(EventType.DROPPED, "${dropped - reported}")
             reported = dropped
             last = now
         }

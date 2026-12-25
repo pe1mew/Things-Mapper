@@ -39,6 +39,7 @@ class SettingsPictureTest : ScreenPicture() {
         SettingsFacts(
             profile = "TTN – my-app",
             installation = "3f2b8c1e-5a7d-4e90-b6c4-0d9e7a51f8b2",
+            version = "1.0.0",
             targets = setOf(TargetId.TTNMAPPER, TargetId.CUSTOM),
             server = "mapper.example",
             offers = listOf(receiver),
@@ -88,7 +89,7 @@ class SettingsPictureTest : ScreenPicture() {
     private val overview = state(SettingsPage.OVERVIEW)
 
     @Test
-    fun theOverview() = draw("settings", overview)
+    fun theOverview() = draw("settings", overview, Look(360 to 720))
 
     @Test
     fun theOverviewWithLargeLetters() = draw("settings-large-font", overview, Look(360 to 900, fontScale = 2f))

@@ -272,7 +272,7 @@ class MapPictureTest : ScreenPicture() {
     /** All that the app has to tell, as after a tap on their number. */
     @Test
     fun everyBanner() =
-        compare("banners-all", 380 to 1030) {
+        compare("banners-all", 380 to 1060) {
             val alerts =
                 SessionAlerts(Since(0), LinkError.Certificate("lab.example", "Home CA"), Since(0), Since(0), true)
             val pauses =

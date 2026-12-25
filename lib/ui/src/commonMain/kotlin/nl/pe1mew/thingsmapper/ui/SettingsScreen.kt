@@ -38,6 +38,8 @@ import nl.pe1mew.thingsmapper.ui.resources.position_no_source
 import nl.pe1mew.thingsmapper.ui.resources.public_map
 import nl.pe1mew.thingsmapper.ui.resources.save_gives_up_question
 import nl.pe1mew.thingsmapper.ui.resources.save_gives_up_text
+import nl.pe1mew.thingsmapper.ui.resources.screen_about
+import nl.pe1mew.thingsmapper.ui.resources.screen_diagnostics
 import nl.pe1mew.thingsmapper.ui.resources.screen_more
 import nl.pe1mew.thingsmapper.ui.resources.screen_profiles
 import nl.pe1mew.thingsmapper.ui.resources.screen_settings
@@ -106,34 +108,43 @@ private fun Overview(parts: SettingsParts) {
             }
         }
         val mapping = stringResource(SettingsPage.MAPPING.title)
-        PageRow(mapping, values.mappingWords().text(), Symbol.POSITION, open(SettingsPage.MAPPING))
+        PageRow(mapping, values.mappingWords().text(), Symbol.POSITION, onClick = open(SettingsPage.MAPPING))
         val map = stringResource(SettingsPage.MAP.title)
-        PageRow(map, stringResource(values[MapSettings.baseMap].title), Symbol.MAP, open(SettingsPage.MAP))
+        PageRow(map, stringResource(values[MapSettings.baseMap].title), Symbol.MAP, onClick = open(SettingsPage.MAP))
         if (facts.targets.isNotEmpty()) {
             val upload = stringResource(SettingsPage.UPLOAD.title)
-            PageRow(upload, uploadWords(values, facts).text(), Symbol.UPLOAD, open(SettingsPage.UPLOAD))
+            PageRow(upload, uploadWords(values, facts).text(), Symbol.UPLOAD, onClick = open(SettingsPage.UPLOAD))
         }
         val display = stringResource(SettingsPage.DISPLAY.title)
         PageRow(
             display,
             stringResource(values[DisplaySettings.theme].title),
             Symbol.DISPLAY,
-            open(SettingsPage.DISPLAY),
+            onClick = open(SettingsPage.DISPLAY),
         )
+        if (parts.place.layout != AppLayout.DESKTOP) {
+            PageRow(stringResource(Res.string.screen_diagnostics), null, Symbol.DIAGNOSTICS) {
+                parts.place.onOpen(Screen.DIAGNOSTICS)
+            }
+        }
+        PageRow(stringResource(Res.string.screen_about), facts.version.ifEmpty { null }, Symbol.ABOUT) {
+            parts.place.onOpen(Screen.ABOUT)
+        }
     }
 }
 
 /** The source of the position, and whether the next session is an experiment. */
 private fun SettingValues.mappingWords(): Phrase {
-    val source =
-        when (this[ReceiverSettings.source]) {
-            "" -> Res.string.position_no_source
-            ReceiverSettings.MANUAL -> Res.string.source_fixed
-            else -> Res.string.source_receiver
-        }
     val experiment = phrase(Res.string.next_experiment).takeIf { this[MappingSettings.isExperiment] }
-    return joined(listOfNotNull(phrase(source), experiment))
+    return joined(listOfNotNull(phrase(sourceName(this)), experiment))
 }
+
+internal fun sourceName(values: SettingValues): StringResource =
+    when (values[ReceiverSettings.source]) {
+        "" -> Res.string.position_no_source
+        ReceiverSettings.MANUAL -> Res.string.source_fixed
+        else -> Res.string.source_receiver
+    }
 
 private fun uploadWords(
     values: SettingValues,

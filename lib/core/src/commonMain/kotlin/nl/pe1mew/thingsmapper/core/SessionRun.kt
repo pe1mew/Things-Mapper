@@ -136,7 +136,7 @@ internal class SessionRun(
         var wasConnected = false
         from.binding.link.state.collect { state ->
             links.update { it + (from.id to state) }
-            if (state != LinkState.Disconnected) diagnostics.record(EventKind.LINK, state.text())
+            state.happened()?.let { (type, detail) -> diagnostics.record(type, detail) }
             if (state == LinkState.Connected) {
                 if (wasConnected) diagnostics.count { copy(reconnects = reconnects + 1) }
                 wasConnected = true
@@ -159,8 +159,8 @@ internal class SessionRun(
 
     private suspend fun followSource() {
         var hasWorked = false
-        services.position.state.distinctUntilChangedBy { it.text() }.collect { state ->
-            diagnostics.record(EventKind.POSITION, state.text())
+        services.position.state.distinctUntilChangedBy { it.happened() }.collect { state ->
+            state.happened().let { (type, detail) -> diagnostics.record(type, detail) }
             when {
                 state !is PositionState.NoSource -> {
                     hasWorked = true
@@ -181,21 +181,3 @@ internal class SessionRun(
         val REQUESTS = 9.seconds
     }
 }
-
-private fun PositionState.text() =
-    when (this) {
-        is PositionState.NoSource -> "No source: ${problem ?: "stopped"}"
-        PositionState.Searching -> "Searching"
-        is PositionState.Current -> "Fix from ${fix.source.label}"
-        is PositionState.Stale -> "Fix expired"
-    }
-
-private fun LinkState.text() =
-    when (this) {
-        LinkState.Disconnected -> "Disconnected"
-        LinkState.Connecting -> "Connecting"
-        LinkState.Subscribing -> "Subscribing"
-        LinkState.Connected -> "Connected"
-        is LinkState.Backoff -> "Tries again: $error"
-        is LinkState.Failed -> "Failed: $error"
-    }

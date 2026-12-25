@@ -12,8 +12,11 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import nl.pe1mew.thingsmapper.core.EventType
 import nl.pe1mew.thingsmapper.core.LinkError
 import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.NoPositionReason
@@ -38,6 +41,7 @@ import nl.pe1mew.thingsmapper.testing.exampleSession
 import nl.pe1mew.thingsmapper.testing.uploadAnswer
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -94,10 +98,13 @@ class BannersTest : MapperOnScreen() {
         fun events(remedies: Remedies) =
             everything.banners(remedies) { 45.seconds }.flatMap { it.buttons }.map { it.event }
         val source = HomeEvent.OpenSettings(SettingsPage.MAPPING)
-        assertEquals(listOf(HomeEvent.EditProfile, source), events(desktop))
-        assertEquals(listOf<HomeEvent>(HomeEvent.EditProfile), events(Remedies(van, isPhone = true)))
+        val link = HomeEvent.ShowDetails(EventFilter.LINK)
+        val all = HomeEvent.ShowDetails(EventFilter.ALL)
+        assertEquals(listOf(link, HomeEvent.EditProfile, all, source), events(desktop))
+        assertEquals(listOf(link, HomeEvent.EditProfile, all), events(Remedies(van, isPhone = true)))
         // The owner of the device has made this one in a file
-        assertEquals(listOf<HomeEvent>(source), events(Remedies(van.copy(id = ProfileId("file:van")), isPhone = false)))
+        val ofTheOwner = Remedies(van.copy(id = ProfileId("file:van")), isPhone = false)
+        assertEquals(listOf(link, all, source), events(ofTheOwner))
         val storage = SessionState.Error(exampleSession(), SessionError.Storage("full"))
         assertEquals(0, endedBanner(storage, desktop)?.buttons?.size)
     }
@@ -115,10 +122,11 @@ class BannersTest : MapperOnScreen() {
             assertEquals(PauseReason.entries.size, texts.toSet().size)
         }
         val edit = HomeEvent.OpenSettings(SettingsPage.MY_SERVER)
+        val details = HomeEvent.ShowDetails(EventFilter.UPLOAD)
         val public = banner(TargetId.TTNMAPPER, PauseReason.ACCESS_REFUSED)
         val own = banner(TargetId.CUSTOM, PauseReason.ACCESS_REFUSED)
-        assertEquals(listOf<HomeEvent>(HomeEvent.RetryNow(TargetId.TTNMAPPER)), public?.buttons?.map { it.event })
-        assertEquals(listOf(HomeEvent.RetryNow(TargetId.CUSTOM), edit), own?.buttons?.map { it.event })
+        assertEquals(listOf(HomeEvent.RetryNow(TargetId.TTNMAPPER), details), public?.buttons?.map { it.event })
+        assertEquals(listOf(HomeEvent.RetryNow(TargetId.CUSTOM), details, edit), own?.buttons?.map { it.event })
         assertTrue(own?.key != public?.key && own?.text != public?.text)
     }
 
@@ -289,6 +297,25 @@ class BannersTest : MapperOnScreen() {
             onNodeWithText("Retry now").performClick()
             gone("are paused")
             waitUntil(timeoutMillis = LONG) { http.requests.size == 2 }
+        }
+    }
+
+    /** The list shows only what the banner is about, and stays there. */
+    @Test
+    fun detailsLeadToWhatHappened() {
+        prepare()
+        runBlocking {
+            settings.set(UploadSettings.consent, true)
+            app.diagnostics.record(EventType.CONNECTED)
+            app.diagnostics.record(EventType.UPLOAD_PAUSED, "TTNMAPPER, HTTP 404")
+        }
+        paused(TargetId.TTNMAPPER)
+        onScreen(size = DpSize(1000.dp, 760.dp)) {
+            runBlocking { app.open() }
+            await("are paused")
+            onNodeWithText("Details").performClick()
+            awaitRow("TTNMAPPER, HTTP 404")
+            assertFalse(has("Connected"))
         }
     }
 

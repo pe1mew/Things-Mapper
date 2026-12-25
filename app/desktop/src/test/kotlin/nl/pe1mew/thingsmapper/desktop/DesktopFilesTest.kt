@@ -4,10 +4,12 @@
 package nl.pe1mew.thingsmapper.desktop
 
 import kotlinx.coroutines.runBlocking
+import nl.pe1mew.thingsmapper.core.ReportFile
 import nl.pe1mew.thingsmapper.ui.SaveResult
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import java.util.zip.ZipFile
 import kotlin.io.path.createDirectory
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.deleteRecursively
@@ -77,5 +79,23 @@ class DesktopFilesTest {
             assertNull(choosing(file).open()?.text)
             assertNull(choosing((folder / "folder").createDirectory()).open()?.text)
             assertNull(choosing(folder / "missing").open()?.text)
+        }
+
+    @Test
+    fun aReportIsOneZipFileForItsOwnerOnly() =
+        runBlocking {
+            val zip = folder / "report.zip"
+            val files = listOf(ReportFile("report.txt", "text é"), ReportFile("events.log", ""))
+            assertEquals(SaveResult.SAVED, choosing(zip).savePacked("report.zip", files))
+            assertEquals("rw-------", zip.rights)
+            ZipFile(zip.toFile()).use { packed ->
+                val read =
+                    packed.entries().toList().associate {
+                        it.name to packed.getInputStream(it).readBytes().decodeToString()
+                    }
+                assertEquals(files.associate { it.name to it.text }, read)
+            }
+            assertEquals(SaveResult.CANCELLED, choosing(null).savePacked("report.zip", files))
+            assertEquals(SaveResult.FAILED, choosing(folder / "missing" / "a.zip").savePacked("report.zip", files))
         }
 }

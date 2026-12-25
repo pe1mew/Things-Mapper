@@ -86,13 +86,15 @@ public final class nl/pe1mew/thingsmapper/ui/StartNotice$SendsFailing : nl/pe1me
 
 public final class nl/pe1mew/thingsmapper/ui/StartReport {
 	public static final field $stable I
-	public fun <init> (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;)V
-	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;Ljava/lang/String;)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/Recovery;
 	public final fun component2 ()Ljava/util/List;
-	public final fun copy (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;)Lnl/pe1mew/thingsmapper/ui/StartReport;
-	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/ui/StartReport;Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/ui/StartReport;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;Ljava/lang/String;)Lnl/pe1mew/thingsmapper/ui/StartReport;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/ui/StartReport;Lnl/pe1mew/thingsmapper/core/Recovery;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/ui/StartReport;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLogs ()Ljava/lang/String;
 	public final fun getNotices ()Ljava/util/List;
 	public final fun getRecovery ()Lnl/pe1mew/thingsmapper/core/Recovery;
 	public fun hashCode ()I
@@ -113,5 +115,6 @@ public final class nl/pe1mew/thingsmapper/ui/TileSupply {
 public abstract interface class nl/pe1mew/thingsmapper/ui/UserFiles {
 	public abstract fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun save (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun savePacked (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

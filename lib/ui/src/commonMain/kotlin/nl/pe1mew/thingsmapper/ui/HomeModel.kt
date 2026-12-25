@@ -194,7 +194,7 @@ internal class HomeModel(
         combine(
             app.activeProfile,
             app.position(),
-            app.uploads(),
+            app.uploadStatus(),
             app.settings.observe(MapSettings.points),
             combine(app.alerts.state, app.hints.hints, app.endedSession(closedSummary), ::Notices),
         ) { profile, position, uploads, showsPoints, notices ->
@@ -244,7 +244,8 @@ private fun Mapper.position(): Flow<PositionState?> =
             }
         }
 
-private fun Mapper.uploads(): Flow<Map<TargetId, UploadStatus>> {
+/** Of every target of this build. */
+internal fun Mapper.uploadStatus(): Flow<Map<TargetId, UploadStatus>> {
     val each = uploads.status.values
     return if (each.isEmpty()) flowOf(emptyMap()) else combine(each) { all -> all.associateBy { it.state.target } }
 }

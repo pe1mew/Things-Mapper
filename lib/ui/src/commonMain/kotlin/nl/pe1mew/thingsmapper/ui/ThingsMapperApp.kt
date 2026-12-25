@@ -44,7 +44,8 @@ public fun ThingsMapperApp(
     val map = viewModel { MapModel(app, shell.tiles) }
     val profiles = viewModel { ProfilesModel(app, shell.files) }
     val settings = viewModel { SettingsModel(app, shell.tiles.store) }
-    val models = Models(home, map, profiles, settings)
+    val diagnostics = viewModel { DiagnosticsModel(app, shell.files, shell.report.logs) }
+    val models = Models(home, map, profiles, settings, diagnostics)
     val sun = viewModel { SunModel(app) }
     val isNight by sun.isNight.collectAsState()
     val state by home.state.collectAsState()
@@ -78,6 +79,17 @@ public fun ThingsMapperApp(
                         SettingsScreen(
                             settingsParts(settingsState, settings::on, place, state, mapState),
                         )
+                    }
+
+                    Screen.DIAGNOSTICS -> {
+                        // Only while it is open does it need the receiver
+                        val details by diagnostics.state.collectAsState()
+                        DiagnosticsScreen(details, diagnostics::on, SettingsParts(settingsState, settings::on, place))
+                    }
+
+                    Screen.ABOUT -> {
+                        val report = ways::report.takeIf { shell.files != null }
+                        AboutScreen(AboutParts(app.app, settingsState.facts, place, report))
                     }
 
                     else -> {

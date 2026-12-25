@@ -11,6 +11,7 @@ internal class Models(
     val map: MapModel,
     val profiles: ProfilesModel,
     val settings: SettingsModel,
+    val diagnostics: DiagnosticsModel,
 )
 
 /** From the map and the drive view to the other screens; what leads nowhere else goes to the model of the screen. */
@@ -24,6 +25,7 @@ internal class Ways(
             is HomeEvent.OpenSettings -> openSettings(event.page)
             HomeEvent.EditProfile -> openProfiles(ProfilesEvent.EditActive)
             HomeEvent.ShowHelp -> onHelp()
+            is HomeEvent.ShowDetails -> openDiagnostics(DiagnosticsAction.Show(event.filter))
             else -> models.home.on(event)
         }
     }
@@ -40,6 +42,14 @@ internal class Ways(
         } else {
             openProfiles(ProfilesEvent.Solve(problem))
         }
+
+    /** The bug report stands ready there. */
+    fun report() = openDiagnostics(DiagnosticsAction.OpenReport)
+
+    private fun openDiagnostics(action: DiagnosticsAction) {
+        models.diagnostics.on(action)
+        onOpen(Screen.DIAGNOSTICS)
+    }
 
     private fun openSettings(page: SettingsPage) {
         models.settings.on(SettingsEvent.Open(page))

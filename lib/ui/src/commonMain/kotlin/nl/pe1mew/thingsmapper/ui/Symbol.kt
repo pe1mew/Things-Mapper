@@ -47,6 +47,8 @@ internal enum class Symbol(
     CLOSE("M-5 -5L5 5M5 -5L-5 5"),
     BACK("M8 0H-8M-2 -6L-8 0L-2 6", width = 2.2f),
     NEXT("M-3 -6L3 0L-3 6", width = 2.2f),
+    OUTSIDE("M-2 -7H-8V8H7V2M2 -8H8V-2M8 -8L-1 1", width = 2.2f),
+    ABOUT("M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M0 -1V4.5M0 -4.6V-4.5", width = 2f),
     ACTIONS("M0 -7V-6.9M0 0V.1M0 7V7.1", width = 3.6f),
     LOCKED("M-7 -1H7V9H-7ZM-4 -1V-5A4 4 0 0 1 4 -5V-1", width = 2f),
     UNLOCKED("M-7 -1H7V9H-7ZM-4 -1V-6A4 4 0 0 1 3.4 -8", width = 2f),

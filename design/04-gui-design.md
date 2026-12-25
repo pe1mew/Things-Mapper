@@ -54,6 +54,7 @@ Status: **Draft**
 | 0.48 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: export, QR code and import as built (SCR-07, SCR-08): what the sheets say, *Save* stays in reach, what a refused file reads, the code on the kiosk, the certificate authority |
 | 0.49 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the settings as built (SCR-09): the overview, the page *Own map*, clearing the tiles on *Map*, texts of the questions, what the kiosk leaves out, what follows later; *Map layers*: four small pictures, on the kiosk with the name beside the picture (SCR-02) |
 | 0.50 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-13 the banners as built, with a new one for messages that cannot be read, their buttons and what waits; the summary after *Stop* (SCR-02); a banner in the drive view has no button that leads away (SCR-03) |
+| 0.51 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: Diagnostics (SCR-10) and About (SCR-11) as built; the rows of the indicators and *Details* of the banners lead there; the log level |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -748,8 +749,9 @@ the phone and *Escape* do the same.
   to paste it in. Its text fields need a keyboard until WP-3.1 brings the touch
   keyboard.
 
-Still to come, each with the function behind it: *Statistics*, *Diagnostics*
-with the log level and *About*; *Storage* with *Delete all data* and the *Danger
+*Diagnostics* (phone and kiosk) and *About* are its last rows.
+
+Still to come, each with the function behind it: *Statistics*; *Storage* with *Delete all data* and the *Danger
 zone* (WP-2.13); *Alerts & sounds* (WP-2.14); keep screen on, units and the
 language in *Display*. A row for something that does nothing yet is not shown.
 
@@ -762,10 +764,33 @@ accuracy, satellites and age, and HDOP when the source gives it. Card
 *Delay*: median and 95th percentile of the delivery delay in this session,
 and the number of late packets. Event list newest first with filter chips
 (link, GNSS, upload, parse), each event in words with its cause and local
-time. *Log level* is in the overflow. *Export bug report* has a checkbox
+time. *Log level* is on the page itself, one of the settings that *Show all
+settings* shows. *Export bug report* has a checkbox
 "include last raw messages (redacted)"; the redaction is explained on the
 same screen. The screen shows local time; the files of the report use UTC,
 and say so.
+
+**As built (WP-2.11).** The figures are those of the session that runs, or of the
+last one since the app was started; before the first, the page says that there was
+none. Each target has a card with sent, waiting, failed and withheld, the reasons
+of the last, why it pauses, and its last answer. The filter chips are *All*,
+*Connection*, *Position*, *Upload* and *Messages*; what concerns the app itself
+or a whole session shows under *All* only. A day has its date above its events.
+An event has its title in the language of the user, and below it the detail in
+English, as it stands in the log (FDS-13.1). Single uplinks and uploads are
+counted and are no events, so the list has fewer than a drawing may suggest.
+*Log level* names the folder of the log, and is not there on a system where the
+app keeps no log.
+
+*Export bug report* opens a sheet: what is in the file, that the app sends it to
+nobody, "Include the last raw messages" with "They tell where your nodes and
+gateways are" (off each time), what is taken out, and *Save as a file*. The kiosk
+has no place for a file until it writes to a USB stick (WP-3.1).
+
+The rows of the indicators lead here: *Connection* and *Upload* with their
+filter, *Packet* with *All*. *Connection* without a profile leads to the
+profiles, and *Position* to the setting *Position source* on the desktop and the
+kiosk, and here on the phone. So does *Details* of a banner (SCR-13).
 
 ### SCR-11 About
 
@@ -785,6 +810,15 @@ top to bottom:
   TTN Mapper with its author's permission, and *Read the licence* with the
   full text and the additional permission. The GPL requires these notices in
   an interactive program (GPLv3 §5 d), so they stand on the page itself.
+
+**As built (WP-2.11).** About is the last row of the settings, on every
+platform; *Back* leads there. The kiosk has no *Copy* and no *Report a problem*,
+and shows *Source code* as a QR code with the address, as the other platforms do
+when no browser opens. *Libraries and map data* lists what is in the app on that
+platform, each with its authors and its licence; a tap opens the text. The texts of
+licences are in English, as their makers wrote them. The list is kept by hand; a
+test fails when a library in the package is missing in it. Still to come: *User
+guide* and the generated notices (WP-2.18), the edition (WP-2.16).
 
 From release 1.2 the page also holds *What's new* (FDS-18.3), *What Things
 Mapper costs* (§5b) and the entries of §5a.
@@ -831,9 +865,9 @@ file has no *Edit profile*. After an error of the storage no button helps. A nod
 that turned out to send its position reads "tracker-7 sends its own position", "Its
 points now appear there." with *Undo*.
 
-*As built (WP-2.11).* Still to come: *Details* with the diagnostics, *Allow
-location* with the phone (WP-2.12), and *Sessions*, *Open session* and the banner on
-the database size with the sessions (WP-2.13).
+*As built (WP-2.11).* *Details* opens the diagnostics (SCR-10) with the events the banner
+is about. Still to come: *Allow location* with the phone (WP-2.12), and *Sessions*,
+*Open session* and the banner on the database size with the sessions (WP-2.13).
 
 The cards *Ready to map*, *Choose your node* and "Add a profile" (§6, §10)
 are not banners: they show only on a map without a session, below a banner

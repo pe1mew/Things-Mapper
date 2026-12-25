@@ -89,7 +89,7 @@ internal fun UploadPage(parts: SettingsParts) =
 
 /** Read only; nothing in the app resets it (FDS §3.8). */
 @Composable
-private fun Installation(
+internal fun Installation(
     id: String,
     /** The kiosk has no other program to paste it in. */
     canCopy: Boolean,

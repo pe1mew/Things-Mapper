@@ -247,8 +247,8 @@ class MapperTest {
         onMapper {
             prepare()
             app.start()
-            app.diagnostics.record(EventKind.APP, "the server says: a-long-key is unknown")
-            assertTrue(log().any { it == "APP the server says: *** is unknown" }, "${log()}")
+            app.diagnostics.record(EventType.SETTINGS_FILE, "the server says: a-long-key is unknown")
+            assertTrue(log().any { it == "APP Settings file: the server says: *** is unknown" }, "${log()}")
         }
 
     @Test

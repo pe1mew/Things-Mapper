@@ -60,6 +60,38 @@ final enum class nl.pe1mew.thingsmapper.core/EventKind : kotlin/Enum<nl.pe1mew.t
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/EventKind> // nl.pe1mew.thingsmapper.core/EventKind.values|values#static(){}[0]
 }
 
+final enum class nl.pe1mew.thingsmapper.core/EventType : kotlin/Enum<nl.pe1mew.thingsmapper.core/EventType> { // nl.pe1mew.thingsmapper.core/EventType|null[0]
+    enum entry CONNECTED // nl.pe1mew.thingsmapper.core/EventType.CONNECTED|null[0]
+    enum entry CONNECTING // nl.pe1mew.thingsmapper.core/EventType.CONNECTING|null[0]
+    enum entry DROPPED // nl.pe1mew.thingsmapper.core/EventType.DROPPED|null[0]
+    enum entry FIX // nl.pe1mew.thingsmapper.core/EventType.FIX|null[0]
+    enum entry FIX_EXPIRED // nl.pe1mew.thingsmapper.core/EventType.FIX_EXPIRED|null[0]
+    enum entry ID_NOT_GUARDED // nl.pe1mew.thingsmapper.core/EventType.ID_NOT_GUARDED|null[0]
+    enum entry ID_RENEWED // nl.pe1mew.thingsmapper.core/EventType.ID_RENEWED|null[0]
+    enum entry INTERRUPTED // nl.pe1mew.thingsmapper.core/EventType.INTERRUPTED|null[0]
+    enum entry LEFT_OUT // nl.pe1mew.thingsmapper.core/EventType.LEFT_OUT|null[0]
+    enum entry LINK_FAILED // nl.pe1mew.thingsmapper.core/EventType.LINK_FAILED|null[0]
+    enum entry LINK_RETRY // nl.pe1mew.thingsmapper.core/EventType.LINK_RETRY|null[0]
+    enum entry NOT_STARTED // nl.pe1mew.thingsmapper.core/EventType.NOT_STARTED|null[0]
+    enum entry NO_SOURCE // nl.pe1mew.thingsmapper.core/EventType.NO_SOURCE|null[0]
+    enum entry SEARCHING // nl.pe1mew.thingsmapper.core/EventType.SEARCHING|null[0]
+    enum entry SESSION_FAILED // nl.pe1mew.thingsmapper.core/EventType.SESSION_FAILED|null[0]
+    enum entry SETTINGS_FILE // nl.pe1mew.thingsmapper.core/EventType.SETTINGS_FILE|null[0]
+    enum entry SUBSCRIBING // nl.pe1mew.thingsmapper.core/EventType.SUBSCRIBING|null[0]
+    enum entry UNREADABLE // nl.pe1mew.thingsmapper.core/EventType.UNREADABLE|null[0]
+    enum entry UPLOAD_PAUSED // nl.pe1mew.thingsmapper.core/EventType.UPLOAD_PAUSED|null[0]
+    enum entry UPLOAD_REJECTED // nl.pe1mew.thingsmapper.core/EventType.UPLOAD_REJECTED|null[0]
+    enum entry UPLOAD_RESUMED // nl.pe1mew.thingsmapper.core/EventType.UPLOAD_RESUMED|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.core/EventType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.core/EventType> // nl.pe1mew.thingsmapper.core/EventType.entries.<get-entries>|<get-entries>#static(){}[0]
+    final val kind // nl.pe1mew.thingsmapper.core/EventType.kind|{}kind[0]
+        final fun <get-kind>(): nl.pe1mew.thingsmapper.core/EventKind // nl.pe1mew.thingsmapper.core/EventType.kind.<get-kind>|<get-kind>(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.core/EventType // nl.pe1mew.thingsmapper.core/EventType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/EventType> // nl.pe1mew.thingsmapper.core/EventType.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.core/FieldProblem : kotlin/Enum<nl.pe1mew.thingsmapper.core/FieldProblem> { // nl.pe1mew.thingsmapper.core/FieldProblem|null[0]
     enum entry EMPTY // nl.pe1mew.thingsmapper.core/FieldProblem.EMPTY|null[0]
     enum entry EUI_FORMAT // nl.pe1mew.thingsmapper.core/FieldProblem.EUI_FORMAT|null[0]
@@ -1693,7 +1725,7 @@ final class nl.pe1mew.thingsmapper.core/ConnectionTestState { // nl.pe1mew.thing
 }
 
 final class nl.pe1mew.thingsmapper.core/Counters { // nl.pe1mew.thingsmapper.core/Counters|null[0]
-    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., nl.pe1mew.thingsmapper.core/DeliveryDelays = ...) // nl.pe1mew.thingsmapper.core/Counters.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;nl.pe1mew.thingsmapper.core.DeliveryDelays){}[0]
+    constructor <init>(kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., nl.pe1mew.thingsmapper.core/DeliveryDelays = ..., kotlin/Long = ..., kotlin.collections/Map<nl.pe1mew.thingsmapper.core/TargetId, kotlin.collections/Map<nl.pe1mew.thingsmapper.core/WithheldReason, kotlin/Long>> = ...) // nl.pe1mew.thingsmapper.core/Counters.<init>|<init>(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;nl.pe1mew.thingsmapper.core.DeliveryDelays;kotlin.Long;kotlin.collections.Map<nl.pe1mew.thingsmapper.core.TargetId,kotlin.collections.Map<nl.pe1mew.thingsmapper.core.WithheldReason,kotlin.Long>>){}[0]
 
     final val deepestQueue // nl.pe1mew.thingsmapper.core/Counters.deepestQueue|{}deepestQueue[0]
         final fun <get-deepestQueue>(): kotlin/Int // nl.pe1mew.thingsmapper.core/Counters.deepestQueue.<get-deepestQueue>|<get-deepestQueue>(){}[0]
@@ -1703,6 +1735,8 @@ final class nl.pe1mew.thingsmapper.core/Counters { // nl.pe1mew.thingsmapper.cor
         final fun <get-dropped>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.dropped.<get-dropped>|<get-dropped>(){}[0]
     final val ignored // nl.pe1mew.thingsmapper.core/Counters.ignored|{}ignored[0]
         final fun <get-ignored>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.ignored.<get-ignored>|<get-ignored>(){}[0]
+    final val late // nl.pe1mew.thingsmapper.core/Counters.late|{}late[0]
+        final fun <get-late>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.late.<get-late>|<get-late>(){}[0]
     final val messages // nl.pe1mew.thingsmapper.core/Counters.messages|{}messages[0]
         final fun <get-messages>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.messages.<get-messages>|<get-messages>(){}[0]
     final val notMapped // nl.pe1mew.thingsmapper.core/Counters.notMapped|{}notMapped[0]
@@ -1715,9 +1749,13 @@ final class nl.pe1mew.thingsmapper.core/Counters { // nl.pe1mew.thingsmapper.cor
         final fun <get-queueDepth>(): kotlin/Int // nl.pe1mew.thingsmapper.core/Counters.queueDepth.<get-queueDepth>|<get-queueDepth>(){}[0]
     final val reconnects // nl.pe1mew.thingsmapper.core/Counters.reconnects|{}reconnects[0]
         final fun <get-reconnects>(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.reconnects.<get-reconnects>|<get-reconnects>(){}[0]
+    final val withheld // nl.pe1mew.thingsmapper.core/Counters.withheld|{}withheld[0]
+        final fun <get-withheld>(): kotlin.collections/Map<nl.pe1mew.thingsmapper.core/TargetId, kotlin.collections/Map<nl.pe1mew.thingsmapper.core/WithheldReason, kotlin/Long>> // nl.pe1mew.thingsmapper.core/Counters.withheld.<get-withheld>|<get-withheld>(){}[0]
 
     final fun component1(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component1|component1(){}[0]
     final fun component10(): nl.pe1mew.thingsmapper.core/DeliveryDelays // nl.pe1mew.thingsmapper.core/Counters.component10|component10(){}[0]
+    final fun component11(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component11|component11(){}[0]
+    final fun component12(): kotlin.collections/Map<nl.pe1mew.thingsmapper.core/TargetId, kotlin.collections/Map<nl.pe1mew.thingsmapper.core/WithheldReason, kotlin/Long>> // nl.pe1mew.thingsmapper.core/Counters.component12|component12(){}[0]
     final fun component2(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component2|component2(){}[0]
     final fun component3(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component3|component3(){}[0]
     final fun component4(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component4|component4(){}[0]
@@ -1726,7 +1764,7 @@ final class nl.pe1mew.thingsmapper.core/Counters { // nl.pe1mew.thingsmapper.cor
     final fun component7(): kotlin/Int // nl.pe1mew.thingsmapper.core/Counters.component7|component7(){}[0]
     final fun component8(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component8|component8(){}[0]
     final fun component9(): kotlin/Long // nl.pe1mew.thingsmapper.core/Counters.component9|component9(){}[0]
-    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., nl.pe1mew.thingsmapper.core/DeliveryDelays = ...): nl.pe1mew.thingsmapper.core/Counters // nl.pe1mew.thingsmapper.core/Counters.copy|copy(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;nl.pe1mew.thingsmapper.core.DeliveryDelays){}[0]
+    final fun copy(kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Long = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Long = ..., kotlin/Long = ..., nl.pe1mew.thingsmapper.core/DeliveryDelays = ..., kotlin/Long = ..., kotlin.collections/Map<nl.pe1mew.thingsmapper.core/TargetId, kotlin.collections/Map<nl.pe1mew.thingsmapper.core/WithheldReason, kotlin/Long>> = ...): nl.pe1mew.thingsmapper.core/Counters // nl.pe1mew.thingsmapper.core/Counters.copy|copy(kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Long;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Long;kotlin.Long;nl.pe1mew.thingsmapper.core.DeliveryDelays;kotlin.Long;kotlin.collections.Map<nl.pe1mew.thingsmapper.core.TargetId,kotlin.collections.Map<nl.pe1mew.thingsmapper.core.WithheldReason,kotlin.Long>>){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/Counters.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/Counters.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/Counters.toString|toString(){}[0]
@@ -1795,6 +1833,7 @@ final class nl.pe1mew.thingsmapper.core/DeliveryDelays { // nl.pe1mew.thingsmapp
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/DeliveryDelays.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/DeliveryDelays.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/DeliveryDelays.toString|toString(){}[0]
+    final fun with(kotlin/Long): nl.pe1mew.thingsmapper.core/DeliveryDelays // nl.pe1mew.thingsmapper.core/DeliveryDelays.with|with(kotlin.Long){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/DeviceHeard { // nl.pe1mew.thingsmapper.core/DeviceHeard|null[0]
@@ -1849,7 +1888,8 @@ final class nl.pe1mew.thingsmapper.core/Diagnostics { // nl.pe1mew.thingsmapper.
     final val samples // nl.pe1mew.thingsmapper.core/Diagnostics.samples|{}samples[0]
         final fun <get-samples>(): kotlinx.coroutines.flow/StateFlow<kotlin.collections/List<nl.pe1mew.thingsmapper.core/ParseSample>> // nl.pe1mew.thingsmapper.core/Diagnostics.samples.<get-samples>|<get-samples>(){}[0]
 
-    final suspend fun record(nl.pe1mew.thingsmapper.core/EventKind, kotlin/String) // nl.pe1mew.thingsmapper.core/Diagnostics.record|record(nl.pe1mew.thingsmapper.core.EventKind;kotlin.String){}[0]
+    final fun messages(): kotlin.collections/List<nl.pe1mew.thingsmapper.core/KeptMessage> // nl.pe1mew.thingsmapper.core/Diagnostics.messages|messages(){}[0]
+    final suspend fun record(nl.pe1mew.thingsmapper.core/EventType, kotlin/String? = ...) // nl.pe1mew.thingsmapper.core/Diagnostics.record|record(nl.pe1mew.thingsmapper.core.EventType;kotlin.String?){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/DiagnosticsEvent { // nl.pe1mew.thingsmapper.core/DiagnosticsEvent|null[0]
@@ -1857,10 +1897,14 @@ final class nl.pe1mew.thingsmapper.core/DiagnosticsEvent { // nl.pe1mew.thingsma
 
     final val at // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.at|{}at[0]
         final fun <get-at>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.at.<get-at>|<get-at>(){}[0]
+    final val detail // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.detail|{}detail[0]
+        final fun <get-detail>(): kotlin/String? // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.detail.<get-detail>|<get-detail>(){}[0]
     final val kind // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.kind|{}kind[0]
         final fun <get-kind>(): nl.pe1mew.thingsmapper.core/EventKind // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.kind.<get-kind>|<get-kind>(){}[0]
     final val message // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.message|{}message[0]
         final fun <get-message>(): kotlin/String // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.message.<get-message>|<get-message>(){}[0]
+    final val type // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.type|{}type[0]
+        final fun <get-type>(): nl.pe1mew.thingsmapper.core/EventType? // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.type.<get-type>|<get-type>(){}[0]
 
     final fun component1(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.component1|component1(){}[0]
     final fun component2(): nl.pe1mew.thingsmapper.core/EventKind // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.component2|component2(){}[0]
@@ -1869,6 +1913,10 @@ final class nl.pe1mew.thingsmapper.core/DiagnosticsEvent { // nl.pe1mew.thingsma
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.toString|toString(){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.Companion|null[0]
+        final fun message(nl.pe1mew.thingsmapper.core/EventType, kotlin/String?): kotlin/String // nl.pe1mew.thingsmapper.core/DiagnosticsEvent.Companion.message|message(nl.pe1mew.thingsmapper.core.EventType;kotlin.String?){}[0]
+    }
 }
 
 final class nl.pe1mew.thingsmapper.core/EndpointInput { // nl.pe1mew.thingsmapper.core/EndpointInput|null[0]
@@ -2167,6 +2215,25 @@ final class nl.pe1mew.thingsmapper.core/JsonFields { // nl.pe1mew.thingsmapper.c
     final fun isTrue(kotlin/String): kotlin/Boolean // nl.pe1mew.thingsmapper.core/JsonFields.isTrue|isTrue(kotlin.String){}[0]
     final fun long(kotlin/String): kotlin/Long? // nl.pe1mew.thingsmapper.core/JsonFields.long|long(kotlin.String){}[0]
     final fun text(kotlin/String): kotlin/String? // nl.pe1mew.thingsmapper.core/JsonFields.text|text(kotlin.String){}[0]
+}
+
+final class nl.pe1mew.thingsmapper.core/KeptMessage { // nl.pe1mew.thingsmapper.core/KeptMessage|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/EpochNanos, kotlin/String?, kotlin/String) // nl.pe1mew.thingsmapper.core/KeptMessage.<init>|<init>(nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.String?;kotlin.String){}[0]
+
+    final val at // nl.pe1mew.thingsmapper.core/KeptMessage.at|{}at[0]
+        final fun <get-at>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/KeptMessage.at.<get-at>|<get-at>(){}[0]
+    final val text // nl.pe1mew.thingsmapper.core/KeptMessage.text|{}text[0]
+        final fun <get-text>(): kotlin/String // nl.pe1mew.thingsmapper.core/KeptMessage.text.<get-text>|<get-text>(){}[0]
+    final val topic // nl.pe1mew.thingsmapper.core/KeptMessage.topic|{}topic[0]
+        final fun <get-topic>(): kotlin/String? // nl.pe1mew.thingsmapper.core/KeptMessage.topic.<get-topic>|<get-topic>(){}[0]
+
+    final fun component1(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.core/KeptMessage.component1|component1(){}[0]
+    final fun component2(): kotlin/String? // nl.pe1mew.thingsmapper.core/KeptMessage.component2|component2(){}[0]
+    final fun component3(): kotlin/String // nl.pe1mew.thingsmapper.core/KeptMessage.component3|component3(){}[0]
+    final fun copy(nl.pe1mew.thingsmapper.core/EpochNanos = ..., kotlin/String? = ..., kotlin/String = ...): nl.pe1mew.thingsmapper.core/KeptMessage // nl.pe1mew.thingsmapper.core/KeptMessage.copy|copy(nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.String?;kotlin.String){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/KeptMessage.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/KeptMessage.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/KeptMessage.toString|toString(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.core/LastPacket { // nl.pe1mew.thingsmapper.core/LastPacket|null[0]
@@ -2978,6 +3045,15 @@ final class nl.pe1mew.thingsmapper.core/Redactor { // nl.pe1mew.thingsmapper.cor
     final fun watch(nl.pe1mew.thingsmapper.core/SecretStore): nl.pe1mew.thingsmapper.core/SecretStore // nl.pe1mew.thingsmapper.core/Redactor.watch|watch(nl.pe1mew.thingsmapper.core.SecretStore){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.core/ReportFile { // nl.pe1mew.thingsmapper.core/ReportFile|null[0]
+    constructor <init>(kotlin/String, kotlin/String) // nl.pe1mew.thingsmapper.core/ReportFile.<init>|<init>(kotlin.String;kotlin.String){}[0]
+
+    final val name // nl.pe1mew.thingsmapper.core/ReportFile.name|{}name[0]
+        final fun <get-name>(): kotlin/String // nl.pe1mew.thingsmapper.core/ReportFile.name.<get-name>|<get-name>(){}[0]
+    final val text // nl.pe1mew.thingsmapper.core/ReportFile.text|{}text[0]
+        final fun <get-text>(): kotlin/String // nl.pe1mew.thingsmapper.core/ReportFile.text.<get-text>|<get-text>(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.core/SaveEffect { // nl.pe1mew.thingsmapper.core/SaveEffect|null[0]
     constructor <init>(kotlin/Boolean = ..., kotlin/Int = ...) // nl.pe1mew.thingsmapper.core/SaveEffect.<init>|<init>(kotlin.Boolean;kotlin.Int){}[0]
 
@@ -3691,3 +3767,4 @@ final fun nl.pe1mew.thingsmapper.core/isNight(kotlin/Double, kotlin/Double, nl.p
 final fun nl.pe1mew.thingsmapper.core/jsonObject(kotlin/String): kotlinx.serialization.json/JsonObject? // nl.pe1mew.thingsmapper.core/jsonObject|jsonObject(kotlin.String){}[0]
 final fun nl.pe1mew.thingsmapper.core/sunThemeOf(nl.pe1mew.thingsmapper.core/Mapper): nl.pe1mew.thingsmapper.core/SunTheme // nl.pe1mew.thingsmapper.core/sunThemeOf|sunThemeOf(nl.pe1mew.thingsmapper.core.Mapper){}[0]
 final fun nl.pe1mew.thingsmapper.core/usualPort(kotlin/Boolean): kotlin/Int // nl.pe1mew.thingsmapper.core/usualPort|usualPort(kotlin.Boolean){}[0]
+final suspend fun (nl.pe1mew.thingsmapper.core/Mapper).nl.pe1mew.thingsmapper.core/bugReport(kotlin.collections/List<kotlin/String>, kotlin/Boolean): kotlin.collections/List<nl.pe1mew.thingsmapper.core/ReportFile> // nl.pe1mew.thingsmapper.core/bugReport|bugReport@nl.pe1mew.thingsmapper.core.Mapper(kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]

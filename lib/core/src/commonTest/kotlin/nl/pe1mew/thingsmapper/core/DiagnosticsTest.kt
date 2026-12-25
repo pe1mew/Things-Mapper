@@ -31,10 +31,10 @@ class DiagnosticsTest {
     @Test
     fun anEventHasNoSecrets() =
         runTest {
-            diagnostics.record(EventKind.LINK, "refused: NNSXS.ABC.DEF")
+            diagnostics.record(EventType.LINK_FAILED, "refused: NNSXS.ABC.DEF")
             val stored = memory.stores.events
             assertEquals(
-                "refused: ***",
+                "Failed: refused: ***",
                 stored
                     .events()
                     .first()
@@ -47,7 +47,7 @@ class DiagnosticsTest {
     fun anEventThatCannotBeStoredStopsNothing() =
         runTest {
             memory.beforeWrite = { error("disk full") }
-            diagnostics.record(EventKind.LINK, "Connected")
+            diagnostics.record(EventType.CONNECTED)
         }
 
     @Test
@@ -57,4 +57,65 @@ class DiagnosticsTest {
             assertEquals((3..22).map { "$it" }, diagnostics.samples.value.map { it.text })
             assertEquals(23, diagnostics.counters.value.parseErrorsInARow)
         }
+
+    /** The database keeps words; the screen gets the type back, to say it in the language of the user. */
+    @Test
+    fun anEventKnowsItsTypeAgain() {
+        for (type in EventType.entries) {
+            for (detail in listOf(null, "refused: by the server")) {
+                val event = DiagnosticsEvent(start, type.kind, DiagnosticsEvent.message(type, detail))
+                assertEquals(type to detail, event.type to event.detail)
+            }
+        }
+        val other = DiagnosticsEvent(start, EventKind.LINK, "Something: new")
+        assertEquals(null to "Something: new", other.type to other.detail)
+        // The same words under another kind are something else
+        assertNull(DiagnosticsEvent(start, EventKind.APP, "Connected").type)
+    }
+
+    @Test
+    fun countsWhatIsLate() {
+        diagnostics.delayed(500, isLate = false)
+        diagnostics.delayed(30_000, isLate = true)
+        with(diagnostics.counters.value) {
+            assertEquals(1, late)
+            assertEquals(30_000, delays.percentile95Ms)
+        }
+    }
+
+    @Test
+    fun countsWhyIsWithheldForEveryTarget() {
+        fun item(
+            target: TargetId,
+            reason: WithheldReason?,
+            state: OutboxState = OutboxState.WITHHELD,
+        ) = OutboxItem(
+            MeasurementId("m"),
+            target,
+            state,
+            start,
+            checkResult = reason?.let { CheckResult.Withheld(1, it, "") },
+        )
+        diagnostics.withheld(
+            listOf(
+                item(TargetId.TTNMAPPER, WithheldReason.SATELLITES),
+                item(TargetId.CUSTOM, WithheldReason.SATELLITES),
+                item(TargetId.TTNMAPPER, null, OutboxState.PENDING),
+            ),
+        )
+        diagnostics.withheld(
+            listOf(
+                item(TargetId.TTNMAPPER, WithheldReason.SATELLITES),
+                item(TargetId.TTNMAPPER, WithheldReason.HDOP),
+                // The user lets it go to their own server all the same
+                item(TargetId.CUSTOM, WithheldReason.HDOP, OutboxState.PENDING),
+            ),
+        )
+        val expected =
+            mapOf(
+                TargetId.TTNMAPPER to mapOf(WithheldReason.SATELLITES to 2L, WithheldReason.HDOP to 1L),
+                TargetId.CUSTOM to mapOf(WithheldReason.SATELLITES to 1L),
+            )
+        assertEquals(expected, diagnostics.counters.value.withheld)
+    }
 }

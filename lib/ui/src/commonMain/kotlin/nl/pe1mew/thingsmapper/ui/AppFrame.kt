@@ -141,7 +141,7 @@ private fun DesktopFrame(
         ) {
             for (screen in Screen.rail) {
                 if (screen == Screen.SETTINGS) Spacer(Modifier.weight(1f))
-                val isHere = screen == state.screen
+                val isHere = screen == (state.screen.takeIf { it in Screen.rail } ?: Screen.SETTINGS)
                 val ground = if (isHere) colours.primary.copy(alpha = TINT) else Color.Transparent
                 val place = Modifier.padding(8.dp).background(ground, RoundedCornerShape(12.dp))
                 NavigationItem(screen.icon, screen.title, isHere, { onOpen(screen) }, place)

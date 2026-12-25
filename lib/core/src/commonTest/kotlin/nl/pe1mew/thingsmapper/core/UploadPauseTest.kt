@@ -43,7 +43,7 @@ class UploadPauseTest {
             }
             // The other one never stopped
             assertEquals(35, toTtnMapper.size)
-            assertEquals(answers.size, log().count { "CUSTOM paused" in it })
+            assertEquals(answers.size, log().count { "Paused: CUSTOM" in it })
             assertTrue(log().any { "UNEXPECTED_ANSWER, HTTP 302" in it && "to https://login.test" in it }, "${log()}")
             assertTrue(log().any { "text/html" in it })
         }
@@ -103,12 +103,12 @@ class UploadPauseTest {
             assertEquals(5, toCustom.size)
             pass(24.hours - 1.minutes)
             assertEquals(5, toCustom.size)
-            assertEquals(1, log().count { "CUSTOM paused" in it })
+            assertEquals(1, log().count { "Paused: CUSTOM" in it })
             onCustom = { uploadAnswer(200) }
             toCustom.clear()
             pass(1.minutes)
             assertEquals(List(10) { "m$it" }, toCustom.map { it.first })
-            assertEquals(1, log().count { "CUSTOM goes on" in it })
+            assertEquals(1, log().count { "Goes on: CUSTOM" in it })
             assertEquals(null, custom.state.pausedSince)
         }
 
@@ -180,7 +180,7 @@ class UploadPauseTest {
             onCustom = { uploadAnswer(200) }
             pass(24.hours)
             assertEquals(List(100) { "m$it" }, toCustom.map { it.first })
-            assertEquals(1, log().count { "CUSTOM paused" in it })
+            assertEquals(1, log().count { "Paused: CUSTOM" in it })
         }
 
     /** TC-UP-24: a service that comes back within the day gets the queue at its first answer. */

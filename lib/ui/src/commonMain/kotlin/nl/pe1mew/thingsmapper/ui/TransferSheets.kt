@@ -9,16 +9,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.ProfileReading
 import nl.pe1mew.thingsmapper.core.text
@@ -104,21 +99,9 @@ private fun IncludeKey(
     on: (TransferEvent) -> Unit,
 ) {
     if (!key.exists) return
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .toggleable(key.isIncluded, role = Role.Checkbox) { on(TransferEvent.IncludeKey(it)) }
-            .heightIn(min = LocalMeasures.current.target),
-        Arrangement.spacedBy(12.dp),
-        Alignment.CenterVertically,
-    ) {
-        Checkbox(key.isIncluded, null)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Res.string.include_key), style = MaterialTheme.typography.bodyLarge)
-            val help = if (key.isIncluded) Res.string.include_key_on else Res.string.include_key_off
-            val colour = LocalColours.current.run { if (key.isIncluded) warnText else onSurfaceVariant }
-            Text(stringResource(help), color = colour, style = MaterialTheme.typography.bodyMedium)
-        }
+    val help = if (key.isIncluded) Res.string.include_key_on else Res.string.include_key_off
+    CheckRow(stringResource(Res.string.include_key), stringResource(help), key.isIncluded, key.isIncluded) {
+        on(TransferEvent.IncludeKey(it))
     }
     if (key.isAsked) {
         Question(

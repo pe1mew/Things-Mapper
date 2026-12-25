@@ -55,7 +55,7 @@ internal fun KioskMap(
             }
         KioskColumn(parts.home, parts.on, Modifier.width(COLUMN).fillMaxHeight(), layers)
     }
-    IndicatorBar(parts.home.indicators, {})
+    IndicatorBar(parts.home.indicators, parts.details())
 }
 
 private val COLUMN = 300.dp

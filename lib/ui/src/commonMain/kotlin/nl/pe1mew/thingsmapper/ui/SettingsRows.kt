@@ -61,6 +61,7 @@ internal fun PageRow(
     title: String,
     state: String?,
     icon: Symbol? = null,
+    end: Symbol = Symbol.NEXT,
     onClick: () -> Unit,
 ) = Row(
     Modifier
@@ -77,7 +78,7 @@ internal fun PageRow(
         Text(title, style = MaterialTheme.typography.bodyLarge)
         state?.let { Text(it, color = muted, style = MaterialTheme.typography.bodyMedium) }
     }
-    Icon(Symbol.NEXT.vector, null, tint = muted)
+    Icon(end.vector, null, tint = muted)
 }
 
 /** One of several, of which one is chosen; it cannot be changed with [onChoose] null. */
