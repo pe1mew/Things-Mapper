@@ -74,6 +74,23 @@ class TileStoreTest {
             assertTrue(left.size in 4..7, "$left")
         }
 
+    /** The user gives the tiles less room, or more. */
+    @Test
+    fun theRoomCanChange() =
+        runTest {
+            val store = store(maxBytes = 11_000)
+            repeat(10) { store.write(source, id(it), tile()) }
+            store.maxBytes = 5_000
+            store.trim()
+            assertTrue(store.bytes() in 3_000..5_000, "${store.bytes()}")
+            val less = store.bytes()
+            store.maxBytes = 11_000
+            store.trim()
+            assertEquals(less, store.bytes())
+            repeat(5) { store.write(source, id(100 + it), tile()) }
+            assertTrue(store.bytes() > less + 5_000, "${store.bytes()}")
+        }
+
     @Test
     fun aTileThatIsWrittenAgainCountsOnce() =
         runTest {

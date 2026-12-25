@@ -58,15 +58,15 @@ import nl.pe1mew.thingsmapper.ui.resources.close
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A screen with a [title], [content] that scrolls and a [foot] with [PageButtons] that stays in reach below it. A line
- * of text across a whole desktop could not be read, so that the content keeps to a column.
+ * A screen with a [title], [content] that scrolls and a [foot], mostly with [PageButtons], that stays in reach
+ * below it. A line of text across a whole desktop could not be read, so that the content keeps to a column.
  */
 @Composable
 internal fun Page(
     title: String?,
     room: PaddingValues,
     onBack: (() -> Unit)? = null,
-    foot: @Composable ColumnScope.() -> Unit,
+    foot: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = Column(
     Modifier
@@ -87,6 +87,7 @@ internal fun Page(
         Arrangement.spacedBy(GAP),
         content = content,
     )
+    if (foot == null) return@Column
     HorizontalDivider(color = LocalColours.current.outline)
     Box(Modifier.fillMaxWidth().background(LocalColours.current.card), Alignment.Center) {
         val place = Modifier.widthIn(max = WIDEST).fillMaxWidth().padding(horizontal = SIDE, vertical = GAP)

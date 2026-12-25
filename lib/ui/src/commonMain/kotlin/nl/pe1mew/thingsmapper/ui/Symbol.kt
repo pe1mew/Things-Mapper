@@ -38,6 +38,8 @@ internal enum class Symbol(
             "M3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0",
         width = 1.6f,
     ),
+    DISPLAY("M-9 -7H9V5H-9ZM0 5V9M-4 9H4"),
+    WARNING("M0 -8L9 8H-9ZM0 -2V3M0 5.9V6", width = 2f),
     FOLD_OUT("M-6 -3L0 3L6 -3"),
     FOLD_IN("M-6 3L0 -3L6 3"),
     LAYERS("M0 -8L9 -3L0 2L-9 -3ZM-9 2L0 7L9 2", width = 1.8f),

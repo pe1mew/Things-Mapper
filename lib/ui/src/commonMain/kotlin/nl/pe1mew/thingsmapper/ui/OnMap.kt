@@ -42,6 +42,7 @@ import nl.pe1mew.thingsmapper.map.ZoomButtons
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.add_profile
 import nl.pe1mew.thingsmapper.ui.resources.choose_node
+import nl.pe1mew.thingsmapper.ui.resources.choose_source
 import nl.pe1mew.thingsmapper.ui.resources.enter_key
 import nl.pe1mew.thingsmapper.ui.resources.map_layers
 import nl.pe1mew.thingsmapper.ui.resources.recentre
@@ -103,7 +104,8 @@ private val StartProblem.remedy: StringResource?
             StartProblem.NO_PROFILE -> Res.string.add_profile
             StartProblem.NO_NODE -> Res.string.choose_node
             StartProblem.NO_SECRET -> Res.string.enter_key
-            StartProblem.NOT_IN_BUILD, StartProblem.NO_POSITION_SOURCE -> null
+            StartProblem.NO_POSITION_SOURCE -> Res.string.choose_source
+            StartProblem.NOT_IN_BUILD -> null
         }
 
 @Composable

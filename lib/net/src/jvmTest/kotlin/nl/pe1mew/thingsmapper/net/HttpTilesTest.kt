@@ -153,6 +153,14 @@ class HttpTilesTest {
         assertIs<TileAnswer.NoAnswer>(get())
     }
 
+    /** The user can enter one (FDS-8.2). */
+    @Test
+    fun anAddressThatIsNoneIsNoAnswer() {
+        for (address in listOf("https://a.example:99999/1", "https://[/1", "https://%zz/1", "nothing")) {
+            assertIs<TileAnswer.NoAnswer>(runBlocking { tiles.get(address, TileValidators()) }, address)
+        }
+    }
+
     @Test
     fun atMostTwoAtATimeFromOneHost() {
         val now = AtomicInteger()

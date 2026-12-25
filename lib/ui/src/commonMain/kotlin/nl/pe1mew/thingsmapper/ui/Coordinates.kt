@@ -3,14 +3,18 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import kotlin.math.abs
+import kotlin.math.roundToLong
+
 /** Such as "52.00000, 5.00000": in this form other programs can read it. */
 internal fun coordinates(
     lat: Double,
     lon: Double,
 ): Phrase = Phrase.Verbatim("${degrees(lat)}, ${degrees(lon)}")
 
-private fun degrees(value: Double): String {
-    val parts = kotlin.math.abs((value * DEGREE_PARTS).toLong())
+/** With a point in every language, about a metre exact. */
+internal fun degrees(value: Double): String {
+    val parts = (abs(value) * DEGREE_PARTS).roundToLong()
     val sign = if (value < 0 && parts > 0) "-" else ""
     return "$sign${parts / DEGREE_PARTS}.${"${parts % DEGREE_PARTS}".padStart(DEGREE_DECIMALS, '0')}"
 }

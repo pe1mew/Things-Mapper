@@ -92,7 +92,7 @@ internal class HomeModel(
         val hasFailed = ((run.state as? SessionState.Error)?.error) is SessionError.Link
         val link = linkIndicator(around.profile, run.links, hasFailed)
         val position =
-            around.position?.let { positionIndicator(it, now) }
+            around.position?.let { positionIndicator(it, now, app.settings.accuracyWarning()) }
                 ?: nodePositionIndicator(last?.measurement?.nodePosition())
         val packet = packetIndicator(last?.measurement, last?.let(app::ageOf) ?: Duration.ZERO)
         val upload = uploadIndicator(around.uploads, run.rejected, app.clock.now())

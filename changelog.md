@@ -334,6 +334,14 @@ software. Design documents carry their own revision table in their header.
   a QR code to show, and a certificate authority from a file (REQ-F-006). The key goes
   along only by choice, after a warning, and never by default. An import shows what it
   holds before it is saved. The kiosk shows the code only. New library: ZXing 3.5.4.
+- WP-2.11, fourth step, the settings: every setting has a page, and *Show all settings*
+  brings the ones for engineers (REQ-F-197). The user chooses the receiver, its port and
+  speed or a fixed position, and sees at once whether it works (REQ-F-030, 034); enters
+  a map and a server of their own (REQ-F-061, 069, 086); and switches the uploads on and
+  off, with a question when measurements would be given up. The installation id can be
+  copied and not reset.
+- A measurement that waits for a new attempt after a failure now counts as *waiting* in
+  the line on the uploads of a session. Coordinates on the screen are rounded, no longer cut off.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

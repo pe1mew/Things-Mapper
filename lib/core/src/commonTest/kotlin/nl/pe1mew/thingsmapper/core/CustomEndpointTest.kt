@@ -46,6 +46,36 @@ class CustomEndpointTest {
             assertEquals(4, secrets.names.size)
         }
 
+    /** To change it: the user sees again what was given. */
+    @Test
+    fun givesBackWhatWasGiven(): TestResult =
+        runTest {
+            assertEquals(EndpointInput(Secret("")), endpoint.input())
+            val given = input(headers = arrayOf("X-Key" to "k3y"))
+            val all =
+                listOf(
+                    given,
+                    given.copy(auth = EndpointAuth.BASIC, credentials = Secret("user:pw")),
+                    EndpointInput(Secret("http://example.test"), insecureAcknowledged = true),
+                )
+            for (one in all) {
+                endpoint.save(one)
+                assertEquals(one, endpoint.input())
+            }
+            endpoint.save(given)
+            secrets.delete(SecretRef("upload.custom.header.x-key"))
+            assertEquals(
+                "",
+                endpoint
+                    .input()
+                    .headers
+                    .single()
+                    .value
+                    .reveal(),
+            )
+            assertFalse(endpoint.isFixed)
+        }
+
     @Test
     fun basicIsUserAndPassword(): TestResult =
         runTest {

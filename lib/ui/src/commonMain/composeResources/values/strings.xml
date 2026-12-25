@@ -381,4 +381,142 @@
     <string name="help_4">Know your limits. The radio rules of your region always apply, such as the duty cycle in Europe. The Things Network adds its fair use policy. On a server of your own that policy does not apply; the map then shows the coverage of your own gateways.</string>
     <string name="help_5">A node with GPS places its own points. Your network server must decode its messages into fields, with a payload formatter in The Things Stack or a codec in ChirpStack. The app reads latitude, longitude, altitude, hdop, accuracy and sats, and the usual short forms. If TTN Mapper’s integration is in the application already, switch Contribute off here, or each point is sent twice.</string>
     <string name="help_6">Switch ADR off on a node that travels with you, and choose its data rate yourself. Otherwise the network changes data rate and power on the way, and the points cannot be compared. At a fixed place ADR may stay on.</string>
+
+    <!-- Settings -->
+    <string name="settings_mapping">Mapping</string>
+    <string name="settings_server">My server</string>
+    <string name="settings_display">Display</string>
+    <string name="show_all_settings">Show all settings</string>
+    <string name="show_all_help">Every parameter, for engineers</string>
+    <string name="show_all">Show all</string>
+    <string name="more_one">1 more setting</string>
+    <string name="more_many">%1$s more settings</string>
+    <string name="on">on</string>
+    <string name="off">off</string>
+    <string name="change">Change</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="clear">Clear</string>
+
+    <!-- Settings: the position -->
+    <string name="source_question">Where does the position come from?</string>
+    <string name="choose_source">Choose the source</string>
+    <string name="fixed_position">Fixed position</string>
+    <string name="fixed_position_help">For a fixed installation or a place without reception</string>
+    <string name="no_receiver_found">No receiver found. Connect one: it then appears here.</string>
+    <string name="speed">Speed</string>
+    <string name="baud">%1$s baud</string>
+    <string name="port_shield">Shield (GPIO)</string>
+    <string name="port_usb">USB: %1$s</string>
+    <string name="latitude">Latitude</string>
+    <string name="longitude">Longitude</string>
+    <string name="altitude">Height above sea level in m (may be empty)</string>
+    <string name="use_centre">Use the centre of the map</string>
+    <string name="use_place">Use this position</string>
+    <string name="no_place">This is no place on earth. Fill in degrees, such as 52.5 and 5.25.</string>
+    <string name="source_searching">connected, no position yet</string>
+    <string name="source_not_chosen">not chosen yet</string>
+    <string name="source_no_right">no right to read this port</string>
+    <string name="source_not_connected">receiver not connected</string>
+    <string name="source_in_use">port in use by another program</string>
+    <string name="source_unreadable">no data on this port at %1$s baud</string>
+
+    <!-- Settings: mapping -->
+    <string name="next_session">Next session</string>
+    <string name="experiment">The next session is an experiment</string>
+    <string name="experiment_help">Its points carry a name of their own. Off again after that session.</string>
+    <string name="next_experiment">next an experiment</string>
+    <string name="experiment_name_help">Empty: %1$s</string>
+    <string name="limits">Limits</string>
+    <string name="oldest_position">Oldest position to use</string>
+    <string name="oldest_position_help">An older one gives a point without a position</string>
+    <string name="late_after">Late after</string>
+    <string name="late_after_help">A packet that took longer on its way counts as late</string>
+    <string name="accuracy_warning">Warn about accuracy</string>
+    <string name="over_metres">over %1$s m</string>
+    <string name="merge_duplicates">Merge duplicate packets</string>
+    <string name="merge_duplicates_help">Same node and counter within 30 s</string>
+
+    <!-- Settings: the map -->
+    <string name="base_map_own">Own map</string>
+    <string name="base_map">Base map</string>
+    <string name="on_the_map">On the map</string>
+    <string name="same_as_layers">The same choices as in “Map layers” on the map</string>
+    <string name="follow_rotation">Follow rotation</string>
+    <string name="follow_rotation_help">Turns the map in the direction you travel</string>
+    <string name="own_map_source">Source of your own map</string>
+    <string name="own_map_none">none yet</string>
+    <string name="own_map_set">entered</string>
+    <string name="own_map_text">A map from another provider. Its owner decides who may use it, and may ask for a key.</string>
+    <string name="own_map_address">Address of the tiles</string>
+    <string name="own_map_address_help">With {z}, {x} and {y} in it, as the provider describes it</string>
+    <string name="own_map_credit">Name of the source</string>
+    <string name="own_map_credit_help">Stands on the map, in the words that the provider asks for</string>
+    <string name="subdomains">Subdomains</string>
+    <string name="subdomains_help">For the {s} in the address, with commas between them</string>
+    <string name="lowest_zoom">Lowest zoom</string>
+    <string name="highest_zoom">Highest zoom</string>
+    <string name="own_map_terms">I may use this map</string>
+    <string name="own_map_terms_help">I accept the terms of the provider, also for keeping tiles for some days</string>
+    <string name="problem_address">This is not an address that starts with https://</string>
+    <string name="problem_places">{z}, {x} and {y} are not all in the address</string>
+    <string name="problem_zooms">From 0 to 19</string>
+    <string name="map_cache">Stored map tiles</string>
+    <string name="map_cache_size">Room for them</string>
+    <string name="map_cache_empty">none</string>
+    <string name="map_cache_little">less than 1 MB</string>
+    <string name="megabytes">%1$s MB</string>
+    <string name="clear_question">Clear the stored map tiles?</string>
+    <string name="clear_text">The app loads the map again when you look at it. That uses data. Your measurements stay.</string>
+
+    <!-- Settings: the uploads -->
+    <string name="public_map">ttnmapper.org</string>
+    <string name="consent_help">Your measurements become part of the public map</string>
+    <string name="this_session">This session</string>
+    <string name="server_none">no address yet</string>
+    <string name="wifi_only">Wi-Fi only</string>
+    <string name="wifi_only_help">Waits until there is Wi-Fi or a cable. A mobile router counts as Wi-Fi.</string>
+    <string name="upload_profiles">Each profile has its own switches for both uploads, so that a private network can stay private.</string>
+    <string name="installation_id">Installation id</string>
+    <string name="installation_id_help">Marks the uploads of this installation</string>
+    <string name="server_help">Profiles have a switch of their own for it</string>
+    <string name="server_first">First fill in and save the address</string>
+    <string name="server_url">Address (URL)</string>
+    <string name="server_url_help">Where the app sends each measurement</string>
+    <string name="auth">Authorisation</string>
+    <string name="auth_none">none</string>
+    <string name="auth_bearer">Bearer token</string>
+    <string name="auth_basic">User name and password</string>
+    <string name="auth_token">Token</string>
+    <string name="auth_basic_help">With a colon between them</string>
+    <string name="problem_basic">There is no colon between the user name and the password</string>
+    <string name="problem_token">A token has no spaces or accents</string>
+    <string name="format">Format</string>
+    <string name="format_mapper">TTN Mapper</string>
+    <string name="format_uplink">The Things Stack uplink with position</string>
+    <string name="format_uplink_help">Only measurements of The Things Stack profiles are sent in this format</string>
+    <string name="headers">Headers</string>
+    <string name="headers_help">{experiment} in a value becomes the name of the experiment.</string>
+    <string name="header_value">Value</string>
+    <string name="add_header">Add header</string>
+    <string name="remove_header">Remove header %1$s</string>
+    <string name="problem_header_name">A name is wrong, stands there twice, or is one that the app fills in itself</string>
+    <string name="problem_header_value">A value has a character that a header cannot carry</string>
+    <string name="failing">Send measurements that fail the upload check</string>
+    <string name="failing_on">Sends measurements that ttnmapper.org would reject</string>
+    <string name="failing_question">Send them anyway?</string>
+    <string name="failing_send">Send anyway</string>
+    <string name="failing_text">Measurements with a poor GNSS fix or an implausible position will be sent to your endpoint. They use battery, data and your server’s capacity, and ttnmapper.org would reject them.</string>
+    <string name="format_question">Change the format?</string>
+    <string name="http_text">Everyone on the way can read what the app sends and gets, also a key in it. Do this only in a network that you trust.</string>
+
+    <!-- Settings: the display -->
+    <string name="theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_auto">Auto</string>
+    <string name="theme_auto_phone">Auto follows this phone.</string>
+    <string name="theme_auto_computer">Auto follows this computer.</string>
+    <string name="theme_auto_kiosk">Auto follows the sun.</string>
+    <string name="theme_drive">The drive view is always dark between sunset and sunrise.</string>
 </resources>

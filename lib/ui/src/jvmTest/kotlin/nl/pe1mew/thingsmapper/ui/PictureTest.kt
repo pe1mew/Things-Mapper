@@ -149,7 +149,7 @@ class PictureTest : ScreenPicture() {
     /** Every icon, every tone and every size of text. */
     @Test
     fun symbolsAndLetters() =
-        compare("symbols", 360 to 312) {
+        compare("symbols", 360 to 336) {
             Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) {
                 FlowRow(Modifier, Arrangement.spacedBy(12.dp), Arrangement.spacedBy(8.dp)) {
                     Symbol.entries.forEach { Icon(it.vector, null) }

@@ -52,6 +52,7 @@ Status: **Draft**
 | 0.46 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the drive view: SCR-03 sizes of the figures, what gives way when room is short, and the navigation dark with it at night; §2.2 follows |
 | 0.47 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-07 and SCR-08 as built: *Enter the key*, the button on the card of the map, the line *Still to fill in*, the questions of *Save* and *Back*, wide windows, large letters and the keyboard; *Port* stands under *More options* for The Things Stack |
 | 0.48 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: export, QR code and import as built (SCR-07, SCR-08): what the sheets say, *Save* stays in reach, what a refused file reads, the code on the kiosk, the certificate authority |
+| 0.49 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the settings as built (SCR-09): the overview, the page *Own map*, clearing the tiles on *Map*, texts of the questions, what the kiosk leaves out, what follows later; *Map layers*: four small pictures, on the kiosk with the name beside the picture (SCR-02) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -415,7 +416,10 @@ control:
   on the map beside the controls; kiosk: a card in place of the four tiles, so
   that the map and *Stop* stay free; phone on its side: a card at the right.
 - *Base map.* Four small pictures: *Standard*, *Grey*, *Night* and *Own
-  map* (FDS-8.2); the chosen one has a tick. *Own map* opens the settings of
+  map* (FDS-8.2); the chosen one has a tick. On the kiosk they stand two by
+  two, 44 px high (8 mm on its 7-inch display), with the name beside the
+  picture: below a quarter of the width no name fits in its large letters,
+  and at 64 px the sheet would not fit above *Stop*. *Own map* opens the settings of
   the source as long as none is entered. While the app shows its dark
   theme, *Standard* is drawn like *Night*, so that the map does not dazzle
   at dusk; the tick stays on *Standard* (GUI-OP-12).
@@ -706,7 +710,37 @@ the dialog of FDS-10.1: "42 measurements are waiting and will not be sent.
 Switch off?" with *Switch off* and *Cancel*.
 
 **Experiment.** The switch names the session it is for: "The next session is
-an experiment". It is off again after that session.
+an experiment". It is off again after that session. While it is on, a field
+for the name stands below it; the help says which name an empty field gives.
+
+**As built (WP-2.11).** The overview is *More* on the phone and *Settings* on
+the desktop and the kiosk. *Profiles* is its first row on the phone and the
+kiosk; the desktop has it in the navigation. A page has *Back*, and *Back* of
+the phone and *Escape* do the same.
+
+- *Map* also has the room that the stored tiles take, with *Clear*, which asks
+  first, and with *Show all settings* how much room they may take and *Own map*.
+- *Own map*: the address as a secret field, the subdomains when the address has
+  `{s}`, the name of the source, the lowest and highest zoom, and the switch
+  "I may use this map" for the terms of the provider. *Save* also chooses the
+  map. No example of a real service is shown (REQ-C-013).
+- *Port* and *Speed* are lists that open with a tap. The list of ports follows
+  a receiver that is plugged in within 2 s. The status reads "4 m · 11 sat ·
+  1 s ago".
+- Leaving *My server*, *Own map* or a fixed position with something typed and
+  not taken over asks "Discard your changes?".
+- The question of FDS-10.1 reads "Switch the upload off?" with "Measurements
+  that will not be sent any more: 42", and *Switch off*. Another payload format
+  asks the same when waiting measurements do not fit it.
+- What the provisioning file sets is grey, with "set by the settings file".
+- The kiosk has no *Copy* for the installation id, as there is no other program
+  to paste it in. Its text fields need a keyboard until WP-3.1 brings the touch
+  keyboard.
+
+Still to come, each with the function behind it: *Statistics*, *Diagnostics*
+with the log level and *About*; *Storage* with *Delete all data* and the *Danger
+zone* (WP-2.13); *Alerts & sounds* (WP-2.14); keep screen on, units and the
+language in *Display*. A row for something that does nothing yet is not shown.
 
 ### SCR-10 Diagnostics
 

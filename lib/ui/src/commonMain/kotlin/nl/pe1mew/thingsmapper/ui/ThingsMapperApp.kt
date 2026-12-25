@@ -21,6 +21,9 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collect
 import nl.pe1mew.thingsmapper.core.DisplaySettings
 import nl.pe1mew.thingsmapper.core.StartProblem
+import nl.pe1mew.thingsmapper.map.BaseMap
+import nl.pe1mew.thingsmapper.map.MapSettings
+import nl.pe1mew.thingsmapper.map.WebMercator
 import nl.pe1mew.thingsmapper.map.touched
 import org.jetbrains.compose.resources.stringResource
 
@@ -39,11 +42,13 @@ public fun ThingsMapperApp(
     val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
     val map = viewModel { MapModel(app, shell.tiles) }
     val profiles = viewModel { ProfilesModel(app, shell.files) }
+    val settings = viewModel { SettingsModel(app, shell.tiles.store) }
     val sun = viewModel { SunModel(app) }
     val isNight by sun.isNight.collectAsState()
     val state by home.state.collectAsState()
     val profilesState by profiles.state.collectAsState()
     val mapState by map.state.collectAsState()
+    val settingsState by settings.state.collectAsState()
     LaunchedEffect(shell) { shell.fingers.collect { mapState.map.touched(it) } }
     val controller = rememberNavController()
     // With the navigation below it, which would be as bright as a white drive view (FDS-9.3)
@@ -51,19 +56,61 @@ public fun ThingsMapperApp(
     ThingsTheme(theme.isDark(isDark) || isDriveAtNight, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
         CompositionLocalProvider(LocalIsPhone provides (app.app.platform in phones)) {
             AppNavigation(shell.isKiosk, state.session, modifier, controller) { screen, place ->
+                val openSettings = { page: SettingsPage ->
+                    settings.on(SettingsEvent.Open(page))
+                    place.onOpen(Screen.SETTINGS)
+                }
                 val solve = { problem: StartProblem ->
-                    profiles.on(ProfilesEvent.Solve(problem))
-                    place.onOpen(Screen.PROFILES)
+                    if (problem == StartProblem.NO_POSITION_SOURCE) {
+                        openSettings(SettingsPage.MAPPING)
+                    } else {
+                        profiles.on(ProfilesEvent.Solve(problem))
+                        place.onOpen(Screen.PROFILES)
+                    }
+                }
+                val onMap = { event: MapEvent ->
+                    val isMissing = event == MapEvent.Choose(BaseMap.OWN) && !mapState.hasOwnMap
+                    if (isMissing) openSettings(SettingsPage.OWN_MAP) else map.on(event)
                 }
                 when (screen) {
-                    Screen.MAP -> MapScreen(MapParts(state, mapState, home::on, map::on, place, solve))
-                    Screen.DRIVE -> DriveScreen(state, home::on, place.room)
-                    Screen.PROFILES -> ProfilesScreen(profilesState, profiles::on, place, profiles.transfer)
-                    else -> Coming(screen, place.room)
+                    Screen.MAP -> {
+                        MapScreen(MapParts(state, mapState, home::on, onMap, place, solve))
+                    }
+
+                    Screen.DRIVE -> {
+                        DriveScreen(state, home::on, place.room)
+                    }
+
+                    Screen.PROFILES -> {
+                        ProfilesScreen(profilesState, profiles::on, place, profiles.transfer)
+                    }
+
+                    Screen.SETTINGS -> {
+                        SettingsScreen(
+                            settingsParts(settingsState, settings::on, place, state, mapState),
+                        )
+                    }
+
+                    else -> {
+                        Coming(screen, place.room)
+                    }
                 }
             }
         }
     }
+}
+
+private fun settingsParts(
+    state: SettingsState,
+    on: (SettingsEvent) -> Unit,
+    place: ScreenPlace,
+    home: HomeState,
+    map: MapScreenState,
+) = SettingsParts(state, on, place, home.live.summary?.uploadWords()) {
+    val camera = map.map.camera
+    // Before that it shows the whole world
+    val hasPlace = state.values[MapSettings.view].isNotEmpty()
+    if (hasPlace) WebMercator.lat(camera.y) to WebMercator.lon(camera.x) else null
 }
 
 private val phones = setOf("android", "ios") // no text

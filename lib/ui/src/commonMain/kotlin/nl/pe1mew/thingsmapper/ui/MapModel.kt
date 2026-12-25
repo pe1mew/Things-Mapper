@@ -36,10 +36,12 @@ import nl.pe1mew.thingsmapper.map.MapScene
 import nl.pe1mew.thingsmapper.map.MapSettings
 import nl.pe1mew.thingsmapper.map.MapState
 import nl.pe1mew.thingsmapper.map.MapStyle
+import nl.pe1mew.thingsmapper.map.OwnMapStore
 import nl.pe1mew.thingsmapper.map.TileImages
 import nl.pe1mew.thingsmapper.map.TileLoader
 import nl.pe1mew.thingsmapper.map.TileSource
 import nl.pe1mew.thingsmapper.map.Viewport
+import nl.pe1mew.thingsmapper.ui.resources.source
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -52,6 +54,8 @@ internal data class MapScreenState(
     val baseMap: BaseMap = BaseMap.STANDARD,
     val layers: MapLayers = MapLayers(),
     val hasLegend: Boolean = true,
+    /** The user has entered a map of their own. */
+    val hasOwnMap: Boolean = false,
 )
 
 internal sealed interface MapEvent {
@@ -79,7 +83,8 @@ internal class MapModel(
     supply: TileSupply,
 ) : ScreenModel<MapScreenState, MapEvent>() {
     private val settings = app.settings
-    private val tiles = TileLoader(TileSource.OPEN_STREET_MAP, supply.port, supply.store, app.clock)
+    private val tiles = loader(TileSource.OPEN_STREET_MAP, supply)
+    private val own = OwnMapStore(settings, app.secrets).current.map { it?.let { map -> loader(map.source(), supply) } }
     private val shown = MutableStateFlow(firstMap() to SessionFigures())
     private val map get() = shown.value.first
 
@@ -92,21 +97,19 @@ internal class MapModel(
         combine(
             shown,
             settings.observe(MapSettings.baseMap),
+            own,
             layers,
             settings.observe(MapSettings.legend),
-        ) { (map, figures), baseMap, layers, hasLegend ->
-            MapScreenState(
-                map,
-                tiles,
-                figures,
-                baseMap,
-                layers,
-                hasLegend,
-            )
+        ) { (map, figures), chosen, own, layers, hasLegend ->
+            // One that cannot be read any more leaves the usual map
+            val baseMap = if (chosen == BaseMap.OWN && own == null) BaseMap.STANDARD else chosen
+            val shown = own?.takeIf { baseMap == BaseMap.OWN } ?: tiles
+            MapScreenState(map, shown, figures, baseMap, layers, hasLegend, own != null)
         }.asState(MapScreenState(map, tiles))
 
     init {
         viewModelScope.launch { layers.collect { map.layers = it } }
+        viewModelScope.launch { settings.observe(MapSettings.turns).collect { map.following.turns = it } }
         viewModelScope.launch { followPosition() }
         viewModelScope.launch {
             app.sessions.state
@@ -122,9 +125,14 @@ internal class MapModel(
         when (event) {
             is MapEvent.Choose -> viewModelScope.launch { settings.set(MapSettings.baseMap, event.baseMap) }
             is MapEvent.Switch -> viewModelScope.launch { switch(event.layer) }
-            is MapEvent.Draw -> tiles.style = event.style
+            is MapEvent.Draw -> (state.value.tiles as? TileLoader)?.style = event.style
         }
     }
+
+    private fun loader(
+        source: TileSource,
+        supply: TileSupply,
+    ) = TileLoader(source, supply.port, supply.store, app.clock)
 
     private suspend fun switch(layer: SettingKey<Boolean>) = settings.set(layer, !settings.observe(layer).value)
 

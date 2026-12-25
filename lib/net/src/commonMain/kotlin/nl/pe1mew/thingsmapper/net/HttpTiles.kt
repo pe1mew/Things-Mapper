@@ -54,9 +54,10 @@ public class HttpTiles internal constructor(
         url: String,
         validators: TileValidators,
     ): TileAnswer {
-        val host = Url(url).host
-        val permits = lock.withLock { hosts.getOrPut(host) { Semaphore(AT_ONCE_PER_HOST) } }
-        return permits.withPermit { answer(Url(url), validators) }
+        // The user can enter one of their own
+        val address = runCatching { Url(url) }.getOrNull() ?: return TileAnswer.NoAnswer("no address")
+        val permits = lock.withLock { hosts.getOrPut(address.host) { Semaphore(AT_ONCE_PER_HOST) } }
+        return permits.withPermit { answer(address, validators) }
     }
 
     @Suppress("TooGenericExceptionCaught") // Each engine has exceptions of its own for a connection that fails

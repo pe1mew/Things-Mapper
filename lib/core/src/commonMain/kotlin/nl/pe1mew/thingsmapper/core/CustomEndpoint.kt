@@ -105,6 +105,22 @@ public class CustomEndpoint(
                 insecureAcknowledged = settings.observe(UploadSettings.insecureAcknowledged).value,
             )
 
+    /** The provisioning file sets it, and the user cannot change it. */
+    public val isFixed: Boolean get() = settings.isFixed(UploadSettings.auth)
+
+    /** What the user has given, to change it. A secret that cannot be read, or was never given, is empty. */
+    public suspend fun input(): EndpointInput {
+        val config = config
+        val given = { secret: Secret? -> secret ?: Secret("") }
+        return EndpointInput(
+            url = given(secrets.get(config.url)),
+            auth = config.auth,
+            credentials = secrets.get(config.credentials).takeIf { config.auth != EndpointAuth.NONE },
+            headers = config.headers.map { HttpHeader(it.name, given(secrets.get(it.valueRef))) },
+            insecureAcknowledged = config.insecureAcknowledged,
+        )
+    }
+
     /** Null while there is no address, or while a secret cannot be read: then nothing is sent. */
     public suspend fun read(): TargetConfig? {
         val config = config

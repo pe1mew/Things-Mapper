@@ -77,12 +77,20 @@ public class Mapper(
 ) {
     private val deps = InterfaceDeps(device.clock, network.mqtt, app.builtAt)
     private val networks = modules.filterIsInstance<NetworkSourceModule>()
-    private val receivers = modules.filterIsInstance<PositionSourceModule>()
-    private val secrets = device.redactor.watch(device.secrets)
+
+    /** The kinds of receivers of this build, to choose the source of the position from (FDS-4.1). */
+    public val receivers: List<PositionSourceModule> = modules.filterIsInstance<PositionSourceModule>()
+
+    /** What is read from it or put into it stays out of the log and the diagnostics. */
+    public val secrets: SecretStore = device.redactor.watch(device.secrets)
     private val starting = Mutex()
 
     public val clock: Clock = device.clock
     public val settings: SettingsStore = device.settings
+
+    /** Read only: nothing in the app can reset it (FDS §3.8). */
+    public val installation: InstallationIdStore = device.installation
+    public val endpoint: CustomEndpoint = CustomEndpoint(settings, secrets)
     public val diagnostics: Diagnostics = Diagnostics(stores.events, clock, device.redactor::clean)
     public val position: CurrentPosition =
         CurrentPosition(listOf(ChosenSource(settings, scope, ::source)), clock, scope) {
@@ -93,7 +101,7 @@ public class Mapper(
             modules.filterIsInstance<UploadTargetModule>().map { it.port },
             settings,
             stores.session.profiles,
-            CustomEndpoint(settings, secrets),
+            endpoint,
         )
     public val uploads: UploadWorkers =
         UploadWorkers(
@@ -150,7 +158,7 @@ public class Mapper(
     /** Puts in order what an interruption has left (FDS-2.5), and starts the uploads. Before everything else. */
     public suspend fun open(): Recovery {
         // Before anything can read it (FDS §3.8)
-        device.installation.get()
+        installation.get()
         val recovery = recover()
         recovery.sessions.forEach {
             diagnostics.record(EventKind.SESSION, "Interrupted: ${it.session.value}, ${it.waiting} uploads wait")
@@ -217,7 +225,7 @@ public class Mapper(
 
     @OptIn(ExperimentalUuidApi::class)
     private suspend fun session(profile: Profile): Session {
-        val installation = device.installation.get()
+        val installation = installation.get()
         return Session(
             id = SessionId(Uuid.random().toString()),
             profileId = profile.id,

@@ -117,14 +117,8 @@ internal fun SwitchRow(
     modifier: Modifier = Modifier,
     onChange: ((Boolean) -> Unit)?,
 ) {
-    val switch =
-        if (onChange ==
-            null
-        ) {
-            Modifier
-        } else {
-            Modifier.toggleable(isOn, role = Role.Switch, onValueChange = onChange)
-        }
+    // Also one that cannot be changed tells a screen reader what it is, and how it stands
+    val switch = Modifier.toggleable(isOn, onChange != null, Role.Switch) { onChange?.invoke(it) }
     Row(
         modifier.then(switch).fillMaxWidth().heightIn(min = LocalMeasures.current.target),
         Arrangement.spacedBy(12.dp),

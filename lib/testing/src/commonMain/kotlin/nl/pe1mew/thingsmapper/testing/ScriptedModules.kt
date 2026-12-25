@@ -100,6 +100,11 @@ public class ScriptedReceivers : PositionSourceModule {
     public override val label = PositionLabel.NMEA
     public val sources = mutableMapOf<ReceiverPort?, ScriptedPositionSource>()
 
+    /** What is connected. */
+    public var found: List<String> = emptyList()
+
+    override fun ports(): List<String> = found
+
     public override fun source(
         port: ReceiverPort?,
         deps: InterfaceDeps,

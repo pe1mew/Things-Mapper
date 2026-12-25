@@ -22,14 +22,14 @@ public data class FixedPosition(
         require(isValid(lat, lon)) { "$lat, $lon is no position" }
     }
 
-    internal companion object {
+    public companion object {
         private const val MAX_LAT = 90.0
         private const val MAX_LON = 180.0
 
-        fun isValid(
+        public fun isValid(
             lat: Double,
             lon: Double,
-        ) = lat in -MAX_LAT..MAX_LAT && lon in -MAX_LON..MAX_LON
+        ): Boolean = lat in -MAX_LAT..MAX_LAT && lon in -MAX_LON..MAX_LON
     }
 }
 

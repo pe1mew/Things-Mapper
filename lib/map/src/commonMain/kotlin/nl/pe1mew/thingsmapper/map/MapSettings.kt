@@ -17,6 +17,15 @@ public object MapSettings {
     public val gateways: SettingKey<Boolean> = SettingKey.flag("map.gateways", DetailLevel.BASIC, default = true)
     public val legend: SettingKey<Boolean> = SettingKey.flag("map.legend", DetailLevel.BASIC, default = true)
 
+    /** *Follow rotation*: the direction of travel up while the map follows, on a phone and in a car (REQ-F-200). */
+    public val turns: SettingKey<Boolean> = SettingKey.flag("map.followRotation", DetailLevel.BASIC, default = false)
+
+    /** The map of the user's own choice as [OwnMapStore] writes it, without its address; empty while there is none. */
+    public val own: SettingKey<String> = SettingKey.text("map.own", DetailLevel.ALL, default = "")
+
+    /** The room for tiles on the disk in MB; 0 stands for the usual size, which depends on the kind of computer. */
+    public val cacheSize: SettingKey<Int> = SettingKey.number("map.cacheMb", DetailLevel.ALL, default = 0)
+
     /** Centre and zoom as [viewText] writes them; empty until the map had a place. No choice of the user. */
     public val view: SettingKey<String> = SettingKey.text("map.view", DetailLevel.BASIC, default = "")
 

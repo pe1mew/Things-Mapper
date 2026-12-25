@@ -40,6 +40,10 @@ public object MappingSettings {
     /** In seconds. */
     public val liveThreshold: SettingKey<Int> =
         SettingKey.number("position.liveThreshold", DetailLevel.ALL, default = 10)
+
+    /** In metres: a position that may be further off than this gets a warning (FDS-4.4). */
+    public val accuracyWarning: SettingKey<Int> =
+        SettingKey.number("position.accuracyWarning", DetailLevel.ALL, default = 10)
     public val mergeDuplicates: SettingKey<Boolean> =
         SettingKey.flag("mapping.mergeDuplicates", DetailLevel.ALL, default = false)
 

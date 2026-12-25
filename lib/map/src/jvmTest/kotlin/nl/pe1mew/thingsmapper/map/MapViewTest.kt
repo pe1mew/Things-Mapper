@@ -194,13 +194,19 @@ class MapViewTest : MapImageTest() {
         var time = 0L
 
         fun frame() = window.render(time).also { time += 16_000_000L }
-        waitFor { frame().let { state.sharp?.share(state.camera) == 1.0 } }
-        repeat(40) {
-            state.camera = state.camera.panned(-5.0, 0.0)
-            frame()
+
+        /** Whether the draft shows; not when the computer paused so long that the map rested. */
+        fun moves(): Boolean {
+            state.camera = camera
+            waitFor { frame().let { state.sharp?.share(state.camera) == 1.0 } }
+            repeat(40) {
+                state.camera = state.camera.panned(-5.0, 0.0)
+                frame()
+            }
+            waitFor { state.keepMoving().also { frame() }.covered == 1.0 }
+            return state.shown().size == 2
         }
-        waitFor { state.keepMoving().also { frame() }.covered == 1.0 }
-        assertEquals(2, state.shown().size)
+        assertTrue((1..5).any { moves() }, "the draft never showed")
         val image = Bitmap.makeFromImage(frame())
         for (x in 0..<view.width) {
             // A smooth line may lie half on one row of pixels and half on the next

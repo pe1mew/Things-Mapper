@@ -31,7 +31,7 @@ public object UploadSettings {
         )
 
     /** The names of the headers, with a comma between them; their values are secrets. */
-    internal val headers = SettingKey.text("upload.custom.headers", DetailLevel.ALL, default = "")
+    public val headers: SettingKey<String> = SettingKey.text("upload.custom.headers", DetailLevel.ALL, default = "")
     internal val insecureAcknowledged =
         SettingKey.flag(
             "upload.custom.insecureAcknowledged",

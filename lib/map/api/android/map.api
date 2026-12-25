@@ -153,10 +153,13 @@ public final class nl/pe1mew/thingsmapper/map/MapSettings {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/map/MapSettings;
 	public final fun camera (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/map/Camera;
 	public final fun getBaseMap ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getCacheSize ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getGateways ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getLegend ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getLines ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getOwn ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getPoints ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getTurns ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getView ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun viewText (Lnl/pe1mew/thingsmapper/map/Camera;)Ljava/lang/String;
 }
@@ -216,6 +219,53 @@ public final class nl/pe1mew/thingsmapper/map/Margins {
 	public final fun getTop ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/map/OwnMap {
+	public static final field $stable I
+	public static final field Companion Lnl/pe1mew/thingsmapper/map/OwnMap$Companion;
+	public static final field USUAL_MAX_ZOOM I
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/lang/String;Lkotlin/ranges/IntRange;Ljava/util/List;Z)V
+	public synthetic fun <init> (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/lang/String;Lkotlin/ranges/IntRange;Ljava/util/List;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lnl/pe1mew/thingsmapper/core/Secret;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lkotlin/ranges/IntRange;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Z
+	public final fun copy (Lnl/pe1mew/thingsmapper/core/Secret;Ljava/lang/String;Lkotlin/ranges/IntRange;Ljava/util/List;Z)Lnl/pe1mew/thingsmapper/map/OwnMap;
+	public static synthetic fun copy$default (Lnl/pe1mew/thingsmapper/map/OwnMap;Lnl/pe1mew/thingsmapper/core/Secret;Ljava/lang/String;Lkotlin/ranges/IntRange;Ljava/util/List;ZILjava/lang/Object;)Lnl/pe1mew/thingsmapper/map/OwnMap;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAcceptsHttp ()Z
+	public final fun getAddress ()Lnl/pe1mew/thingsmapper/core/Secret;
+	public final fun getAttribution ()Ljava/lang/String;
+	public final fun getSubdomains ()Ljava/util/List;
+	public final fun getZooms ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public final fun problems ()Ljava/util/Set;
+	public final fun source ()Lnl/pe1mew/thingsmapper/map/TileSource;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/map/OwnMap$Companion {
+}
+
+public final class nl/pe1mew/thingsmapper/map/OwnMapProblem : java/lang/Enum {
+	public static final field ADDRESS Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static final field ATTRIBUTION Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static final field NOT_ENCRYPTED Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static final field PLACES Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static final field SUBDOMAINS Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static final field ZOOMS Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/map/OwnMapProblem;
+}
+
+public final class nl/pe1mew/thingsmapper/map/OwnMapStore {
+	public static final field $stable I
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/SettingsStore;Lnl/pe1mew/thingsmapper/core/SecretStore;)V
+	public final fun getCurrent ()Lkotlinx/coroutines/flow/Flow;
+	public final fun save (Lnl/pe1mew/thingsmapper/map/OwnMap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/map/PinchKt {
@@ -292,6 +342,9 @@ public final class nl/pe1mew/thingsmapper/map/TileStore {
 	public fun <init> (Ljava/lang/String;J)V
 	public final fun bytes (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun clear (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun getMaxBytes ()J
+	public final fun setMaxBytes (J)V
+	public final fun trim (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/map/TilesKt {

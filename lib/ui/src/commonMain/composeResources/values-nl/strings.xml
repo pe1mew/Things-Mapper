@@ -380,4 +380,142 @@
     <string name="help_4">Ken je grenzen. De radioregels van je regio gelden altijd, zoals de duty cycle in Europa. The Things Network voegt zijn fair use policy toe. Op een eigen server geldt die niet; de kaart toont dan de dekking van je eigen gateways.</string>
     <string name="help_5">Een node met GPS plaatst zijn eigen punten. Je netwerkserver moet zijn berichten decoderen naar velden, met een payload formatter in The Things Stack of een codec in ChirpStack. De app leest latitude, longitude, altitude, hdop, accuracy en sats, en de gebruikelijke korte vormen. Staat de integratie van TTN Mapper al in de applicatie, zet Bijdragen hier dan uit, anders wordt elk punt twee keer verstuurd.</string>
     <string name="help_6">Zet ADR uit op een node die met je meereist en kies zelf de datasnelheid. Anders verandert het netwerk onderweg datasnelheid en vermogen, en zijn de punten niet te vergelijken. Op een vaste plek mag ADR aan blijven.</string>
+
+    <!-- Settings -->
+    <string name="settings_mapping">In kaart brengen</string>
+    <string name="settings_server">Mijn server</string>
+    <string name="settings_display">Weergave</string>
+    <string name="show_all_settings">Alle instellingen tonen</string>
+    <string name="show_all_help">Elke parameter, voor technici</string>
+    <string name="show_all">Alles tonen</string>
+    <string name="more_one">Nog 1 instelling</string>
+    <string name="more_many">Nog %1$s instellingen</string>
+    <string name="on">aan</string>
+    <string name="off">uit</string>
+    <string name="change">Wijzigen</string>
+    <string name="copy">Kopiëren</string>
+    <string name="copied">Gekopieerd</string>
+    <string name="clear">Wissen</string>
+
+    <!-- Settings: the position -->
+    <string name="source_question">Waar komt de positie vandaan?</string>
+    <string name="choose_source">Kies de bron</string>
+    <string name="fixed_position">Vaste positie</string>
+    <string name="fixed_position_help">Voor een vaste opstelling of een plek zonder ontvangst</string>
+    <string name="no_receiver_found">Geen ontvanger gevonden. Sluit er een aan: dan verschijnt die hier.</string>
+    <string name="speed">Snelheid</string>
+    <string name="baud">%1$s baud</string>
+    <string name="port_shield">Shield (GPIO)</string>
+    <string name="port_usb">USB: %1$s</string>
+    <string name="latitude">Breedtegraad</string>
+    <string name="longitude">Lengtegraad</string>
+    <string name="altitude">Hoogte boven zeeniveau in m (mag leeg zijn)</string>
+    <string name="use_centre">Neem het midden van de kaart</string>
+    <string name="use_place">Deze positie gebruiken</string>
+    <string name="no_place">Dit is geen plek op aarde. Vul graden in, zoals 52,5 en 5,25.</string>
+    <string name="source_searching">verbonden, nog geen positie</string>
+    <string name="source_not_chosen">nog niet gekozen</string>
+    <string name="source_no_right">geen recht om deze poort te lezen</string>
+    <string name="source_not_connected">ontvanger niet aangesloten</string>
+    <string name="source_in_use">poort in gebruik door een ander programma</string>
+    <string name="source_unreadable">geen gegevens op deze poort bij %1$s baud</string>
+
+    <!-- Settings: mapping -->
+    <string name="next_session">Volgende sessie</string>
+    <string name="experiment">De volgende sessie is een experiment</string>
+    <string name="experiment_help">De punten krijgen een eigen naam. Na die sessie weer uit.</string>
+    <string name="next_experiment">hierna een experiment</string>
+    <string name="experiment_name_help">Leeg: %1$s</string>
+    <string name="limits">Grenzen</string>
+    <string name="oldest_position">Oudste positie die telt</string>
+    <string name="oldest_position_help">Een oudere geeft een punt zonder positie</string>
+    <string name="late_after">Te laat na</string>
+    <string name="late_after_help">Een pakket dat langer onderweg was telt als te laat</string>
+    <string name="accuracy_warning">Waarschuwen voor de nauwkeurigheid</string>
+    <string name="over_metres">boven %1$s m</string>
+    <string name="merge_duplicates">Dubbele pakketten samenvoegen</string>
+    <string name="merge_duplicates_help">Zelfde node en teller binnen 30 s</string>
+
+    <!-- Settings: the map -->
+    <string name="base_map_own">Eigen kaart</string>
+    <string name="base_map">Ondergrond</string>
+    <string name="on_the_map">Op de kaart</string>
+    <string name="same_as_layers">Dezelfde keuzes als in ‘Kaartlagen’ op de kaart</string>
+    <string name="follow_rotation">Meedraaien</string>
+    <string name="follow_rotation_help">Draait de kaart in de richting waarin je gaat</string>
+    <string name="own_map_source">Bron van je eigen kaart</string>
+    <string name="own_map_none">nog geen</string>
+    <string name="own_map_set">ingevuld</string>
+    <string name="own_map_text">Een kaart van een andere aanbieder. De eigenaar bepaalt wie die mag gebruiken, en kan een sleutel vragen.</string>
+    <string name="own_map_address">Adres van de tegels</string>
+    <string name="own_map_address_help">Met {z}, {x} en {y} erin, zoals de aanbieder het beschrijft</string>
+    <string name="own_map_credit">Naam van de bron</string>
+    <string name="own_map_credit_help">Staat op de kaart, in de woorden die de aanbieder vraagt</string>
+    <string name="subdomains">Subdomeinen</string>
+    <string name="subdomains_help">Voor de {s} in het adres, met komma’s ertussen</string>
+    <string name="lowest_zoom">Laagste zoom</string>
+    <string name="highest_zoom">Hoogste zoom</string>
+    <string name="own_map_terms">Ik mag deze kaart gebruiken</string>
+    <string name="own_map_terms_help">Ik ga akkoord met de voorwaarden van de aanbieder, ook voor het enkele dagen bewaren van tegels</string>
+    <string name="problem_address">Dit is geen adres dat met https:// begint</string>
+    <string name="problem_places">{z}, {x} en {y} staan niet alle drie in het adres</string>
+    <string name="problem_zooms">Van 0 tot en met 19</string>
+    <string name="map_cache">Bewaarde kaarttegels</string>
+    <string name="map_cache_size">Ruimte ervoor</string>
+    <string name="map_cache_empty">geen</string>
+    <string name="map_cache_little">minder dan 1 MB</string>
+    <string name="megabytes">%1$s MB</string>
+    <string name="clear_question">De bewaarde kaarttegels wissen?</string>
+    <string name="clear_text">De app laadt de kaart opnieuw als je ernaar kijkt. Dat kost data. Je metingen blijven.</string>
+
+    <!-- Settings: the uploads -->
+    <string name="public_map">ttnmapper.org</string>
+    <string name="consent_help">Je metingen worden deel van de openbare kaart</string>
+    <string name="this_session">Deze sessie</string>
+    <string name="server_none">nog geen adres</string>
+    <string name="wifi_only">Alleen via wifi</string>
+    <string name="wifi_only_help">Wacht tot er wifi of een kabel is. Een mobiele router telt als wifi.</string>
+    <string name="upload_profiles">Elk profiel heeft eigen schakelaars voor beide uploads, zodat een privénetwerk privé kan blijven.</string>
+    <string name="installation_id">Installatie-id</string>
+    <string name="installation_id_help">Kenmerkt de uploads van deze installatie</string>
+    <string name="server_help">Profielen hebben er een eigen schakelaar voor</string>
+    <string name="server_first">Vul eerst het adres in en bewaar het</string>
+    <string name="server_url">Adres (URL)</string>
+    <string name="server_url_help">Waar de app elke meting naartoe stuurt</string>
+    <string name="auth">Autorisatie</string>
+    <string name="auth_none">geen</string>
+    <string name="auth_bearer">Bearer-token</string>
+    <string name="auth_basic">Gebruikersnaam en wachtwoord</string>
+    <string name="auth_token">Token</string>
+    <string name="auth_basic_help">Met een dubbele punt ertussen</string>
+    <string name="problem_basic">Er staat geen dubbele punt tussen de gebruikersnaam en het wachtwoord</string>
+    <string name="problem_token">Een token heeft geen spaties of accenten</string>
+    <string name="format">Formaat</string>
+    <string name="format_mapper">TTN Mapper</string>
+    <string name="format_uplink">The Things Stack-uplink met positie</string>
+    <string name="format_uplink_help">Alleen metingen van profielen voor The Things Stack gaan in dit formaat</string>
+    <string name="headers">Headers</string>
+    <string name="headers_help">{experiment} in een waarde wordt de naam van het experiment.</string>
+    <string name="header_value">Waarde</string>
+    <string name="add_header">Header toevoegen</string>
+    <string name="remove_header">Header %1$s verwijderen</string>
+    <string name="problem_header_name">Een naam klopt niet, staat er dubbel of wordt door de app zelf ingevuld</string>
+    <string name="problem_header_value">Een waarde heeft een teken dat niet in een header kan</string>
+    <string name="failing">Metingen sturen die de uploadcontrole niet halen</string>
+    <string name="failing_on">Stuurt metingen die ttnmapper.org zou weigeren</string>
+    <string name="failing_question">Toch versturen?</string>
+    <string name="failing_send">Toch versturen</string>
+    <string name="failing_text">Metingen met een slechte GNSS-fix of een onwaarschijnlijke positie gaan naar je server. Ze kosten batterij, data en capaciteit van je server, en ttnmapper.org zou ze weigeren.</string>
+    <string name="format_question">Het formaat wijzigen?</string>
+    <string name="http_text">Iedereen onderweg kan lezen wat de app stuurt en krijgt, ook een sleutel daarin. Doe dit alleen in een netwerk dat je vertrouwt.</string>
+
+    <!-- Settings: the display -->
+    <string name="theme">Thema</string>
+    <string name="theme_light">Licht</string>
+    <string name="theme_dark">Donker</string>
+    <string name="theme_auto">Automatisch</string>
+    <string name="theme_auto_phone">Automatisch volgt deze telefoon.</string>
+    <string name="theme_auto_computer">Automatisch volgt deze computer.</string>
+    <string name="theme_auto_kiosk">Automatisch volgt de zon.</string>
+    <string name="theme_drive">Het rijscherm is tussen zonsondergang en zonsopkomst altijd donker.</string>
 </resources>

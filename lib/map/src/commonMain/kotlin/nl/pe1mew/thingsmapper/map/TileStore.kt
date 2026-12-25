@@ -14,6 +14,7 @@ import okio.IOException
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.SYSTEM
+import kotlin.concurrent.Volatile
 
 /** Starts every file; another number when the layout changes. */
 private const val MARK = 0x544D5431
@@ -38,10 +39,14 @@ internal class StoredTile(
  */
 public class TileStore internal constructor(
     private val folder: Path,
-    private val maxBytes: Long,
+    maxBytes: Long,
     private val files: FileSystem,
 ) {
     public constructor(folder: String, maxBytes: Long) : this(folder.toPath(), maxBytes, FileSystem.SYSTEM)
+
+    /** Another value counts from the next tile on, or from the next [trim]. */
+    @Volatile
+    public var maxBytes: Long = maxBytes
 
     private val lock = Mutex()
     private var total: Long? = null
@@ -67,17 +72,20 @@ public class TileStore internal constructor(
         lock.withLock {
             orNull {
                 val path = path(source, id)
-                val before = size() - sizeOf(path)
+                val before = size() - files.sizeOf(path)
                 val fresh = path.parent!! / "${path.name}.new"
                 files.createDirectories(path.parent!!)
                 // Never half a tile under its own name, also when the power fails
                 files.write(fresh) { writeTile(tile) }
                 files.atomicMove(fresh, path)
                 usedLock.withLock { used += path }
-                total = before + sizeOf(path)
-                if (before + sizeOf(path) > maxBytes) cleanUp()
+                total = before + files.sizeOf(path)
+                if (before + files.sizeOf(path) > maxBytes) cleanUp()
             }
         }
+
+    /** Removes what does not fit any more. */
+    public suspend fun trim(): Unit = lock.withLock { orNull { if (size() > maxBytes) cleanUp() } }
 
     /** Removes every tile (REQ-F-051). */
     public suspend fun clear(): Unit =
@@ -90,9 +98,7 @@ public class TileStore internal constructor(
     /** The room that the tiles take, in bytes. */
     public suspend fun bytes(): Long = lock.withLock { orNull { size() } ?: 0 }
 
-    private fun size(): Long = total ?: tiles().sumOf { sizeOf(it) }.also { total = it }
-
-    private fun sizeOf(path: Path): Long = files.metadataOrNull(path)?.size ?: 0
+    private fun size(): Long = total ?: tiles().sumOf { files.sizeOf(it) }.also { total = it }
 
     private fun tiles(): List<Path> =
         if (files.exists(folder)) {
@@ -107,7 +113,7 @@ public class TileStore internal constructor(
         val oldest = tiles().sortedWith(compareBy({ it in used }, { files.metadataOrNull(it)?.lastModifiedAtMillis }))
         for (path in oldest) {
             if (left <= maxBytes * KEEP) break
-            left -= sizeOf(path)
+            left -= files.sizeOf(path)
             files.delete(path)
         }
         total = left
@@ -125,6 +131,8 @@ public class TileStore internal constructor(
             null
         }
 }
+
+private fun FileSystem.sizeOf(path: Path): Long = metadataOrNull(path)?.size ?: 0
 
 private fun BufferedSink.writeTile(tile: StoredTile) {
     writeInt(MARK)

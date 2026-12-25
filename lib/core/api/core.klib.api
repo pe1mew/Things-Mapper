@@ -1701,7 +1701,10 @@ final class nl.pe1mew.thingsmapper.core/CustomEndpoint { // nl.pe1mew.thingsmapp
 
     final val config // nl.pe1mew.thingsmapper.core/CustomEndpoint.config|{}config[0]
         final fun <get-config>(): nl.pe1mew.thingsmapper.core/CustomEndpointConfig // nl.pe1mew.thingsmapper.core/CustomEndpoint.config.<get-config>|<get-config>(){}[0]
+    final val isFixed // nl.pe1mew.thingsmapper.core/CustomEndpoint.isFixed|{}isFixed[0]
+        final fun <get-isFixed>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/CustomEndpoint.isFixed.<get-isFixed>|<get-isFixed>(){}[0]
 
+    final suspend fun input(): nl.pe1mew.thingsmapper.core/EndpointInput // nl.pe1mew.thingsmapper.core/CustomEndpoint.input|input(){}[0]
     final suspend fun read(): nl.pe1mew.thingsmapper.core/TargetConfig? // nl.pe1mew.thingsmapper.core/CustomEndpoint.read|read(){}[0]
     final suspend fun save(nl.pe1mew.thingsmapper.core/EndpointInput) // nl.pe1mew.thingsmapper.core/CustomEndpoint.save|save(nl.pe1mew.thingsmapper.core.EndpointInput){}[0]
 }
@@ -1905,6 +1908,10 @@ final class nl.pe1mew.thingsmapper.core/FixedPosition { // nl.pe1mew.thingsmappe
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/FixedPosition.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/FixedPosition.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/FixedPosition.toString|toString(){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.core/FixedPosition.Companion|null[0]
+        final fun isValid(kotlin/Double, kotlin/Double): kotlin/Boolean // nl.pe1mew.thingsmapper.core/FixedPosition.Companion.isValid|isValid(kotlin.Double;kotlin.Double){}[0]
+    }
 }
 
 final class nl.pe1mew.thingsmapper.core/FixedValues { // nl.pe1mew.thingsmapper.core/FixedValues|null[0]
@@ -2183,12 +2190,20 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
         final fun <get-clock>(): nl.pe1mew.thingsmapper.core/Clock // nl.pe1mew.thingsmapper.core/Mapper.clock.<get-clock>|<get-clock>(){}[0]
     final val diagnostics // nl.pe1mew.thingsmapper.core/Mapper.diagnostics|{}diagnostics[0]
         final fun <get-diagnostics>(): nl.pe1mew.thingsmapper.core/Diagnostics // nl.pe1mew.thingsmapper.core/Mapper.diagnostics.<get-diagnostics>|<get-diagnostics>(){}[0]
+    final val endpoint // nl.pe1mew.thingsmapper.core/Mapper.endpoint|{}endpoint[0]
+        final fun <get-endpoint>(): nl.pe1mew.thingsmapper.core/CustomEndpoint // nl.pe1mew.thingsmapper.core/Mapper.endpoint.<get-endpoint>|<get-endpoint>(){}[0]
+    final val installation // nl.pe1mew.thingsmapper.core/Mapper.installation|{}installation[0]
+        final fun <get-installation>(): nl.pe1mew.thingsmapper.core/InstallationIdStore // nl.pe1mew.thingsmapper.core/Mapper.installation.<get-installation>|<get-installation>(){}[0]
     final val last // nl.pe1mew.thingsmapper.core/Mapper.last|{}last[0]
         final fun <get-last>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/LastPacket?> // nl.pe1mew.thingsmapper.core/Mapper.last.<get-last>|<get-last>(){}[0]
     final val position // nl.pe1mew.thingsmapper.core/Mapper.position|{}position[0]
         final fun <get-position>(): nl.pe1mew.thingsmapper.core/CurrentPosition // nl.pe1mew.thingsmapper.core/Mapper.position.<get-position>|<get-position>(){}[0]
     final val profiles // nl.pe1mew.thingsmapper.core/Mapper.profiles|{}profiles[0]
         final fun <get-profiles>(): nl.pe1mew.thingsmapper.core/ProfileService // nl.pe1mew.thingsmapper.core/Mapper.profiles.<get-profiles>|<get-profiles>(){}[0]
+    final val receivers // nl.pe1mew.thingsmapper.core/Mapper.receivers|{}receivers[0]
+        final fun <get-receivers>(): kotlin.collections/List<nl.pe1mew.thingsmapper.core/PositionSourceModule> // nl.pe1mew.thingsmapper.core/Mapper.receivers.<get-receivers>|<get-receivers>(){}[0]
+    final val secrets // nl.pe1mew.thingsmapper.core/Mapper.secrets|{}secrets[0]
+        final fun <get-secrets>(): nl.pe1mew.thingsmapper.core/SecretStore // nl.pe1mew.thingsmapper.core/Mapper.secrets.<get-secrets>|<get-secrets>(){}[0]
     final val sessions // nl.pe1mew.thingsmapper.core/Mapper.sessions|{}sessions[0]
         final fun <get-sessions>(): nl.pe1mew.thingsmapper.core/SessionController // nl.pe1mew.thingsmapper.core/Mapper.sessions.<get-sessions>|<get-sessions>(){}[0]
     final val settings // nl.pe1mew.thingsmapper.core/Mapper.settings|{}settings[0]
@@ -3490,6 +3505,8 @@ final object nl.pe1mew.thingsmapper.core/Level { // nl.pe1mew.thingsmapper.core/
 }
 
 final object nl.pe1mew.thingsmapper.core/MappingSettings { // nl.pe1mew.thingsmapper.core/MappingSettings|null[0]
+    final val accuracyWarning // nl.pe1mew.thingsmapper.core/MappingSettings.accuracyWarning|{}accuracyWarning[0]
+        final fun <get-accuracyWarning>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Int> // nl.pe1mew.thingsmapper.core/MappingSettings.accuracyWarning.<get-accuracyWarning>|<get-accuracyWarning>(){}[0]
     final val experimentName // nl.pe1mew.thingsmapper.core/MappingSettings.experimentName|{}experimentName[0]
         final fun <get-experimentName>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.core/MappingSettings.experimentName.<get-experimentName>|<get-experimentName>(){}[0]
     final val freshnessWindow // nl.pe1mew.thingsmapper.core/MappingSettings.freshnessWindow|{}freshnessWindow[0]
@@ -3555,6 +3572,8 @@ final object nl.pe1mew.thingsmapper.core/UploadSettings { // nl.pe1mew.thingsmap
         final fun <get-customEnabled>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/UploadSettings.customEnabled.<get-customEnabled>|<get-customEnabled>(){}[0]
     final val customFormat // nl.pe1mew.thingsmapper.core/UploadSettings.customFormat|{}customFormat[0]
         final fun <get-customFormat>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.core/PayloadFormat> // nl.pe1mew.thingsmapper.core/UploadSettings.customFormat.<get-customFormat>|<get-customFormat>(){}[0]
+    final val headers // nl.pe1mew.thingsmapper.core/UploadSettings.headers|{}headers[0]
+        final fun <get-headers>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.core/UploadSettings.headers.<get-headers>|<get-headers>(){}[0]
     final val sendFailingCheck // nl.pe1mew.thingsmapper.core/UploadSettings.sendFailingCheck|{}sendFailingCheck[0]
         final fun <get-sendFailingCheck>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/UploadSettings.sendFailingCheck.<get-sendFailingCheck>|<get-sendFailingCheck>(){}[0]
     final val wifiOnly // nl.pe1mew.thingsmapper.core/UploadSettings.wifiOnly|{}wifiOnly[0]

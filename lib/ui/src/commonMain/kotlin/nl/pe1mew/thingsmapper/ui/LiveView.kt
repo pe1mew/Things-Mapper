@@ -90,10 +90,11 @@ internal fun SessionSummary.uploadWords(): Phrase? {
 
     if (uploads.isEmpty()) return null
     val sent = count(OutboxState.DONE) ?: 0
+    val waiting = count(OutboxState.PENDING, OutboxState.IN_FLIGHT, OutboxState.RETRY)
     return joined(
         listOfNotNull(
             phrase(Res.string.uploads_sent, phrase(sent)),
-            count(OutboxState.PENDING, OutboxState.IN_FLIGHT)?.let { phrase(Res.string.uploads_waiting, phrase(it)) },
+            waiting?.let { phrase(Res.string.uploads_waiting, phrase(it)) },
             count(OutboxState.WITHHELD)?.let { phrase(Res.string.uploads_withheld, phrase(it)) },
         ),
     )

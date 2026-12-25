@@ -5,6 +5,22 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A measurement that waits for a new attempt was not counted (2026-12-25, R. Welling (with Claude))
+**Problem**: After a failed upload the line on the uploads said nothing of the measurement that was still waiting.
+**Root cause**: `uploadWords` counted `PENDING` and `IN_FLIGHT`; after a failure the row has the state `RETRY`. The tests had no failure.
+**Fix**: Both count as *waiting*. Whoever adds up uploads goes through every `OutboxState`, not only the ones of a good day.
+
+### A test of the map failed on a busy computer (2026-12-25, R. Welling (with Claude))
+**Problem**: `theDraftContinuesTheSharpPicture` failed once in a full check with every target compiling.
+**Root cause**: A map that does not move for 100 ms rests and draws its sharp picture again; the draft that the test looks
+at is then gone. A pause of the computer in the middle of the test is enough.
+**Fix**: The test starts over when that happens. With a pause of 150 ms put in, the old test failed and the new one passes.
+
+### A test may not use an interface module either (2026-12-25, R. Welling (with Claude))
+**Problem**: `:ui:checkModuleGraph` failed in the full check; the tests themselves had passed.
+**Root cause**: The rule of ADR-0014 looks at the tests of a module too, and the tests of `ui` used the real upload targets.
+**Fix**: `ScriptedTarget` in `testing` stands in for one. After a new dependency run `:<module>:checkModuleGraph` first.
+
 ### The QR code of the iPhone was empty in the tests (2026-12-25, R. Welling (with Claude))
 **Problem**: `QrCodeTest` on iOS found only transparent pixels; `CIContext()` even gave a null.
 **Root cause**: Gradle runs iOS tests with `simctl spawn --standalone`, a bare process without a started simulator.

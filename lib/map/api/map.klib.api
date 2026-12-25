@@ -57,6 +57,21 @@ final enum class nl.pe1mew.thingsmapper.map/MapStyle : kotlin/Enum<nl.pe1mew.thi
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/MapStyle> // nl.pe1mew.thingsmapper.map/MapStyle.values|values#static(){}[0]
 }
 
+final enum class nl.pe1mew.thingsmapper.map/OwnMapProblem : kotlin/Enum<nl.pe1mew.thingsmapper.map/OwnMapProblem> { // nl.pe1mew.thingsmapper.map/OwnMapProblem|null[0]
+    enum entry ADDRESS // nl.pe1mew.thingsmapper.map/OwnMapProblem.ADDRESS|null[0]
+    enum entry ATTRIBUTION // nl.pe1mew.thingsmapper.map/OwnMapProblem.ATTRIBUTION|null[0]
+    enum entry NOT_ENCRYPTED // nl.pe1mew.thingsmapper.map/OwnMapProblem.NOT_ENCRYPTED|null[0]
+    enum entry PLACES // nl.pe1mew.thingsmapper.map/OwnMapProblem.PLACES|null[0]
+    enum entry SUBDOMAINS // nl.pe1mew.thingsmapper.map/OwnMapProblem.SUBDOMAINS|null[0]
+    enum entry ZOOMS // nl.pe1mew.thingsmapper.map/OwnMapProblem.ZOOMS|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.map/OwnMapProblem.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.map/OwnMapProblem> // nl.pe1mew.thingsmapper.map/OwnMapProblem.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.map/OwnMapProblem // nl.pe1mew.thingsmapper.map/OwnMapProblem.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.map/OwnMapProblem> // nl.pe1mew.thingsmapper.map/OwnMapProblem.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.map/PointLook : kotlin/Enum<nl.pe1mew.thingsmapper.map/PointLook> { // nl.pe1mew.thingsmapper.map/PointLook|null[0]
     enum entry EARLIER_SESSION // nl.pe1mew.thingsmapper.map/PointLook.EARLIER_SESSION|null[0]
     enum entry LATE // nl.pe1mew.thingsmapper.map/PointLook.LATE|null[0]
@@ -268,6 +283,47 @@ final class nl.pe1mew.thingsmapper.map/Margins { // nl.pe1mew.thingsmapper.map/M
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.map/Margins.toString|toString(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.map/OwnMap { // nl.pe1mew.thingsmapper.map/OwnMap|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/Secret, kotlin/String, kotlin.ranges/IntRange = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/OwnMap.<init>|<init>(nl.pe1mew.thingsmapper.core.Secret;kotlin.String;kotlin.ranges.IntRange;kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
+
+    final val acceptsHttp // nl.pe1mew.thingsmapper.map/OwnMap.acceptsHttp|{}acceptsHttp[0]
+        final fun <get-acceptsHttp>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/OwnMap.acceptsHttp.<get-acceptsHttp>|<get-acceptsHttp>(){}[0]
+    final val address // nl.pe1mew.thingsmapper.map/OwnMap.address|{}address[0]
+        final fun <get-address>(): nl.pe1mew.thingsmapper.core/Secret // nl.pe1mew.thingsmapper.map/OwnMap.address.<get-address>|<get-address>(){}[0]
+    final val attribution // nl.pe1mew.thingsmapper.map/OwnMap.attribution|{}attribution[0]
+        final fun <get-attribution>(): kotlin/String // nl.pe1mew.thingsmapper.map/OwnMap.attribution.<get-attribution>|<get-attribution>(){}[0]
+    final val subdomains // nl.pe1mew.thingsmapper.map/OwnMap.subdomains|{}subdomains[0]
+        final fun <get-subdomains>(): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.map/OwnMap.subdomains.<get-subdomains>|<get-subdomains>(){}[0]
+    final val zooms // nl.pe1mew.thingsmapper.map/OwnMap.zooms|{}zooms[0]
+        final fun <get-zooms>(): kotlin.ranges/IntRange // nl.pe1mew.thingsmapper.map/OwnMap.zooms.<get-zooms>|<get-zooms>(){}[0]
+
+    final fun component1(): nl.pe1mew.thingsmapper.core/Secret // nl.pe1mew.thingsmapper.map/OwnMap.component1|component1(){}[0]
+    final fun component2(): kotlin/String // nl.pe1mew.thingsmapper.map/OwnMap.component2|component2(){}[0]
+    final fun component3(): kotlin.ranges/IntRange // nl.pe1mew.thingsmapper.map/OwnMap.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.map/OwnMap.component4|component4(){}[0]
+    final fun component5(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/OwnMap.component5|component5(){}[0]
+    final fun copy(nl.pe1mew.thingsmapper.core/Secret = ..., kotlin/String = ..., kotlin.ranges/IntRange = ..., kotlin.collections/List<kotlin/String> = ..., kotlin/Boolean = ...): nl.pe1mew.thingsmapper.map/OwnMap // nl.pe1mew.thingsmapper.map/OwnMap.copy|copy(nl.pe1mew.thingsmapper.core.Secret;kotlin.String;kotlin.ranges.IntRange;kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.map/OwnMap.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.map/OwnMap.hashCode|hashCode(){}[0]
+    final fun problems(): kotlin.collections/Set<nl.pe1mew.thingsmapper.map/OwnMapProblem> // nl.pe1mew.thingsmapper.map/OwnMap.problems|problems(){}[0]
+    final fun source(): nl.pe1mew.thingsmapper.map/TileSource // nl.pe1mew.thingsmapper.map/OwnMap.source|source(){}[0]
+    final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.map/OwnMap.toString|toString(){}[0]
+
+    final object Companion { // nl.pe1mew.thingsmapper.map/OwnMap.Companion|null[0]
+        final const val USUAL_MAX_ZOOM // nl.pe1mew.thingsmapper.map/OwnMap.Companion.USUAL_MAX_ZOOM|{}USUAL_MAX_ZOOM[0]
+            final fun <get-USUAL_MAX_ZOOM>(): kotlin/Int // nl.pe1mew.thingsmapper.map/OwnMap.Companion.USUAL_MAX_ZOOM.<get-USUAL_MAX_ZOOM>|<get-USUAL_MAX_ZOOM>(){}[0]
+    }
+}
+
+final class nl.pe1mew.thingsmapper.map/OwnMapStore { // nl.pe1mew.thingsmapper.map/OwnMapStore|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/SettingsStore, nl.pe1mew.thingsmapper.core/SecretStore) // nl.pe1mew.thingsmapper.map/OwnMapStore.<init>|<init>(nl.pe1mew.thingsmapper.core.SettingsStore;nl.pe1mew.thingsmapper.core.SecretStore){}[0]
+
+    final val current // nl.pe1mew.thingsmapper.map/OwnMapStore.current|{}current[0]
+        final fun <get-current>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.map/OwnMap?> // nl.pe1mew.thingsmapper.map/OwnMapStore.current.<get-current>|<get-current>(){}[0]
+
+    final suspend fun save(nl.pe1mew.thingsmapper.map/OwnMap) // nl.pe1mew.thingsmapper.map/OwnMapStore.save|save(nl.pe1mew.thingsmapper.map.OwnMap){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.map/TileId { // nl.pe1mew.thingsmapper.map/TileId|null[0]
     constructor <init>(kotlin/Int, kotlin/Int, kotlin/Int) // nl.pe1mew.thingsmapper.map/TileId.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int){}[0]
 
@@ -320,8 +376,13 @@ final class nl.pe1mew.thingsmapper.map/TileSource { // nl.pe1mew.thingsmapper.ma
 final class nl.pe1mew.thingsmapper.map/TileStore { // nl.pe1mew.thingsmapper.map/TileStore|null[0]
     constructor <init>(kotlin/String, kotlin/Long) // nl.pe1mew.thingsmapper.map/TileStore.<init>|<init>(kotlin.String;kotlin.Long){}[0]
 
+    final var maxBytes // nl.pe1mew.thingsmapper.map/TileStore.maxBytes|{}maxBytes[0]
+        final fun <get-maxBytes>(): kotlin/Long // nl.pe1mew.thingsmapper.map/TileStore.maxBytes.<get-maxBytes>|<get-maxBytes>(){}[0]
+        final fun <set-maxBytes>(kotlin/Long) // nl.pe1mew.thingsmapper.map/TileStore.maxBytes.<set-maxBytes>|<set-maxBytes>(kotlin.Long){}[0]
+
     final suspend fun bytes(): kotlin/Long // nl.pe1mew.thingsmapper.map/TileStore.bytes|bytes(){}[0]
     final suspend fun clear() // nl.pe1mew.thingsmapper.map/TileStore.clear|clear(){}[0]
+    final suspend fun trim() // nl.pe1mew.thingsmapper.map/TileStore.trim|trim(){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.map/Viewport { // nl.pe1mew.thingsmapper.map/Viewport|null[0]
@@ -362,14 +423,20 @@ final class nl.pe1mew.thingsmapper.map/VisibleTile { // nl.pe1mew.thingsmapper.m
 final object nl.pe1mew.thingsmapper.map/MapSettings { // nl.pe1mew.thingsmapper.map/MapSettings|null[0]
     final val baseMap // nl.pe1mew.thingsmapper.map/MapSettings.baseMap|{}baseMap[0]
         final fun <get-baseMap>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.map/BaseMap> // nl.pe1mew.thingsmapper.map/MapSettings.baseMap.<get-baseMap>|<get-baseMap>(){}[0]
+    final val cacheSize // nl.pe1mew.thingsmapper.map/MapSettings.cacheSize|{}cacheSize[0]
+        final fun <get-cacheSize>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Int> // nl.pe1mew.thingsmapper.map/MapSettings.cacheSize.<get-cacheSize>|<get-cacheSize>(){}[0]
     final val gateways // nl.pe1mew.thingsmapper.map/MapSettings.gateways|{}gateways[0]
         final fun <get-gateways>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.gateways.<get-gateways>|<get-gateways>(){}[0]
     final val legend // nl.pe1mew.thingsmapper.map/MapSettings.legend|{}legend[0]
         final fun <get-legend>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.legend.<get-legend>|<get-legend>(){}[0]
     final val lines // nl.pe1mew.thingsmapper.map/MapSettings.lines|{}lines[0]
         final fun <get-lines>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.lines.<get-lines>|<get-lines>(){}[0]
+    final val own // nl.pe1mew.thingsmapper.map/MapSettings.own|{}own[0]
+        final fun <get-own>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.map/MapSettings.own.<get-own>|<get-own>(){}[0]
     final val points // nl.pe1mew.thingsmapper.map/MapSettings.points|{}points[0]
         final fun <get-points>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.points.<get-points>|<get-points>(){}[0]
+    final val turns // nl.pe1mew.thingsmapper.map/MapSettings.turns|{}turns[0]
+        final fun <get-turns>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.turns.<get-turns>|<get-turns>(){}[0]
     final val view // nl.pe1mew.thingsmapper.map/MapSettings.view|{}view[0]
         final fun <get-view>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.map/MapSettings.view.<get-view>|<get-view>(){}[0]
 
@@ -397,6 +464,8 @@ final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stablep
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapSettings$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapSettings$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapSettings$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop|#static{}nl_pe1mew_thingsmapper_map_MapState$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Margins$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Margins$stableprop|#static{}nl_pe1mew_thingsmapper_map_Margins$stableprop[0]
+final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMap$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMap$stableprop|#static{}nl_pe1mew_thingsmapper_map_OwnMap$stableprop[0]
+final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop|#static{}nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileId$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileId$stableprop|#static{}nl_pe1mew_thingsmapper_map_TileId$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileLoader$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileLoader$stableprop|#static{}nl_pe1mew_thingsmapper_map_TileLoader$stableprop[0]
 final val nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileSource$stableprop // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileSource$stableprop|#static{}nl_pe1mew_thingsmapper_map_TileSource$stableprop[0]
@@ -421,6 +490,8 @@ final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapScene$stablep
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapSettings$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapSettings$stableprop_getter|nl_pe1mew_thingsmapper_map_MapSettings$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_MapState$stableprop_getter|nl_pe1mew_thingsmapper_map_MapState$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Margins$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_Margins$stableprop_getter|nl_pe1mew_thingsmapper_map_Margins$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMap$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMap$stableprop_getter|nl_pe1mew_thingsmapper_map_OwnMap$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop_getter|nl_pe1mew_thingsmapper_map_OwnMapStore$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileId$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileId$stableprop_getter|nl_pe1mew_thingsmapper_map_TileId$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileLoader$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileLoader$stableprop_getter|nl_pe1mew_thingsmapper_map_TileLoader$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileSource$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.map/nl_pe1mew_thingsmapper_map_TileSource$stableprop_getter|nl_pe1mew_thingsmapper_map_TileSource$stableprop_getter(){}[0]

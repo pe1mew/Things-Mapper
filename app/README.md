@@ -1,7 +1,7 @@
 # app/
 
 Application shells of Things Mapper. `desktop` has
-the map, the drive view and the profiles; its other screens show only their name yet (WP-2.11); `ios-kit` and `ios` are
+the map, the drive view, the profiles and the settings; its other screens show only their name yet (WP-2.11); `ios-kit` and `ios` are
 a skeleton app; `android` follows.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
@@ -47,9 +47,9 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 
-Add a profile on the screen *Profiles*, or import one from a file. The source of the position has no screen
-yet and comes from a provisioning file ([FDS §3.7](../design/03-fds.md)), by
-`--args="--config=/path/to/config.toml"`, which may hold the profile too. To leave your own settings and
+Add a profile on the screen *Profiles*, or import one from a file, and choose where the position comes from in
+*Settings*, *Mapping*. Both may also come from a provisioning file ([FDS §3.7](../design/03-fds.md)), by
+`--args="--config=/path/to/config.toml"`. To leave your own settings and
 measurements alone, point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`
 and `XDG_STATE_HOME` at empty folders. Trying it out uploads nothing without
 `consent = true` in the group `[upload]`; keep it that way.

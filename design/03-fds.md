@@ -62,6 +62,7 @@ Status: **Draft**
 | 0.56 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: FDS-2.5 closing the window of the desktop is *Stop*, an interruption that the app ended in order is told as well, one copy of the app for each user; FDS §3.7 where the mistakes are shown |
 | 0.57 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the profiles: FDS-1.1 the name changes at once, a duplicate asks for its key, what *Save* and *Delete* ask; FDS-1.2 a host typed by hand gets the key only on request, `RIGHT_APPLICATION_LINK` also reads uplinks; FDS-1.4 nodes of the profile that were not heard stay in it |
 | 0.58 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles: FDS-1.5 what an import refuses, a profile of the provisioning file is not exported, the kiosk; §3.7 how the members are read, limits, only certificates are kept |
+| 0.59 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, settings: FDS-4.1 when a fixed position counts, FDS-8.2 what the form of the own map asks and that its address is a secret, FDS-12.2 *Follow rotation* only on a phone, numbers from a list, what a build leaves out |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1132,6 +1133,10 @@ position is in use the GNSS indicator says so. There is no source that
 replays a recording (REQ-C-015). Which sources a build offers follows from
 its modules (REQ-NF-046).
 
+Choosing the receiver counts at once; when only one port is found, it is taken.
+*Fixed position* counts from *Use this position* on: until then the source
+stays what it was, so that no measurement gets half a position.
+
 *A receiver on the desktop and the Raspberry Pi.* A shield and a USB
 receiver are the same to the app: a serial port that delivers NMEA. The app
 opens only the port the user or the provisioning file has chosen, because
@@ -1460,7 +1465,10 @@ acknowledged). Every tile request carries
 at most 2 concurrent requests per host; tiles are cached on disk (LRU,
 default 200 MB phone, 1 GB desktop/Pi, TTL 7 days honouring `Cache-Control`);
 the attribution of the active source is always visible. No imagery preset is
-shipped. While the app shows its dark theme, the *standard* preset is drawn
+shipped. The address of the custom source is a secret (REQ-F-170), because
+many providers put a key in it. An address without encryption is taken only
+after a question, and each new one asks again. Entering a source also chooses
+it. When its address cannot be read any more, the map shows *standard*. While the app shows its dark theme, the *standard* preset is drawn
 in the night rendering; the other choices stay as they are (04 GUI-OP-12).
 *Realises* REQ-F-061, REQ-F-069, REQ-NF-006, REQ-NF-031, REQ-NF-061,
 REQ-C-007.
@@ -1980,6 +1988,10 @@ The groups that are not in this table have one level. The rules:
   are, such as "4 more settings", with *Show all*, which turns the switch
   on. So nobody has to know that the switch exists.
 - Warnings and confirmations are the same at both levels.
+- A setting that a build cannot use is not shown: *Follow rotation* only on a
+  phone, a target only when its module is there.
+- A number is chosen from a few that make sense. A value of the provisioning
+  file that is not among them stands with them.
 
 *Realises* REQ-F-101, REQ-F-102, REQ-F-103, REQ-F-197, REQ-F-087, REQ-F-157,
 REQ-F-158, REQ-F-163…166.

@@ -54,7 +54,7 @@ class LiveViewTest {
             mapOf(
                 TargetId.CUSTOM to mapOf(OutboxState.DONE to 100L, OutboxState.IN_FLIGHT to 1L),
                 TargetId.TTNMAPPER to
-                    mapOf(OutboxState.DONE to 21L, OutboxState.PENDING to 1L, OutboxState.WITHHELD to 2L),
+                    mapOf(OutboxState.DONE to 21L, OutboxState.RETRY to 1L, OutboxState.WITHHELD to 2L),
             )
         assertEquals("121 sent · 2 waiting · 2 withheld", summary.copy(uploads = both).uploadWords()?.shown)
         assertEquals("1 packet", packets(1).shown)
@@ -64,7 +64,7 @@ class LiveViewTest {
     @Test
     fun aPositionInWords() {
         val fix = exampleFix(0)
-        assertEquals("52.00000, -5.12345", fix.coordinates().shownIn("nl"))
+        assertEquals("52.00000, -5.12346", fix.coordinates().shownIn("nl"))
         assertEquals("0.00000, 0.00000", fix.copy(lat = -0.000001, lon = 0.0).coordinates().shown)
         assertEquals("4 m · 11 sat", fix.quality().shown)
         assertEquals("accuracy unknown", fix.copy(accuracyM = null, satellites = null).quality().shown)

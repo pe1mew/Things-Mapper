@@ -6,12 +6,14 @@ package nl.pe1mew.thingsmapper.ui
 import androidx.compose.runtime.Immutable
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LinkState
+import nl.pe1mew.thingsmapper.core.MappingSettings
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementFlag
 import nl.pe1mew.thingsmapper.core.NodePosition
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.Profile
+import nl.pe1mew.thingsmapper.core.SettingsStore
 import nl.pe1mew.thingsmapper.core.SourceProblem
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.indicator_link
@@ -40,7 +42,6 @@ import nl.pe1mew.thingsmapper.ui.resources.position_satellites
 import nl.pe1mew.thingsmapper.ui.resources.position_searching
 import nl.pe1mew.thingsmapper.ui.resources.position_stale
 import org.jetbrains.compose.resources.StringResource
-import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -130,6 +131,8 @@ internal fun nodePositionIndicator(last: NodePosition?): Indicator =
             positionIndicator(phrase(Res.string.position_none), Tone.WARN)
         }
     }
+
+internal fun SettingsStore.accuracyWarning(): Double = observe(MappingSettings.accuracyWarning).value.toDouble()
 
 private fun positionIndicator(
     state: Phrase,

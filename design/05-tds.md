@@ -96,6 +96,7 @@ Status: **Draft**
 | 0.90 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the drive view as built (TDS-8), dark at night on every platform by `sunThemeOf`; `HomeModel` instead of `DriveViewModel`; `MeasurementStore.newestPlace` for the place of the sun |
 | 0.91 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the profiles as built: `ProfileService` split from `ProfileLinking`, `KeyLookup` with its answers, `HttpPort.get`, `NetworkSourceModule.keyLookup` (TDS-4.2, 4.3); `ProfileForm`, `KeyCheck`, `NodeSearch` and `ProfileEditor` (TDS-8); the frame leaves room for the keyboard |
 | 0.92 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles as built: `ProfileJson`, `CertificateReader` (TDS-4.3), `ProfileTransfer`, `AuthorityFile`, `qrCode` in place of `QrEncoder`, the port `UserFiles` (TDS-8), the dialogs of the desktop (TDS-9.3); ZXing 3.5.4 |
+| 0.93 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the settings as built: `SettingsModel`, its pages and forms (TDS-8); `OwnMap`, `OwnMapStore`, the limit of `TileStore` can change (TDS-7.2); more keys (TDS-5.3) and the secret `map.own.address`; `Mapper` gives the receivers, the secrets and the endpoint |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -895,6 +896,13 @@ our own anyway, and every setting is short text.) The shell gives the path:
 and the value of each header are secrets (TDS-5.4): `upload.custom.url`,
 `upload.custom.credentials`, `upload.custom.header.<name>`.
 
+**Map** (`MapSettings` in `map`): the base map, the layers, the last view,
+`map.followRotation`, `map.cacheMb` (0 is the usual size) and `map.own`. The
+last one holds the user's own map in one value of five lines, so that it is
+never half new: a fingerprint of the address, the zooms, whether `http` is
+accepted, the subdomains and the attribution. The address itself is the secret
+`map.own.address`. The fingerprint makes the setting change with the address.
+
 **Two levels of detail** (REQ-F-197). Each `SettingKey` and each
 `ProfileFieldRule` carries a `DetailLevel`, `BASIC` or `ALL` (`Level` in
 `core` is the signal level). One pure function in `core` decides what is
@@ -905,7 +913,7 @@ setting cannot be forgotten: without a level it does not compile.
 **Other settings:** `AppSettings` (*Show all settings*, language, active
 profile, log level, size limit, and two notes of the app itself: the warning
 about keys in a file was closed, and which interruption was told last), `MappingSettings` (freshness window, live
-threshold, merging, experiment) and `ReceiverSettings` (source, port, baud
+threshold, accuracy warning, merging, experiment) and `ReceiverSettings` (source, port, baud
 rate, fixed position). A number out of its range counts as the nearest one in
 it.
 
@@ -1188,7 +1196,15 @@ for again after a day.
 The disk store has a limit (200 MB on a phone, 1 GB on desktop and Pi). When it
 is full it deletes files down to 90 %, the oldest first, and those used since
 the program started last. The time of the last use is not written down for
-every tile, because each write wears the memory card of a Pi.
+every tile, because each write wears the memory card of a Pi. The user can
+change the limit (`map.cacheMb`): `MapCache` in `ui` sets it, and a smaller one
+deletes at once.
+
+`OwnMap` is the user's own source with its problems (no address, no `{z}`,
+`{x}` or `{y}`, not encrypted, subdomains, attribution, zooms); `OwnMapStore`
+keeps it (TDS-5.3). `MapModel` makes a `TileLoader` of its own for it and shows
+the usual map when it cannot be read. An address that the HTTP client refuses
+gives a missing tile, not an exception.
 
 While a tile is missing, the map shows the part of a coarser tile (up to five
 levels) or the four finer ones that are in memory, so it does not flash white.
@@ -1520,6 +1536,16 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
   time. The files of the user come through the port `UserFiles` of the `Shell`
   (`open`, `save`); a shell without it, as the kiosk, has no *Import* and no
   *Export*. `AuthorityFile` in the editor uses the same port.
+- **Settings:** `SettingsModel` holds the open page (`SettingsPage`, with its
+  keys and where *Back* leads), what is typed (`PageForm`: `MappingForm`,
+  `ServerForm`, `OwnMapForm`) and the question that is asked. `SettingValues` is
+  all values at one moment; it alone says what is shown, what is fixed and how
+  many are hidden, with the function of TDS-5.3. A switch goes to the store at
+  once; one that has a meaning for the queue goes through `UploadChoices`, which
+  counts first what would be given up. `SettingsFactsSource` brings what is no
+  setting: the ports, the status of the position, the room of the tiles. It asks
+  for the position and looks at the names of the ports only while the page
+  *Mapping* is open. `plainText` (`expect`/`actual`) fills the clipboard.
 - **Indicator bar:** `IndicatorBar` measures the texts and the pure function
   `shown` decides what each indicator says (04 §2.4). Widths count in steps of 12 dp,
   so that the bar does not change its texts with every digit of an age.

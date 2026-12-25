@@ -29,6 +29,7 @@ import nl.pe1mew.thingsmapper.core.Dbm
 import nl.pe1mew.thingsmapper.core.DeviceIds
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.FixedValues
 import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.InstallationId
 import nl.pe1mew.thingsmapper.core.InstallationIdStore
@@ -42,6 +43,7 @@ import nl.pe1mew.thingsmapper.core.NodeMode
 import nl.pe1mew.thingsmapper.core.NodePosition
 import nl.pe1mew.thingsmapper.core.ParseResult
 import nl.pe1mew.thingsmapper.core.ParsedUplink
+import nl.pe1mew.thingsmapper.core.PayloadFormat
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionMode
 import nl.pe1mew.thingsmapper.core.Profile
@@ -55,6 +57,7 @@ import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.SecretRef
 import nl.pe1mew.thingsmapper.core.SessionStores
 import nl.pe1mew.thingsmapper.core.SourceStatus
+import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.TileAnswer
 import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.core.TileValidators
@@ -70,8 +73,10 @@ import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
 import nl.pe1mew.thingsmapper.testing.ScriptedHttp
 import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
 import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
+import nl.pe1mew.thingsmapper.testing.ScriptedTarget
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
 import nl.pe1mew.thingsmapper.testing.exampleReception
+import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.createTempDirectory
@@ -119,19 +124,30 @@ abstract class MapperOnScreen {
         object : InstallationIdStore {
             override suspend fun get() = InstallationId("id-1")
         }
-    protected val app =
+
+    /** What the owner of the computer has set, to fill in before the first use of [app]. */
+    protected val fixed = FixedValues()
+    protected val http = ScriptedHttp()
+    private val targets =
+        listOf(
+            ScriptedTarget(TargetId.TTNMAPPER, "NS_TTS_V3://"),
+            ScriptedTarget(TargetId.CUSTOM),
+            ScriptedTarget(TargetId.CUSTOM, "NS_TTS_V3://", PayloadFormat.TTS_UPLINK),
+        )
+    protected val app by lazy {
         Mapper(
             AppInfo("1.0", "linux", "Debian 12", EpochNanos(0)),
-            listOf(network, broker, receivers),
+            listOf(network, broker, receivers) + targets,
             MapperStores(
                 stores.run { SessionStores(sessions, measurements, fixes, outbox, profiles) },
                 stores.targets,
                 stores.events,
             ),
-            MapperNetwork(ScriptedTransport(), ScriptedHttp(), ScriptedConnectivity(), ScriptedCertificates),
-            MapperDevice(settings, secrets, installation, clock),
+            MapperNetwork(ScriptedTransport(), http, ScriptedConnectivity(), ScriptedCertificates),
+            MapperDevice(fixed.over(settings), fixed.over(secrets), installation, clock),
             scope,
         )
+    }
     private val nothing = Recovery(emptyList(), 0)
 
     /** Which tiles the map asked for; it gets none. */
@@ -146,13 +162,13 @@ abstract class MapperOnScreen {
                 return TileAnswer.Refused(NOT_FOUND)
             }
         }
-    private val folder = createTempDirectory("tiles").toFile()
-    protected val supply = TileSupply(tiles, TileStore(folder.path, 1_000_000))
+    protected val supplyFolder: File = createTempDirectory("tiles").toFile()
+    protected val supply = TileSupply(tiles, TileStore(supplyFolder.path, 1_000_000))
 
     @AfterTest
     fun end() {
         scope.cancel()
-        folder.deleteRecursively()
+        supplyFolder.deleteRecursively()
     }
 
     protected fun prepare(profile: Profile = van) =
@@ -217,6 +233,7 @@ abstract class MapperOnScreen {
     protected fun ComposeUiTest.receive(
         reception: Reception = heard(),
         number: Long = ++count,
+        networkId: String = "NS_TTS_V3://ttn@000013",
     ) {
         waitUntil(timeoutMillis = LONG) { network.links.isNotEmpty() }
         val uplink =
@@ -228,6 +245,7 @@ abstract class MapperOnScreen {
                 listOf(reception),
                 NodePosition.Missing(NoPositionReason.NOT_DECODED),
                 fCnt = number,
+                networkId = networkId,
             )
         val message = network.adapter.message("node-1", ParseResult.Parsed(uplink), clock.now())
         network.links.last().deliver(message)

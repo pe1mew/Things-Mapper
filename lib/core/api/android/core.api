@@ -182,6 +182,8 @@ public final class nl/pe1mew/thingsmapper/core/CurrentPosition {
 public final class nl/pe1mew/thingsmapper/core/CustomEndpoint {
 	public fun <init> (Lnl/pe1mew/thingsmapper/core/SettingsStore;Lnl/pe1mew/thingsmapper/core/SecretStore;)V
 	public final fun getConfig ()Lnl/pe1mew/thingsmapper/core/CustomEndpointConfig;
+	public final fun input (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public final fun isFixed ()Z
 	public final fun read (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun save (Lnl/pe1mew/thingsmapper/core/EndpointInput;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -522,6 +524,7 @@ public abstract interface class nl/pe1mew/thingsmapper/core/FixStore {
 }
 
 public final class nl/pe1mew/thingsmapper/core/FixedPosition {
+	public static final field Companion Lnl/pe1mew/thingsmapper/core/FixedPosition$Companion;
 	public fun <init> (DDLjava/lang/Double;)V
 	public synthetic fun <init> (DDLjava/lang/Double;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()D
@@ -535,6 +538,10 @@ public final class nl/pe1mew/thingsmapper/core/FixedPosition {
 	public final fun getLon ()D
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class nl/pe1mew/thingsmapper/core/FixedPosition$Companion {
+	public final fun isValid (DD)Z
 }
 
 public final class nl/pe1mew/thingsmapper/core/FixedValues {
@@ -1137,9 +1144,13 @@ public final class nl/pe1mew/thingsmapper/core/Mapper {
 	public final fun getChoices ()Lnl/pe1mew/thingsmapper/core/UploadChoices;
 	public final fun getClock ()Lnl/pe1mew/thingsmapper/core/Clock;
 	public final fun getDiagnostics ()Lnl/pe1mew/thingsmapper/core/Diagnostics;
+	public final fun getEndpoint ()Lnl/pe1mew/thingsmapper/core/CustomEndpoint;
+	public final fun getInstallation ()Lnl/pe1mew/thingsmapper/core/InstallationIdStore;
 	public final fun getLast ()Lkotlinx/coroutines/flow/StateFlow;
 	public final fun getPosition ()Lnl/pe1mew/thingsmapper/core/CurrentPosition;
 	public final fun getProfiles ()Lnl/pe1mew/thingsmapper/core/ProfileService;
+	public final fun getReceivers ()Ljava/util/List;
+	public final fun getSecrets ()Lnl/pe1mew/thingsmapper/core/SecretStore;
 	public final fun getSessions ()Lnl/pe1mew/thingsmapper/core/SessionController;
 	public final fun getSettings ()Lnl/pe1mew/thingsmapper/core/SettingsStore;
 	public final fun getStores ()Lnl/pe1mew/thingsmapper/core/MapperStores;
@@ -1176,6 +1187,7 @@ public final class nl/pe1mew/thingsmapper/core/MapperStores {
 
 public final class nl/pe1mew/thingsmapper/core/MappingSettings {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/MappingSettings;
+	public final fun getAccuracyWarning ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getExperimentName ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getFreshnessWindow ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getLiveThreshold ()Lnl/pe1mew/thingsmapper/core/SettingKey;
@@ -3010,6 +3022,7 @@ public final class nl/pe1mew/thingsmapper/core/UploadSettings {
 	public final fun getConsent ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getCustomEnabled ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getCustomFormat ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getHeaders ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getSendFailingCheck ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getWifiOnly ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 }

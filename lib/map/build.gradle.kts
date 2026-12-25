@@ -19,6 +19,7 @@ kotlin {
         implementation(libs.okio)
     }
     sourceSets.commonTest.dependencies {
+        implementation(project(":testing"))
         implementation(libs.coroutines.test)
         implementation(libs.okio.fakefilesystem)
     }

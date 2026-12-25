@@ -19,7 +19,7 @@ internal fun MapScreen(
     var isOpen by rememberSaveable { mutableStateOf(hasLayersAtFirst) }
     val sheet = LayersToggle(isOpen) { isOpen = it }
     val style = parts.state.baseMap.style(LocalColours.current.isDark)
-    LaunchedEffect(style) { parts.onMap(MapEvent.Draw(style)) }
+    LaunchedEffect(style, parts.state.tiles) { parts.onMap(MapEvent.Draw(style)) }
     BackCloses(isOpen, sheet.close)
     when (parts.place.layout) {
         AppLayout.PHONE -> PhoneMap(parts, sheet)
