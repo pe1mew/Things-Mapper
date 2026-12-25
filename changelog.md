@@ -329,8 +329,11 @@ software. Design documents carry their own revision table in their header.
   application and the tenant (REQ-F-175); the key goes to another server only when the
   user chooses that. *Test connection* shows how far it gets and offers the nodes that
   it hears, each with whose position its points take (REQ-F-176, REQ-F-190). The card on
-  the map leads to what is missing for a start. Not built yet: export, import, the QR code
-  and a certificate authority from a file.
+  the map leads to what is missing for a start.
+- WP-2.11, fourth step, transfer of profiles: export to a file and import from one,
+  a QR code to show, and a certificate authority from a file (REQ-F-006). The key goes
+  along only by choice, after a warning, and never by default. An import shows what it
+  holds before it is saved. The kiosk shows the code only. New library: ZXing 3.5.4.
 - `tools/ingress-conformance`: asks the archived ingress API of TTN Mapper, in
   a container on one's own computer, what it answers to the uploads of Things
   Mapper. All golden payloads are accepted, and the

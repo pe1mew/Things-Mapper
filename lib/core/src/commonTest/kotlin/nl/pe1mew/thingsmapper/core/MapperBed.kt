@@ -15,9 +15,9 @@ import kotlinx.coroutines.test.runTest
 import nl.pe1mew.thingsmapper.testing.MemorySecrets
 import nl.pe1mew.thingsmapper.testing.MemorySettings
 import nl.pe1mew.thingsmapper.testing.MemoryStorage
+import nl.pe1mew.thingsmapper.testing.ScriptedCertificates
 import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
 import nl.pe1mew.thingsmapper.testing.ScriptedHttp
-import nl.pe1mew.thingsmapper.testing.ScriptedLink
 import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
 import nl.pe1mew.thingsmapper.testing.ScriptedPositionSource
 import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
@@ -71,7 +71,7 @@ internal class MapperBed(
                 stores.targets,
                 stores.events,
             ),
-            MapperNetwork(ScriptedTransport(), http, ScriptedConnectivity()),
+            MapperNetwork(ScriptedTransport(), http, ScriptedConnectivity(), ScriptedCertificates),
             MapperDevice(fixed.over(stored), fixed.over(secrets), installation, clock),
             scope.backgroundScope,
         )

@@ -240,7 +240,6 @@
     <string name="node_eui">EUI van de node</string>
     <string name="remove_node">%1$s weghalen</string>
     <string name="more_options">Meer opties</string>
-    <string name="ca_set">In gebruik voor deze server</string>
     <string name="remove">Weghalen</string>
     <string name="edit_topic">Topic bewerken</string>
     <string name="still_needed">Nog in te vullen: %1$s</string>
@@ -255,6 +254,41 @@
     <string name="discard_question">Je wijzigingen weggooien?</string>
     <string name="discard">Weggooien</string>
     <string name="keep_editing">Verder bewerken</string>
+
+    <!-- A profile to or from another copy of the app -->
+    <string name="yes">ja</string>
+    <string name="no">nee</string>
+    <string name="export">Exporteren</string>
+    <string name="show_code">QR-code tonen</string>
+    <string name="import_profile">Importeren</string>
+    <string name="export_title">%1$s exporteren</string>
+    <string name="export_text">Het bestand bevat de instellingen van dit profiel. Een andere Things Mapper kan het importeren.</string>
+    <string name="export_save">Opslaan als bestand</string>
+    <string name="export_failed">Het bestand kon niet worden geschreven. Kies een andere map.</string>
+    <string name="code_of">QR-code van %1$s</string>
+    <string name="code_text">Scan deze code met Things Mapper op een telefoon.</string>
+    <string name="code_too_large">Dit profiel is te groot voor een QR-code. Exporteer het als bestand.</string>
+    <string name="include_key">Sleutel meenemen</string>
+    <string name="include_key_off">De sleutel blijft hier</string>
+    <string name="include_key_on">Iedereen die dit heeft kan de sleutel gebruiken</string>
+    <string name="include_key_question">De sleutel meenemen?</string>
+    <string name="include_key_text">Iedereen met dit bestand of een foto van deze code kan de uplinks van je applicatie lezen.</string>
+    <string name="include">Meenemen</string>
+    <string name="import_question">Dit profiel opslaan?</string>
+    <string name="import_with_key">De app bewaart de sleutel apart van het profiel. Verwijder het bestand als je het niet meer nodig hebt.</string>
+    <string name="import_without_key">Na het opslaan vraagt de app om de sleutel.</string>
+    <string name="import_without_password">Vul daarna het wachtwoord in, als de server erom vraagt.</string>
+    <string name="key_included">Sleutel meegenomen</string>
+    <string name="source">Bron</string>
+    <string name="import_no_profile">Dit is geen profiel van Things Mapper</string>
+    <string name="import_newer">Dit profiel is gemaakt met een nieuwere versie van Things Mapper</string>
+    <string name="import_not_in_build">Deze versie kan geen profielen van de soort %1$s gebruiken</string>
+    <string name="import_wrong">Dit profiel is niet te gebruiken. Ontbreekt of is fout: %1$s</string>
+    <string name="open_other_file">Ander bestand openen</string>
+    <string name="choose_file">Bestand kiezen</string>
+    <string name="ca_help">Voor een server met een certificaat dat je zelf hebt gemaakt</string>
+    <string name="ca_unreadable">Dit certificaat is niet te lezen</string>
+    <string name="ca_refused">In dat bestand staat geen certificaat</string>
 
     <!-- What is wrong with a field -->
     <string name="problem_host">Dit is geen naam of adres van een server. Laat https:// en de poort weg.</string>

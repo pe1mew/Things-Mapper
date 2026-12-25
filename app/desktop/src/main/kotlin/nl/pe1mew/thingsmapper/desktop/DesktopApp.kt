@@ -32,6 +32,7 @@ import nl.pe1mew.thingsmapper.desktop.provisioning.Provisioning
 import nl.pe1mew.thingsmapper.desktop.provisioning.ProvisioningReader
 import nl.pe1mew.thingsmapper.map.TileStore
 import nl.pe1mew.thingsmapper.map.TouchScreen
+import nl.pe1mew.thingsmapper.net.PemCertificates
 import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartNotice
 import nl.pe1mew.thingsmapper.ui.StartReport
@@ -114,7 +115,12 @@ internal class DesktopApp private constructor(
                     computer.modules,
                     stores(database, log),
                     with(computer.network) {
-                        MapperNetwork(mqtt(computer.clock), http(computer.app.userAgent), connectivity(scope))
+                        MapperNetwork(
+                            mqtt(computer.clock),
+                            http(computer.app.userAgent),
+                            connectivity(scope),
+                            PemCertificates(),
+                        )
                     },
                     MapperDevice(settings, file.values.over(secrets), id, computer.clock, redactor),
                     scope,
@@ -131,7 +137,9 @@ internal class DesktopApp private constructor(
                 TileSupply(computer.network.tiles(computer.app.userAgent), TileStore("${folders.tiles}", MOST_TILES))
             // Compose gives a window one finger only, and the kiosk knows its display (TDS-7.3)
             val fingers = if (isKiosk) TouchScreen().fingers() else emptyFlow()
-            return DesktopApp(Shell(mapper, report, tiles, isKiosk, fingers), open)
+            // The kiosk has a USB stick in place of dialogs (WP-3.1)
+            val files = if (isKiosk) null else DesktopFiles()
+            return DesktopApp(Shell(mapper, report, tiles, isKiosk, fingers, files), open)
         }
 
         private fun scope(log: LogFiles): CoroutineScope {

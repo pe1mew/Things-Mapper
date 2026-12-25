@@ -656,7 +656,7 @@ class ProfilesTest : MapperOnScreen() {
             assertFalse(has("Enter the key"))
             press("More actions for Van")
             await("Duplicate")
-            assertFalse(has("Edit") || has("Delete"))
+            assertFalse(has("Edit") || has("Delete") || has("Export") || has("Show QR code"))
             click("Duplicate")
             await("Enter the key")
         }
@@ -686,9 +686,10 @@ class ProfilesTest : MapperOnScreen() {
         onProfiles {
             edit()
             field("Port").performScrollTo().assertTextContains("1234")
-            onNodeWithText("Own certificate authority").performScrollTo()
+            // It could not be read, but is still what the profile has
+            await("This certificate cannot be read")
             onAllNodesWithText("Remove").onLast().performScrollTo().performClick()
-            awaitGone("Own certificate authority")
+            awaitGone("This certificate cannot be read")
             toggle("Send to my server").assertIsOn().performClick()
             click("Save")
             await("Add profile")

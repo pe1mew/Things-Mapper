@@ -51,6 +51,7 @@ Status: **Draft**
 | 0.45 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the map: SCR-02 where the *Map layers* sheet lies on each layout; SCR-13 a banner of one line; SCR-20 what the desktop shows so far |
 | 0.46 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the drive view: SCR-03 sizes of the figures, what gives way when room is short, and the navigation dark with it at night; §2.2 follows |
 | 0.47 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-07 and SCR-08 as built: *Enter the key*, the button on the card of the map, the line *Still to fill in*, the questions of *Save* and *Back*, wide windows, large letters and the keyboard; *Port* stands under *More options* for The Things Stack |
+| 0.48 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: export, QR code and import as built (SCR-07, SCR-08): what the sheets say, *Save* stays in reach, what a refused file reads, the code on the kiosk, the certificate authority |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -607,6 +608,19 @@ gives "This is not a Things Mapper profile" and scanning goes on. A valid
 one shows a confirmation sheet with the profile's fields, *Key included:
 yes/no*, and the source, before *Save*; a profile without encryption asks
 for the acknowledgement of FDS-1.2 there.
+
+Below *Include key* a line says what the choice means: "The key stays here" or,
+as a warning, "Anyone who has this can use the key". The code is black on white
+in every theme, with a white edge of four squares, and changes at once with the
+choice; on the kiosk the text stands beside it. The confirmation reads "Save this
+profile?"; its fields scroll and the buttons stay in reach. Above them stands what
+happens with the key: "The app stores the key apart from the profile. Delete the
+file when you no longer need it", "After saving, the app asks for the key" (the
+editor then opens), or for ChirpStack "Fill in the password afterwards, if the
+server asks for one". A refused file gives a question with the reason, the name of
+the file, *Close* and *Open another file*. *Import* and *Export* are not on the
+kiosk. The certificate authority of the editor reads "That file holds no
+certificate" when nothing in the file can be used, and keeps the one it had.
 
 ### SCR-09 Settings
 

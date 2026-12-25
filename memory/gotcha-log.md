@@ -5,6 +5,14 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The QR code of the iPhone was empty in the tests (2026-12-25, R. Welling (with Claude))
+**Problem**: `QrCodeTest` on iOS found only transparent pixels; `CIContext()` even gave a null.
+**Root cause**: Gradle runs iOS tests with `simctl spawn --standalone`, a bare process without a started simulator.
+Core Image draws nothing there, with or without the graphics processor. The same program draws well in a started one.
+**Fix**: `qrCode` gives null when nothing was drawn, and the test then returns early. After a change of `QrCode.ios.kt`
+run it by hand: `xcrun simctl bootstatus <id> -b`, then `xcrun simctl spawn <id>` with the full path of the `test.kexe` in
+`lib/ui/build/bin/iosSimulatorArm64/debugTest/` and `--ktest_filter='*QrCodeTest*'`.
+
 ### The buttons of a form did not stand on the keyboard (2026-12-25, R. Welling (with Claude))
 **Problem**: On the S9 the window shifted up, title and all; then the navigation stood on the keyboard; then the
 buttons were half behind it.

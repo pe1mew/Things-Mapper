@@ -59,19 +59,24 @@ internal fun ModeLine(
     satellites: Int?,
     onClick: () -> Unit,
 ) {
-    val words =
-        when (NodeMode.effective(mode)) {
-            PositionMode.APP -> {
-                phrase(if (LocalIsPhone.current) Res.string.mode_phone else Res.string.mode_computer)
-            }
-
-            PositionMode.NODE -> {
-                val sky = satellites?.let { phrase(Res.string.position_satellites, phrase(it)) }
-                joined(listOfNotNull(phrase(Res.string.mode_node), sky))
-            }
-        }
-    Link(words.text(), onClick = onClick)
+    Link(modeWords(mode, satellites).text(), onClick = onClick)
 }
+
+@Composable
+internal fun modeWords(
+    mode: NodeMode?,
+    satellites: Int?,
+): Phrase =
+    when (NodeMode.effective(mode)) {
+        PositionMode.APP -> {
+            phrase(if (LocalIsPhone.current) Res.string.mode_phone else Res.string.mode_computer)
+        }
+
+        PositionMode.NODE -> {
+            val sky = satellites?.let { phrase(Res.string.position_satellites, phrase(it)) }
+            joined(listOfNotNull(phrase(Res.string.mode_node), sky))
+        }
+    }
 
 /** The two choices, each with when it fits. [last] is what the last message of the [node] held, if it is known. */
 @Composable

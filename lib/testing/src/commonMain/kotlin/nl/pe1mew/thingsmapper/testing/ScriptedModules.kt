@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.testing
 
 import nl.pe1mew.thingsmapper.core.Binding
 import nl.pe1mew.thingsmapper.core.BindingId
+import nl.pe1mew.thingsmapper.core.CertificateReader
 import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.HttpPort
@@ -103,4 +104,13 @@ public class ScriptedReceivers : PositionSourceModule {
         port: ReceiverPort?,
         deps: InterfaceDeps,
     ) = sources.getOrPut(port) { ScriptedPositionSource() }
+}
+
+/** Takes the first line of a certificate for the name of its owner, such as `Lab`. */
+public object ScriptedCertificates : CertificateReader {
+    override fun subjects(pem: String): List<String> =
+        pem.lines().zipWithNext { line, next -> next.takeIf { "BEGIN CERTIFICATE" in line } }.filterNotNull()
+
+    /** A PEM text for [subjects]. */
+    public fun pem(subject: String): String = "-----BEGIN CERTIFICATE-----\n$subject\n-----END CERTIFICATE-----"
 }

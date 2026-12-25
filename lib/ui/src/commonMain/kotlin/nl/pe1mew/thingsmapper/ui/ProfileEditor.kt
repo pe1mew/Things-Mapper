@@ -21,6 +21,7 @@ import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.NetworkServerType
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileField
+import nl.pe1mew.thingsmapper.core.ProfileFieldSpec
 import nl.pe1mew.thingsmapper.core.SaveEffect
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.UploadSettings
@@ -34,22 +35,31 @@ internal sealed interface EditorQuestion {
     data object Discard : EditorQuestion
 }
 
+/** The profile that is opened, and its [secret], which may be empty. */
+internal class EditorStart(
+    private val profile: Profile,
+    private val secret: Secret,
+    val isNew: Boolean,
+) {
+    fun form(forms: List<ProfileFieldSpec>) = ProfileForm(forms.first { it.type == profile.type }, profile, secret)
+}
+
 /** The editing of one profile, from its opening until it is saved or left (SCR-08). */
 @Stable
 internal class ProfileEditor(
     private val app: Mapper,
-    profile: Profile,
-    secret: Secret,
-    isNew: Boolean,
+    private val files: UserFiles?,
+    start: EditorStart,
     private val scope: CoroutineScope,
     private val onEnd: () -> Unit,
 ) {
     private val linking = app.linking()
 
-    var form by mutableStateOf(ProfileForm(app.profiles.forms.first { it.type == profile.type }, profile, secret))
+    var form by mutableStateOf(start.form(app.profiles.forms))
         private set
     var keys by mutableStateOf(KeyCheck(form, linking, scope))
         private set
+    private var authority by mutableStateOf(AuthorityFile(form, linking, files, scope))
     private var paste: Job = scope.launch { followPaste(form) }
 
     /** While the connection is tested. */
@@ -61,16 +71,19 @@ internal class ProfileEditor(
     /** Opened to choose a node and for nothing else: the choice is saved at once. */
     private var savesChoice = false
 
-    val types: List<NetworkServerType> = if (isNew) app.profiles.forms.map { it.type } else emptyList()
+    val types: List<NetworkServerType> = if (start.isNew) app.profiles.forms.map { it.type } else emptyList()
     val showsAll: StateFlow<Boolean> = app.settings.observe(AppSettings.showAll)
     val hasCustom: StateFlow<Boolean> = app.settings.observe(UploadSettings.customEnabled)
+
     val topics: List<String> get() = linking.config(form.profile)?.topics.orEmpty()
+    val ownAuthority: AuthorityState get() = authority.state
 
     fun on(event: EditorEvent) {
         when (event) {
             is EditorEvent.Choose -> choose(event.type)
             EditorEvent.Ask -> keys.ask()
             EditorEvent.Test -> test()
+            EditorEvent.ChooseAuthority -> authority.choose()
             EditorEvent.Save -> save()
             EditorEvent.Back -> back()
         }
@@ -82,6 +95,7 @@ internal class ProfileEditor(
         paste.cancel()
         form = ProfileForm(spec, app.profiles.new(spec))
         keys = KeyCheck(form, linking, scope)
+        authority = AuthorityFile(form, linking, files, scope)
         paste = scope.launch { followPaste(form) }
     }
 

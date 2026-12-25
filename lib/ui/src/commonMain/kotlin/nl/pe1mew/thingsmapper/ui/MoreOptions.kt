@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,10 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.DetailLevel
 import nl.pe1mew.thingsmapper.core.ProfileField
 import nl.pe1mew.thingsmapper.ui.resources.Res
-import nl.pe1mew.thingsmapper.ui.resources.ca_set
+import nl.pe1mew.thingsmapper.ui.resources.ca_help
+import nl.pe1mew.thingsmapper.ui.resources.ca_refused
+import nl.pe1mew.thingsmapper.ui.resources.ca_unreadable
+import nl.pe1mew.thingsmapper.ui.resources.choose_file
 import nl.pe1mew.thingsmapper.ui.resources.edit_topic
 import nl.pe1mew.thingsmapper.ui.resources.field_ca
 import nl.pe1mew.thingsmapper.ui.resources.field_topic
@@ -52,21 +57,49 @@ internal fun MoreOptions(parts: EditorParts) {
     if (!isOpen) return
     for (rule in rules) {
         when (rule.field) {
-            ProfileField.CA_CERTIFICATE -> OwnAuthority(form)
+            ProfileField.CA_CERTIFICATE -> OwnAuthority(parts)
             ProfileField.TOPIC_OVERRIDE -> TopicField(form, parts.look)
             else -> RuledField(form, rule.field)
         }
     }
 }
 
+/** For a server whose certificate no public authority has signed. */
 @Composable
-private fun OwnAuthority(form: ProfileForm) {
-    if (form.profile.caCertificate == null) return
+private fun OwnAuthority(parts: EditorParts) {
+    val state = parts.look.authority
+    val isSet = parts.form.profile.caCertificate != null
+    if (!isSet && !state.canChoose) return
     Column {
         Text(stringResource(Res.string.field_ca), style = MaterialTheme.typography.bodyLarge)
-        val muted = LocalColours.current.onSurfaceVariant
-        Text(stringResource(Res.string.ca_set), color = muted, style = MaterialTheme.typography.bodyMedium)
-        Link(stringResource(Res.string.remove)) { form.change { it.copy(caCertificate = null) } }
+        val colours = LocalColours.current
+        val small = MaterialTheme.typography.bodyMedium
+        when {
+            !isSet -> {
+                Text(stringResource(Res.string.ca_help), color = colours.onSurfaceVariant, style = small)
+            }
+
+            state.subjects.isEmpty() -> {
+                Text(
+                    stringResource(Res.string.ca_unreadable),
+                    color = colours.warnText,
+                    style = small,
+                )
+            }
+
+            else -> {
+                for (one in state.subjects) Text(one, color = colours.onSurfaceVariant, style = small)
+            }
+        }
+        if (state.isRefused) Text(stringResource(Res.string.ca_refused), color = colours.warnText, style = small)
+        Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            if (state.canChoose) {
+                Link(stringResource(Res.string.choose_file)) { parts.on(EditorEvent.ChooseAuthority) }
+            }
+            if (isSet) {
+                Link(stringResource(Res.string.remove)) { parts.form.change { it.copy(caCertificate = null) } }
+            }
+        }
     }
 }
 

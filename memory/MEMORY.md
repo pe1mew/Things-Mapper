@@ -52,8 +52,10 @@ disagree about current state, this index wins — then fix the topic file.
   failed once in a full check with every target compiling (2026-12-25), then passed seven times: if it comes back, look at its 5 s.
   On the phone and the kiosk only the card on the map leads there until the settings screen is built.
   For WP-2.12: `adjustResize` in the manifest, else Android 10 shifts the window up for the keyboard.
-  Still to do in step 4: transfer of profiles (file, QR code with ZXing, key by choice) and a certificate authority from
-  a file, for which `Shell` needs a port for files; settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
+  Transfer of profiles is built (2026-12-25): file, QR code, key by choice, certificate authority from a file. Not
+  tried: the file dialogs of the system by hand, a scan by a real phone. For WP-2.12: Android's own `UserFiles` and the
+  scanner; for WP-3.1 the USB stick (`Shell.files` is null on the kiosk).
+  Still to do in step 4: settings with the form for *Own map*, About, diagnostics (`Coming` in `ThingsMapperApp.kt` stands
   where they go), the other banners of SCR-13 with their buttons, the summary after *Stop*. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
   the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has

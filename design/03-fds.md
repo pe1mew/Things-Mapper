@@ -61,6 +61,7 @@ Status: **Draft**
 | 0.55 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: FDS §3.7 says what the app does with a mistake in the provisioning file, and what happens to its profiles |
 | 0.56 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, third step: FDS-2.5 closing the window of the desktop is *Stop*, an interruption that the app ended in order is told as well, one copy of the app for each user; FDS §3.7 where the mistakes are shown |
 | 0.57 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, the profiles: FDS-1.1 the name changes at once, a duplicate asks for its key, what *Save* and *Delete* ask; FDS-1.2 a host typed by hand gets the key only on request, `RIGHT_APPLICATION_LINK` also reads uplinks; FDS-1.4 nodes of the profile that were not heard stay in it |
+| 0.58 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, transfer of profiles: FDS-1.5 what an import refuses, a profile of the provisioning file is not exported, the kiosk; §3.7 how the members are read, limits, only certificates are kept |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -556,6 +557,17 @@ carried: an import with `"tls": false` asks for it. With *Include key* the
 member `"secret"` holds the API key (The Things Stack), the password
 (ChirpStack) or the stream code (proxy profiles).
 
+An import trusts nothing in the file. Required are `thingsmapper_profile`,
+`type` and what the form of that type requires, such as `host`; every text
+passes the rules of its field in the editor and holds no control characters. A
+member that is left out gets the value a new profile starts with; `null` or an
+empty text means empty, so an export writes `"tenant_id": null` for a profile
+without tenant. Without `port` it is the usual one, 8883 with and 1883 without
+encryption. `contribute` counts for ChirpStack only with a `network_name`.
+Unknown members are ignored. More than 65,536 characters are not read. Of
+`ca_certificate`, of a file chosen in the editor and of `ca_file` below, only
+the certificates are kept: a private key in the same file is never stored.
+
 **Provisioning file** (kiosk and desktop). Exactly one file is read: the
 first that exists of
 
@@ -835,7 +847,18 @@ again for the next export. Import — from a file, or on Android by scanning
 the code — shows the profile, whether it carries a key, and its source (file
 name, or *QR code*) before saving; a carried key goes to secure storage,
 and without one the editor asks for the secret. The installation id is
-never part of the JSON (REQ-C-012). *Realises* REQ-F-006 (ADR-0011 D3).
+never part of the JSON (REQ-C-012).
+
+A file with a key can be read by its owner only, where the file system knows
+such rights. A profile of the provisioning file is neither exported nor shown as
+a code: whoever runs the computer has set it. A profile without a key has no
+*Include key*. A profile that does not fit in a code says so and can go as a
+file. An import is always a new profile and never replaces one. It is refused
+as a whole, with the reason, when it holds no profile, comes from a newer
+version, is of a kind that the build has no module for, or has members that are
+missing or wrong; these are named. The kiosk has no dialog to choose a file: it
+shows the code, and files go by the USB stick (FDS-15). *Realises* REQ-F-006
+(ADR-0011 D3).
 
 #### FDS-1.6 Active profile
 Exactly one profile is active. Activating another while a session runs asks

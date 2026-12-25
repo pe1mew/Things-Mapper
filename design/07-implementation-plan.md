@@ -77,6 +77,7 @@ Status: **Draft**
 | 0.71 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the map screen with the layers sheet is built for phone, desktop and kiosk, and shows the running session (TC-MA-06). The drive view, profiles, settings, About and diagnostics are next |
 | 0.72 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the drive view is built (SCR-03, TC-IS-05), dark at night on every platform. Profiles, settings, About and diagnostics are next; WP-2.12 gives the bars of the system the same look |
 | 0.73 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the list of profiles and the editor are built (SCR-07, SCR-08), with the pasted key, the connection test with *Nodes heard*, and the sheets. Next: transfer of profiles with file and QR code and a certificate authority from a file, then settings, About and diagnostics. WP-2.12 needs `adjustResize` |
+| 0.74 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: profiles go to and from a file, show as a QR code and take a certificate authority from a file (REQ-F-006). Next: settings, About and diagnostics. WP-2.12 brings the scanner and the file dialogs of Android (`UserFiles`), WP-3.1 the USB stick |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

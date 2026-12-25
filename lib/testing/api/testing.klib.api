@@ -469,6 +469,11 @@ final object nl.pe1mew.thingsmapper.testing/Fixtures { // nl.pe1mew.thingsmapper
         final fun <get-upstreamFixtures>(): kotlin.collections/Map<kotlin/String, kotlin/String> // nl.pe1mew.thingsmapper.testing/Fixtures.upstreamFixtures.<get-upstreamFixtures>|<get-upstreamFixtures>(){}[0]
 }
 
+final object nl.pe1mew.thingsmapper.testing/ScriptedCertificates : nl.pe1mew.thingsmapper.core/CertificateReader { // nl.pe1mew.thingsmapper.testing/ScriptedCertificates|null[0]
+    final fun pem(kotlin/String): kotlin/String // nl.pe1mew.thingsmapper.testing/ScriptedCertificates.pem|pem(kotlin.String){}[0]
+    final fun subjects(kotlin/String): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.testing/ScriptedCertificates.subjects|subjects(kotlin.String){}[0]
+}
+
 final val nl.pe1mew.thingsmapper.testing/EXAMPLE_START // nl.pe1mew.thingsmapper.testing/EXAMPLE_START|{}EXAMPLE_START[0]
     final fun <get-EXAMPLE_START>(): nl.pe1mew.thingsmapper.core/EpochNanos // nl.pe1mew.thingsmapper.testing/EXAMPLE_START.<get-EXAMPLE_START>|<get-EXAMPLE_START>(){}[0]
 

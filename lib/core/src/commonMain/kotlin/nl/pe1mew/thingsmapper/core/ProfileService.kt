@@ -28,6 +28,8 @@ public class ProfileService internal constructor(
     private val choices: UploadChoices,
     private val sessions: SessionController,
 ) {
+    private val json = ProfileJson(forms)
+
     public val all: Flow<List<Profile>> = store.profiles()
 
     /** The profile of the session that runs: it cannot be deleted. */
@@ -60,6 +62,22 @@ public class ProfileService internal constructor(
     ) {
         store.save(profile.copy(id = ProfileId(Uuid.random().toString()), name = name, secretRef = null))
     }
+
+    /**
+     * The [profile] as a file or, [isCompact], as a QR code. It has the key only [withKey]: whoever has the file or a
+     * photo of the code can use it (REQ-F-006).
+     */
+    public suspend fun export(
+        profile: Profile,
+        withKey: Boolean = false,
+        isCompact: Boolean = false,
+    ): String {
+        check(!profile.id.isOfFile) { "the provisioning file sets ${profile.name}" }
+        return json.write(profile, if (withKey) secretOf(profile) else null, isCompact)
+    }
+
+    /** What the [text] of a file or a QR code holds. Nothing is stored before [save]. */
+    public fun read(text: String): ProfileReading = json.read(text)
 
     /** With its secret. False while a session runs with it. */
     public suspend fun delete(profile: Profile): Boolean {

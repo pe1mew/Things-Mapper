@@ -42,6 +42,7 @@ public class MapperNetwork(
     public val mqtt: LinkTransport,
     public val http: HttpPort,
     public val connectivity: Connectivity,
+    public val certificates: CertificateReader,
 )
 
 /** What the device keeps of the user, and its clock. */
@@ -135,7 +136,7 @@ public class Mapper(
     }
 
     /** For the editing of one profile. */
-    public fun linking(): ProfileLinking = ProfileLinking(networks, network.http, deps, device.redactor)
+    public fun linking(): ProfileLinking = ProfileLinking(networks, network, deps, device.redactor)
 
     /** How long ago the [packet] arrived. */
     public fun ageOf(packet: LastPacket): Duration = (clock.monotonicNanos() - packet.arrivedAt).nanoseconds

@@ -241,7 +241,6 @@
     <string name="node_eui">EUI of the node</string>
     <string name="remove_node">Remove %1$s</string>
     <string name="more_options">More options</string>
-    <string name="ca_set">In use for this server</string>
     <string name="remove">Remove</string>
     <string name="edit_topic">Edit topic</string>
     <string name="still_needed">Still to fill in: %1$s</string>
@@ -256,6 +255,41 @@
     <string name="discard_question">Discard your changes?</string>
     <string name="discard">Discard</string>
     <string name="keep_editing">Keep editing</string>
+
+    <!-- A profile to or from another copy of the app -->
+    <string name="yes">yes</string>
+    <string name="no">no</string>
+    <string name="export">Export</string>
+    <string name="show_code">Show QR code</string>
+    <string name="import_profile">Import</string>
+    <string name="export_title">Export %1$s</string>
+    <string name="export_text">The file holds the settings of this profile. Another Things Mapper can import it.</string>
+    <string name="export_save">Save as a file</string>
+    <string name="export_failed">The file could not be written. Choose another folder.</string>
+    <string name="code_of">QR code of %1$s</string>
+    <string name="code_text">Scan this code with Things Mapper on a phone.</string>
+    <string name="code_too_large">This profile is too large for a QR code. Export it as a file.</string>
+    <string name="include_key">Include key</string>
+    <string name="include_key_off">The key stays here</string>
+    <string name="include_key_on">Anyone who has this can use the key</string>
+    <string name="include_key_question">Include the key?</string>
+    <string name="include_key_text">Anyone with this file or a photo of this code can read your application’s uplinks.</string>
+    <string name="include">Include</string>
+    <string name="import_question">Save this profile?</string>
+    <string name="import_with_key">The app stores the key apart from the profile. Delete the file when you no longer need it.</string>
+    <string name="import_without_key">After saving, the app asks for the key.</string>
+    <string name="import_without_password">Fill in the password afterwards, if the server asks for one.</string>
+    <string name="key_included">Key included</string>
+    <string name="source">Source</string>
+    <string name="import_no_profile">This is not a Things Mapper profile</string>
+    <string name="import_newer">This profile was made by a newer version of Things Mapper</string>
+    <string name="import_not_in_build">This version cannot use profiles of the kind %1$s</string>
+    <string name="import_wrong">This profile cannot be used. Missing or wrong: %1$s</string>
+    <string name="open_other_file">Open another file</string>
+    <string name="choose_file">Choose a file</string>
+    <string name="ca_help">For a server with a certificate that you made yourself</string>
+    <string name="ca_unreadable">This certificate cannot be read</string>
+    <string name="ca_refused">That file holds no certificate</string>
 
     <!-- What is wrong with a field -->
     <string name="problem_host">This is not the name or address of a server. Leave out https:// and the port.</string>

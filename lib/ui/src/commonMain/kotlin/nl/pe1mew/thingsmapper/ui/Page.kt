@@ -194,11 +194,12 @@ internal fun Question(
     dismissButton = { TextButton(onCancel) { Text(cancel) } },
 )
 
-/** At the lower edge of a phone, and in the middle of a wider display. */
+/** At the lower edge of a phone, and in the middle of a wider display. The [foot] stays in reach below the rest. */
 @Composable
 internal fun Sheet(
     title: String,
     onClose: () -> Unit,
+    foot: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
     BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -227,6 +228,7 @@ internal fun Sheet(
             }
             val scroll = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
             Column(scroll, Arrangement.spacedBy(GAP), content = content)
+            foot?.let { Column(Modifier.padding(top = GAP), Arrangement.spacedBy(GAP), content = it) }
         }
     }
 }

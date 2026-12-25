@@ -13,6 +13,7 @@ import nl.pe1mew.thingsmapper.core.ProfileField
 import nl.pe1mew.thingsmapper.core.ProfileFieldSpec
 import nl.pe1mew.thingsmapper.core.ProfileId
 import nl.pe1mew.thingsmapper.core.SecretRef
+import nl.pe1mew.thingsmapper.core.certificatesIn
 
 /** Reads a table `[[profiles]]`; the rules for its fields are those of the form of the same type (TDS-4.4). */
 internal class ProfileReader(
@@ -90,10 +91,11 @@ internal class ProfileReader(
 
     private fun Section.certificate(): String? {
         val text = files.text(this, "ca_file")
-        if (text != null && "-----BEGIN CERTIFICATE-----" !in text) {
+        val certificates = text?.let(::certificatesIn)
+        if (text != null && certificates == null) {
             report(ProblemKind.WRONG_VALUE, "ca_file", "no certificate in PEM")
         }
-        return text
+        return certificates
     }
 
     private fun Section.modes(): Map<String, NodeMode> {

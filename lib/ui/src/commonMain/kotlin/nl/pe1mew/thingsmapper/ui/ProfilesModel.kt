@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileField
+import nl.pe1mew.thingsmapper.core.ProfileService
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.StartProblem
 
@@ -50,6 +51,8 @@ internal data class ProfilesState(
     /** Null until they are read. */
     val rows: List<ProfileRow>? = null,
     val isChoiceFixed: Boolean = false,
+    /** To import and export with. */
+    val hasFiles: Boolean = false,
     val question: ProfileQuestion? = null,
     /** The profile that is being edited, in place of the list. */
     val editor: ProfileEditor? = null,
@@ -79,6 +82,16 @@ internal sealed interface ProfilesEvent {
         val profile: Profile,
     ) : ProfilesEvent
 
+    data class Export(
+        val profile: Profile,
+    ) : ProfilesEvent
+
+    data class ShowCode(
+        val profile: Profile,
+    ) : ProfilesEvent
+
+    data object Import : ProfilesEvent
+
     data object Confirm : ProfilesEvent
 
     data object Cancel : ProfilesEvent
@@ -92,10 +105,15 @@ internal sealed interface ProfilesEvent {
 /** SCR-07, and the editor that opens from it. */
 internal class ProfilesModel(
     private val app: Mapper,
+    private val files: UserFiles? = null,
 ) : ScreenModel<ProfilesState, ProfilesEvent>() {
     private val profiles = app.profiles
     private val question = MutableStateFlow<ProfileQuestion?>(null)
     private val editor = MutableStateFlow<ProfileEditor?>(null)
+
+    /** A profile that has come without its key asks for it at once. */
+    val transfer =
+        ProfileTransfer(app, files, viewModelScope) { profile -> profile.takeIf { it.lacksKey }?.let { edit(it) } }
 
     override val state: StateFlow<ProfilesState> =
         combine(
@@ -106,14 +124,10 @@ internal class ProfilesModel(
             editor,
         ) { all, active, running, asked, open ->
             val rows = all.map { ProfileRow(it, it.id == active?.id, it.id == running, it.lacksKey) }
-            ProfilesState(rows, profiles.isChoiceFixed, asked, open)
+            ProfilesState(rows, profiles.isChoiceFixed, files != null, asked, open)
         }.asState(ProfilesState())
 
-    private val Profile.lacksKey: Boolean
-        get() {
-            val form = profiles.forms.find { it.type == type }
-            return secretRef == null && form?.get(ProfileField.SECRET)?.required == true
-        }
+    private val Profile.lacksKey: Boolean get() = secretRef == null && profiles.needsKey(this)
 
     override fun on(event: ProfilesEvent) {
         viewModelScope.launch {
@@ -124,6 +138,9 @@ internal class ProfilesModel(
                 is ProfilesEvent.ChooseNode -> edit(event.profile)?.test(savesChoice = true)
                 is ProfilesEvent.Duplicate -> profiles.duplicate(event.profile, event.name)
                 is ProfilesEvent.Delete -> question.value = ProfileQuestion.Delete(event.profile)
+                is ProfilesEvent.Export -> transfer.export(event.profile, asCode = false)
+                is ProfilesEvent.ShowCode -> transfer.export(event.profile, asCode = true)
+                ProfilesEvent.Import -> transfer.on(TransferEvent.Open)
                 ProfilesEvent.Confirm -> confirm()
                 ProfilesEvent.Cancel -> question.value = null
                 is ProfilesEvent.Solve -> solve(event.problem)
@@ -183,7 +200,7 @@ internal class ProfilesModel(
         val secret = profiles.secretOf(start) ?: Secret("")
         val scope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext.job))
         val new =
-            ProfileEditor(app, start, secret, profile == null, scope) {
+            ProfileEditor(app, files, EditorStart(start, secret, profile == null), scope) {
                 editor.value = null
                 scope.cancel()
             }
@@ -191,3 +208,7 @@ internal class ProfilesModel(
         return new
     }
 }
+
+/** Whether the network server lets nobody in without a key or password. */
+internal fun ProfileService.needsKey(profile: Profile): Boolean =
+    forms.find { it.type == profile.type }?.get(ProfileField.SECRET)?.required == true

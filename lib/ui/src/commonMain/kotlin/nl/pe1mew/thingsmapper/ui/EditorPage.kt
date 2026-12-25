@@ -65,9 +65,6 @@ import nl.pe1mew.thingsmapper.ui.resources.still_needed
 import nl.pe1mew.thingsmapper.ui.resources.test_connection
 import nl.pe1mew.thingsmapper.ui.resources.tls_off
 import nl.pe1mew.thingsmapper.ui.resources.tls_port
-import nl.pe1mew.thingsmapper.ui.resources.tls_question
-import nl.pe1mew.thingsmapper.ui.resources.tls_question_text
-import nl.pe1mew.thingsmapper.ui.resources.tls_switch_off
 import nl.pe1mew.thingsmapper.ui.resources.try_again
 import org.jetbrains.compose.resources.stringResource
 
@@ -80,6 +77,9 @@ internal sealed interface EditorEvent {
     data object Ask : EditorEvent
 
     data object Test : EditorEvent
+
+    /** Of a certificate authority of one's own. */
+    data object ChooseAuthority : EditorEvent
 
     data object Save : EditorEvent
 
@@ -104,6 +104,7 @@ internal data class FormLook(
     val hasCustom: Boolean = false,
     /** What a session would listen to. */
     val topics: List<String> = emptyList(),
+    val authority: AuthorityState = AuthorityState(),
 )
 
 /** SCR-08, drawn from the description of the kind of server (TDS-4.4). */
@@ -335,15 +336,8 @@ private fun TlsSwitch(form: ProfileForm) {
         if (isOn) form.encrypt(true) else isAsking = true
     }
     if (isAsking) {
-        val title = stringResource(Res.string.tls_question)
-        val close = { isAsking = false }
-        Question(
-            title,
-            stringResource(Res.string.tls_switch_off),
-            close,
-            stringResource(Res.string.tls_question_text),
-        ) {
-            close()
+        PlainQuestion({ isAsking = false }) {
+            isAsking = false
             form.encrypt(false)
         }
     }

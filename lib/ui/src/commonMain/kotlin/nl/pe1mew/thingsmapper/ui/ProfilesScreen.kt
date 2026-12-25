@@ -51,6 +51,8 @@ import nl.pe1mew.thingsmapper.ui.resources.duplicate
 import nl.pe1mew.thingsmapper.ui.resources.edit
 import nl.pe1mew.thingsmapper.ui.resources.encrypted
 import nl.pe1mew.thingsmapper.ui.resources.enter_key
+import nl.pe1mew.thingsmapper.ui.resources.export
+import nl.pe1mew.thingsmapper.ui.resources.import_profile
 import nl.pe1mew.thingsmapper.ui.resources.keep_editing
 import nl.pe1mew.thingsmapper.ui.resources.missing_secret
 import nl.pe1mew.thingsmapper.ui.resources.more_actions
@@ -64,6 +66,7 @@ import nl.pe1mew.thingsmapper.ui.resources.save_gives_up_text
 import nl.pe1mew.thingsmapper.ui.resources.save_stops_question
 import nl.pe1mew.thingsmapper.ui.resources.save_stops_text
 import nl.pe1mew.thingsmapper.ui.resources.screen_profiles
+import nl.pe1mew.thingsmapper.ui.resources.show_code
 import nl.pe1mew.thingsmapper.ui.resources.stop_and_change
 import nl.pe1mew.thingsmapper.ui.resources.stop_and_save
 import nl.pe1mew.thingsmapper.ui.resources.switch_off
@@ -76,6 +79,7 @@ internal fun ProfilesScreen(
     state: ProfilesState,
     on: (ProfilesEvent) -> Unit,
     place: ScreenPlace,
+    transfer: ProfileTransfer,
 ) {
     val editor = state.editor
     val search = editor?.search
@@ -85,6 +89,7 @@ internal fun ProfilesScreen(
         search == null -> Editor(editor, place.room)
         else -> SearchPage(search, editor.form, place.room, editor::back, editor::useNodes)
     }
+    transfer.step?.let { TransferSheets(it, transfer::on) }
     editor?.question?.let { EditorQuestions(it, editor::cancel, editor::confirm) }
 }
 
@@ -95,7 +100,7 @@ private fun Editor(
 ) {
     val showsAll by editor.showsAll.collectAsState()
     val hasCustom by editor.hasCustom.collectAsState()
-    val look = FormLook(showsAll, hasCustom, editor.topics)
+    val look = FormLook(showsAll, hasCustom, editor.topics, editor.ownAuthority)
     EditorPage(EditorParts(editor.form, editor.types, editor.keys.status, look, editor::on), room)
 }
 
@@ -149,12 +154,17 @@ internal fun ProfileList(
     // The frame of the kiosk has the title already
     val title = stringResource(Res.string.screen_profiles).takeUnless { place.layout == AppLayout.KIOSK }
     val add: @Composable ColumnScope.() -> Unit = {
-        PageButtons { PageButton(stringResource(Res.string.add_profile), isMain = true) { on(ProfilesEvent.Add) } }
+        PageButtons {
+            if (state.hasFiles) {
+                PageButton(stringResource(Res.string.import_profile), isMain = false) { on(ProfilesEvent.Import) }
+            }
+            PageButton(stringResource(Res.string.add_profile), isMain = true) { on(ProfilesEvent.Add) }
+        }
     }
     Page(title, place.room, foot = add) {
         val rows = state.rows.orEmpty()
         Column(Modifier.selectableGroup(), Arrangement.spacedBy(12.dp)) {
-            for (row in rows) key(row.profile.id) { ProfileCard(row, !state.isChoiceFixed, on) }
+            for (row in rows) key(row.profile.id) { ProfileCard(row, !state.isChoiceFixed, state.hasFiles, on) }
         }
         val note =
             when {
@@ -175,6 +185,7 @@ internal fun ProfileList(
 private fun ProfileCard(
     row: ProfileRow,
     canChoose: Boolean,
+    hasFiles: Boolean,
     on: (ProfilesEvent) -> Unit,
 ) {
     val profile = row.profile
@@ -206,7 +217,7 @@ private fun ProfileCard(
                 }
                 if (!profile.id.isOfFile) Remedy(row, on)
             }
-            ActionsMenu(row, on)
+            ActionsMenu(row, hasFiles, on)
         }
     }
 }
@@ -253,6 +264,7 @@ private fun Encryption(profile: Profile) =
 @Composable
 private fun ActionsMenu(
     row: ProfileRow,
+    hasFiles: Boolean,
     on: (ProfilesEvent) -> Unit,
 ) = Box {
     var isOpen by remember { mutableStateOf(false) }
@@ -266,6 +278,8 @@ private fun ActionsMenu(
         listOfNotNull(
             Action(Res.string.edit, ProfilesEvent.Edit(profile)).takeIf { isOwn },
             Action(Res.string.duplicate, ProfilesEvent.Duplicate(profile, copy)),
+            Action(Res.string.export, ProfilesEvent.Export(profile)).takeIf { isOwn && hasFiles },
+            Action(Res.string.show_code, ProfilesEvent.ShowCode(profile)).takeIf { isOwn },
             Action(Res.string.delete, ProfilesEvent.Delete(profile), !row.isMapped).takeIf { isOwn },
         )
     DropdownMenu(isOpen, { isOpen = false }) {

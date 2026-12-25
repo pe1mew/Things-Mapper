@@ -47,7 +47,7 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
 
-Add a profile on the screen *Profiles*. The source of the position has no screen
+Add a profile on the screen *Profiles*, or import one from a file. The source of the position has no screen
 yet and comes from a provisioning file ([FDS §3.7](../design/03-fds.md)), by
 `--args="--config=/path/to/config.toml"`, which may hold the profile too. To leave your own settings and
 measurements alone, point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`

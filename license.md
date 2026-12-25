@@ -136,6 +136,7 @@ legal advice; it should be reviewed before the first App Store submission.
 | Google Play services location (`play-services-location`) | Google | proprietary (Google terms) | `play` build variants only, under additional permission (a); absent from the `foss` variants |
 | Google Play Billing Library | Google | proprietary (Google terms) | `play` build variants only (supporter subscription and tips), under additional permission (a); absent from the `foss` variants |
 | Kermit | Touchlab and contributors | Apache-2.0 | Logging on Android, if it is needed |
+| ZXing (`core`) | ZXing authors | Apache-2.0 | Draws the QR code of a profile on Android and Linux |
 | tomlj | Chris Leishman, Tobias Schmidt and contributors | Apache-2.0 | Reads the provisioning file on Linux; contains the ANTLR 4 runtime (BSD-3-Clause) |
 | dbus-java | David M. and contributors | MIT | Keyring of the desktop (Secret Service) on Linux |
 | jSerialComm | Fazecast | LGPL-3.0 / Apache-2.0 (dual) | Serial NMEA GNSS input on Linux (optional) |

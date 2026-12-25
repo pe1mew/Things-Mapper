@@ -22,6 +22,7 @@ import nl.pe1mew.thingsmapper.core.PositionMode
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileField
 import nl.pe1mew.thingsmapper.core.ProfileId
+import nl.pe1mew.thingsmapper.core.ProfileReading
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.TransportProblem
 import nl.pe1mew.thingsmapper.format.chirpstack.chirpStackV4Fields
@@ -50,6 +51,7 @@ class ProfilesPictureTest : ScreenPicture() {
             applicationId = "11111111-2222-3333-4444-555555555555",
             contribute = false,
         )
+    private val authority = "CN=Lab authority,O=Example"
     private val rows =
         listOf(
             ProfileRow(mine, isActive = true),
@@ -74,19 +76,20 @@ class ProfilesPictureTest : ScreenPicture() {
     }
 
     @Test
-    fun theList() = list("profiles", ProfilesState(rows))
+    fun theList() = list("profiles", ProfilesState(rows, hasFiles = true))
 
     @Test
-    fun theListWithLargeLetters() = list("profiles-large-font", ProfilesState(rows), fontScale = 2f)
+    fun theListWithLargeLetters() = list("profiles-large-font", ProfilesState(rows, hasFiles = true), fontScale = 2f)
 
     @Test
-    fun withoutProfiles() = list("profiles-empty", ProfilesState(emptyList()))
+    fun withoutProfiles() = list("profiles-empty", ProfilesState(emptyList(), hasFiles = true))
 
     @Test
     fun theListOnTheKiosk() = list("profiles-kiosk", ProfilesState(rows), 800 to 480, AppLayout.KIOSK)
 
     @Test
-    fun theListOnTheDesktop() = list("profiles-desktop", ProfilesState(rows), 1024 to 720, AppLayout.DESKTOP)
+    fun theListOnTheDesktop() =
+        list("profiles-desktop", ProfilesState(rows, hasFiles = true), 1024 to 720, AppLayout.DESKTOP)
 
     @Test
     fun aQuestion() =
@@ -141,7 +144,13 @@ class ProfilesPictureTest : ScreenPicture() {
     fun aServerOfOnesOwn() {
         val open = lab.copy(tls = false, port = 1883, insecureAcknowledged = true, caCertificate = "PEM")
         val topic = "application/${lab.applicationId}/device/+/event/up"
-        val look = FormLook(showsAll = true, hasCustom = true, topics = listOf(topic))
+        val look =
+            FormLook(
+                showsAll = true,
+                hasCustom = true,
+                topics = listOf(topic),
+                authority = AuthorityState(true, listOf(authority)),
+            )
         form("editor-chirpstack", parts(ProfileForm(chirpStackV4Fields, open), look = look), 360 to 1560)
     }
 
@@ -191,4 +200,51 @@ class ProfilesPictureTest : ScreenPicture() {
 
     @Test
     fun theHelpOnTheDesktop() = compare("help-sheet", 800 to 560) { HelpSheet {} }
+
+    private fun transfer(
+        name: String,
+        step: TransferStep,
+        size: Pair<Int, Int> = phone,
+        isPhone: Boolean = true,
+        measures: Measures = Measures.USUAL,
+    ) = compare(name, size, measures = measures) {
+        CompositionLocalProvider(LocalIsPhone provides isPhone) { TransferSheets(step) {} }
+    }
+
+    private val code = CodePicture(qrCode("""{"thingsmapper_profile":1,"name":"${"x".repeat(400)}"}"""))
+
+    @Test
+    fun anExport() = transfer("export", TransferStep.Export(mine, KeyChoice(exists = true)), 360 to 420)
+
+    @Test
+    fun theWarningBeforeTheKey() =
+        transfer("export-question", TransferStep.Export(mine, KeyChoice(exists = true, isAsked = true)), 360 to 420)
+
+    @Test
+    fun aCodeWithTheKey() = transfer("code", TransferStep.Code(mine, KeyChoice(exists = true, isIncluded = true), code))
+
+    @Test
+    fun theCodeOnTheKiosk() {
+        val step = TransferStep.Code(mine, KeyChoice(exists = true), code)
+        transfer("code-kiosk", step, 800 to 480, isPhone = false, Measures.KIOSK)
+    }
+
+    @Test
+    fun anImport() = transfer("import", TransferStep.Import(ProfileReading.Found(mine, key), "van.json"), 360 to 760)
+
+    @Test
+    fun anImportOnTheDesktop() {
+        val open = lab.copy(tls = false, caCertificate = "PEM", networkName = "lab", topicPrefix = "eu868")
+        val found = ProfileReading.Found(open, null)
+        transfer(
+            "import-desktop",
+            TransferStep.Import(found, "lab.json", listOf(authority), needsKey = false),
+            800 to 560,
+            isPhone = false,
+        )
+    }
+
+    @Test
+    fun aFileThatIsNoProfile() =
+        transfer("import-refused", TransferStep.Refused(ProfileReading.NoProfile, "holiday.jpg"), 360 to 420)
 }

@@ -52,6 +52,9 @@ import nl.pe1mew.thingsmapper.ui.resources.field_nodes
 import nl.pe1mew.thingsmapper.ui.resources.node_eui
 import nl.pe1mew.thingsmapper.ui.resources.node_id
 import nl.pe1mew.thingsmapper.ui.resources.remove_node
+import nl.pe1mew.thingsmapper.ui.resources.tls_question
+import nl.pe1mew.thingsmapper.ui.resources.tls_question_text
+import nl.pe1mew.thingsmapper.ui.resources.tls_switch_off
 import org.jetbrains.compose.resources.stringResource
 
 /** A text that is a name for a computer: nothing corrects it. */
@@ -135,6 +138,19 @@ internal fun SwitchRow(
         Switch(isOn, null, enabled = onChange != null)
     }
 }
+
+/** Before a connection on which others can read along (REQ-NF-020). */
+@Composable
+internal fun PlainQuestion(
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+) = Question(
+    stringResource(Res.string.tls_question),
+    stringResource(Res.string.tls_switch_off),
+    onCancel,
+    stringResource(Res.string.tls_question_text),
+    onConfirm = onConfirm,
+)
 
 /** The nodes to map, each with whose position its points take, and the choice for all of them. */
 @Composable

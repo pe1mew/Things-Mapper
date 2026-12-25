@@ -36,6 +36,13 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.navigationevent.compose)
         }
+        // QR codes: a library on the JVM and Android, the system itself on iOS
+        val jvmAndAndroidMain by creating {
+            dependsOn(commonMain.get())
+            dependencies { implementation(libs.zxing) }
+        }
+        jvmMain { dependsOn(jvmAndAndroidMain) }
+        matching { it.name == "androidMain" }.configureEach { dependsOn(jvmAndAndroidMain) }
         commonTest.dependencies {
             implementation(project(":testing"))
             implementation(libs.coroutines.test)
@@ -45,6 +52,7 @@ kotlin {
             implementation(project(":format-chirpstack"))
             implementation(project(":format-tts"))
             implementation(libs.compose.ui.test)
+            implementation(libs.zxing)
             implementation(libs.pdfbox.get().toString()) { isTransitive = false }
         }
         matching { it.name == "androidDeviceTest" }.configureEach {

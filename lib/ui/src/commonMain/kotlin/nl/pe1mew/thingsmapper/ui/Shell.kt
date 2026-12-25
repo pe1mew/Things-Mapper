@@ -24,4 +24,6 @@ public class Shell(
     public val isKiosk: Boolean = false,
     /** All fingers on a touch display whose windows get one of them only (TDS-7.3). */
     public val fingers: Flow<List<Finger>> = emptyFlow(),
+    /** Null where the platform has no dialogs to choose a file in: then nothing that needs one is offered. */
+    public val files: UserFiles? = null,
 )

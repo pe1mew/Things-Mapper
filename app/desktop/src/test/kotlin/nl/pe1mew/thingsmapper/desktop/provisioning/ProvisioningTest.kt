@@ -270,6 +270,9 @@ class ProvisioningTest {
         leftOut("$tts\nposition_modes = { a = \"gps\" }", ProblemKind.WRONG_VALUE, "profiles.position_modes.a")
         write("ca.pem", "text")
         leftOut("$tts\nca_file = \"ca.pem\"", ProblemKind.WRONG_VALUE, "profiles.ca_file")
+        val certificate = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----"
+        write("ca.pem", "$certificate\n-----BEGIN PRIVATE KEY-----\nBBBB\n-----END PRIVATE KEY-----\n")
+        assertEquals(certificate, read("$tts\nca_file = \"ca.pem\"").profiles.single().caCertificate)
         // A key that nobody knows is told, but does no harm
         val unknown = read("$tts\npassword_file = \"x\"\ninstallation_id = \"y\"")
         assertEquals(setOf(ProblemKind.UNKNOWN_KEY, ProblemKind.INSTALLATION_ID), unknown.kinds().toSet())

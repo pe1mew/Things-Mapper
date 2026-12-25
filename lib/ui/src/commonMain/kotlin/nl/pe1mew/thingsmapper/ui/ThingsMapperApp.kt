@@ -38,7 +38,7 @@ public fun ThingsMapperApp(
     val theme by app.settings.observe(DisplaySettings.theme).collectAsState()
     val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
     val map = viewModel { MapModel(app, shell.tiles) }
-    val profiles = viewModel { ProfilesModel(app) }
+    val profiles = viewModel { ProfilesModel(app, shell.files) }
     val sun = viewModel { SunModel(app) }
     val isNight by sun.isNight.collectAsState()
     val state by home.state.collectAsState()
@@ -58,7 +58,7 @@ public fun ThingsMapperApp(
                 when (screen) {
                     Screen.MAP -> MapScreen(MapParts(state, mapState, home::on, map::on, place, solve))
                     Screen.DRIVE -> DriveScreen(state, home::on, place.room)
-                    Screen.PROFILES -> ProfilesScreen(profilesState, profiles::on, place)
+                    Screen.PROFILES -> ProfilesScreen(profilesState, profiles::on, place, profiles.transfer)
                     else -> Coming(screen, place.room)
                 }
             }

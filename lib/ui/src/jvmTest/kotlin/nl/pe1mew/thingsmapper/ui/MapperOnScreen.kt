@@ -65,12 +65,14 @@ import nl.pe1mew.thingsmapper.testing.EXAMPLE_START
 import nl.pe1mew.thingsmapper.testing.MemorySecrets
 import nl.pe1mew.thingsmapper.testing.MemorySettings
 import nl.pe1mew.thingsmapper.testing.MemoryStorage
+import nl.pe1mew.thingsmapper.testing.ScriptedCertificates
 import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
 import nl.pe1mew.thingsmapper.testing.ScriptedHttp
 import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
 import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
 import nl.pe1mew.thingsmapper.testing.exampleReception
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -98,6 +100,21 @@ abstract class MapperOnScreen {
     protected val receivers = ScriptedReceivers()
     protected val secrets = MemorySecrets()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** The file that the user chooses next, and what the app has written. */
+    protected var chosen: ChosenFile? = null
+    protected var result = SaveResult.SAVED
+    protected val written: MutableList<Triple<String, String, Boolean>> = Collections.synchronizedList(mutableListOf())
+    private val files =
+        object : UserFiles {
+            override suspend fun open() = chosen
+
+            override suspend fun save(
+                name: String,
+                text: String,
+                isPrivate: Boolean,
+            ) = result.also { if (it == SaveResult.SAVED) written += Triple(name, text, isPrivate) }
+        }
     private val installation =
         object : InstallationIdStore {
             override suspend fun get() = InstallationId("id-1")
@@ -111,7 +128,7 @@ abstract class MapperOnScreen {
                 stores.targets,
                 stores.events,
             ),
-            MapperNetwork(ScriptedTransport(), ScriptedHttp(), ScriptedConnectivity()),
+            MapperNetwork(ScriptedTransport(), ScriptedHttp(), ScriptedConnectivity(), ScriptedCertificates),
             MapperDevice(settings, secrets, installation, clock),
             scope,
         )
@@ -154,7 +171,7 @@ abstract class MapperOnScreen {
         test: ComposeUiTest.() -> Unit,
     ) = inLanguage("en") {
         runComposeUiTest {
-            val shell = Shell(app, report, supply, isKiosk)
+            val shell = Shell(app, report, supply, isKiosk, files = files.takeUnless { isKiosk })
             setContent {
                 val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
                 DisposableEffect(dispatcher) {

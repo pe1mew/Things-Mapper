@@ -27,6 +27,9 @@ public class JsonFields private constructor(
 
     public operator fun contains(name: String): Boolean = element(name) != null
 
+    /** Of all members, also of those with JSON's own `null`. */
+    public val names: Set<String> get() = json.keys
+
     /** The value of a member as it is; null also stands for JSON's own `null`. */
     public fun element(name: String): JsonElement? = json[name]?.takeUnless { it is JsonNull }
 

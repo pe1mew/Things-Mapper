@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.net
 
+import nl.pe1mew.thingsmapper.core.CertificateReader
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.IOException
@@ -26,7 +27,7 @@ internal class Certificates(
 ) {
     /** With an unreadable [authority] of the profile the platform decides, and refuses what it does not know. */
     fun trust(authority: String?): RecordingTrust {
-        val more = system() + authority?.let { read(it.encodeToByteArray()) }.orEmpty()
+        val more = system() + authority?.let { certificatesOf(it.encodeToByteArray()) }.orEmpty()
         val platform = trustManager(null)
         if (more.isEmpty()) return RecordingTrust(platform)
         val all = KeyStore.getInstance(KeyStore.getDefaultType()).apply { load(null) }
@@ -39,7 +40,7 @@ internal class Certificates(
             systemAuthorities
                 ?.takeIf { it.canRead() }
                 ?.readBytes()
-                ?.let(::read)
+                ?.let(::certificatesOf)
                 .orEmpty()
         } catch (_: IOException) {
             emptyList()
@@ -52,19 +53,23 @@ internal class Certificates(
             .trustManagers
             .filterIsInstance<X509ExtendedTrustManager>()
             .first()
-
-    private companion object {
-        fun read(pem: ByteArray): List<X509Certificate> =
-            try {
-                CertificateFactory
-                    .getInstance("X.509")
-                    .generateCertificates(ByteArrayInputStream(pem))
-                    .filterIsInstance<X509Certificate>()
-            } catch (_: CertificateException) {
-                emptyList()
-            }
-    }
 }
+
+/** Tells the user which certificates a file holds. */
+public class PemCertificates : CertificateReader {
+    override fun subjects(pem: String): List<String> =
+        certificatesOf(pem.encodeToByteArray()).map { it.subjectX500Principal.name }
+}
+
+private fun certificatesOf(pem: ByteArray): List<X509Certificate> =
+    try {
+        CertificateFactory
+            .getInstance("X.509")
+            .generateCertificates(ByteArrayInputStream(pem))
+            .filterIsInstance<X509Certificate>()
+    } catch (_: CertificateException) {
+        emptyList()
+    }
 
 /** Decides as [platform] does, and remembers the certificate it did not accept, to show it to the user. */
 internal class RecordingTrust(
