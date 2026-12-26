@@ -534,6 +534,9 @@
     <string name="theme_auto_computer">Auto follows this computer.</string>
     <string name="theme_auto_kiosk">Auto follows the sun.</string>
     <string name="theme_drive">The drive view is always dark between sunset and sunrise.</string>
+    <string name="screen_group">Screen</string>
+    <string name="screen_on">Keep on while mapping</string>
+    <string name="screen_on_help">As long as the app is in front. Uses more battery.</string>
 
     <!-- Alerts and hints -->
     <string name="alert_link">No connection to %1$s for %2$s</string>

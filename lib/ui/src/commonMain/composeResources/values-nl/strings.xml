@@ -533,6 +533,9 @@
     <string name="theme_auto_computer">Automatisch volgt deze computer.</string>
     <string name="theme_auto_kiosk">Automatisch volgt de zon.</string>
     <string name="theme_drive">Het rijscherm is tussen zonsondergang en zonsopkomst altijd donker.</string>
+    <string name="screen_group">Scherm</string>
+    <string name="screen_on">Aan houden tijdens een sessie</string>
+    <string name="screen_on_help">Zolang de app in beeld is. Kost meer batterij.</string>
 
     <!-- Meldingen en tips -->
     <string name="alert_link">Al %2$s geen verbinding met %1$s</string>

@@ -209,7 +209,7 @@ class SettingsPictureTest : ScreenPicture() {
     }
 
     @Test
-    fun theTheme() = draw("settings-display", state(SettingsPage.DISPLAY))
+    fun theDisplay() = draw("settings-display", state(SettingsPage.DISPLAY))
 
     @Test
     fun aQuestion() {

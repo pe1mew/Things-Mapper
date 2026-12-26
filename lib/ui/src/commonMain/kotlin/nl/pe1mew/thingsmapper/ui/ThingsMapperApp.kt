@@ -19,11 +19,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collect
 import nl.pe1mew.thingsmapper.core.DisplaySettings
+import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.OnboardingStep
 import nl.pe1mew.thingsmapper.map.MapSettings
 import nl.pe1mew.thingsmapper.map.WebMercator
@@ -71,7 +73,7 @@ public fun ThingsMapperApp(
             }
             var showsHelp by rememberSaveable { mutableStateOf(false) }
             if (showsHelp) HelpSheet(GPS_STEP) { showsHelp = false }
-            AppNavigation(shell.isKiosk, state.session, modifier.behind(step), controller) { screen, place ->
+            AppNavigation(shell.isKiosk, state.session, modifier.shown(app, state, step), controller) { screen, place ->
                 val ways = Ways(models, place.onOpen) { showsHelp = true }
                 when (screen) {
                     Screen.MAP -> {
@@ -165,6 +167,25 @@ private fun Diagnostics(
 
 /** A screen reader finds nothing behind the [step] that covers the screen. */
 private fun Modifier.behind(step: RightsState) = if (step.need == null) this else clearAndSetSemantics {}
+
+/** The system lets go of its screen by itself when the app is not in front. */
+@Composable
+private fun Modifier.shown(
+    app: Mapper,
+    home: HomeState,
+    step: RightsState,
+): Modifier {
+    val isWanted by app.settings.observe(DisplaySettings.keepScreenOn).whileShown()
+    val isKeptOn = keepsScreenOn(app.app.platform, isWanted, home.control)
+    return behind(step).then(if (isKeptOn) Modifier.keepScreenOn() else Modifier)
+}
+
+/** Only while a session is at work: a map that nobody fills need not cost the battery (FDS-2.3). */
+internal fun keepsScreenOn(
+    platform: String,
+    isWanted: Boolean,
+    control: Control,
+): Boolean = platform in phones && isWanted && control != Control.START
 
 private fun settingsParts(
     state: SettingsState,

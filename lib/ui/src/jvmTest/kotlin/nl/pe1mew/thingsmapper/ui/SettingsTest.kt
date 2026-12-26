@@ -591,6 +591,20 @@ class SettingsTest : MapperOnScreen() {
         assertEquals(listOf(0, 4, 2, 0, 0, 2, 0, 0), SettingsPage.entries.map { SettingValues().hidden(it) })
     }
 
+    /** TC-SE-07; that the phone does it is tried by hand. */
+    @Test
+    fun theScreenStaysOnDuringASessionOnly() {
+        assertTrue(DisplaySettings.keepScreenOn.default)
+        for (phone in listOf("android", "ios")) {
+            assertEquals(
+                listOf(Control.STOP, Control.BUSY),
+                Control.entries.filter { keepsScreenOn(phone, isWanted = true, it) },
+            )
+            assertTrue(Control.entries.none { keepsScreenOn(phone, isWanted = false, it) })
+        }
+        assertTrue(Control.entries.none { keepsScreenOn("linux", isWanted = true, it) })
+    }
+
     /** REQ-F-200; the row itself is there on a phone only. */
     @Test
     fun theMapTurnsWhenTheUserWantsIt() =

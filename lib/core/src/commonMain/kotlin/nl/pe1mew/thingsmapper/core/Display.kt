@@ -28,6 +28,10 @@ public object DisplaySettings {
             Theme.entries,
         )
 
+    /** While a session runs and the app is in front (FDS-2.3). For phones; the desktop follows (WP-2.14). */
+    public val keepScreenOn: SettingKey<Boolean> =
+        SettingKey.flag("display.keepScreenOn", DetailLevel.BASIC, default = true)
+
     /** What the kiosk showed last; not a choice of the user. */
     internal val wasNight = SettingKey.flag("display.wasNight", DetailLevel.BASIC, default = false)
 }

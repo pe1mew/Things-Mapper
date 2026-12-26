@@ -3714,6 +3714,8 @@ final object nl.pe1mew.thingsmapper.core/DeliveryDelay { // nl.pe1mew.thingsmapp
 }
 
 final object nl.pe1mew.thingsmapper.core/DisplaySettings { // nl.pe1mew.thingsmapper.core/DisplaySettings|null[0]
+    final val keepScreenOn // nl.pe1mew.thingsmapper.core/DisplaySettings.keepScreenOn|{}keepScreenOn[0]
+        final fun <get-keepScreenOn>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/DisplaySettings.keepScreenOn.<get-keepScreenOn>|<get-keepScreenOn>(){}[0]
     final val theme // nl.pe1mew.thingsmapper.core/DisplaySettings.theme|{}theme[0]
         final fun <get-theme>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.core/Theme> // nl.pe1mew.thingsmapper.core/DisplaySettings.theme.<get-theme>|<get-theme>(){}[0]
 }

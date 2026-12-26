@@ -70,6 +70,7 @@ Status: **Draft**
 | 0.64 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, second step, as built: FDS-12.1 when the onboarding runs and when not, where its steps are found afterwards, a login that fails, what is kept over the end of the process; FDS-1.5 what the scanner does |
 | 0.65 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, third step: FDS-4.1 the choice *Google Play services* in the variants that have them, what it says, and what happens without them or in a build without this source |
 | 0.66 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: FDS-11 the sound and the vibration for a packet as built: one for packets that come together, silent mode and calls, what a switch does |
+| 0.67 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fifth step: FDS-2.3 *Keep screen on while mapping* as built on the phone, with *Starting* and *Stopping*; the kiosk leaves it to its compositor |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1019,7 +1020,9 @@ on to something else (REQ-NF-007).
 Desktop/Pi: the process runs as long as the window or the systemd unit
 lives. *Keep screen on while mapping* (setting; default on for phones and
 the kiosk, off on the desktop) keeps the display from switching off while a
-session runs and a view of the app is in front. *Realises* REQ-F-011,
+session runs and a view of the app is in front. A session that starts or stops
+counts too; one that ended in an error does not. On the kiosk the compositor does it
+(TDS-9.3), so there is no such row. *Realises* REQ-F-011,
 REQ-F-015, REQ-F-092, REQ-F-191, REQ-NF-060.
 
 #### FDS-2.4 Auto-start and resume (kiosk)

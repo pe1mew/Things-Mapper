@@ -47,7 +47,7 @@ internal enum class SettingsPage(
         with(UploadSettings) { listOf(customEnabled, customFormat, headers, sendFailingCheck) },
     ),
     ALERTS(Res.string.settings_alerts, with(CueSettings) { listOf(sound, vibration) }),
-    DISPLAY(Res.string.settings_display, listOf(DisplaySettings.theme)),
+    DISPLAY(Res.string.settings_display, with(DisplaySettings) { listOf(theme, keepScreenOn) }),
     ;
 
     /** Where *Back* leads. */

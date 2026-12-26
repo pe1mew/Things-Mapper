@@ -396,6 +396,7 @@ public final class nl/pe1mew/thingsmapper/core/DiscardScope$Switch : nl/pe1mew/t
 
 public final class nl/pe1mew/thingsmapper/core/DisplaySettings {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/DisplaySettings;
+	public final fun getKeepScreenOn ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getTheme ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 }
 

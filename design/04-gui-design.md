@@ -60,6 +60,7 @@ Status: **Draft**
 | 0.54 | 2026-12-26 | R. Welling (with Claude) | SCR-01 and the scanner of SCR-07 as built (WP-2.12, second step): landscape and large letters, the way on without pasting again, the card on the map |
 | 0.55 | 2026-12-26 | R. Welling (with Claude) | SCR-09, position source: *Google Play services* in the variants `play`, and what the status card says on a phone; the overview names the chosen source; SCR-11: the privacy page and the libraries of these variants (WP-2.12, third step) |
 | 0.56 | 2026-12-26 | R. Welling (with Claude) | SCR-09: the page *Alerts and sounds* of a phone, with the sound and the vibration for a packet (WP-2.12, fourth step) |
+| 0.57 | 2026-12-26 | R. Welling (with Claude) | SCR-09: *Keep on while mapping* on the page *Display* of a phone (WP-2.12, fifth step) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -763,6 +764,8 @@ the phone and *Escape* do the same.
   *Sound*, "Not while your phone is on silent or in a call", and *Vibration*,
   "Not while your phone is on silent". The row of the overview reads "sound ·
   vibration", or "off".
+- *Display* has on a phone, below the theme, the group *Screen* with the switch *Keep on
+  while mapping*, "As long as the app is in front. Uses more battery."
 - What the provisioning file sets is grey, with "set by the settings file".
 - The kiosk has no *Copy* for the installation id, as there is no other program
   to paste it in. Its text fields need a keyboard until WP-3.1 brings the touch
@@ -771,7 +774,7 @@ the phone and *Escape* do the same.
 *Diagnostics* (phone and kiosk) and *About* are its last rows.
 
 Still to come, each with the function behind it: *Statistics*; *Storage* with *Delete all data* and the *Danger
-zone* (WP-2.13); the alerts, the choice of a sound and the desktop on *Alerts and sounds* (WP-2.14); keep screen on, units and the
+zone* (WP-2.13); the alerts, the choice of a sound and the desktop on *Alerts and sounds* (WP-2.14); keep screen on on the desktop (WP-2.14), units and the
 language in *Display*. A row for something that does nothing yet is not shown.
 
 ### SCR-10 Diagnostics

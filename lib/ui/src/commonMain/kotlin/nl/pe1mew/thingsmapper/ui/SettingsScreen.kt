@@ -41,7 +41,10 @@ import nl.pe1mew.thingsmapper.ui.resources.save_gives_up_question
 import nl.pe1mew.thingsmapper.ui.resources.save_gives_up_text
 import nl.pe1mew.thingsmapper.ui.resources.screen_about
 import nl.pe1mew.thingsmapper.ui.resources.screen_diagnostics
+import nl.pe1mew.thingsmapper.ui.resources.screen_group
 import nl.pe1mew.thingsmapper.ui.resources.screen_more
+import nl.pe1mew.thingsmapper.ui.resources.screen_on
+import nl.pe1mew.thingsmapper.ui.resources.screen_on_help
 import nl.pe1mew.thingsmapper.ui.resources.screen_profiles
 import nl.pe1mew.thingsmapper.ui.resources.screen_settings
 import nl.pe1mew.thingsmapper.ui.resources.show_all_help
@@ -184,6 +187,11 @@ private fun DisplayPage(parts: SettingsParts) =
             }
         Note(parts.help(key) ?: stringResource(auto))
         Note(stringResource(Res.string.theme_drive))
+        if (LocalIsPhone.current) {
+            GroupTitle(stringResource(Res.string.screen_group))
+            val (title, help) = Res.string.screen_on to Res.string.screen_on_help
+            FlagRow(parts, DisplaySettings.keepScreenOn, stringResource(title), stringResource(help))
+        }
     }
 
 internal val Theme.title: StringResource
