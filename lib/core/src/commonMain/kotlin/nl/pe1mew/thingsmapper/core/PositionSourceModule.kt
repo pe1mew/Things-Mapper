@@ -16,7 +16,10 @@ public interface PositionSourceModule : InterfaceModule {
     /** What the fixes of its sources carry. */
     public val label: PositionLabel
 
-    /** The ports to choose from, found without opening one; empty for a receiver that has none. */
+    /** Whether the user has to say on which port the receiver is; that of a phone has none. */
+    public val hasPorts: Boolean get() = false
+
+    /** The ports to choose from, found without opening one. */
     public fun ports(): List<String> = emptyList()
 
     /** A source that runs when it is started; [port] is the choice of the user, null when there is none to make. */

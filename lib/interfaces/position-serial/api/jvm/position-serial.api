@@ -1,5 +1,6 @@
 public final class nl/pe1mew/thingsmapper/position/serial/PositionSerialModule : nl/pe1mew/thingsmapper/core/PositionSourceModule {
 	public static final field INSTANCE Lnl/pe1mew/thingsmapper/position/serial/PositionSerialModule;
+	public fun getHasPorts ()Z
 	public fun getId-iwCC9cU ()Ljava/lang/String;
 	public fun getKind ()Lnl/pe1mew/thingsmapper/core/InterfaceKind;
 	public fun getLabel ()Lnl/pe1mew/thingsmapper/core/PositionLabel;

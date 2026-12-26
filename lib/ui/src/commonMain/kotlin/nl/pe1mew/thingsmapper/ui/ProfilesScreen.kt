@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -98,8 +97,8 @@ private fun Editor(
     editor: ProfileEditor,
     room: PaddingValues,
 ) {
-    val showsAll by editor.showsAll.collectAsState()
-    val hasCustom by editor.hasCustom.collectAsState()
+    val showsAll by editor.showsAll.whileShown()
+    val hasCustom by editor.hasCustom.whileShown()
     val look = FormLook(showsAll, hasCustom, editor.topics, editor.ownAuthority)
     EditorPage(EditorParts(editor.form, editor.types, editor.keys.status, look, editor::on), room)
 }

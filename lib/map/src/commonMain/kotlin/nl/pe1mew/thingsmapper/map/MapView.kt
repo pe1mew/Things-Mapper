@@ -6,7 +6,6 @@ package nl.pe1mew.thingsmapper.map
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -251,7 +250,7 @@ public fun MapView(
     val small = symbols(colours, min(1f, density))
 
     SideEffect { state.colours = colours }
-    LaunchedEffect(state, small) {
+    WhileShown(state, small) {
         var zoom = Double.NaN
         snapshotFlow { state.camera to state.looks }.conflate().collect { (camera, _) ->
             val zooms = camera.zoom != zoom
@@ -263,7 +262,7 @@ public fun MapView(
             }
         }
     }
-    LaunchedEffect(state, symbols) {
+    WhileShown(state, symbols) {
         // A map that moves again needs another picture; new points do not, or many of them would never let one finish
         snapshotFlow { state.following.rest }.collectLatest {
             state.rests = false
@@ -283,7 +282,7 @@ public fun MapView(
     }
 
     LoadTiles(state, tiles)
-    LaunchedEffect(state) { state.slidePoints() }
+    WhileShown(state) { state.slidePoints() }
     val scope = rememberCoroutineScope()
 
     Box(
@@ -326,7 +325,7 @@ private fun symbols(
 private fun LoadTiles(
     state: MapState,
     tiles: TileImages,
-) = LaunchedEffect(state, tiles) {
+) = WhileShown(state, tiles) {
     tiles.load(snapshotFlow { state.camera.wantedTiles(tiles) })
 }
 

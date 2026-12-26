@@ -93,7 +93,7 @@ public class Mapper(
     public val endpoint: CustomEndpoint = CustomEndpoint(settings, secrets)
     public val diagnostics: Diagnostics = Diagnostics(stores.events, clock, device.redactor::clean)
     public val position: CurrentPosition =
-        CurrentPosition(listOf(ChosenSource(settings, scope, ::source)), clock, scope) {
+        CurrentPosition(listOf(ChosenSource(settings, receivers, scope, ::source)), clock, scope) {
             MappingSettings.read(settings).position
         }
     private val rules =
@@ -166,6 +166,7 @@ public class Mapper(
     public suspend fun open(): Recovery {
         // Before anything can read it (FDS §3.8)
         installation.get()
+        settings.chooseOwnReceiver(receivers)
         val recovery = recover()
         recovery.sessions.forEach {
             diagnostics.record(EventType.INTERRUPTED, "${it.session.value}, ${it.waiting} uploads wait")
@@ -217,17 +218,12 @@ public class Mapper(
 
     private val NetworkSourceModule.needsSecret get() = fields[ProfileField.SECRET]?.required == true
 
-    private fun hasSource() =
-        when (val choice = settings.sourceChoice()) {
-            null -> false
-            is SourceChoice.Fixed -> true
-            is SourceChoice.Receiver -> receivers.any { it.id.value == choice.module }
-        }
+    private fun hasSource() = settings.sourceChoice(receivers) != null
 
-    private fun source(choice: SourceChoice): PositionSource? =
+    private fun source(choice: SourceChoice): PositionSource =
         when (choice) {
             is SourceChoice.Fixed -> ManualSource(choice.position, clock)
-            is SourceChoice.Receiver -> receivers.find { it.id.value == choice.module }?.source(choice.port, deps)
+            is SourceChoice.Receiver -> receivers.first { it.id.value == choice.module }.source(choice.port, deps)
         }
 
     @OptIn(ExperimentalUuidApi::class)

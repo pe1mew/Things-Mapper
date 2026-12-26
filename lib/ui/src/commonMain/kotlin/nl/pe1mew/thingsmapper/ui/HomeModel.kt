@@ -28,6 +28,7 @@ import nl.pe1mew.thingsmapper.core.SessionError
 import nl.pe1mew.thingsmapper.core.SessionId
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.core.SessionSummary
+import nl.pe1mew.thingsmapper.core.SourceProblem
 import nl.pe1mew.thingsmapper.core.StartProblem
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.UploadStatus
@@ -47,11 +48,15 @@ internal class HomeModel(
     private val atStart =
         report.notices.map { it.banner() } + listOfNotNull(interruptedBanner(report.recovery).takeUnless { isKiosk })
 
+    /** The user has refused the notifications just now. */
+    private val isUnseen = MutableStateFlow(false)
     private val closedSummary = MutableStateFlow<SessionId?>(null)
 
     override val state: StateFlow<HomeState> =
-        combine(session(), surroundings(), refused, seconds()) { session, surroundings, refused, _ ->
-            homeState(session, surroundings, refused)
+        combine(session(), surroundings(), refused, isUnseen, seconds()) { session, around, refused, isUnseen, _ ->
+            homeState(session, around, refused).let { (home, banners) ->
+                home to banners + listOfNotNull(noNotificationsBanner().takeIf { isUnseen })
+            }
         }.onEach { (_, banners) -> queue.update { it.with(banners) } }
             .combine(queue) { (state, _), queue -> state.copy(banners = queue) }
             .distinctUntilChanged()
@@ -102,6 +107,10 @@ internal class HomeModel(
                     closedSummary.value = state.value.ended?.run { summary.session.id }
                 }
 
+                HomeEvent.HasNoNotifications -> {
+                    isUnseen.value = true
+                }
+
                 // The frame around the screens leads there
                 is HomeEvent.Leads -> {}
             }
@@ -119,6 +128,10 @@ internal class HomeModel(
         when (banner.kind) {
             BannerKind.SESSION_ENDED -> {
                 app.sessions.close()
+            }
+
+            BannerKind.NO_NOTIFICATIONS -> {
+                isUnseen.value = false
             }
 
             BannerKind.PLAIN_SECRETS -> {
@@ -164,7 +177,9 @@ internal class HomeModel(
     ): List<Banner> {
         val remedies = Remedies(around.profile, isPhone = app.app.platform in phones)
         val single = listOfNotNull(endedBanner(run.state, remedies), hiddenPointsBanner().takeIf { around.hidesPoints })
-        return single + around.notices.alerts.banners(remedies, app.alerts::lasting) +
+        val problem = (around.position as? PositionState.NoSource)?.problem
+        val isLocationOff = problem == SourceProblem.NO_PERMISSION || problem == SourceProblem.SWITCHED_OFF
+        return single + around.notices.alerts.banners(remedies, isLocationOff, app.alerts::lasting) +
             around.uploads.values.mapNotNull { it.banner() } + around.notices.hints.map { it.banner() } + atStart
     }
 

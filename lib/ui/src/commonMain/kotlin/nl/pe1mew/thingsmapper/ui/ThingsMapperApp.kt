@@ -12,13 +12,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collect
@@ -37,30 +38,35 @@ public fun ThingsMapperApp(
     shell: Shell,
     isDark: Boolean,
     modifier: Modifier = Modifier,
+    /** Whether the page is dark, for the bars of the system around it. */
+    onTheme: (isDark: Boolean) -> Unit = {},
 ) {
     val app = shell.mapper
-    val theme by app.settings.observe(DisplaySettings.theme).collectAsState()
+    val theme by app.settings.observe(DisplaySettings.theme).whileShown()
     val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
     val map = viewModel { MapModel(app, shell.tiles) }
-    val profiles = viewModel { ProfilesModel(app, shell.files) }
+    val profiles = viewModel { ProfilesModel(app, shell.system.files) }
     val settings = viewModel { SettingsModel(app, shell.tiles.store) }
-    val diagnostics = viewModel { DiagnosticsModel(app, shell.files, shell.report.logs) }
-    val models = Models(home, map, profiles, settings, diagnostics)
+    val diagnostics = viewModel { DiagnosticsModel(app, shell.system.files, shell.report.logs) }
+    val rights = viewModel { RightsModel(app, shell.system.rights, home::on) }
+    val models = Models(home, map, profiles, settings, diagnostics, rights)
     val sun = viewModel { SunModel(app) }
-    val isNight by sun.isNight.collectAsState()
-    val state by home.state.collectAsState()
-    val profilesState by profiles.state.collectAsState()
-    val mapState by map.state.collectAsState()
-    val settingsState by settings.state.collectAsState()
-    LaunchedEffect(shell) { shell.fingers.collect { mapState.map.touched(it) } }
+    val isNight by sun.isNight.whileShown()
+    val state by home.state.whileShown()
+    val profilesState by profiles.state.whileShown()
+    val mapState by map.state.whileShown()
+    val settingsState by settings.state.whileShown()
+    val step by rights.state.whileShown()
+    LaunchedEffect(shell) { shell.system.fingers.collect { mapState.map.touched(it) } }
     val controller = rememberNavController()
     // With the navigation below it, which would be as bright as a white drive view (FDS-9.3)
-    val isDriveAtNight = isNight && controller.screen() == Screen.DRIVE
-    ThingsTheme(theme.isDark(isDark) || isDriveAtNight, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
+    val isPageDark = theme.isDark(isDark) || (isNight && controller.screen() == Screen.DRIVE)
+    SideEffect { onTheme(isPageDark) }
+    ThingsTheme(isPageDark, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
         CompositionLocalProvider(LocalIsPhone provides (app.app.platform in phones)) {
             var showsHelp by rememberSaveable { mutableStateOf(false) }
             if (showsHelp) HelpSheet(GPS_STEP) { showsHelp = false }
-            AppNavigation(shell.isKiosk, state.session, modifier, controller) { screen, place ->
+            AppNavigation(shell.isKiosk, state.session, modifier.behind(step), controller) { screen, place ->
                 val ways = Ways(models, place.onOpen) { showsHelp = true }
                 when (screen) {
                     Screen.MAP -> {
@@ -83,12 +89,12 @@ public fun ThingsMapperApp(
 
                     Screen.DIAGNOSTICS -> {
                         // Only while it is open does it need the receiver
-                        val details by diagnostics.state.collectAsState()
+                        val details by diagnostics.state.whileShown()
                         DiagnosticsScreen(details, diagnostics::on, SettingsParts(settingsState, settings::on, place))
                     }
 
                     Screen.ABOUT -> {
-                        val report = ways::report.takeIf { shell.files != null }
+                        val report = ways::report.takeIf { shell.system.files != null }
                         AboutScreen(AboutParts(app.app, settingsState.facts, place, report))
                     }
 
@@ -97,9 +103,13 @@ public fun ThingsMapperApp(
                     }
                 }
             }
+            RightsPage(step, rights::on)
         }
     }
 }
+
+/** A screen reader finds nothing behind the [step] that covers the screen. */
+private fun Modifier.behind(step: RightsState) = if (step.need == null) this else clearAndSetSemantics {}
 
 private fun settingsParts(
     state: SettingsState,

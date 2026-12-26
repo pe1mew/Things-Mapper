@@ -67,7 +67,7 @@ class BannersTest : MapperOnScreen() {
     private fun kinds(
         alerts: SessionAlerts,
         remedies: Remedies = desktop,
-    ) = alerts.banners(remedies) { 45.seconds }.map { it.key.kind }
+    ) = alerts.banners(remedies, isLocationOff = false) { 45.seconds }.map { it.key.kind }
 
     private fun words(banner: Banner) = (banner.title as Phrase.Known).args.last()
 
@@ -87,7 +87,8 @@ class BannersTest : MapperOnScreen() {
 
     @Test
     fun theTimeGoesInStepsThatCanBeRead() {
-        fun title(after: Duration) = words(SessionAlerts(silent = Since(0)).banners(desktop) { after }.single())
+        fun title(after: Duration) =
+            words(SessionAlerts(silent = Since(0)).banners(desktop, isLocationOff = false) { after }.single())
         assertEquals(time(40.seconds), title(49.seconds))
         assertEquals(time(50.seconds), title(59.seconds))
         assertEquals(time(1.minutes), title(100.seconds))
@@ -96,7 +97,7 @@ class BannersTest : MapperOnScreen() {
     @Test
     fun aButtonOnlyWhereItHelps() {
         fun events(remedies: Remedies) =
-            everything.banners(remedies) { 45.seconds }.flatMap { it.buttons }.map { it.event }
+            everything.banners(remedies, isLocationOff = false) { 45.seconds }.flatMap { it.buttons }.map { it.event }
         val source = HomeEvent.OpenSettings(SettingsPage.MAPPING)
         val link = HomeEvent.ShowDetails(EventFilter.LINK)
         val all = HomeEvent.ShowDetails(EventFilter.ALL)

@@ -25,6 +25,7 @@ import nl.pe1mew.thingsmapper.ui.resources.position_accuracy_unknown
 import nl.pe1mew.thingsmapper.ui.resources.position_satellites
 import nl.pe1mew.thingsmapper.ui.resources.source_car
 import nl.pe1mew.thingsmapper.ui.resources.source_fixed
+import nl.pe1mew.thingsmapper.ui.resources.source_phone
 import nl.pe1mew.thingsmapper.ui.resources.source_receiver
 import nl.pe1mew.thingsmapper.ui.resources.source_system
 import nl.pe1mew.thingsmapper.ui.resources.uploads_sent
@@ -110,7 +111,9 @@ internal fun PositionLabel.words(): Phrase =
 
             PositionLabel.MANUAL -> Res.string.source_fixed
 
-            PositionLabel.GPS, PositionLabel.FUSED, PositionLabel.NETWORK, PositionLabel.NODE,
+            PositionLabel.GPS -> Res.string.source_phone
+
+            PositionLabel.FUSED, PositionLabel.NETWORK, PositionLabel.NODE,
             -> Res.string.source_system
         },
     )

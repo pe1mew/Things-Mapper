@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Additional permission: see license.md (GPLv3 section 7)
+
+import com.android.build.api.artifact.SingleArtifact
+import com.android.build.api.variant.BuildConfigField
+
+plugins {
+    id("thingsmapper.android-application")
+    id("thingsmapper.shell")
+}
+
+thingsmapper {
+    interfaces("node-unconnected", "position-android", "source-chirpstack-mqtt", "source-tts-mqtt")
+    interfaces("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
+}
+
+android {
+    namespace = "nl.pe1mew.thingsmapper.android"
+    defaultConfig {
+        applicationId = "nl.pe1mew.thingsmapper"
+        versionCode = 1
+        versionName = version.toString()
+    }
+    buildFeatures.buildConfig = true
+    buildTypes {
+        named("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "rules.pro")
+        }
+        // Beside an app from a store, with an installation id and data of its own
+        named("debug") { applicationIdSuffix = ".debug" }
+        // The release as it is, to try on a phone. The key is the one of this computer: never publish this app
+        create("trial") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".trial"
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    // Every jar of Netty, which comes with the MQTT client of `net`, has files with these names
+    packaging.resources.excludes += listOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")
+    sourceSets.named("test") { kotlin.directories += "../common/test/kotlin" }
+}
+tasks.withType<Test>().configureEach { knowsShippedGroups(configurations.named("releaseRuntimeClasspath")) }
+
+// The icons, drawn from the master by the desktop project (04 GUI design, section 2.5)
+val icons = configurations.dependencyScope("icons")
+val iconFiles = configurations.resolvable("iconFiles") { extendsFrom(icons.get()) }
+val gitSha = providers.gitSha()
+val commitTime = providers.commitTime()
+
+// What the user is asked and what Android may do with the app: a test looks at the manifest of the package itself
+androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
+    val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+    tasks.withType<Test>().configureEach {
+        inputs.file(manifest).withPathSensitivity(PathSensitivity.NONE)
+        jvmArgumentProviders.add { listOf("-DmergedManifest=${manifest.get().asFile}") }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val task =
+        tasks.register<CopyResources>("copy${variant.name.replaceFirstChar(Char::uppercase)}Icons") {
+            from.from(iconFiles)
+        }
+    variant.sources.res?.addGeneratedSourceDirectory(task, CopyResources::output)
+    variant.buildConfigFields?.apply {
+        put("GIT_SHA", gitSha.map { BuildConfigField("String", "\"$it\"", "The commit") })
+        put("BUILT_AT", commitTime.map { BuildConfigField("long", "${it.ifEmpty { "0" }}L", "Of the commit, in s") })
+    }
+}
+
+dependencies {
+    implementation("nl.pe1mew.thingsmapper:core")
+    implementation("nl.pe1mew.thingsmapper:data")
+    implementation("nl.pe1mew.thingsmapper:net")
+    implementation("nl.pe1mew.thingsmapper:ui")
+    implementation(libs.activity.compose)
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    "icons"(project(":desktop", "androidIcons"))
+    testImplementation(kotlin("test-junit"))
+}

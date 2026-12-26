@@ -335,8 +335,10 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.th
 }
 
 final class nl.pe1mew.thingsmapper.testing/ScriptedReceivers : nl.pe1mew.thingsmapper.core/PositionSourceModule { // nl.pe1mew.thingsmapper.testing/ScriptedReceivers|null[0]
-    constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.<init>|<init>(){}[0]
+    constructor <init>(kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.<init>|<init>(kotlin.Boolean){}[0]
 
+    final val hasPorts // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.hasPorts|{}hasPorts[0]
+        final fun <get-hasPorts>(): kotlin/Boolean // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.hasPorts.<get-hasPorts>|<get-hasPorts>(){}[0]
     final val id // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.id|{}id[0]
         final fun <get-id>(): nl.pe1mew.thingsmapper.core/InterfaceId // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.id.<get-id>|<get-id>(){}[0]
     final val label // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.label|{}label[0]

@@ -101,6 +101,7 @@ Status: **Draft**
 | 0.95 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, About and diagnostics as built: `EventType`, `bugReport` in `core` (TDS-4.3), `DiagnosticsModel`, `AboutScreen` and the list of libraries (TDS-8), `UserFiles.savePacked` (TDS-9.3) |
 | 0.96 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fifth step: TDS-9.3 opens the files while the window comes, start times of the whole app on both Pis, the class archive from a kiosk start, and a map of the build computer for scripts that start the app |
 | 0.97 | 2026-12-26 | R. Welling (with Claude) | TDS-7.3: the track of the session, `SessionEvent.Moved` (REQ-F-202). TDS-9.3: the class archive without the network classes, start time with the package of CI, response time and memory of the whole app on both Pis |
+| 0.98 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, first step, as built: TDS-3.29, §4.2 `hasPorts`, TDS-5.4 `KeystoreSecrets`, TDS-8 the step of the permissions, `SessionStatus`, `SystemParts` and what stops while nothing can be seen, TDS-9.1 with the build type `trial` and the rules for R8, TDS-10.2 `LogFiles` for Android too |
 
 Related: [02 Requirements](02-requirements.md), [03 FDS](03-fds.md),
 [04 GUI design](04-gui-design.md), [06 Test plan](06-test-plan.md),
@@ -327,7 +328,7 @@ both, so every pull request covers every target.
 | `proxy-client` (TDS-3.26) | lib | KMP library (building block) | android, jvm, iOS | Long-polling loop on the `net` HTTP client with the stream code in the header `Things-Mapper-Stream`, the cursor per binding, catch-up after a gap, the backoff of the link state machine; its own request timeout of 45 s (TDS-6.2); three connections closed without an answer in a row end in *Error* only while the proxy has not answered in the session, after that it keeps retrying with a warning (FDS-3.6); contract version 1 of the proxy (doc 10) |
 | `node-link` (TDS-3.27) | lib | KMP library (building block) | android, jvm, iOS | The mapper's side of the node interface ([document 11](11-node-interface.md), TDS-6.4): messages, version and abilities, turning ages into times; `NodeSource` for every controlled node, on top of a byte stream that a connection module supplies; with WP-4.7 |
 | `node-socket` (TDS-3.28) | lib | interface: node | jvm (Linux) | Connection to a node program on the same computer over a Unix domain socket, `node-link`; with WP-4.5. `node-usb` and `node-ble` follow with WP-4.7 |
-| `position-android` (TDS-3.29) | lib | interface: position source | android | The phone's own GNSS receiver through Android (`gps`, and `network` for display only) (FDS-4.1, TDS-9.1) |
+| `position-android` (TDS-3.29) | lib | interface: position source | android | The phone's own GNSS receiver through Android (`gps`; `network` for display only follows) (FDS-4.1, TDS-9.1) |
 | `position-fused` (TDS-3.30) | lib | interface: position source | android | Google's fused position (`fused`); only in the build variants `play` |
 | `position-serial` (TDS-3.31) | lib | interface: position source | jvm (Linux) | A receiver that sends NMEA on a serial port, on a shield or on USB (`nmea`) ([document 13](13-gnss-receiver.md), FDS-4.1, TDS-9.3) |
 | `power-status` (TDS-3.33) | lib | interface: power source | jvm (Linux) | Reads the status file of a power service ([document 12](12-power-status.md)) and offers it as `PowerSource`; no access to a bus or a pin; with WP-4.8 |
@@ -527,6 +528,7 @@ interface NetworkSourceModule : InterfaceModule {
 }
 interface PositionSourceModule : InterfaceModule {
     val label: PositionLabel
+    val hasPorts: Boolean get() = false                        // false: the receiver is part of the device, and `Mapper` chooses it by itself
     fun ports(): List<String>                                  // for the form of FDS-4.1; empty when there is nothing to choose
     fun source(port: ReceiverPort?, deps: InterfaceDeps): PositionSource
 }
@@ -945,7 +947,9 @@ because sessions refer to them; their secrets stay in memory.
   (`setUserAuthenticationRequired(false)`, StrongBox when available),
   ciphertexts in a file in `noBackupFilesDir`, because the key never leaves
   the phone and a ciphertext on another phone is worthless; the deprecated
-  `security-crypto` library is not used.
+  `security-crypto` library is not used. `KeystoreSecrets` in `data` binds each
+  ciphertext to its `SecretRef` (additional data of GCM), so one cannot be put in
+  the place of another.
 - **JVM (Linux):** if the Secret Service D-Bus API is reachable
   (`org.freedesktop.secrets`, via `dbus-java`) and its default collection
   exists and is unlocked, secrets go there; otherwise a file `secrets.json`
@@ -1560,12 +1564,23 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 - **About:** `AboutScreen` with an `AboutPage` for each page behind it. The texts
   of the licences and `libraries.txt` are resource files of `ui`. `AboutTest`
   compares the GPL and the additional permission with `LICENSE` and `license.md`;
-  `LibrariesTest` of `app/desktop` compares the Maven groups of the list with those
-  of the package.
+  `LibrariesTest`, which both shells run (`app/common`), compares the Maven groups of
+  the list with those of the package.
+- **Permissions:** `RightsModel` holds what is missing (`LOCATION`,
+  `LOCATION_SWITCH`, `NOTIFICATIONS`) and goes on with the start when nothing is;
+  `RightsPage` lies over the whole application. The phone comes in through the
+  port `PhoneRights` of the `SystemParts`; without one, as on the desktop, nothing
+  is asked. `Mapper.sessionStatus()` gives the two lines of the notification and
+  a new value only when a word of them changes.
+- **Out of sight:** the screens read their state with `whileShown`,
+  and `MapView` draws only while the lifecycle is
+  `STARTED`. *Found on the Galaxy S9 (2026-12-26):* without it a session with the
+  screen off took 13 % of one core, part of it for models and drawing that nobody saw; with it 6 %,
+  and the thread that draws rests.
 - **Transfer of profiles:** `ProfileTransfer`, a part of `ProfilesModel`, goes
   from one `TransferStep` to the next (export, code, import, refused);
   `TransferSheets` and `ImportSheet` draw them. *Include key* starts off each
-  time. The files of the user come through the port `UserFiles` of the `Shell`
+  time. The files of the user come through the port `UserFiles` of the `SystemParts`
   (`open`, `save`); a shell without it, as the kiosk, has no *Import* and no
   *Export*. `AuthorityFile` in the editor uses the same port.
 - **Settings:** `SettingsModel` holds the open page (`SettingsPage`, with its
@@ -1624,7 +1639,7 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 
 | Element | Design |
 |---|---|
-| `ThingsMapperApp : Application` | Makes the one `Mapper` (TDS-10.1) with the stores and ports of Android; creates notification channels |
+| `ThingsMapperApplication : Application` | Makes the one `Mapper` (TDS-10.1) with the stores and ports of Android (`PhoneStart`), away from the main thread; creates notification channels; starts the service when a session starts. Settings and log in `filesDir`, secrets and installation id in `noBackupFilesDir`, tiles in `cacheDir` |
 | `MainActivity` | Single activity, `setContent { App() }`, edge-to-edge (the map runs under the bars of the system; controls and texts take the `safeDrawing` insets, TC-MA-20), handles permission results and the QR scanner (`ML Kit`-free: uses `zxing-android-embedded`, Apache-2.0) |
 | `MappingService : Service` | Foreground service, `foregroundServiceType="location\|connectedDevice"` in the manifest; `startForeground()` names the type of the session: `location` when it uses the app's position, else `connectedDevice` (FDS-2.3), and is called again with the other type when a mode changes; started with `startForegroundService()` from the UI or the car session; calls `startForeground()` in `onCreate` with the status notification; `onStartCommand` returns `START_NOT_STICKY`, so Android does not start it again by itself after the process died — a `location` service may not be started from the background — and the next start of the app runs `SessionRecovery` instead; posts the notification again only when its content changes; holds a `PARTIAL_WAKE_LOCK` while `SessionState.Running`; stops itself on session end; `onTaskRemoved` keeps running; notification actions *Stop* via `PendingIntent` to a `BroadcastReceiver` |
 | Position sources | Module `position-android`: `LocationManagerSource` (GPS provider, 1 s, 0 m, `GnssStatus` callback for satellites, `Location.hasAccuracy/hasSpeed/hasBearing`), `NetworkProviderSource` (display fallback only), module `position-fused`: `FusedSource`, in the variants `play` only. `alt` is above mean sea level ([document 13](13-gnss-receiver.md) §5): from Android 14 on through `android.location.altitude.AltitudeConverter`, before that `getAltitude()` minus the geoidal separation in the `GGA` sentences of `OnNmeaMessageListener`, else null |
@@ -1633,7 +1648,9 @@ a script that calls Xwayland with `-shm` added (row *Kiosk* in §9.3).
 | Screen | `FLAG_KEEP_SCREEN_ON` on the activity's window while a session runs and the setting is on (FDS-2.3) |
 | Export | `ActivityResultContracts.CreateDocument("text/csv")` and share sheet via `FileProvider` |
 | Build variants | Dimension `services`: `foss` (default, no Google dependencies, F-Droid friendly), `play` (adds the module `position-fused` with `play-services-location`); dimension `edition`: `free` (ad slots, upgrade entry, transfer provider), `paid` (car service, import client) — matrix in TDS-9.5 |
-| `minSdk` 26, `targetSdk` 36, `compileSdk` 37.2, because Compose Multiplatform 1.13.0 requires 37.1 or later to build an application; that changes neither the supported nor the targeted Android version; R8 enabled with keep rules for `kotlinx.serialization` and HiveMQ/Netty | |
+| `minSdk` 26, `targetSdk` 36, `compileSdk` 37.2, because Compose Multiplatform 1.13.0 requires 37.1 or later to build an application; that changes neither the supported nor the targeted Android version; R8 enabled with rules in `app/android/rules.pro`: names stay as they are, because the source is public and a bug report has to name the code; the rest is for Netty, which looks up methods of its own by name | |
+| Build types | `release` (shrunk, no signature of its own yet), `debug`, and `trial`: the release signed with the key of the computer that builds it, to try on a phone. `debug` and `trial` have ids of their own (`.debug`, `.trial`), so they stand beside the app of a store with an installation id of their own (REQ-C-012). Only `trial` has `TrialMapReceiver`, which lets `adb` point the map to a tile server on the computer. CI builds the release at every push |
+| As built, first step (WP-2.12) | Tried on the Galaxy S9 with Android 10, the shrunk package of 2.9 MB: first picture 0.7 s after the start, the permissions refused and allowed, a session with position, uplinks and notification, turned, in the background, 21 min with the screen off, 10 of them in the deep sleep of Android, without a missing uplink, *Stop* from the notification, a server with TLS and login, and the permission taken away during a session (Android ends the application, which says at the next start that the session was interrupted and asks again). Two faults showed only there: R8 merged the class with the `AltitudeConverter` of Android 14 into another one, which then stopped at the first fix on Android 10 (such code stands in a class of its own now), and without its rule for Netty no connection came about. Not built yet: onboarding, scanner, `position-fused` and the variants, `NetworkProviderSource`, sound and vibration, keep screen on, share sheet |
 
 ### 9.2 Android Auto (TDS-9.2)
 
@@ -1905,7 +1922,8 @@ second way to do it and find a missing part only while running).
 The `Log` port is implemented in the shells. On the desktop `LogFiles` does it
 over `java.util.logging.FileHandler`, which already rotates files (*changed
 2026-12-25 in WP-2.11*, was Kermit, whose file writer would be a second
-library for the same); WP-2.12 decides for Android. A line break inside a
+library for the same). Android has the same class of Java, so since WP-2.12 `LogFiles`
+and `LoggedEvents` stand in `data` and serve both. A line break inside a
 message is indented, so that a text from outside cannot pass for a line of the
 app. Every line, every
 error text stored with an upload row and every sample passes `Redactor` (in

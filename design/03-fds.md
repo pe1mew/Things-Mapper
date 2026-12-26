@@ -66,6 +66,7 @@ Status: **Draft**
 | 0.60 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and the summary after *Stop*: FDS-2.1 what the summary says, FDS-3.4 the words of the banner, FDS-11 when each alert begins and ends |
 | 0.61 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, diagnostics: FDS-13.1 which events there are, what is counted instead, and the detail in English; FDS-13.2 what the report has, what it leaves out, and its name |
 | 0.62 | 2026-12-26 | R. Welling (with Claude) | New FDS-8.7: the track of the session on the map (REQ-F-202); FDS-8.1 its layer and its switch |
+| 0.63 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, first step: FDS-2.3 what the notification says, and that the app stops the receiver and the drawing while nobody sees it; FDS-4.1 a phone takes its own receiver without a question; FDS-12.1 the step of the permissions also opens from *Start* and from a banner |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -992,13 +993,21 @@ immediately (within 5 s), holding a partial wake lock while a session is
 active; the notification shows link, GNSS, packets and last-packet age and
 offers *Stop*; it is posted again only when its content changes — the
 last-packet age is the notification's own timestamp, which the system keeps
-current without new posts. A session in which every node sends its own
+current without new posts. So it says in words how the position is (*position
+good*, *poor*, *stale*, *searching*) and gives no metres, which change every
+second. A session in which every node sends its own
 position (FDS-4.6) has no use for the location: its service has the type
 `connectedDevice`, which Android describes as "interactions with external
 devices" over, among others, a network connection. The type `dataSync` does
 not fit, because Android 15 stops it after 6 hours a day in the background.
 *Sources.* Android developer documentation, read 2026-12-22: "Foreground
 service types" and "Foreground service timeouts".
+
+*Out of sight.* While no view of the app can be seen — the screen off, another
+app in front, the window minimised — the screens ask for nothing and the map is
+not drawn; the session goes on without them. Without a session the receiver then
+stops after 5 s, so the app never follows a user who has pressed *Stop* and gone
+on to something else (REQ-NF-007).
 Desktop/Pi: the process runs as long as the window or the systemd unit
 lives. *Keep screen on while mapping* (setting; default on for phones and
 the kiosk, off on the desktop) keeps the display from switching off while a
@@ -1133,7 +1142,7 @@ speed (`nmea`, from a list of the ports found) or the fixed position
 (`manual`: fields, or *Use the centre of the map*); and below it the live
 status of that source — state, position, accuracy, satellites, age — so that
 the user sees at once whether it works. A phone offers *This phone's GPS*
-(default) and *Fixed position*. A measurement at a fixed position is
+(default, taken at the first start without a question) and *Fixed position*. A measurement at a fixed position is
 uploaded like any other, with `accuracy_source` `manual`; while the fixed
 position is in use the GNSS indicator says so. There is no source that
 replays a recording (REQ-C-015). Which sources a build offers follows from
@@ -1947,7 +1956,9 @@ settings.
   yet accepted is kept in memory alone and must be pasted again after the
   end of the process.
 
-*Permissions on Android.* The step explains both permissions before the
+*Permissions on Android.* The step is part of the onboarding, and it opens by
+itself before a *Start* that lacks something, and from *Allow location* of a
+banner. The step explains both permissions before the
 first system dialog, then shows the two dialogs one after the other. A
 permission that is already granted is not asked. When every chosen node
 sends its own position (FDS-4.6) the step asks only for the notifications;

@@ -21,13 +21,18 @@ disagree about current state, this index wins — then fix the topic file.
   MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.10 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
-  MQTT, uploads), eight modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
+  MQTT, uploads), nine modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
   stops sessions and has its screens but for the sessions and the statistics, `app/ios` is a skeleton
-  app of both editions; there is no Android app yet. The maintainer has
+  app of both editions; `app/android` runs on a phone (WP-2.12, below). The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
   2026-12-23. They keep the mark *Draft*. Only 09 still waits for a reader,
   the TTN Mapper maintainer (OP-1).
-- **WP-2.11 is under way.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
+- **WP-2.12 has begun.** Its first step is built and tried on the S9 as the shrunk build type `trial` (TDS §9.1 says
+  what was tried): `app/android`, `position-android`, `KeystoreSecrets`, the step of the permissions (`RightsModel`).
+  Still to try on the phone: uplinks over TLS (the connection and the login work), a session with only GPS nodes
+  (TC-SE-10), the bars of a dark drive view, 30 min with the screen off.
+  Next: onboarding, scanner, the variants with `position-fused`, sound and vibration.
+- **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
   do not open that port while it runs. Step 2 is built in `app/desktop` and tested on the Mac and
@@ -41,31 +46,30 @@ disagree about current state, this index wins — then fix the topic file.
   (`MapScreen`, `MapModel`, `SessionOnMap`; TDS-8) and tried on both Pis with a made-up drive and made-up
   tiles. The drive view is built too (`DriveScreen`, `DriveFigures`, `DriveBars`; 2026-12-25), dark at night on
   every platform (`SunModel`). `PhoneFrameTest` passes on the S9 with the map screen and the drive view
-  in the three positions (2026-12-25). For WP-2.12: the bars of Android keep their own look, so on a dark drive
-  view the clock is black on black and the buttons are white; the shell has to hear from the screens that they are dark. Real uplinks of a ChirpStack node went through the whole
+  in the three positions (2026-12-25). Real uplinks of a ChirpStack node went through the whole
   app on the Mac (2026-12-25): five stored, three of them compared with a recording of `thingsmapper-replay`
   and equal in receptions, gateways, radio and the node's own position; not yet done with The Things Stack.
   `sats` and `hdop` of that test node count along with its frame counter: do not judge quality rules by it.
   The list of profiles and the editor are built (2026-12-25; TDS-8 *Profiles*): `ProfilesScreen`, `EditorPage`,
   `SearchPage`, `NodePositions`, over `ProfileService` and `ProfileLinking` in `core`. The Things Stack answers `auth_info` for a real key in the
   form that `TtsKeyLookup` reads (2026-12-25); the screens themselves are not tried with a real key.
-  For WP-2.12: `adjustResize` in the manifest, else Android 10 shifts the window up for the keyboard.
   Transfer of profiles is built (2026-12-25): file, QR code, key by choice, certificate authority from a file. Not
-  tried: the file dialogs of the system by hand, a scan by a real phone. For WP-2.12: Android's own `UserFiles` and the
-  scanner; for WP-3.1 the USB stick (`Shell.files` is null on the kiosk).
+  tried: the file dialogs of the system by hand, a scan by a real phone. For WP-2.12: the
+  scanner; for WP-3.1 the USB stick (`Shell.system.files` is null on the kiosk).
   The settings are built (2026-12-25; TDS-8 *Settings*): `SettingsModel`, `SettingsPage`, `PageForm`. `SettingValues` alone
   says what is shown and what the file fixes. Not tried: a real receiver, a real map of a provider, the kiosk itself. Left out
   until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language (04 SCR-09 *As built*).
   The banners of SCR-13 and the summary after *Stop* are built (2026-12-25): `AlertWatch` and `NodeHints` in `core`,
   `SessionBanners`, `EndedSession` and `Ways` in `ui`. Not tried in a real session or on the Pis and the S9. Buttons
-  that wait: *Allow location* (WP-2.12), *Open session* and the database size (WP-2.13).
+  that wait: *Open session* and the database size (WP-2.13).
   Diagnostics and About are built (2026-12-25): `EventType` and `bugReport` in `core`, `DiagnosticsModel`, `AboutScreen` and
   `composeResources/files` in `ui`. A new library goes into `libraries.txt` there, else `LibrariesTest` fails. Not tried: a report of a
   real session, the pages on the Pis and the S9. **Step 4 is complete** but for what later packages bring. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
   the clock and 22 px map letters of the kiosk (WP-3.1). Step 5, packages and measuring, is
-  done but for this: the start of the package of CI with the archive made in two runs (12.2 s on the Pi 3B before; limit
-  12 s), the first start after booting, and the memory on the Pi 3B: 416 MB with 50 000 measurements, limit 400 (TC-P-04). Start, response and memory: TDS §9.3. A kiosk that starts mapping by itself
+  done but for this: the package of CI (`806083d`) starts in 12.3 to 12.4 s on the Pi 3B, 0.4 s over the limit; the
+  first start after booting; and the memory on the Pi 3B: 416 MB with 50 000 measurements, limit 400 (TC-P-04). Start,
+  response and memory: TDS §9.3. A kiosk that starts mapping by itself
   is 1 to 2 s too slow on the Pi 3B (WP-3.1). The track of the session is on the map (REQ-F-202, `Track.kt` in `map`).
   Seen on the Pi 3B: the track, About, Diagnostics.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and

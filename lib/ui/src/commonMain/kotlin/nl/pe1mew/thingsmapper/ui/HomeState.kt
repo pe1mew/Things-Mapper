@@ -84,6 +84,12 @@ internal sealed interface HomeEvent {
         val filter: EventFilter,
     ) : Leads
 
+    /** *Allow location*: to the step that asks the phone for it. */
+    data object AllowLocation : Leads
+
+    /** The user has refused them, and the session goes on without. */
+    data object HasNoNotifications : HomeEvent
+
     data class Close(
         val banner: BannerKey,
     ) : HomeEvent

@@ -69,9 +69,11 @@ awk '/^Name:/ { name = $2 } /^VmRSS:/ && name == "thingsmapper" && $2 > most { m
     END { print "resident memory: " int(most / 1024) " MB" }' /proc/[0-9]*/status 2>/dev/null || true
 
 echo "--- class archives: the JVM ignores one that does not fit, and starts slower"
+# This first start gets the map, and the classes for that are not in the archive on purpose
+# (make-class-archive.sh): about 12 in 100
 awk '/ source: / { all++ } / source: shared objects file/ { shared++ } / source: shared objects file \(top\)/ { top++ }
     END { print shared + 0 " of " all + 0 " classes from the archives, " top + 0 " of them from that of the application"
-          exit !(top > 0 && shared >= 0.9 * all) }' /tmp/classes.log
+          exit !(top > 0 && shared >= 0.85 * all) }' /tmp/classes.log
 
 echo "--- the end: SIGTERM closes the files in order"
 kill -TERM "$app"

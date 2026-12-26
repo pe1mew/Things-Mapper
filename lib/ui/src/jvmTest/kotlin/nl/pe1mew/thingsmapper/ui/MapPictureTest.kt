@@ -266,7 +266,8 @@ class MapPictureTest : ScreenPicture() {
     fun aBannerOnTheMap() =
         draw("map-phone-banner", 360, 640) {
             val alerts = SessionAlerts(linkDown = Since(0), noPosition = Since(0))
-            home = running.copy(banners = BannerQueue().with(alerts.banners(desk) { 40.seconds }))
+            home =
+                running.copy(banners = BannerQueue().with(alerts.banners(desk, isLocationOff = false) { 40.seconds }))
         }
 
     @Test
@@ -295,8 +296,8 @@ class MapPictureTest : ScreenPicture() {
                     NodeHint.NoPosition("van-3", NoPositionReason.NO_FIX),
                 )
             val all =
-                alerts.banners(desk) { 5.minutes } +
-                    alerts.copy(certificate = null).banners(desk) { 40.seconds }.take(1) +
+                alerts.banners(desk, isLocationOff = false) { 5.minutes } +
+                    alerts.copy(certificate = null).banners(desk, isLocationOff = false) { 40.seconds }.take(1) +
                     pauses.mapNotNull { it.banner() } + hints.map { it.banner() }
             Column(Modifier.padding(8.dp), Arrangement.spacedBy(8.dp)) {
                 all.forEach { BannerHost(BannerQueue().with(listOf(it)), {}) }

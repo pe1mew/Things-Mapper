@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
-package nl.pe1mew.thingsmapper.desktop
+package nl.pe1mew.thingsmapper.data
 
 import nl.pe1mew.thingsmapper.core.LogLevel
 import nl.pe1mew.thingsmapper.core.Redactor

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Additional permission: see license.md (GPLv3 section 7) -->
+<!-- Only what Android shows before the app is there; all other texts are in lib/ui -->
+<resources>
+    <string name="app_name" translatable="false">Things Mapper</string>
+    <string name="channel_session">Mapping</string>
+    <string name="stop">Stop</string>
+</resources>

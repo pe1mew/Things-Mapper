@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
-package nl.pe1mew.thingsmapper.desktop
+package nl.pe1mew.thingsmapper.data
 
 import nl.pe1mew.thingsmapper.core.Log
 import nl.pe1mew.thingsmapper.core.LogLevel
@@ -19,7 +19,7 @@ import java.util.logging.LogRecord
  * The log in files of at most [size] bytes in [folder]; the oldest of [count] goes when a new one is needed (TDS-9.3).
  * Every line passes the [redactor].
  */
-internal class LogFiles(
+public class LogFiles(
     folder: Path,
     private val redactor: Redactor,
     size: Int = TEN_MB,
@@ -51,7 +51,7 @@ internal class LogFiles(
         handler.publish(LogRecord(Level.INFO, "$time $level $tag: ${text.replace("\n", "\n    ")}\n"))
     }
 
-    override fun close() = handler.close()
+    override fun close(): Unit = handler.close()
 
     private companion object {
         const val TEN_MB = 10_000_000

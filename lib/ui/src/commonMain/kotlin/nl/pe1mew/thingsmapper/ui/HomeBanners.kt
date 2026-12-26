@@ -27,6 +27,8 @@ import nl.pe1mew.thingsmapper.ui.resources.missing_node
 import nl.pe1mew.thingsmapper.ui.resources.missing_position_source
 import nl.pe1mew.thingsmapper.ui.resources.missing_profile
 import nl.pe1mew.thingsmapper.ui.resources.missing_secret
+import nl.pe1mew.thingsmapper.ui.resources.no_notifications
+import nl.pe1mew.thingsmapper.ui.resources.no_notifications_text
 import nl.pe1mew.thingsmapper.ui.resources.plain_secrets
 import nl.pe1mew.thingsmapper.ui.resources.plain_secrets_text
 import nl.pe1mew.thingsmapper.ui.resources.points_hidden
@@ -54,7 +56,12 @@ internal fun endedBanner(
             is SessionError.Internal -> error.message
             else -> null
         }
-    val buttons = if (error is SessionError.Link) remedies.editProfile else emptyList()
+    val buttons =
+        when (error) {
+            is SessionError.Link -> remedies.editProfile
+            SessionError.PermissionWithdrawn -> remedies.position(isRefused = true)
+            else -> emptyList()
+        }
     return Banner(BannerKey(BannerKind.SESSION_ENDED), title, detail?.let(Phrase::Verbatim), buttons)
 }
 
@@ -88,6 +95,13 @@ internal fun hiddenPointsBanner() =
         BannerKey(BannerKind.POINTS_HIDDEN),
         phrase(Res.string.points_hidden),
         buttons = listOf(BannerButton(phrase(Res.string.show_points), HomeEvent.ShowPoints)),
+    )
+
+internal fun noNotificationsBanner() =
+    Banner(
+        BannerKey(BannerKind.NO_NOTIFICATIONS),
+        phrase(Res.string.no_notifications),
+        phrase(Res.string.no_notifications_text),
     )
 
 internal fun StartNotice.banner(): Banner =

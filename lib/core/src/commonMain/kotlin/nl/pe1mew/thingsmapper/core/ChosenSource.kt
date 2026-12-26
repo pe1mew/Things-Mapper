@@ -35,14 +35,16 @@ internal sealed interface SourceChoice {
 
     data class Receiver(
         val module: String,
-        val port: ReceiverPort,
+        /** Null for a receiver without ports. */
+        val port: ReceiverPort?,
     ) : SourceChoice
 }
 
-/** Null while nothing is chosen, or what is chosen is not complete. */
-internal fun SettingsStore.sourceChoice(): SourceChoice? {
+/** Null while nothing is chosen, or what is chosen is not complete or not among the [receivers] of this build. */
+internal fun SettingsStore.sourceChoice(receivers: List<PositionSourceModule>): SourceChoice? {
     fun <T> read(key: SettingKey<T>) = observe(key).value
     val source = read(ReceiverSettings.source)
+    val receiver = receivers.find { it.id.value == source }
     val port = read(ReceiverSettings.port)
     val lat = read(ReceiverSettings.latitude)
     val lon = read(ReceiverSettings.longitude)
@@ -55,7 +57,15 @@ internal fun SettingsStore.sourceChoice(): SourceChoice? {
             }
         }
 
-        source.isEmpty() || port.isEmpty() -> {
+        receiver == null -> {
+            null
+        }
+
+        !receiver.hasPorts -> {
+            SourceChoice.Receiver(source, port = null)
+        }
+
+        port.isEmpty() -> {
             null
         }
 
@@ -65,12 +75,20 @@ internal fun SettingsStore.sourceChoice(): SourceChoice? {
     }
 }
 
+/** A phone has a receiver of its own, so there is nothing to ask at the first start (FDS-4.1). */
+internal suspend fun SettingsStore.chooseOwnReceiver(receivers: List<PositionSourceModule>) {
+    val own = receivers.firstOrNull { !it.hasPorts } ?: return
+    val known = receivers.map { it.id.value } + ReceiverSettings.MANUAL
+    // Also when it was one of another build
+    if (observe(ReceiverSettings.source).value !in known) set(ReceiverSettings.source, own.id.value)
+}
+
 /** The source of the settings: when the user chooses another one, that one takes over at once. */
 internal class ChosenSource(
     private val settings: SettingsStore,
+    private val receivers: List<PositionSourceModule>,
     private val scope: CoroutineScope,
-    /** Null when this build has no module for it. */
-    private val make: (SourceChoice) -> PositionSource?,
+    private val make: (SourceChoice) -> PositionSource,
 ) : PositionSource {
     private val arrived = MutableSharedFlow<Fix>()
     private val mutableStatus = MutableStateFlow<SourceStatus>(SourceStatus.Stopped)
@@ -86,7 +104,7 @@ internal class ChosenSource(
         with(ReceiverSettings) { listOf(source, port, baud, latitude, longitude, altitude) }
             .map { settings.observe(it) }
             .merge()
-            .map { settings.sourceChoice() }
+            .map { settings.sourceChoice(receivers) }
             .distinctUntilChanged()
 
     override suspend fun start() {

@@ -94,8 +94,10 @@ public class ScriptedNetwork(
     }
 }
 
-/** Every port has a source of its own, in [sources]. */
-public class ScriptedReceivers : PositionSourceModule {
+/** Every port has a source of its own, in [sources]; without ports there is one, with the key null. */
+public class ScriptedReceivers(
+    override val hasPorts: Boolean = true,
+) : PositionSourceModule {
     public override val id = InterfaceId("position-fake")
     public override val label = PositionLabel.NMEA
     public val sources = mutableMapOf<ReceiverPort?, ScriptedPositionSource>()

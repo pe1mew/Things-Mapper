@@ -5,19 +5,9 @@ package nl.pe1mew.thingsmapper.data
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.SecretRef
 import nl.pe1mew.thingsmapper.core.SecretStore
-import okio.IOException
-import okio.Path.Companion.toPath
 
 /**
  * The secrets as plain text in the file at [path], which only the user of this computer can read: for a computer
@@ -25,40 +15,16 @@ import okio.Path.Companion.toPath
  */
 public class FileSecrets(
     path: String,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ) : SecretStore {
-    private val file = AtomicFile(path.toPath())
-    private val lock = Mutex()
+    private val file = SecretsFile(path, io)
 
     override suspend fun put(
         ref: SecretRef,
         value: Secret,
-    ): Unit = change { it + (ref.value to value.reveal()) }
+    ): Unit = file.put(ref, value.reveal())
 
-    override suspend fun get(ref: SecretRef): Secret? =
-        lock.withLock { withContext(io) { read()[ref.value]?.let(::Secret) } }
+    override suspend fun get(ref: SecretRef): Secret? = file.get(ref)?.let(::Secret)
 
-    override suspend fun delete(ref: SecretRef): Unit = change { it - ref.value }
-
-    private suspend fun change(change: (Map<String, String>) -> Map<String, String>) =
-        lock.withLock {
-            withContext(io) {
-                val before = read()
-                val after = change(before)
-                if (after != before) file.write(JsonObject(after.mapValues { JsonPrimitive(it.value) }).toString())
-            }
-        }
-
-    /** A file that cannot be read holds no secret: the app asks for them again. */
-    private fun read(): Map<String, String> =
-        try {
-            Json
-                .parseToJsonElement(file.read() ?: "{}")
-                .jsonObject
-                .mapValues { it.value.jsonPrimitive.content }
-        } catch (_: IllegalArgumentException) {
-            emptyMap()
-        } catch (_: IOException) {
-            emptyMap()
-        }
+    override suspend fun delete(ref: SecretRef): Unit = file.delete(ref)
 }

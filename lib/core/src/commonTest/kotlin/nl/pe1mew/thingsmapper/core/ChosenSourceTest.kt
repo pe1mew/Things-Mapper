@@ -3,6 +3,7 @@
 
 package nl.pe1mew.thingsmapper.core
 
+import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -98,4 +99,47 @@ class ChosenSourceTest {
         assertFalse(FixedPosition.isValid(0.0, -180.1))
         assertFalse(FixedPosition.isValid(Double.NaN, 0.0))
     }
+
+    /** A phone: there is nothing to choose (FDS-4.1). */
+    @Test
+    fun theReceiverOfAPhoneIsChosenByItself() =
+        onMapper {
+            val own = ScriptedReceivers(hasPorts = false)
+            modules = listOf(network, own, FakeUploadModule())
+            app.open()
+            look()
+            assertEquals("position-fake", stored.observe(ReceiverSettings.source).value)
+            assertEquals(
+                SourceStatus.Running,
+                own.sources
+                    .getValue(null)
+                    .status.value,
+            )
+        }
+
+    @Test
+    fun aFixedPositionStaysTheChoiceOnAPhone() =
+        onMapper {
+            modules = listOf(network, ScriptedReceivers(hasPorts = false), FakeUploadModule())
+            stored.set(ReceiverSettings.source, ReceiverSettings.MANUAL)
+            app.open()
+            assertEquals(ReceiverSettings.MANUAL, stored.observe(ReceiverSettings.source).value)
+        }
+
+    /** Such as after the build for Google Play was replaced by another one. */
+    @Test
+    fun aReceiverThatThisPhoneDoesNotHaveIsNoChoice() =
+        onMapper {
+            modules = listOf(network, ScriptedReceivers(hasPorts = false), FakeUploadModule())
+            stored.set(ReceiverSettings.source, "position-gone")
+            app.open()
+            assertEquals("position-fake", stored.observe(ReceiverSettings.source).value)
+        }
+
+    @Test
+    fun aComputerChoosesNoReceiverByItself() =
+        onMapper {
+            app.open()
+            assertEquals("", stored.observe(ReceiverSettings.source).value)
+        }
 }

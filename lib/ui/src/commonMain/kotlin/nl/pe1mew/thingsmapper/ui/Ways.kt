@@ -12,6 +12,7 @@ internal class Models(
     val profiles: ProfilesModel,
     val settings: SettingsModel,
     val diagnostics: DiagnosticsModel,
+    val rights: RightsModel,
 )
 
 /** From the map and the drive view to the other screens; what leads nowhere else goes to the model of the screen. */
@@ -25,6 +26,8 @@ internal class Ways(
             is HomeEvent.OpenSettings -> openSettings(event.page)
             HomeEvent.EditProfile -> openProfiles(ProfilesEvent.EditActive)
             HomeEvent.ShowHelp -> onHelp()
+            HomeEvent.AllowLocation -> models.rights.on(RightsEvent.Show)
+            HomeEvent.Start -> models.rights.on(RightsEvent.Start)
             is HomeEvent.ShowDetails -> openDiagnostics(DiagnosticsAction.Show(event.filter))
             else -> models.home.on(event)
         }

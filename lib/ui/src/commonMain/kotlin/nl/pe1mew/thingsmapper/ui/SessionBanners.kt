@@ -46,6 +46,8 @@ import kotlin.time.Duration.Companion.seconds
 /** What goes wrong in the session that runs (FDS-11); [lasting] says for how long. */
 internal fun SessionAlerts.banners(
     remedies: Remedies,
+    /** Not allowed, or switched off in the phone. */
+    isLocationOff: Boolean,
     lasting: (Since) -> Duration,
 ): List<Banner> {
     val link =
@@ -78,7 +80,7 @@ internal fun SessionAlerts.banners(
                 BannerKey(BannerKind.NO_POSITION),
                 phrase(Res.string.alert_position, rough(lasting(it))),
                 phrase(Res.string.alert_position_text),
-                remedies.chooseSource,
+                remedies.position(isLocationOff),
             )
         },
     )

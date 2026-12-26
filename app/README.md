@@ -1,8 +1,9 @@
 # app/
 
 Application shells of Things Mapper. `desktop` has
-the map, the drive view, the profiles and the settings; its other screens show only their name yet (WP-2.11); `ios-kit` and `ios` are
-a skeleton app; `android` follows.
+the map, the drive view, the profiles, the settings, About and the diagnostics; the sessions and statistics show
+only their name yet. `android` has the same screens and is being built (WP-2.12); `ios-kit` and `ios` are
+a skeleton app.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
 together and own the platform lifecycle and packaging. `app/` is a Gradle
@@ -18,6 +19,7 @@ modules are created in the work packages of the
 app/
 ├── settings.gradle.kts   includeBuild("../lib")
 ├── android/              Android application (phone/tablet) + Android Auto car service
+├── common/               Tests that several shells run on what they ship (no Gradle module)
 ├── desktop/              Compose for Desktop application (Linux x86-64 and aarch64 / Raspberry Pi)
 ├── ios-kit/              Kotlin side of the iOS app: builds the framework ThingsMapperKit
 └── ios/                  Xcode side of the iOS app (XcodeGen project; not a Gradle module)
@@ -43,6 +45,7 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app check                 # lint and tests of the shells
 ./gradlew -p app :desktop:run          # the desktop application, on Linux or a Mac
 ./gradlew -p app :desktop:mapTrial     # measures the frame rate of the map
+./gradlew -p app :android:installTrial       # the Android application as for a release, on a connected phone
 ./gradlew -p app :map-trial:installRelease   # the same on a connected Android phone
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
@@ -53,6 +56,17 @@ Add a profile on the screen *Profiles*, or import one from a file, and choose wh
 measurements alone, point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`
 and `XDG_STATE_HOME` at empty folders. Trying it out uploads nothing without
 `consent = true` in the group `[upload]`; keep it that way.
+
+The build type `trial` of the Android application is shrunk as for a release and signed with the key of your computer. Try
+changes on a phone with it, not only with `debug`: some faults come only from the shrinker (`android/rules.pro`). It stands
+beside other builds, with settings and an installation id of its own. So that it loads no public map, serve one from your
+computer:
+
+```sh
+python3 tools/map-trial/tile-server.py 8099
+adb reverse tcp:8099 tcp:8099
+adb shell am broadcast -f 32 -n nl.pe1mew.thingsmapper.trial/nl.pe1mew.thingsmapper.android.TrialMapReceiver
+```
 
 On the phone the map trial has three icons: *Map trial* measures, *Map by hand* is
 for trying the gestures, and *Map drive* follows the receiver of the phone, to see

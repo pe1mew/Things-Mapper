@@ -5,20 +5,12 @@ package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Composable
 import nl.pe1mew.thingsmapper.ui.resources.Res
-import nl.pe1mew.thingsmapper.ui.resources.dbm
 import nl.pe1mew.thingsmapper.ui.resources.decimal_separator
-import nl.pe1mew.thingsmapper.ui.resources.hours
-import nl.pe1mew.thingsmapper.ui.resources.kilometres
-import nl.pe1mew.thingsmapper.ui.resources.metres
-import nl.pe1mew.thingsmapper.ui.resources.minutes
 import nl.pe1mew.thingsmapper.ui.resources.parts
-import nl.pe1mew.thingsmapper.ui.resources.seconds
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
-import kotlin.math.roundToInt
-import kotlin.math.roundToLong
-import kotlin.time.Duration
 
 /** A text for the screen that is not yet in a language, so that a view model can choose it (REQ-F-102). */
 internal sealed interface Phrase {
@@ -63,46 +55,32 @@ internal fun Phrase.text(): String =
         }
 
         is Phrase.Decimal -> {
-            val (whole, tenth) = abs(tenths) / TENTHS to abs(tenths) % TENTHS
-            signed(tenths, "$whole${stringResource(Res.string.decimal_separator)}$tenth")
+            decimalText(stringResource(Res.string.decimal_separator))
         }
     }
 
-/** Such as "12 s", "42 min" and "1 h 08". */
-internal fun time(duration: Duration): Phrase {
-    val passed = duration.coerceAtLeast(Duration.ZERO)
-    val minutes = passed.inWholeMinutes
-    return when {
-        minutes < 1 -> {
-            phrase(Res.string.seconds, phrase(passed.inWholeSeconds.toInt()))
+/** As [text], outside a screen. */
+@Suppress("SpreadOperator") // A text has two arguments at most
+internal suspend fun Phrase.load(): String =
+    when (this) {
+        is Phrase.Known -> {
+            val texts = args.map { it.load() }
+            getString(resource, *texts.toTypedArray())
         }
 
-        minutes < MINUTES_PER_HOUR -> {
-            phrase(Res.string.minutes, phrase(minutes.toInt()))
+        is Phrase.Verbatim -> {
+            text
         }
 
-        else -> {
-            val rest = "${minutes % MINUTES_PER_HOUR}".padStart(2, '0')
-            phrase(Res.string.hours, phrase(passed.inWholeHours.toInt()), Phrase.Verbatim(rest))
+        is Phrase.Decimal -> {
+            decimalText(getString(Res.string.decimal_separator))
         }
     }
+
+private fun Phrase.Decimal.decimalText(separator: String): String {
+    val (whole, tenth) = abs(tenths) / TENTHS to abs(tenths) % TENTHS
+    return signed(tenths, "$whole$separator$tenth")
 }
-
-/** Such as "850 m", "6.3 km" and "21 km". */
-internal fun distance(metres: Double): Phrase {
-    val tenths = (metres / METRES_PER_TENTH).roundToLong()
-    return when {
-        metres.roundToInt() < METRES_PER_KM -> phrase(Res.string.metres, phrase(metres.roundToInt()))
-        tenths < TEN_KM -> phrase(Res.string.kilometres, Phrase.Decimal(tenths))
-        else -> phrase(Res.string.kilometres, phrase((metres / METRES_PER_KM).roundToInt()))
-    }
-}
-
-internal fun whole(value: Double): Phrase = phrase(value.roundToInt())
-
-internal fun decimal(value: Double): Phrase = Phrase.Decimal((value * TENTHS).roundToLong())
-
-internal fun dbm(value: Double): Phrase = phrase(Res.string.dbm, phrase(value.roundToInt()))
 
 /** With the minus sign, which is as wide as a figure; a hyphen is not. */
 private fun signed(
@@ -111,9 +89,3 @@ private fun signed(
 ) = if (value < 0) "\u2212$amount" else amount
 
 private const val TENTHS = 10
-private const val MINUTES_PER_HOUR = 60
-private const val METRES_PER_KM = 1000
-private const val METRES_PER_TENTH = 100
-
-/** From here on without a tenth. */
-private const val TEN_KM = 100

@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -21,6 +22,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlinx.coroutines.CoroutineScope
@@ -110,6 +113,13 @@ abstract class MapperOnScreen {
     protected val network = ScriptedNetwork(ttsV3Fields)
     protected val broker = ScriptedNetwork(chirpStackV4Fields)
     protected val receivers = ScriptedReceivers()
+
+    /** Of a phone; a computer asks its user nothing. */
+    protected var rights: PhoneRights? = null
+    protected var platform = "linux"
+
+    /** The window, for a test that hides it. */
+    protected var owner: LifecycleOwner? = null
     protected val secrets = MemorySecrets()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -149,7 +159,7 @@ abstract class MapperOnScreen {
         )
     protected val app by lazy {
         Mapper(
-            AppInfo("1.0", "linux", "Debian 12", EpochNanos(0)),
+            AppInfo("1.0", platform, "Debian 12", EpochNanos(0)),
             listOf(network, broker, receivers) + targets,
             MapperStores(
                 stores.run { SessionStores(sessions, measurements, fixes, outbox, profiles) },
@@ -200,14 +210,18 @@ abstract class MapperOnScreen {
         test: ComposeUiTest.() -> Unit,
     ) = inLanguage("en") {
         runComposeUiTest {
-            val shell = Shell(app, report, supply, isKiosk, files = files.takeUnless { isKiosk })
+            val shell =
+                Shell(app, report, supply, isKiosk, SystemParts(files = files.takeUnless { isKiosk }, rights = rights))
             setContent {
                 val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
                 DisposableEffect(dispatcher) {
                     dispatcher.addInput(back)
                     onDispose { dispatcher.removeInput(back) }
                 }
-                ThingsMapperApp(shell, isDark, Modifier.size(size))
+                val window = owner ?: LocalLifecycleOwner.current
+                CompositionLocalProvider(LocalLifecycleOwner provides window) {
+                    ThingsMapperApp(shell, isDark, Modifier.size(size))
+                }
             }
             test()
         }

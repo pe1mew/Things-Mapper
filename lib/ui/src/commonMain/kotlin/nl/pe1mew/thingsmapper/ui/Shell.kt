@@ -22,8 +22,15 @@ public class Shell(
     public val report: StartReport,
     public val tiles: TileSupply,
     public val isKiosk: Boolean = false,
+    public val system: SystemParts = SystemParts(),
+)
+
+/** What the system of the device can do for the app, or wants of it. */
+public class SystemParts(
     /** All fingers on a touch display whose windows get one of them only (TDS-7.3). */
     public val fingers: Flow<List<Finger>> = emptyFlow(),
     /** Null where the platform has no dialogs to choose a file in: then nothing that needs one is offered. */
     public val files: UserFiles? = null,
+    /** Null where the system asks the user nothing. */
+    public val rights: PhoneRights? = null,
 )

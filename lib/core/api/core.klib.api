@@ -607,6 +607,8 @@ abstract interface nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thi
 abstract interface nl.pe1mew.thingsmapper.core/PositionSourceModule : nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.core/PositionSourceModule|null[0]
     abstract val label // nl.pe1mew.thingsmapper.core/PositionSourceModule.label|{}label[0]
         abstract fun <get-label>(): nl.pe1mew.thingsmapper.core/PositionLabel // nl.pe1mew.thingsmapper.core/PositionSourceModule.label.<get-label>|<get-label>(){}[0]
+    open val hasPorts // nl.pe1mew.thingsmapper.core/PositionSourceModule.hasPorts|{}hasPorts[0]
+        open fun <get-hasPorts>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/PositionSourceModule.hasPorts.<get-hasPorts>|<get-hasPorts>(){}[0]
     open val kind // nl.pe1mew.thingsmapper.core/PositionSourceModule.kind|{}kind[0]
         open fun <get-kind>(): nl.pe1mew.thingsmapper.core/InterfaceKind // nl.pe1mew.thingsmapper.core/PositionSourceModule.kind.<get-kind>|<get-kind>(){}[0]
 
@@ -3652,6 +3654,8 @@ final value class nl.pe1mew.thingsmapper.core/Since { // nl.pe1mew.thingsmapper.
 final object nl.pe1mew.thingsmapper.core/AppSettings { // nl.pe1mew.thingsmapper.core/AppSettings|null[0]
     final val activeProfile // nl.pe1mew.thingsmapper.core/AppSettings.activeProfile|{}activeProfile[0]
         final fun <get-activeProfile>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.core/AppSettings.activeProfile.<get-activeProfile>|<get-activeProfile>(){}[0]
+    final val askedNotifications // nl.pe1mew.thingsmapper.core/AppSettings.askedNotifications|{}askedNotifications[0]
+        final fun <get-askedNotifications>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/AppSettings.askedNotifications.<get-askedNotifications>|<get-askedNotifications>(){}[0]
     final val knowsPlainSecrets // nl.pe1mew.thingsmapper.core/AppSettings.knowsPlainSecrets|{}knowsPlainSecrets[0]
         final fun <get-knowsPlainSecrets>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/AppSettings.knowsPlainSecrets.<get-knowsPlainSecrets>|<get-knowsPlainSecrets>(){}[0]
     final val language // nl.pe1mew.thingsmapper.core/AppSettings.language|{}language[0]

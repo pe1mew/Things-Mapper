@@ -1,27 +1,32 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
-package nl.pe1mew.thingsmapper.desktop
+package nl.pe1mew.thingsmapper.app
 
+import nl.pe1mew.thingsmapper.interfaces.InstalledInterfaces
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** What *About* says of the work of others (TC-SO-09). */
+/** What *About* says of the work of others (TC-SO-09), of every application: its shells share this test. */
 class LibrariesTest {
-    private val named =
+    /** Where, and which Maven groups. */
+    private val lines =
         File("../../lib/ui/src/commonMain/composeResources/files/libraries.txt")
             .readLines()
             .filterNot { it.startsWith("#") || it.isBlank() }
-            .flatMap {
-                it
-                    .split('|')
-                    .last()
-                    .trim()
-                    .split(' ')
-            }.filter { it.isNotEmpty() }
-    private val shipped = System.getProperty("shippedGroups").split(',').filterNot { it.startsWith("nl.pe1mew.") }
+            .map { line -> line.split('|').takeLast(2).map { it.trim().split(' ') } }
+    private val place = if (InstalledInterfaces.all.any { it.id.value == "position-android" }) "android" else "computer"
+    private val named =
+        lines
+            .filter { (places) -> "all" in places || place in places }
+            .flatMap { (_, groups) -> groups }
+            .filter { it.isNotEmpty() }
+    private val shipped =
+        checkNotNull(System.getProperty("shippedGroups")).split(',').filterNot {
+            it.startsWith("nl.pe1mew.")
+        }
 
     private fun String.covers(group: String) = group == this || group.startsWith("$this.")
 

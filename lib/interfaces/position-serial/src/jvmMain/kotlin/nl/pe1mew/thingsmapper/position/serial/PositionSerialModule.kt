@@ -16,6 +16,7 @@ import java.io.File
 public object PositionSerialModule : PositionSourceModule {
     override val id: InterfaceId = InterfaceId("position-serial")
     override val label: PositionLabel = PositionLabel.NMEA
+    override val hasPorts: Boolean = true
 
     override fun ports(): List<String> = ports(File("/dev"))
 

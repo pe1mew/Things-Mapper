@@ -17,21 +17,8 @@ thingsmapper {
     interfaces("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
 }
 
-// Whose work goes into the package: a test compares it with the list that About shows (04 GUI design, SCR-11)
-val shipped =
-    configurations.runtimeClasspath.map { classpath ->
-        classpath.incoming.artifacts.resolvedArtifacts.map { artifacts ->
-            artifacts
-                .mapNotNull { (it.id.componentIdentifier as? ModuleComponentIdentifier)?.group }
-                .toSortedSet()
-                .joinToString(",")
-        }
-    }
-tasks.test {
-    val groups = shipped.flatMap { it }
-    inputs.property("shippedGroups", groups)
-    jvmArgumentProviders.add { listOf("-DshippedGroups=${groups.get()}") }
-}
+kotlin.sourceSets.test { kotlin.srcDir("../common/test/kotlin") }
+tasks.test { knowsShippedGroups(configurations.runtimeClasspath) }
 
 // Draws the icons from the master drawing (04 GUI design, section 2.5)
 val icon = sourceSets.create("icon")
@@ -112,6 +99,25 @@ registerDrawIcon(
     size = 1024,
     provider { layout.projectDirectory.file("../ios/ThingsMapper/Assets.xcassets/AppIcon.appiconset/AppIcon.png") },
 )
+
+// For app/android, which gets them as an artifact of this project
+val androidIcons = layout.buildDirectory.dir("generated/android-icons")
+val drawAndroidIcons =
+    tasks.register<JavaExec>("drawAndroidIcons") {
+        description = "Draws the layers of the application icon for Android from the master drawing."
+        val master = iconMaster.path
+        val folder = androidIcons
+        inputs.file(master).withPathSensitivity(PathSensitivity.NONE)
+        outputs.dir(folder)
+        classpath = icon.runtimeClasspath
+        mainClass = "DrawAndroidIconsKt"
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(jdk) }
+        systemProperty("java.awt.headless", "true")
+        argumentProviders.add { listOf(master, folder.get().asFile.path) }
+    }
+configurations.consumable("androidIcons") {
+    outgoing.artifact(androidIcons) { builtBy(drawAndroidIcons) }
+}
 
 val gitSha = providers.gitSha()
 val commitTime = providers.commitTime()

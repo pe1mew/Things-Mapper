@@ -143,6 +143,7 @@
     <string name="position_movement">Movement</string>
     <string name="position_age">Age</string>
     <string name="source_receiver">GNSS receiver</string>
+    <string name="source_phone">This phone’s GPS</string>
     <string name="source_system">position of the system</string>
     <string name="source_car">car</string>
     <string name="source_fixed">fixed position</string>
@@ -655,4 +656,37 @@
     <string name="privacy_map_text">The pictures of the map come from OpenStreetMap, or from the provider that you entered. The provider sees your internet address and which part of the map you look at. The app keeps the pictures for some time, so that it asks less often.</string>
     <string name="privacy_nothing_else">Nothing else</string>
     <string name="privacy_nothing_else_text">There is no account, there are no advertisements, and nobody follows how you use the app. The makers of Things Mapper receive nothing. A bug report is a file that only you can send.</string>
+
+    <!-- What the phone asks before a session -->
+    <string name="rights_title">Permissions</string>
+    <string name="rights_intro">Your phone asks in a window of its own. This is why Things Mapper needs it.</string>
+    <string name="rights_location">Precise location</string>
+    <string name="rights_location_text">To put each message at the place where you were. Choose “While using the app”, and “Precise” if your phone asks for it.</string>
+    <string name="rights_notifications">Notifications</string>
+    <string name="rights_notifications_text">To show the status and a Stop button while your screen is off. Mapping also works without it.</string>
+    <string name="rights_when">Your location is used while the app is open or a session runs, never after you press Stop and leave.</string>
+    <string name="rights_approximate">Precise location is needed</string>
+    <string name="rights_approximate_text">Your phone gives Things Mapper only your approximate location. That can be anywhere in an area of about 3 square kilometres, so your points would be in the wrong place.</string>
+    <string name="rights_refused">Location is off for this app</string>
+    <string name="rights_refused_text">Without it, nodes without GPS cannot be placed on the map. Nodes that send their own position can.</string>
+    <string name="rights_blocked_text">Without it, nodes without GPS cannot be placed on the map. Your phone does not ask again: allow the location under Permissions in its settings.</string>
+    <string name="rights_switched_off">Location is off on this phone</string>
+    <string name="rights_without">Without precise location you can look at the map and at your sessions, but not start mapping.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="switch_to_precise">Switch to precise</string>
+    <string name="phone_settings">Open the phone’s settings</string>
+    <string name="location_settings">Location settings</string>
+    <string name="go_without">Go on without</string>
+    <string name="no_notifications">Mapping goes on without notifications</string>
+    <string name="no_notifications_text">You will not see the status while your screen is off. You can allow them in the settings of your phone.</string>
+
+    <!-- The notification of a session -->
+    <string name="status_one_packet">1 packet</string>
+    <string name="status_packets">%1$s packets</string>
+    <string name="status_position">position good</string>
+    <string name="status_position_poor">position poor</string>
+    <string name="status_position_stale">position stale</string>
+    <string name="status_searching">searching position</string>
+    <string name="status_node">position from node</string>
 </resources>

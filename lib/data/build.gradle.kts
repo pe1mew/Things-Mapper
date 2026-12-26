@@ -30,17 +30,25 @@ kotlin {
         filters { exclude { byNames.add(generated) } }
     }
 
+    applyDefaultHierarchyTemplate()
+
     sourceSets {
         commonMain.dependencies {
             api(project(":core"))
             implementation(libs.sqldelight.runtime)
             implementation(libs.okio)
         }
-        jvmMain.dependencies {
-            implementation(libs.sqldelight.jvm)
-            implementation(libs.sqlite.jdbc)
+        // The log is one of Java, which both have
+        val jvmAndAndroidMain by creating { dependsOn(commonMain.get()) }
+        jvmMain {
+            dependsOn(jvmAndAndroidMain)
+            dependencies {
+                implementation(libs.sqldelight.jvm)
+                implementation(libs.sqlite.jdbc)
+            }
         }
         matching { it.name == "androidMain" }.configureEach {
+            dependsOn(jvmAndAndroidMain)
             dependencies {
                 implementation(libs.androidx.sqlite.framework)
                 implementation(libs.sqldelight.android)

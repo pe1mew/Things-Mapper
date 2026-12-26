@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Additional permission: see license.md (GPLv3 section 7)
 # Lint and tests of the shells in app/ against the current library source
-# (TDS §11), and the iOS app of both editions on the simulator (ADR-0010,
+# (TDS §11), the shrunk Android app, and the iOS app of both editions on the simulator (ADR-0010,
 # TC-IO-01, TC-IO-02).
 name: app
 
@@ -48,6 +48,9 @@ jobs:
           # The keyring of the tests has to be there (TC-LB-03)
           REQUIRE_KEYRING: 1
         run: ./gradlew -p app check --console=plain
+      # The shrinker finds a missing rule only here: the check above builds no package (TDS-9.1)
+      - name: Build the Android app as for a release, without a signature
+        run: ./gradlew -p app :android:assembleRelease :map-trial:assembleDebug --console=plain
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

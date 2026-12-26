@@ -56,6 +56,7 @@ Status: **Draft**
 | 0.50 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-13 the banners as built, with a new one for messages that cannot be read, their buttons and what waits; the summary after *Stop* (SCR-02); a banner in the drive view has no button that leads away (SCR-03) |
 | 0.51 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: Diagnostics (SCR-10) and About (SCR-11) as built; the rows of the indicators and *Details* of the banners lead there; the log level |
 | 0.52 | 2026-12-26 | R. Welling (with Claude) | SCR-02: the track of the session, its look and its switch in *Map layers*, now three and two beside each other (REQ-F-202) |
+| 0.53 | 2026-12-26 | R. Welling (with Claude) | SCR-01 step 4 as built (WP-2.12): title *Permissions*, where it opens, location switched off; SCR-13: *Allow location* and the notice about notifications |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -872,7 +873,8 @@ that turned out to send its position reads "tracker-7 sends its own position", "
 points now appear there." with *Undo*.
 
 *As built (WP-2.11).* *Details* opens the diagnostics (SCR-10) with the events the banner
-is about. Still to come: *Allow location* with the phone (WP-2.12), and *Sessions*,
+is about. On a phone *Allow location* opens the step *Permissions* (§6), and a notice says once
+that mapping goes on without notifications (WP-2.12). Still to come: *Sessions*,
 *Open session* and the banner on the database size with the sessions (WP-2.13).
 
 The cards *Ready to map*, *Choose your node* and "Add a profile" (§6, §10)
@@ -1127,7 +1129,10 @@ entered in a field that changed it (EVAL-36).
    button offers the way out: *Switch to precise*, *Allow location* or *Open
    the phone's settings*; *Go on without* always works. The notification
    card says that mapping works without it. The location card is left out
-   when every chosen node sends its own position (FDS-12.1). On the desktop
+   when every chosen node sends its own position (FDS-12.1). When the location
+   is off in the whole phone, the button is *Location settings*. *As built
+   (WP-2.12):* the step covers the screen, is called *Permissions*, and goes on
+   to the start of the session by itself when it was opened by *Start*. On the desktop
    this step is *Position source* instead, with the form of SCR-09.
 
 The map then shows the card *Ready to map* with the name of the node (for a

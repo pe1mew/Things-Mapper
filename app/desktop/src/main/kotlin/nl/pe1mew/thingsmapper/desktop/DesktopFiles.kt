@@ -9,15 +9,13 @@ import nl.pe1mew.thingsmapper.core.ReportFile
 import nl.pe1mew.thingsmapper.ui.ChosenFile
 import nl.pe1mew.thingsmapper.ui.SaveResult
 import nl.pe1mew.thingsmapper.ui.UserFiles
+import nl.pe1mew.thingsmapper.ui.packed
 import java.awt.FileDialog
 import java.awt.Frame
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.isRegularFile
@@ -53,7 +51,7 @@ internal class DesktopFiles(
     override suspend fun savePacked(
         name: String,
         files: List<ReportFile>,
-    ): SaveResult = write(name, isPrivate = true) { packed(files) }
+    ): SaveResult = write(name, isPrivate = true) { files.packed() }
 
     private suspend fun write(
         name: String,
@@ -70,18 +68,6 @@ internal class DesktopFiles(
                 SaveResult.FAILED
             }
         }
-    }
-
-    private fun packed(files: List<ReportFile>): ByteArray {
-        val bytes = ByteArrayOutputStream()
-        ZipOutputStream(bytes).use { zip ->
-            for (file in files) {
-                zip.putNextEntry(ZipEntry(file.name))
-                zip.write(file.text.encodeToByteArray())
-                zip.closeEntry()
-            }
-        }
-        return bytes.toByteArray()
     }
 
     /** Before the key is in it. A USB stick knows no such rights, and the user has chosen it. */

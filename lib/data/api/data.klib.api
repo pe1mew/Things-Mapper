@@ -38,4 +38,11 @@ final class nl.pe1mew.thingsmapper.data/LocalDatabase { // nl.pe1mew.thingsmappe
     final suspend fun close() // nl.pe1mew.thingsmapper.data/LocalDatabase.close|close(){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.data/LoggedEvents : nl.pe1mew.thingsmapper.core/EventStore { // nl.pe1mew.thingsmapper.data/LoggedEvents|null[0]
+    constructor <init>(nl.pe1mew.thingsmapper.core/EventStore, nl.pe1mew.thingsmapper.core/Log) // nl.pe1mew.thingsmapper.data/LoggedEvents.<init>|<init>(nl.pe1mew.thingsmapper.core.EventStore;nl.pe1mew.thingsmapper.core.Log){}[0]
+
+    final fun events(): kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.core/DiagnosticsEvent>> // nl.pe1mew.thingsmapper.data/LoggedEvents.events|events(){}[0]
+    final suspend fun add(nl.pe1mew.thingsmapper.core/DiagnosticsEvent) // nl.pe1mew.thingsmapper.data/LoggedEvents.add|add(nl.pe1mew.thingsmapper.core.DiagnosticsEvent){}[0]
+}
+
 final suspend fun nl.pe1mew.thingsmapper.data/openDatabase(kotlin/String, nl.pe1mew.thingsmapper.core/Clock, kotlin/String = ...): nl.pe1mew.thingsmapper.data/LocalDatabase // nl.pe1mew.thingsmapper.data/openDatabase|openDatabase(kotlin.String;nl.pe1mew.thingsmapper.core.Clock;kotlin.String){}[0]

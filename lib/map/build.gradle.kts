@@ -16,6 +16,7 @@ kotlin {
         api(project(":core"))
         api(libs.compose.ui)
         implementation(libs.compose.foundation)
+        implementation(libs.lifecycle.runtime.compose)
         implementation(libs.okio)
     }
     sourceSets.commonTest.dependencies {

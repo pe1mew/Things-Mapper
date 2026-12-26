@@ -35,3 +35,16 @@ public final class nl/pe1mew/thingsmapper/data/LocalDatabase_jvmKt {
 	public static final fun openDatabase (Ljava/nio/file/Path;Lnl/pe1mew/thingsmapper/core/Clock;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public final class nl/pe1mew/thingsmapper/data/LogFiles : java/lang/AutoCloseable, nl/pe1mew/thingsmapper/core/Log {
+	public fun <init> (Ljava/nio/file/Path;Lnl/pe1mew/thingsmapper/core/Redactor;IILkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Ljava/nio/file/Path;Lnl/pe1mew/thingsmapper/core/Redactor;IILkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public fun log (Lnl/pe1mew/thingsmapper/core/LogLevel;Ljava/lang/String;Ljava/lang/Throwable;Lkotlin/jvm/functions/Function0;)V
+}
+
+public final class nl/pe1mew/thingsmapper/data/LoggedEvents : nl/pe1mew/thingsmapper/core/EventStore {
+	public fun <init> (Lnl/pe1mew/thingsmapper/core/EventStore;Lnl/pe1mew/thingsmapper/core/Log;)V
+	public fun add (Lnl/pe1mew/thingsmapper/core/DiagnosticsEvent;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun events ()Lkotlinx/coroutines/flow/Flow;
+}
+

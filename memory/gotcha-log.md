@@ -5,6 +5,26 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The app worked in `debug` and broke once shrunk (2026-12-26, R. Welling (with Claude))
+**Problem**: on Android 10 the shrunk app stopped at the first fix (`NoClassDefFoundError: AltitudeConverter`, a class of
+Android 14), and MQTT was dropped at once (`Can't find '[touch]' in io.netty.util.ReferenceCountUtil`).
+**Root cause**: R8 merged the class that holds the converter into its caller, so a cast to it ran before the check of the
+version. Netty looks up some of its own methods by name; R8 had removed them.
+**Fix**: code for a newer Android stands in a class of its own, made only after the check of the version; a rule per lookup
+in `rules.pro`. Try the build type `trial` on the oldest phone at hand; a build without errors shows neither.
+
+### The app drew the map with the screen off (2026-12-26, R. Welling (with Claude))
+**Problem**: a session with the screen off took 13 % of a core of the S9, some of it in the thread that draws.
+**Root cause**: Compose stops frames for a hidden window but not `LaunchedEffect` and `collectAsState`; on the desktop this
+never showed.
+**Fix**: `whileShown` for every state that a screen reads, and `WhileShown` around what the map does. Not
+`collectAsStateWithLifecycle` or `repeatOnLifecycle`: they need a main thread, which tests on the JVM do not have.
+
+### Gradle took minutes for a small change (2026-12-26, R. Welling (with Claude))
+**Problem**: after a morning of builds a task of seconds took 5 minutes.
+**Root cause**: the memory of the Gradle daemon was full.
+**Fix**: `./gradlew --stop`, then build again.
+
 ### Trials on the Pis loaded tiles from the public server (2026-12-26, R. Welling (with Claude)) [x2]
 **Problem**: 368 tiles came from tile.openstreetmap.org during the trials on both Pis, which no test may do.
 **Root cause**: the trials used the standard map with made-up tiles in its store. That holds only as long as the map stays where

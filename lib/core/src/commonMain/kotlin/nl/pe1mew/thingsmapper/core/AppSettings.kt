@@ -21,6 +21,10 @@ public object AppSettings {
     public val knowsPlainSecrets: SettingKey<Boolean> =
         SettingKey.flag("app.knowsPlainSecrets", DetailLevel.ALL, default = false)
 
+    /** A phone asks only once whether the app may show notifications (FDS-12.1); no choice of the user. */
+    public val askedNotifications: SettingKey<Boolean> =
+        SettingKey.flag("app.askedNotifications", DetailLevel.ALL, default = false)
+
     /** The id of the session whose interruption was told last (FDS-2.5); no choice of the user. */
     internal val toldInterruption: SettingKey<String> =
         SettingKey.text("app.toldInterruption", DetailLevel.ALL, default = "")

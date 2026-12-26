@@ -28,6 +28,8 @@ import nl.pe1mew.thingsmapper.data.FileInstallationId
 import nl.pe1mew.thingsmapper.data.FileSecrets
 import nl.pe1mew.thingsmapper.data.FileSettings
 import nl.pe1mew.thingsmapper.data.LocalDatabase
+import nl.pe1mew.thingsmapper.data.LogFiles
+import nl.pe1mew.thingsmapper.data.LoggedEvents
 import nl.pe1mew.thingsmapper.data.openDatabase
 import nl.pe1mew.thingsmapper.desktop.provisioning.Provisioning
 import nl.pe1mew.thingsmapper.desktop.provisioning.ProvisioningReader
@@ -37,6 +39,7 @@ import nl.pe1mew.thingsmapper.net.PemCertificates
 import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartNotice
 import nl.pe1mew.thingsmapper.ui.StartReport
+import nl.pe1mew.thingsmapper.ui.SystemParts
 import nl.pe1mew.thingsmapper.ui.TileSupply
 import java.nio.file.Files
 import kotlin.time.Duration.Companion.seconds
@@ -141,7 +144,7 @@ internal class DesktopApp private constructor(
             val fingers = if (isKiosk) TouchScreen().fingers() else emptyFlow()
             // The kiosk has a USB stick in place of dialogs (WP-3.1)
             val files = if (isKiosk) null else DesktopFiles()
-            return DesktopApp(Shell(mapper, report, tiles, isKiosk, fingers, files), open)
+            return DesktopApp(Shell(mapper, report, tiles, isKiosk, SystemParts(fingers, files)), open)
         }
 
         private fun scope(log: LogFiles): CoroutineScope {

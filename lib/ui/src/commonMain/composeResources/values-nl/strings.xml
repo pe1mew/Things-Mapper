@@ -142,6 +142,7 @@
     <string name="position_movement">Beweging</string>
     <string name="position_age">Leeftijd</string>
     <string name="source_receiver">GNSS-ontvanger</string>
+    <string name="source_phone">GPS van deze telefoon</string>
     <string name="source_system">positie van het systeem</string>
     <string name="source_car">auto</string>
     <string name="source_fixed">vaste positie</string>
@@ -654,4 +655,37 @@
     <string name="privacy_map_text">De plaatjes van de kaart komen van OpenStreetMap, of van de aanbieder die je zelf hebt ingevuld. De aanbieder ziet je internetadres en welk deel van de kaart je bekijkt. De app bewaart de plaatjes een tijd, zodat ze minder vaak nodig zijn.</string>
     <string name="privacy_nothing_else">Verder niets</string>
     <string name="privacy_nothing_else_text">Er is geen account, er zijn geen advertenties en niemand volgt hoe je de app gebruikt. De makers van Things Mapper ontvangen niets. Een foutrapport is een bestand dat alleen jij kunt versturen.</string>
+
+    <!-- What the phone asks before a session -->
+    <string name="rights_title">Toestemmingen</string>
+    <string name="rights_intro">Je telefoon vraagt dit in een eigen venster. Hierom heeft Things Mapper het nodig.</string>
+    <string name="rights_location">Precieze locatie</string>
+    <string name="rights_location_text">Om elk bericht op de plek te zetten waar je was. Kies “Tijdens gebruik van de app”, en “Exact” als je telefoon daarom vraagt.</string>
+    <string name="rights_notifications">Meldingen</string>
+    <string name="rights_notifications_text">Om de status en een knop Stop te tonen terwijl je scherm uit is. Mappen kan ook zonder.</string>
+    <string name="rights_when">Je locatie wordt gebruikt zolang de app open is of een sessie loopt, nooit nadat je op Stop drukt en weggaat.</string>
+    <string name="rights_approximate">De precieze locatie is nodig</string>
+    <string name="rights_approximate_text">Je telefoon geeft Things Mapper alleen je locatie bij benadering. Die kan overal in een gebied van ongeveer 3 vierkante kilometer liggen, dus je punten zouden op de verkeerde plek staan.</string>
+    <string name="rights_refused">Locatie staat uit voor deze app</string>
+    <string name="rights_refused_text">Zonder locatie krijgen nodes zonder GPS geen plek op de kaart. Nodes die hun eigen positie sturen wel.</string>
+    <string name="rights_blocked_text">Zonder locatie krijgen nodes zonder GPS geen plek op de kaart. Je telefoon vraagt het niet nog eens: sta de locatie toe onder Rechten in de instellingen.</string>
+    <string name="rights_switched_off">Locatie staat uit op deze telefoon</string>
+    <string name="rights_without">Zonder precieze locatie kun je de kaart en je sessies bekijken, maar niet mappen.</string>
+    <string name="allow_location">Locatie toestaan</string>
+    <string name="allow_notifications">Meldingen toestaan</string>
+    <string name="switch_to_precise">Naar precies</string>
+    <string name="phone_settings">Instellingen openen</string>
+    <string name="location_settings">Locatie-instellingen</string>
+    <string name="go_without">Zonder verder</string>
+    <string name="no_notifications">Mappen gaat door zonder meldingen</string>
+    <string name="no_notifications_text">Je ziet de status niet terwijl je scherm uit is. Je kunt meldingen toestaan in de instellingen van je telefoon.</string>
+
+    <!-- The notification of a session -->
+    <string name="status_one_packet">1 pakket</string>
+    <string name="status_packets">%1$s pakketten</string>
+    <string name="status_position">positie goed</string>
+    <string name="status_position_poor">positie onnauwkeurig</string>
+    <string name="status_position_stale">positie verouderd</string>
+    <string name="status_searching">positie zoeken</string>
+    <string name="status_node">positie van node</string>
 </resources>

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
 
 // What every shell has: its list of interface modules, as dependencies and as the
@@ -29,6 +30,11 @@ val installedInterfaces =
 
 tasks.named<CheckModuleGraph>("checkModuleGraph") { allowed = chosen }
 
+fun depend(configuration: String) =
+    configurations.named(configuration) {
+        dependencies.addAllLater(chosen.map { names -> names.map { project.dependencies.create("$GROUP:$it") } })
+    }
+
 fun install(
     sourceSet: String,
     configuration: String,
@@ -36,10 +42,20 @@ fun install(
     extensions.getByType<KotlinProjectExtension>().sourceSets.named(sourceSet) {
         kotlin.srcDir(installedInterfaces)
     }
-    configurations.named(configuration) {
-        dependencies.addAllLater(chosen.map { names -> names.map { project.dependencies.create("$GROUP:$it") } })
-    }
+    depend(configuration)
 }
 
 pluginManager.withPlugin("org.jetbrains.kotlin.jvm") { install("main", "implementation") }
 pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") { install("commonMain", "commonMainImplementation") }
+
+// Every variant gets a task of its own, because Android gives each a folder of its own
+pluginManager.withPlugin("com.android.application") {
+    depend("implementation")
+    extensions.getByType<ApplicationAndroidComponentsExtension>().onVariants { variant ->
+        val task =
+            tasks.register<GenerateInstalledInterfaces>("generate${variant.name.replaceFirstChar(Char::uppercase)}Interfaces") {
+                modules = chosen
+            }
+        variant.sources.kotlin?.addGeneratedSourceDirectory(task, GenerateInstalledInterfaces::output)
+    }
+}

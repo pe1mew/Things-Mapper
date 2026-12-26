@@ -42,6 +42,9 @@ internal enum class BannerKind(
     /** The upload check is overridden in the provisioning file (FDS-10.5). */
     SENDS_FAILING,
     DATABASE_SIZE(tone = Tone.NEUTRAL),
+
+    /** Said once, after the user has refused them (FDS-12.1). */
+    NO_NOTIFICATIONS(tone = Tone.NEUTRAL),
     NODE_HINT(Hides.FOR_THE_SESSION, Tone.NEUTRAL),
     POINTS_HIDDEN(Hides.NEVER, Tone.NEUTRAL),
 }

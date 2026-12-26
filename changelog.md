@@ -353,6 +353,12 @@ software. Design documents carry their own revision table in their header.
   screen after about 12 s on a Raspberry Pi 3B and 6.6 s on a Pi 4, instead of 15.0 and
   7.8 s (REQ-NF-001). An uplink shows on the map within 0.4 s on both (REQ-NF-002). Making the packages and testing them loads no tiles from the public
   server any more, and the install test looks for test code in the package (TC-DS-08).
+- WP-2.12, first step: the Android application. It has the screens of the desktop, takes
+  its position from the receiver of the phone, and goes on mapping with the screen off,
+  with a notification that says how it goes and has *Stop* (REQ-F-011, REQ-F-014). It
+  explains the permissions before Android asks, and goes on without what is refused
+  (REQ-F-100). Keys are encrypted by the Keystore of Android (REQ-NF-040), and nothing of
+  the app goes into a backup or to a new phone (REQ-C-012).
 - WP-2.11, fourth step, diagnostics: counters, delays, the state of every upload target
   and of the position source, and the last 500 events with filters; the log level
   (REQ-F-110). *Export bug report* saves a ZIP file without keys and, unless the user
@@ -824,6 +830,10 @@ software. Design documents carry their own revision table in their header.
   `tools/replay/` instead of `app/` (ADR-0009).
 
 **Fixed**
+- While the application cannot be seen, it no longer draws the map nor asks for the
+  position without a session (REQ-NF-007).
+- The install test of the packages expects 85 % of the classes from the class archive, not
+  90 %, since the archive leaves out those of the network.
 - REQ-NF-021 and the threat table of TDS-10.4 still said that secrets are
   never exported and that key-like strings in a QR code are refused; both
   now follow ADR-0011 D3 (*Include key*).

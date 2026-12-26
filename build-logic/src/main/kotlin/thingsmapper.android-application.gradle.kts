@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Additional permission: see license.md (GPLv3 section 7)
 
-// Convention for applications on Android with Compose.
+// Convention for applications on Android with Compose: the shell and the map trial.
 
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
