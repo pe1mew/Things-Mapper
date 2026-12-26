@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.AppInfo
 import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.free_software
@@ -44,7 +45,9 @@ import nl.pe1mew.thingsmapper.ui.resources.licence_gpl
 import nl.pe1mew.thingsmapper.ui.resources.licence_mit
 import nl.pe1mew.thingsmapper.ui.resources.licence_mit_0
 import nl.pe1mew.thingsmapper.ui.resources.origin
+import nl.pe1mew.thingsmapper.ui.resources.play_services
 import nl.pe1mew.thingsmapper.ui.resources.privacy
+import nl.pe1mew.thingsmapper.ui.resources.privacy_google_text
 import nl.pe1mew.thingsmapper.ui.resources.privacy_help
 import nl.pe1mew.thingsmapper.ui.resources.privacy_kept
 import nl.pe1mew.thingsmapper.ui.resources.privacy_kept_text
@@ -185,19 +188,22 @@ private fun PrivacyPage(
     title: String,
     parts: AboutParts,
     onBack: () -> Unit,
-) = Page(title, parts.place.room, onBack) { PrivacyText(parts.facts.targets) }
+) = Page(title, parts.place.room, onBack) { PrivacyText(parts.facts) }
 
-/** What it says depends on the [targets] of this build. */
+/** What it says depends on the targets and the sources of this build. */
 @Composable
-internal fun PrivacyText(targets: Set<TargetId>) {
+internal fun PrivacyText(facts: SettingsFacts) {
     val sections =
         listOfNotNull(
             Res.string.privacy_kept to Res.string.privacy_kept_text,
             Res.string.privacy_network to Res.string.privacy_network_text,
             (Res.string.public_map to Res.string.privacy_public_text)
-                .takeIf { TargetId.TTNMAPPER in targets },
-            (Res.string.privacy_own to Res.string.privacy_own_text).takeIf { TargetId.CUSTOM in targets },
+                .takeIf { TargetId.TTNMAPPER in facts.targets },
+            (Res.string.privacy_own to Res.string.privacy_own_text).takeIf { TargetId.CUSTOM in facts.targets },
             Res.string.privacy_map to Res.string.privacy_map_text,
+            (Res.string.play_services to Res.string.privacy_google_text).takeIf {
+                PositionLabel.FUSED in facts.sources.values
+            },
             Res.string.privacy_nothing_else to Res.string.privacy_nothing_else_text,
         )
     for ((name, text) in sections) {
@@ -214,7 +220,8 @@ private fun LibrariesPage(
     onOpen: (AboutPage) -> Unit,
 ) {
     val libraries by produceState(emptyList<Library>()) {
-        value = Library.read(readFile("libraries.txt")).filter { it.isOn(parts.app.platform) } // no text
+        val hasPlay = PositionLabel.FUSED in parts.facts.sources.values
+        value = Library.read(readFile("libraries.txt")).filter { it.isOn(parts.app.platform, hasPlay) } // no text
     }
     LongPage(title, parts.place.room, onBack) {
         item { Note(stringResource(Res.string.libraries_text)) }

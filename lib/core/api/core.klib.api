@@ -393,6 +393,7 @@ final enum class nl.pe1mew.thingsmapper.core/SourceProblem : kotlin/Enum<nl.pe1m
     enum entry NOT_CHOSEN // nl.pe1mew.thingsmapper.core/SourceProblem.NOT_CHOSEN|null[0]
     enum entry NOT_CONNECTED // nl.pe1mew.thingsmapper.core/SourceProblem.NOT_CONNECTED|null[0]
     enum entry NO_PERMISSION // nl.pe1mew.thingsmapper.core/SourceProblem.NO_PERMISSION|null[0]
+    enum entry NO_SERVICE // nl.pe1mew.thingsmapper.core/SourceProblem.NO_SERVICE|null[0]
     enum entry SWITCHED_OFF // nl.pe1mew.thingsmapper.core/SourceProblem.SWITCHED_OFF|null[0]
     enum entry UNREADABLE // nl.pe1mew.thingsmapper.core/SourceProblem.UNREADABLE|null[0]
 

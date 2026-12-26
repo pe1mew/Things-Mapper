@@ -3,6 +3,7 @@
 
 import org.gradle.api.Project
 import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.MapProperty
 
 internal const val GROUP = "nl.pe1mew.thingsmapper"
 
@@ -10,8 +11,19 @@ internal const val GROUP = "nl.pe1mew.thingsmapper"
 abstract class ShellInterfaces {
     abstract val interfaces: ListProperty<String>
 
+    /** By product flavour of the Android application, such as `play`. */
+    abstract val ofFlavours: MapProperty<String, List<String>>
+
     fun interfaces(vararg names: String) {
         interfaces.addAll(names.toList())
+    }
+
+    /** Only in the variants of this [flavour], after the others (TDS-9.5). */
+    fun interfacesOf(
+        flavour: String,
+        vararg names: String,
+    ) {
+        ofFlavours.put(flavour, names.toList())
     }
 }
 

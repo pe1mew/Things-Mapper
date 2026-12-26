@@ -126,6 +126,9 @@ abstract class MapperOnScreen {
     protected val broker = ScriptedNetwork(chirpStackV4Fields)
     protected val receivers = ScriptedReceivers()
 
+    /** The sources of the position that a phone has. */
+    protected open val ofThePhone: List<ScriptedReceivers> = emptyList()
+
     /** Of a phone; a computer asks its user nothing. */
     protected var rights: PhoneRights? = null
     protected var camera: CodeCamera? = null
@@ -197,7 +200,7 @@ abstract class MapperOnScreen {
     protected val app by lazy {
         Mapper(
             AppInfo("1.0", platform, "Debian 12", EpochNanos(0)),
-            listOf(network, broker, receivers) + targets,
+            listOf(network, broker, receivers) + ofThePhone + targets,
             MapperStores(
                 stores.run { SessionStores(sessions, measurements, fixes, outbox, profiles) },
                 stores.targets,

@@ -353,6 +353,10 @@ software. Design documents carry their own revision table in their header.
   screen after about 12 s on a Raspberry Pi 3B and 6.6 s on a Pi 4, instead of 15.0 and
   7.8 s (REQ-NF-001). An uplink shows on the map within 0.4 s on both (REQ-NF-002). Making the packages and testing them loads no tiles from the public
   server any more, and the install test looks for test code in the package (TC-DS-08).
+- WP-2.12, third step: the Android application comes in two variants. `foss` has free
+  software only and is the usual one; `play` can also take the position that Google Play
+  services make, when the user chooses that (REQ-F-030, REQ-C-003). The settings and the
+  privacy page say what it means, and the overview of the settings names the source.
 - WP-2.12, second step: the first start leads in four steps to a map on which one press of
   *Start* begins to map: what the app does, what leaves the device (nothing, until the user
   says yes), the key and the node, and the permissions or, on the desktop, the source of the

@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.AppSettings
 import nl.pe1mew.thingsmapper.core.DisplaySettings
 import nl.pe1mew.thingsmapper.core.MappingSettings
+import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.Theme
@@ -108,7 +109,7 @@ private fun Overview(parts: SettingsParts) {
             }
         }
         val mapping = stringResource(SettingsPage.MAPPING.title)
-        PageRow(mapping, values.mappingWords().text(), Symbol.POSITION, onClick = open(SettingsPage.MAPPING))
+        PageRow(mapping, values.mappingWords(facts).text(), Symbol.POSITION, onClick = open(SettingsPage.MAPPING))
         val map = stringResource(SettingsPage.MAP.title)
         PageRow(map, stringResource(values[MapSettings.baseMap].title), Symbol.MAP, onClick = open(SettingsPage.MAP))
         if (facts.targets.isNotEmpty()) {
@@ -134,16 +135,20 @@ private fun Overview(parts: SettingsParts) {
 }
 
 /** The source of the position, and whether the next session is an experiment. */
-private fun SettingValues.mappingWords(): Phrase {
+private fun SettingValues.mappingWords(facts: SettingsFacts): Phrase {
     val experiment = phrase(Res.string.next_experiment).takeIf { this[MappingSettings.isExperiment] }
-    return joined(listOfNotNull(phrase(sourceName(this)), experiment))
+    return joined(listOfNotNull(sourceName(this, facts.sources), experiment))
 }
 
-internal fun sourceName(values: SettingValues): StringResource =
-    when (values[ReceiverSettings.source]) {
-        "" -> Res.string.position_no_source
-        ReceiverSettings.MANUAL -> Res.string.source_fixed
-        else -> Res.string.source_receiver
+/** Of the chosen source; [sources] has those of this build. */
+internal fun sourceName(
+    values: SettingValues,
+    sources: Map<String, PositionLabel>,
+): Phrase =
+    when (val source = values[ReceiverSettings.source]) {
+        "" -> phrase(Res.string.position_no_source)
+        ReceiverSettings.MANUAL -> phrase(Res.string.source_fixed)
+        else -> sources[source]?.words() ?: phrase(Res.string.source_receiver)
     }
 
 private fun uploadWords(

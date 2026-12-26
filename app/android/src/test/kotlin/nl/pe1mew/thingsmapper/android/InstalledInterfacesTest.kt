@@ -17,7 +17,9 @@ class InstalledInterfacesTest {
                 "source-chirpstack-mqtt",
                 "source-tts-mqtt",
             ) +
-                listOf("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
+                listOf("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts") +
+                // Only the variant with Google Play services has it: `foss` works without (REQ-C-003)
+                listOf("position-fused").filter { BuildConfig.FLAVOR == "play" }
         assertEquals(expected, InstalledInterfaces.all.map { it.id.value })
     }
 }

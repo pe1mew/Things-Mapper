@@ -21,6 +21,7 @@ import nl.pe1mew.thingsmapper.ui.resources.kmh
 import nl.pe1mew.thingsmapper.ui.resources.mhz
 import nl.pe1mew.thingsmapper.ui.resources.packets_many
 import nl.pe1mew.thingsmapper.ui.resources.packets_one
+import nl.pe1mew.thingsmapper.ui.resources.play_services
 import nl.pe1mew.thingsmapper.ui.resources.position_accuracy_unknown
 import nl.pe1mew.thingsmapper.ui.resources.position_satellites
 import nl.pe1mew.thingsmapper.ui.resources.source_car
@@ -106,15 +107,11 @@ internal fun PositionLabel.words(): Phrase =
     phrase(
         when (this) {
             PositionLabel.NMEA -> Res.string.source_receiver
-
             PositionLabel.CAR -> Res.string.source_car
-
             PositionLabel.MANUAL -> Res.string.source_fixed
-
             PositionLabel.GPS -> Res.string.source_phone
-
-            PositionLabel.FUSED, PositionLabel.NETWORK, PositionLabel.NODE,
-            -> Res.string.source_system
+            PositionLabel.FUSED -> Res.string.play_services
+            PositionLabel.NETWORK, PositionLabel.NODE -> Res.string.source_system
         },
     )
 

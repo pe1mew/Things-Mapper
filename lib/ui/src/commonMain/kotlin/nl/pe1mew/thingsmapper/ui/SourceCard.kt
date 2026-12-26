@@ -35,10 +35,13 @@ import nl.pe1mew.thingsmapper.ui.resources.latitude
 import nl.pe1mew.thingsmapper.ui.resources.longitude
 import nl.pe1mew.thingsmapper.ui.resources.no_place
 import nl.pe1mew.thingsmapper.ui.resources.no_receiver_found
+import nl.pe1mew.thingsmapper.ui.resources.play_services_help
+import nl.pe1mew.thingsmapper.ui.resources.play_services_missing
 import nl.pe1mew.thingsmapper.ui.resources.position_location_off
 import nl.pe1mew.thingsmapper.ui.resources.profile_of_file
 import nl.pe1mew.thingsmapper.ui.resources.source_in_use
 import nl.pe1mew.thingsmapper.ui.resources.source_no_right
+import nl.pe1mew.thingsmapper.ui.resources.source_not_allowed
 import nl.pe1mew.thingsmapper.ui.resources.source_not_chosen
 import nl.pe1mew.thingsmapper.ui.resources.source_not_connected
 import nl.pe1mew.thingsmapper.ui.resources.source_searching
@@ -60,7 +63,8 @@ internal fun SourceCard(
     val choose = { id: String -> if (canChoose) ({ parts.on(SettingsEvent.ChooseSource(id)) }) else null }
     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp).selectableGroup()) {
         for (offer in parts.facts.offers) {
-            RadioRow(offer.label.words().text(), source == offer.id, onChoose = choose(offer.id))
+            val help = stringResource(Res.string.play_services_help).takeIf { offer.label == PositionLabel.FUSED }
+            RadioRow(offer.label.words().text(), source == offer.id, help, choose(offer.id))
             if (source == offer.id && offer.label == PositionLabel.NMEA) Ports(parts, offer.ports)
         }
         val manual = ReceiverSettings.MANUAL
@@ -117,12 +121,12 @@ private fun Place(
     }
 }
 
-/** What the source brings now, or what is wrong with it; with [isWhole] all that a fix tells. */
+/** What the source brings now, or what is wrong with it; under the [name] of the source all that a fix tells. */
 @Composable
 internal fun StatusCard(
     status: PositionStatus,
     values: SettingValues,
-    isWhole: Boolean = false,
+    name: Phrase? = null,
 ) = Card {
     val (words, tone) = status.words(values)
     val fix = status.position.fix
@@ -133,10 +137,10 @@ internal fun StatusCard(
     ) {
         ToneDot(tone)
         Column {
-            if (isWhole) Note((fix?.source?.words() ?: phrase(sourceName(values))).text())
+            name?.let { Note((fix?.source?.words() ?: it).text()) }
             Text(words.text(), style = MaterialTheme.typography.bodyLarge)
             fix?.let { Note(coordinates(it.lat, it.lon).text()) }
-            val hdop = fix?.hdop?.takeIf { isWhole }
+            val hdop = fix?.hdop?.takeIf { name != null }
             hdop?.let { Note(phrase(Res.string.hdop, decimal(it)).text()) }
         }
     }
@@ -149,7 +153,7 @@ internal fun PositionStatus.words(values: SettingValues): Pair<Phrase, Tone> =
         }
 
         is PositionState.NoSource -> {
-            position.problem.words(values[ReceiverSettings.baud]) to Tone.WARN
+            position.problem.words(values) to Tone.WARN
         }
 
         is PositionState.Current -> {
@@ -164,14 +168,37 @@ internal fun PositionStatus.words(values: SettingValues): Pair<Phrase, Tone> =
         }
     }
 
-private fun SourceProblem?.words(baud: Int): Phrase =
+private fun SourceProblem?.words(values: SettingValues): Phrase =
     when (this) {
-        null, SourceProblem.NOT_CHOSEN -> phrase(Res.string.source_not_chosen)
-        SourceProblem.NO_PERMISSION -> phrase(Res.string.source_no_right)
-        SourceProblem.SWITCHED_OFF -> phrase(Res.string.position_location_off)
-        SourceProblem.NOT_CONNECTED -> phrase(Res.string.source_not_connected)
-        SourceProblem.IN_USE -> phrase(Res.string.source_in_use)
-        SourceProblem.UNREADABLE -> phrase(Res.string.source_unreadable, phrase(baud))
+        null, SourceProblem.NOT_CHOSEN -> {
+            phrase(Res.string.source_not_chosen)
+        }
+
+        SourceProblem.NO_PERMISSION -> {
+            // The receiver of a phone has no port
+            val hasPort = values[ReceiverSettings.port].isNotEmpty()
+            phrase(if (hasPort) Res.string.source_no_right else Res.string.source_not_allowed)
+        }
+
+        SourceProblem.SWITCHED_OFF -> {
+            phrase(Res.string.position_location_off)
+        }
+
+        SourceProblem.NOT_CONNECTED -> {
+            phrase(Res.string.source_not_connected)
+        }
+
+        SourceProblem.IN_USE -> {
+            phrase(Res.string.source_in_use)
+        }
+
+        SourceProblem.UNREADABLE -> {
+            phrase(Res.string.source_unreadable, phrase(values[ReceiverSettings.baud]))
+        }
+
+        SourceProblem.NO_SERVICE -> {
+            phrase(Res.string.play_services_missing)
+        }
     }
 
 /** Those that receivers use, in baud. */

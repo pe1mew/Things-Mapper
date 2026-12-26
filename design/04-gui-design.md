@@ -58,6 +58,7 @@ Status: **Draft**
 | 0.52 | 2026-12-26 | R. Welling (with Claude) | SCR-02: the track of the session, its look and its switch in *Map layers*, now three and two beside each other (REQ-F-202) |
 | 0.53 | 2026-12-26 | R. Welling (with Claude) | SCR-01 step 4 as built (WP-2.12): title *Permissions*, where it opens, location switched off; SCR-13: *Allow location* and the notice about notifications |
 | 0.54 | 2026-12-26 | R. Welling (with Claude) | SCR-01 and the scanner of SCR-07 as built (WP-2.12, second step): landscape and large letters, the way on without pasting again, the card on the map |
+| 0.55 | 2026-12-26 | R. Welling (with Claude) | SCR-09, position source: *Google Play services* in the variants `play`, and what the status card says on a phone; the overview names the chosen source; SCR-11: the privacy page and the libraries of these variants (WP-2.12, third step) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -713,7 +714,9 @@ adds the caption "Set by the provisioning file".
 step 4 of the onboarding on the desktop:
 
 - *Where does the position come from?* Phone: *This phone's GPS* or *Fixed
-  position*. Desktop and Raspberry Pi: *GPS receiver* (on a shield or on
+  position*; in the variants `play` (TDS-9.5) between them *Google Play
+  services*, with "GPS together with Wi-Fi and the mobile network. What Google
+  receives for it follows from the location settings of your phone." Desktop and Raspberry Pi: *GPS receiver* (on a shield or on
   USB) or *Fixed position*.
 - The fields of the choice: the port, from a list with plain names (*Shield
   (GPIO)*, *USB: …* with the name of the device), and the speed (9600); or
@@ -722,7 +725,9 @@ step 4 of the onboarding on the desktop:
 - A status card that follows the form at once: *4 m · 11 satellites · 1 s
   old* with the coordinates, or what is wrong — *receiver not connected*,
   *no right to read this port*, *port in use by another program*, *no data
-  on this port at 9600 baud*, *connected, no position yet*.
+  on this port at 9600 baud*, *connected, no position yet*; on a phone
+  *location not allowed*, *location off*, and *Google Play services do not
+  work on this phone*.
 
 **Uploads.** *Wi-Fi only* carries the caption "Waits until there is Wi-Fi or
 a cable. A mobile router counts as Wi-Fi." Switching the consent, a
@@ -809,7 +814,8 @@ top to bottom:
 - app icon (§2.5), name, version and edition;
 - the installation id with *Copy*, as in SCR-09;
 - *Privacy*: what is stored, what is sent and to whom, on a page of the app
-  that also reads without a connection (REQ-NF-023);
+  that also reads without a connection (REQ-NF-023); in the variants `play`
+  it has a part about Google Play services;
 - *User guide* and *Source code*, which open the browser and carry an arrow
   pointing out instead of a chevron;
 - *Report a problem*, which opens Diagnostics (SCR-10) with its bug report;

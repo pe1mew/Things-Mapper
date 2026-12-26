@@ -53,6 +53,7 @@ internal class SettingsFactsSource(
                     installation = app.installation.get().value,
                     version = app.app.version,
                     targets = app.uploads.status.keys,
+                    sources = app.receivers.associate { it.id.value to it.label },
                     isServerFixed = app.endpoint.isFixed,
                     usualCache = cache.usualMb,
                 )

@@ -2,7 +2,7 @@
 
 Application shells of Things Mapper. `desktop` has
 the map, the drive view, the profiles, the settings, About and the diagnostics; the sessions and statistics show
-only their name yet. `android` has the same screens and is being built (WP-2.12); `ios-kit` and `ios` are
+only their name yet. `android` has the same screens, in two variants, and is being built (WP-2.12); `ios-kit` and `ios` are
 a skeleton app.
 
 The shells are thin. They wire the shared libraries of [`lib/`](../lib/)
@@ -45,7 +45,7 @@ Needed: JDK 21, with the wrapper at the repository root:
 ./gradlew -p app check                 # lint and tests of the shells
 ./gradlew -p app :desktop:run          # the desktop application, on Linux or a Mac
 ./gradlew -p app :desktop:mapTrial     # measures the frame rate of the map
-./gradlew -p app :android:installTrial       # the Android application as for a release, on a connected phone
+./gradlew -p app :android:installFossTrial   # the Android application as for a release, on a connected phone
 ./gradlew -p app :map-trial:installRelease   # the same on a connected Android phone
 ./gradlew -p app :desktop:debPackage   # the .deb package, on Linux only
 ```
@@ -56,6 +56,11 @@ Add a profile on the screen *Profiles*, or import one from a file, and choose wh
 measurements alone, point `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_CACHE_HOME`
 and `XDG_STATE_HOME` at empty folders. Trying it out uploads nothing without
 `consent = true` in the group `[upload]`; keep it that way.
+
+The Android application comes in two variants (TDS-9.5). `foss` has free software only and is the usual one; `play` can
+also take the position of Google Play services (`:android:installPlayTrial`). For Android both are the same app: one takes
+the place of the other, and keeps its settings and measurements. A module that only one of them has stands in the
+build file as `interfacesOf("play", ...)`.
 
 The build type `trial` of the Android application is shrunk as for a release and signed with the key of your computer. Try
 changes on a phone with it, not only with `debug`: some faults come only from the shrinker (`android/rules.pro`). It stands

@@ -21,7 +21,7 @@ disagree about current state, this index wins — then fix the topic file.
   MacBook: WP-2.1 to WP-2.3 are done, WP-2.4 is running, WP-2.5 to WP-2.10 are
   built** (below). In the code so far: `lib/core`, `lib/data`, `lib/testing`, `lib/format-tts`,
   `lib/format-chirpstack`, `lib/format-ingress-v4`, `lib/map`, `lib/net` (tiles,
-  MQTT, uploads), nine modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
+  MQTT, uploads), ten modules in `lib/interfaces`, `lib/ui`, `tools/map-trial` and `tools/replay`; `app/desktop` starts and
   stops sessions and has its screens but for the sessions and the statistics, `app/ios` is a skeleton
   app of both editions; `app/android` runs on a phone (WP-2.12, below). The maintainer has
   reviewed all design documents: 01–07 on 2026-12-22, 08, 11 and 12 on
@@ -34,9 +34,13 @@ disagree about current state, this index wins — then fix the topic file.
   Second step (2026-12-26): the onboarding on phone and desktop (`Onboarding`, `OnboardingModel`, `Connecting`; TDS-8
   *First start*) and the QR scanner (`CodeCamera`, `PhoneCamera`). A test or script that starts the app without a profile
   sets `app.onboarding=DONE`, or it meets the first step (`MapperOnScreen.isFirstStart`, `local-map.sh`).
-  Not yet tried on the S9 (2026-12-26): the onboarding with its real windows, the end of the process in the browser
-  (TC-SO-08), and a scan with the real camera in the shrunk build (R8, `rules.pro`).
-  Next: the variants with `position-fused`, sound and vibration.
+  On the S9 the four steps work with the window of Android for the location, without a profile (2026-12-26). Not yet tried
+  there: step 3 with a login and a node, the end of the process in the browser (TC-SO-08), and a scan with the real camera in the shrunk build (R8, `rules.pro`).
+  Third step (2026-12-26): the variants `foss` (default) and `play`; `position-fused` only in the latter, through
+  `interfacesOf("play", ...)`. Tasks have the name of the variant now: `installFossTrial`, `testPlayDebugUnitTest`.
+  Tried on the S9, indoors and shrunk (TC-PO-21 says what). Open there: a session outdoors with `fused`, location
+  switched off and on, a phone without Google Play services.
+  Next: sound and vibration, keep screen on, share sheet, `NetworkProviderSource`.
 - **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
@@ -266,7 +270,7 @@ disagree about current state, this index wins — then fix the topic file.
     behind the GNSS indicator are drawn in `design/gui/phone-screens-4.svg`; 04
     §2.4 has the texts.
   - TC-LB-05: the build with three modules works (WP-2.8); its screens and the
-    refused import come with the shells. Listing a module for one Android variant only comes with WP-2.12.
+    refused import come with the shells.
   - For WP-3.1: the kiosk turns dark by sunset and sunrise and needs no
     desktop portal for its theme. That portal makes the first start after
     booting wait 25 s (TDS §9.3, gotcha log): leave it out of the session. The

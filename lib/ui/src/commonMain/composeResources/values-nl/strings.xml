@@ -143,6 +143,7 @@
     <string name="position_age">Leeftijd</string>
     <string name="source_receiver">GNSS-ontvanger</string>
     <string name="source_phone">GPS van deze telefoon</string>
+    <string name="play_services">Google Play-services</string>
     <string name="source_system">positie van het systeem</string>
     <string name="source_car">auto</string>
     <string name="source_fixed">vaste positie</string>
@@ -405,6 +406,7 @@
     <string name="choose_source">Kies de bron</string>
     <string name="fixed_position">Vaste positie</string>
     <string name="fixed_position_help">Voor een vaste opstelling of een plek zonder ontvangst</string>
+    <string name="play_services_help">GPS samen met wifi en het mobiele netwerk. Wat Google daarvoor ontvangt, volgt uit de locatie-instellingen van je telefoon.</string>
     <string name="no_receiver_found">Geen ontvanger gevonden. Sluit er een aan: dan verschijnt die hier.</string>
     <string name="speed">Snelheid</string>
     <string name="baud">%1$s baud</string>
@@ -419,6 +421,8 @@
     <string name="source_searching">verbonden, nog geen positie</string>
     <string name="source_not_chosen">nog niet gekozen</string>
     <string name="source_no_right">geen recht om deze poort te lezen</string>
+    <string name="source_not_allowed">locatie niet toegestaan</string>
+    <string name="play_services_missing">Google Play-services werken niet op deze telefoon</string>
     <string name="source_not_connected">ontvanger niet aangesloten</string>
     <string name="source_in_use">poort in gebruik door een ander programma</string>
     <string name="source_unreadable">geen gegevens op deze poort bij %1$s baud</string>
@@ -653,6 +657,7 @@
     <string name="privacy_own_text">Alleen als je een adres hebt ingevuld en dat hebt aangezet. Die krijgt dezelfde metingen.</string>
     <string name="privacy_map">De kaart</string>
     <string name="privacy_map_text">De plaatjes van de kaart komen van OpenStreetMap, of van de aanbieder die je zelf hebt ingevuld. De aanbieder ziet je internetadres en welk deel van de kaart je bekijkt. De app bewaart de plaatjes een tijd, zodat ze minder vaak nodig zijn.</string>
+    <string name="privacy_google_text">Alleen als je ze als bron van de positie hebt gekozen. Google bepaalt dan waar de telefoon is, met GPS, wifi en het mobiele netwerk. Wat Google daarvoor ontvangt, volgt uit de locatie-instellingen van je telefoon en uit zijn eigen voorwaarden.</string>
     <string name="privacy_nothing_else">Verder niets</string>
     <string name="privacy_nothing_else_text">Er is geen account, er zijn geen advertenties en niemand volgt hoe je de app gebruikt. De makers van Things Mapper ontvangen niets. Een foutrapport is een bestand dat alleen jij kunt versturen.</string>
 

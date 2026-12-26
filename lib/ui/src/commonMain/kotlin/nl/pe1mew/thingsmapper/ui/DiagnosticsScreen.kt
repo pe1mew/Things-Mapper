@@ -80,7 +80,7 @@ internal fun DiagnosticsScreen(
         for (target in state.targets) item { TargetCard(target) }
         state.position?.let {
             item { GroupTitle(stringResource(Res.string.position_source)) }
-            item { StatusCard(it, settings.values, isWhole = true) }
+            item { StatusCard(it, settings.values, sourceName(settings.values, settings.facts.sources)) }
         }
         state.logs?.let { item { LogLevelRow(settings, it) } }
         item { GroupTitle(stringResource(Res.string.events)) }

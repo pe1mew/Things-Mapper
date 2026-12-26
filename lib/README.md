@@ -10,7 +10,8 @@ upload queue, profiles, settings and installation id (WP-2.5), `testing` holds
 the test messages, the contract suites and stand-ins for the ports, and
 `interfaces/` the modules for a node without a connection, for The Things Stack
 and ChirpStack over MQTT, for a GNSS receiver on a serial port (WP-2.11) or in an Android phone (WP-2.12), and for
-the uploads to ttnmapper.org and to a custom endpoint; the other modules follow.
+the uploads to ttnmapper.org and to a custom endpoint; the other modules follow. `phone-position` holds what the two
+sources of an Android phone share: its own receiver, and the position of Google Play services.
 The tests of the receiver need `python3`, which makes a serial port for them.
 
 The code that the Linux, Android and iOS shells share is developed here as
@@ -33,6 +34,7 @@ lib/
 ├── settings.gradle.kts
 ├── core/            domain, ports, use cases, rules, exporters
 ├── format-*/        message formats that several interface modules share (ADR-0014)
+├── phone-position/  what the position sources of an Android phone share
 ├── data/            SQLDelight storage, settings, secret store (per-platform implementations)
 ├── net/             MQTT and HTTP clients, TLS, connectivity
 ├── map/             map model, projection, tile cache, renderer
@@ -127,6 +129,7 @@ Every way to the outside is a module of its own
    `nl.pe1mew.thingsmapper.target.example`, and test it with
    `InterfaceModuleContract`, as `interfaces/node-unconnected` does.
 3. Add the name to the block `thingsmapper { interfaces(...) }` of each shell
-   that shall contain it. Nothing else may name the module: the shells get it
+   that shall contain it, or to `interfacesOf("play", ...)` for one flavour of
+   the Android application. Nothing else may name the module: the shells get it
    through the generated `InstalledInterfaces`, and `checkModuleGraph` fails
    otherwise.

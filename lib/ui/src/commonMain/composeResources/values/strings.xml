@@ -144,6 +144,7 @@
     <string name="position_age">Age</string>
     <string name="source_receiver">GNSS receiver</string>
     <string name="source_phone">This phone’s GPS</string>
+    <string name="play_services">Google Play services</string>
     <string name="source_system">position of the system</string>
     <string name="source_car">car</string>
     <string name="source_fixed">fixed position</string>
@@ -406,6 +407,7 @@
     <string name="choose_source">Choose the source</string>
     <string name="fixed_position">Fixed position</string>
     <string name="fixed_position_help">For a fixed installation or a place without reception</string>
+    <string name="play_services_help">GPS together with Wi-Fi and the mobile network. What Google receives for it follows from the location settings of your phone.</string>
     <string name="no_receiver_found">No receiver found. Connect one: it then appears here.</string>
     <string name="speed">Speed</string>
     <string name="baud">%1$s baud</string>
@@ -420,6 +422,8 @@
     <string name="source_searching">connected, no position yet</string>
     <string name="source_not_chosen">not chosen yet</string>
     <string name="source_no_right">no right to read this port</string>
+    <string name="source_not_allowed">location not allowed</string>
+    <string name="play_services_missing">Google Play services do not work on this phone</string>
     <string name="source_not_connected">receiver not connected</string>
     <string name="source_in_use">port in use by another program</string>
     <string name="source_unreadable">no data on this port at %1$s baud</string>
@@ -654,6 +658,7 @@
     <string name="privacy_own_text">Only when you have entered an address and switched it on. It gets the same measurements.</string>
     <string name="privacy_map">The map</string>
     <string name="privacy_map_text">The pictures of the map come from OpenStreetMap, or from the provider that you entered. The provider sees your internet address and which part of the map you look at. The app keeps the pictures for some time, so that it asks less often.</string>
+    <string name="privacy_google_text">Only when you have chosen them as the source of the position. Google then works out where the phone is, from GPS, Wi-Fi and the mobile network. What Google receives for that follows from the location settings of your phone and from its own terms.</string>
     <string name="privacy_nothing_else">Nothing else</string>
     <string name="privacy_nothing_else_text">There is no account, there are no advertisements, and nobody follows how you use the app. The makers of Things Mapper receive nothing. A bug report is a file that only you can send.</string>
 

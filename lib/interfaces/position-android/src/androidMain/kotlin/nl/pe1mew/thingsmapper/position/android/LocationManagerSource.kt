@@ -3,114 +3,52 @@
 
 package nl.pe1mew.thingsmapper.position.android
 
-import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.annotation.SuppressLint
 import android.content.Context
-import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
-import android.location.OnNmeaMessageListener
 import android.os.Bundle
 import android.os.Handler
-import android.os.HandlerThread
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import android.os.Looper
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.channels.BufferOverflow
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import nl.pe1mew.thingsmapper.core.Fix
-import nl.pe1mew.thingsmapper.core.PositionSource
+import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.SourceProblem
-import nl.pe1mew.thingsmapper.core.SourceStatus
-import kotlin.time.Duration.Companion.seconds
+import nl.pe1mew.thingsmapper.phone.position.PhoneHeight
+import nl.pe1mew.thingsmapper.phone.position.PhoneSource
+import nl.pe1mew.thingsmapper.phone.position.toFix
 
 /** One fix a second of the receiver in the phone, for as long as it is started (FDS-4.1). */
 internal class LocationManagerSource(
-    private val context: Context,
-) : PositionSource {
+    context: Context,
+) : PhoneSource(context) {
     private val manager = context.getSystemService(LocationManager::class.java)
-    private val mutableFixes =
-        MutableSharedFlow<Fix>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private val mutableStatus = MutableStateFlow<SourceStatus>(SourceStatus.Stopped)
-    private val changing = Mutex()
-    private var job: Job? = null
 
-    override val fixes: Flow<Fix> = mutableFixes.asSharedFlow()
-    override val status: StateFlow<SourceStatus> = mutableStatus.asStateFlow()
-
-    override suspend fun start(): Unit =
-        changing.withLock {
-            if (job == null) job = CoroutineScope(Dispatchers.Default).launch { run() }
-        }
-
-    override suspend fun stop(): Unit =
-        changing.withLock {
-            job?.cancelAndJoin()
-            job = null
-            mutableStatus.value = SourceStatus.Stopped
-        }
-
-    private suspend fun run() {
-        // Android tells an app nothing when the user gives it a permission
-        while (!isAllowed()) {
-            mutableStatus.value = SourceStatus.Unavailable(SourceProblem.NO_PERMISSION)
-            delay(LOOK_AGAIN)
-        }
-        if (LocationManager.GPS_PROVIDER in manager.allProviders) {
-            listen()
-        } else {
-            mutableStatus.value = SourceStatus.Unavailable(SourceProblem.NOT_CONNECTED)
-        }
-    }
-
-    private fun isAllowed() = context.checkSelfPermission(ACCESS_FINE_LOCATION) == PERMISSION_GRANTED
-
-    /** Everything that Android tells comes in on one thread of its own, where the height may take its time. */
-    @SuppressLint("MissingPermission") // Looked at in run()
-    private suspend fun listen() {
-        val thread = HandlerThread("position").apply { start() }
-        val handler = Handler(thread.looper)
-        val listener = Listener()
+    @SuppressLint("MissingPermission") // Looked at before
+    override suspend fun listen(looper: Looper) {
+        if (LocationManager.GPS_PROVIDER !in manager.allProviders) return tell(SourceProblem.NOT_CONNECTED)
+        val handler = Handler(looper)
+        val height = PhoneHeight(context)
+        val listener = Listener(height)
         try {
-            tell(manager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+            tell(isOn = manager.isProviderEnabled(LocationManager.GPS_PROVIDER))
             manager.registerGnssStatusCallback(listener.satellites, handler)
-            manager.addNmeaListener(listener.sentences, handler)
-            manager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER,
-                EACH_MS,
-                0f,
-                listener,
-                thread.looper,
-            )
+            height.start(handler)
+            manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, EACH_MS, 0f, listener, looper)
             awaitCancellation()
         } finally {
             manager.removeUpdates(listener)
-            manager.removeNmeaListener(listener.sentences)
+            height.stop()
             manager.unregisterGnssStatusCallback(listener.satellites)
-            thread.quitSafely()
         }
     }
 
-    private fun tell(isOn: Boolean) {
-        mutableStatus.value =
-            if (isOn) SourceStatus.Running else SourceStatus.Unavailable(SourceProblem.SWITCHED_OFF)
-    }
+    private fun tell(isOn: Boolean) = tell(SourceProblem.SWITCHED_OFF.takeUnless { isOn })
 
-    private inner class Listener : LocationListener {
-        private val height = PhoneHeight(context)
+    private inner class Listener(
+        private val height: PhoneHeight,
+    ) : LocationListener {
         private var used: Int? = null
 
         val satellites =
@@ -124,11 +62,8 @@ internal class LocationManagerSource(
                 }
             }
 
-        val sentences = OnNmeaMessageListener { sentence, _ -> height.read(sentence) }
-
-        override fun onLocationChanged(location: Location) {
-            mutableFixes.tryEmit(location.toFix(height.of(location), used))
-        }
+        override fun onLocationChanged(location: Location) =
+            emit(location.toFix(PositionLabel.GPS, height.of(location), used))
 
         override fun onProviderEnabled(provider: String) = tell(isOn = true)
 
@@ -146,7 +81,6 @@ internal class LocationManagerSource(
     }
 
     private companion object {
-        val LOOK_AGAIN = 1.seconds
         const val EACH_MS = 1000L
     }
 }

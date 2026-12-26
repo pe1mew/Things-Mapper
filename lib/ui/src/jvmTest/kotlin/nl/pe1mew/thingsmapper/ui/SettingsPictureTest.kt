@@ -132,6 +132,19 @@ class SettingsPictureTest : ScreenPicture() {
         draw("settings-fixed-position", state, Look(360 to 860))
     }
 
+    /** The variant with Google Play services (TDS-9.5). */
+    @Test
+    fun aPhoneWithPlayServices() {
+        val offers = listOf(PositionLabel.GPS, PositionLabel.FUSED).map { SourceOffer(it.label, it, emptyList()) }
+        val here =
+            PositionStatus(
+                PositionState.Current(fix.copy(source = PositionLabel.FUSED, satellites = null)),
+                EXAMPLE_START,
+            )
+        val values = receiving + (ReceiverSettings.source to PositionLabel.FUSED.label)
+        draw("settings-play-services", mapping(values, facts.copy(offers = offers, position = here)))
+    }
+
     @Test
     fun noReceiver() {
         val nothing = PositionStatus(PositionState.NoSource(SourceProblem.NOT_CONNECTED), EXAMPLE_START)

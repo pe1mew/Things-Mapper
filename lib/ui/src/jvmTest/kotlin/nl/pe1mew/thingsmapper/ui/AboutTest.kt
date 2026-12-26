@@ -70,6 +70,7 @@ class AboutTest : MapperOnScreen() {
             click("Privacy")
             await("What stays with you")
             assertTrue(has("ttnmapper.org") && has("Your own server") && has("OpenStreetMap") && has("Nothing else"))
+            assertFalse(has("Google"))
         }
 
     @Test
@@ -107,15 +108,17 @@ class AboutTest : MapperOnScreen() {
     fun everyLibraryHasItsText() {
         val libraries = Library.read(file("libraries.txt"))
         val without = libraries.filter { it.page == null }.map { it.name }
-        assertEquals(listOf("SQLite", "OpenJDK", "OpenStreetMap"), without)
+        assertEquals(listOf("SQLite", "Google Play services", "OpenJDK", "OpenStreetMap").sorted(), without.sorted())
         for (page in AboutPage.entries) {
             page.licence?.let { assertTrue(paragraphs(file("licences/$it.txt")).size > 2, it) }
         }
         val phone = libraries.filter { it.isOn("ios") }.map { it.name }
         assertTrue("Ktor" in phone && "Skia" in phone && "tomlj" !in phone && "OkHttp" !in phone)
-        val ofPhones = listOf("Guava ListenableFuture", "ZXing Android Embedded")
+        val ofPhones = listOf("Guava ListenableFuture", "Google Play services", "ZXing Android Embedded")
         assertEquals(ofPhones, libraries.filterNot { it.isOn("linux") }.map { it.name })
         assertTrue(libraries.any { it.name == "OkHttp" && it.isOn("android") })
+        val ofPlay = libraries.filter { it.isOn("android", hasPlay = true) && !it.isOn("android") }
+        assertEquals(listOf("Google Play services"), ofPlay.map { it.name })
     }
 
     @Test

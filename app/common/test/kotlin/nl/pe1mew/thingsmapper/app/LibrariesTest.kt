@@ -17,10 +17,16 @@ class LibrariesTest {
             .readLines()
             .filterNot { it.startsWith("#") || it.isBlank() }
             .map { line -> line.split('|').takeLast(2).map { it.trim().split(' ') } }
-    private val place = if (InstalledInterfaces.all.any { it.id.value == "position-android" }) "android" else "computer"
+    private val modules = InstalledInterfaces.all.map { it.id.value }.toSet()
+    private val here =
+        setOfNotNull(
+            "all",
+            if ("position-android" in modules) "android" else "computer",
+            "play".takeIf { "position-fused" in modules },
+        )
     private val named =
         lines
-            .filter { (places) -> "all" in places || place in places }
+            .filter { (places) -> places.any(here::contains) }
             .flatMap { (_, groups) -> groups }
             .filter { it.isNotEmpty() }
     private val shipped =

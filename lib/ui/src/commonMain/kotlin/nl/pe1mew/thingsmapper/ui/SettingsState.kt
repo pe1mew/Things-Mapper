@@ -46,6 +46,8 @@ internal data class SettingsFacts(
     val version: String = "",
     /** The targets of this build (REQ-C-014). */
     val targets: Set<TargetId> = emptySet(),
+    /** What the receivers of this build bring, by the id of their module (REQ-C-003). */
+    val sources: Map<String, PositionLabel> = emptyMap(),
     /** The name of the custom endpoint; null while there is none. */
     val server: String? = null,
     val isServerFixed: Boolean = false,

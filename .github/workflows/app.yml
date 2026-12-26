@@ -49,6 +49,7 @@ jobs:
           REQUIRE_KEYRING: 1
         run: ./gradlew -p app check --console=plain
       # The shrinker finds a missing rule only here: the check above builds no package (TDS-9.1)
+      # Both variants: `foss`, without anything of Google, and `play`
       - name: Build the Android app as for a release, without a signature
         run: ./gradlew -p app :android:assembleRelease :map-trial:assembleDebug --console=plain
       - uses: actions/upload-artifact@v7

@@ -18,14 +18,19 @@ internal data class Library(
     /** The page with the text; null where the app has none. */
     val page: AboutPage? get() = AboutPage.entries.find { it.licence == licence && it.parent == AboutPage.LIBRARIES }
 
-    fun isOn(platform: String): Boolean {
+    /** With [hasPlay] also what only the variant with Google Play services has (TDS-9.5). */
+    fun isOn(
+        platform: String,
+        hasPlay: Boolean = false,
+    ): Boolean {
         val place = if (platform in phones) platform else COMPUTER
-        return ALL in platforms || place in platforms
+        return ALL in platforms || place in platforms || (hasPlay && PLAY in platforms)
     }
 
     companion object {
         private const val ALL = "all"
         private const val COMPUTER = "computer"
+        private const val PLAY = "play"
 
         /** One in a line, as `libraries.txt` explains itself. */
         fun read(text: String): List<Library> =

@@ -12,6 +12,8 @@ plugins {
 thingsmapper {
     interfaces("node-unconnected", "position-android", "source-chirpstack-mqtt", "source-tts-mqtt")
     interfaces("target-custom-v3", "target-custom-v4", "target-ttnmapper-chirpstack", "target-ttnmapper-tts")
+    // The only one with a library that is not free software (REQ-C-003)
+    interfacesOf("play", "position-fused")
 }
 
 android {
@@ -22,6 +24,12 @@ android {
         versionName = version.toString()
     }
     buildFeatures.buildConfig = true
+    // With Google Play services or without: the same app for Android, so that one takes the place of the other (TDS-9.5)
+    flavorDimensions += "services"
+    productFlavors {
+        create("foss") { isDefault = true }
+        create("play")
+    }
     buildTypes {
         named("release") {
             isMinifyEnabled = true
@@ -41,7 +49,6 @@ android {
     packaging.resources.excludes += listOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")
     sourceSets.named("test") { kotlin.directories += "../common/test/kotlin" }
 }
-tasks.withType<Test>().configureEach { knowsShippedGroups(configurations.named("releaseRuntimeClasspath")) }
 
 // The icons, drawn from the master by the desktop project (04 GUI design, section 2.5)
 val icons = configurations.dependencyScope("icons")
@@ -49,10 +56,13 @@ val iconFiles = configurations.resolvable("iconFiles") { extendsFrom(icons.get()
 val gitSha = providers.gitSha()
 val commitTime = providers.commitTime()
 
-// What the user is asked and what Android may do with the app: a test looks at the manifest of the package itself
+// What is in the package, what the user is asked and what Android may do with the app: the tests of `foss` and of `play`
+// look at the libraries and the manifest of the release of each
 androidComponents.onVariants(androidComponents.selector().withBuildType("release")) { variant ->
     val manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
-    tasks.withType<Test>().configureEach {
+    val tests = "test${variant.flavorName.orEmpty().replaceFirstChar(Char::uppercase)}DebugUnitTest"
+    tasks.withType<Test>().named { it == tests }.configureEach {
+        knowsShippedGroups(configurations.named("${variant.name}RuntimeClasspath"))
         inputs.file(manifest).withPathSensitivity(PathSensitivity.NONE)
         jvmArgumentProviders.add { listOf("-DmergedManifest=${manifest.get().asFile}") }
     }

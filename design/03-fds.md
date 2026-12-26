@@ -68,6 +68,7 @@ Status: **Draft**
 | 0.62 | 2026-12-26 | R. Welling (with Claude) | New FDS-8.7: the track of the session on the map (REQ-F-202); FDS-8.1 its layer and its switch |
 | 0.63 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, first step: FDS-2.3 what the notification says, and that the app stops the receiver and the drawing while nobody sees it; FDS-4.1 a phone takes its own receiver without a question; FDS-12.1 the step of the permissions also opens from *Start* and from a banner |
 | 0.64 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, second step, as built: FDS-12.1 when the onboarding runs and when not, where its steps are found afterwards, a login that fails, what is kept over the end of the process; FDS-1.5 what the scanner does |
+| 0.65 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, third step: FDS-4.1 the choice *Google Play services* in the variants that have them, what it says, and what happens without them or in a build without this source |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1148,11 +1149,21 @@ speed (`nmea`, from a list of the ports found) or the fixed position
 (`manual`: fields, or *Use the centre of the map*); and below it the live
 status of that source — state, position, accuracy, satellites, age — so that
 the user sees at once whether it works. A phone offers *This phone's GPS*
-(default, taken at the first start without a question) and *Fixed position*. A measurement at a fixed position is
+(default, taken at the first start without a question), in the builds with
+Google Play services also these (`fused`), and *Fixed position*. A measurement at a fixed position is
 uploaded like any other, with `accuracy_source` `manual`; while the fixed
 position is in use the GNSS indicator says so. There is no source that
 replays a recording (REQ-C-015). Which sources a build offers follows from
 its modules (REQ-NF-046).
+
+*Google Play services* work the position out from GPS, Wi-Fi and the mobile
+network. That can be quicker or steadier between tall buildings, and it is
+never needed: the phone's own GPS stays the default and does the same work. It
+is a choice of the user, because Google may receive data for it; the choice and
+the privacy page say so, only in a build that has it. Without a working
+version of these services on the phone the status says that, and the app asks
+again every 30 s. When a build without this source takes the place of one that
+used it, the phone's own GPS is the source again (REQ-C-003).
 
 Choosing the receiver counts at once; when only one port is found, it is taken.
 *Fixed position* counts from *Use this position* on: until then the source

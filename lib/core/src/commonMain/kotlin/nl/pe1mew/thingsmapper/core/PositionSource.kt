@@ -31,6 +31,9 @@ public enum class SourceProblem {
 
     /** Nothing arrives that can be read: a wrong speed or another device. */
     UNREADABLE,
+
+    /** Google Play services are not on this phone, or are too old. */
+    NO_SERVICE,
 }
 
 private val NONE_FAULTY = MutableStateFlow(0L).asStateFlow()

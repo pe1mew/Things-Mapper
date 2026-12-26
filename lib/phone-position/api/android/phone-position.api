@@ -1,0 +1,37 @@
+public final class nl/pe1mew/thingsmapper/phone/position/LocationFixKt {
+	public static final fun toFix (Landroid/location/Location;Lnl/pe1mew/thingsmapper/core/PositionLabel;Ljava/lang/Double;Ljava/lang/Integer;)Lnl/pe1mew/thingsmapper/core/Fix;
+	public static synthetic fun toFix$default (Landroid/location/Location;Lnl/pe1mew/thingsmapper/core/PositionLabel;Ljava/lang/Double;Ljava/lang/Integer;ILjava/lang/Object;)Lnl/pe1mew/thingsmapper/core/Fix;
+}
+
+public final class nl/pe1mew/thingsmapper/phone/position/PhoneContext {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/phone/position/PhoneContext;
+	public final fun getCurrent ()Landroid/content/Context;
+}
+
+public final class nl/pe1mew/thingsmapper/phone/position/PhoneHeight {
+	public fun <init> (Landroid/content/Context;)V
+	public final fun of (Landroid/location/Location;)Ljava/lang/Double;
+	public final fun start (Landroid/os/Handler;)V
+	public final fun stop ()V
+}
+
+public abstract class nl/pe1mew/thingsmapper/phone/position/PhoneSource : nl/pe1mew/thingsmapper/phone/position/WhileAllowed {
+	public fun <init> (Landroid/content/Context;)V
+	protected final fun getContext ()Landroid/content/Context;
+	protected abstract fun listen (Landroid/os/Looper;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	protected final fun listen (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract class nl/pe1mew/thingsmapper/phone/position/WhileAllowed : nl/pe1mew/thingsmapper/core/PositionSource {
+	public fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	protected final fun emit (Lnl/pe1mew/thingsmapper/core/Fix;)V
+	public fun getFaulty ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun getFixes ()Lkotlinx/coroutines/flow/Flow;
+	public fun getStatus ()Lkotlinx/coroutines/flow/StateFlow;
+	protected abstract fun listen (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun start (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	protected final fun tell (Lnl/pe1mew/thingsmapper/core/SourceProblem;)V
+}
+

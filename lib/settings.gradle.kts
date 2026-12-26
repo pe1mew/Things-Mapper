@@ -31,6 +31,8 @@ include(":format-ingress-v4")
 include(":format-tts")
 include(":map")
 include(":net")
+// What the two sources of the position of a phone share
+include(":phone-position")
 include(":testing")
 include(":ui")
 
@@ -38,6 +40,7 @@ include(":ui")
 listOf(
     "node-unconnected",
     "position-android",
+    "position-fused",
     "position-serial",
     "source-chirpstack-mqtt",
     "source-tts-mqtt",

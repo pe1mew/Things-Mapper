@@ -1,0 +1,22 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <nl.pe1mew.thingsmapper:phone-position>
+abstract class nl.pe1mew.thingsmapper.phone.position/WhileAllowed : nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.phone.position/WhileAllowed|null[0]
+    constructor <init>(kotlinx.coroutines/CoroutineDispatcher = ..., kotlin/Function0<kotlin/Boolean>) // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.<init>|<init>(kotlinx.coroutines.CoroutineDispatcher;kotlin.Function0<kotlin.Boolean>){}[0]
+
+    open val fixes // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.fixes|{}fixes[0]
+        open fun <get-fixes>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.fixes.<get-fixes>|<get-fixes>(){}[0]
+    open val status // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.status|{}status[0]
+        open fun <get-status>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.core/SourceStatus> // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.status.<get-status>|<get-status>(){}[0]
+
+    abstract suspend fun listen() // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.listen|listen(){}[0]
+    final fun emit(nl.pe1mew.thingsmapper.core/Fix) // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.emit|emit(nl.pe1mew.thingsmapper.core.Fix){}[0]
+    final fun tell(nl.pe1mew.thingsmapper.core/SourceProblem?) // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.tell|tell(nl.pe1mew.thingsmapper.core.SourceProblem?){}[0]
+    open suspend fun start() // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.start|start(){}[0]
+    open suspend fun stop() // nl.pe1mew.thingsmapper.phone.position/WhileAllowed.stop|stop(){}[0]
+}

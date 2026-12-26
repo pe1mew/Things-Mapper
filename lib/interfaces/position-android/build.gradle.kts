@@ -5,9 +5,12 @@ plugins {
     id("thingsmapper.interface")
 }
 
-// Only Android has the receiver; the rule for the height is common code, which is tested on every target
+// Only Android has the receiver
 kotlin {
     sourceSets {
-        commonMain.dependencies { implementation(libs.coroutines.core) }
+        commonMain.dependencies {
+            implementation(project(":phone-position"))
+            implementation(libs.coroutines.core)
+        }
     }
 }

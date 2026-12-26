@@ -152,7 +152,7 @@ private fun YourDataPage(parts: OnboardingParts) {
         Sheet(
             stringResource(Res.string.privacy),
             { showsPrivacy = false },
-        ) { PrivacyText(parts.settings.facts.targets) }
+        ) { PrivacyText(parts.settings.facts) }
     }
 }
 
