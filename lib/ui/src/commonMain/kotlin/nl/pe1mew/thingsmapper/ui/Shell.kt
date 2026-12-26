@@ -6,6 +6,7 @@ package nl.pe1mew.thingsmapper.ui
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.core.PacketCue
 import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.map.Finger
 import nl.pe1mew.thingsmapper.map.TileStore
@@ -35,4 +36,6 @@ public class SystemParts(
     public val rights: PhoneRights? = null,
     /** Null on a device that has none. */
     public val camera: CodeCamera? = null,
+    /** Null where a packet makes no sound. */
+    public val cue: PacketCue? = null,
 )

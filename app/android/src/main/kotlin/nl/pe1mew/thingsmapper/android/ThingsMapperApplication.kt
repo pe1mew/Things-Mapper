@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.SessionState
+import nl.pe1mew.thingsmapper.core.cuePackets
 import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartFailure
 import nl.pe1mew.thingsmapper.ui.SystemParts
@@ -61,10 +62,13 @@ internal class ThingsMapperApplication : Application() {
     @Suppress("TooGenericExceptionCaught") // Whatever it is, the user has to see why nothing happens
     private suspend fun start() {
         try {
-            val system = SystemParts(files = PhoneFiles(contentResolver, questions), rights = rights, camera = camera)
+            val cue = PhoneCue(this)
+            val files = PhoneFiles(contentResolver, questions)
+            val system = SystemParts(files = files, rights = rights, camera = camera, cue = cue)
             val shell = PhoneStart(this, system).run()
             mutableStarted.value = Started.Ready(shell)
             scope.launch { serve(shell.mapper) }
+            scope.launch { shell.mapper.cuePackets(cue) }
         } catch (e: Exception) {
             Log.e("ThingsMapper", "cannot start", e)
             mutableStarted.value = Started.Failed(StartFailure.Broken(e.message ?: "$e"))

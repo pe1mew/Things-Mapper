@@ -389,6 +389,14 @@
     <string name="settings_mapping">In kaart brengen</string>
     <string name="settings_server">Mijn server</string>
     <string name="settings_display">Weergave</string>
+    <string name="settings_alerts">Meldingen en geluiden</string>
+    <string name="cue_group">Bij elk pakket</string>
+    <string name="cue_sound">Geluid</string>
+    <string name="cue_sound_help">Niet als je telefoon op stil staat of in gesprek is</string>
+    <string name="cue_vibration">Trillen</string>
+    <string name="cue_vibration_help">Niet als je telefoon op stil staat</string>
+    <string name="cue_sound_name">geluid</string>
+    <string name="cue_vibration_name">trillen</string>
     <string name="show_all_settings">Alle instellingen tonen</string>
     <string name="show_all_help">Elke parameter, voor technici</string>
     <string name="show_all">Alles tonen</string>

@@ -70,6 +70,7 @@ class ManifestTest {
                 "FOREGROUND_SERVICE_LOCATION",
                 "INTERNET",
                 "POST_NOTIFICATIONS",
+                "VIBRATE",
                 "WAKE_LOCK",
             ).map { "android.permission.$it" } +
                 "nl.pe1mew.thingsmapper.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"

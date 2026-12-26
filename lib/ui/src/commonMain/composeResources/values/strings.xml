@@ -390,6 +390,14 @@
     <string name="settings_mapping">Mapping</string>
     <string name="settings_server">My server</string>
     <string name="settings_display">Display</string>
+    <string name="settings_alerts">Alerts and sounds</string>
+    <string name="cue_group">For each packet</string>
+    <string name="cue_sound">Sound</string>
+    <string name="cue_sound_help">Not while your phone is on silent or in a call</string>
+    <string name="cue_vibration">Vibration</string>
+    <string name="cue_vibration_help">Not while your phone is on silent</string>
+    <string name="cue_sound_name">sound</string>
+    <string name="cue_vibration_name">vibration</string>
     <string name="show_all_settings">Show all settings</string>
     <string name="show_all_help">Every parameter, for engineers</string>
     <string name="show_all">Show all</string>

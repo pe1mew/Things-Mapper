@@ -89,6 +89,7 @@ import nl.pe1mew.thingsmapper.testing.MemorySettings
 import nl.pe1mew.thingsmapper.testing.MemoryStorage
 import nl.pe1mew.thingsmapper.testing.ScriptedCertificates
 import nl.pe1mew.thingsmapper.testing.ScriptedConnectivity
+import nl.pe1mew.thingsmapper.testing.ScriptedCue
 import nl.pe1mew.thingsmapper.testing.ScriptedHttp
 import nl.pe1mew.thingsmapper.testing.ScriptedNetwork
 import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
@@ -125,6 +126,9 @@ abstract class MapperOnScreen {
     protected val network = ScriptedNetwork(ttsV3Fields)
     protected val broker = ScriptedNetwork(chirpStackV4Fields)
     protected val receivers = ScriptedReceivers()
+
+    /** Of a phone. */
+    protected open val cue: ScriptedCue? = null
 
     /** The sources of the position that a phone has. */
     protected open val ofThePhone: List<ScriptedReceivers> = emptyList()
@@ -251,7 +255,7 @@ abstract class MapperOnScreen {
     ) = inLanguage("en") {
         if (!isFirstStart) runBlocking { settings.set(AppSettings.onboarding, OnboardingStep.DONE) }
         runComposeUiTest {
-            val system = SystemParts(files = files.takeUnless { isKiosk }, rights = rights, camera = camera)
+            val system = SystemParts(files = files.takeUnless { isKiosk }, rights = rights, camera = camera, cue = cue)
             val shell =
                 Shell(app, report, supply, isKiosk, system)
             setContent {

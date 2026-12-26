@@ -52,6 +52,9 @@ internal data class SettingsFacts(
     val server: String? = null,
     val isServerFixed: Boolean = false,
     val offers: List<SourceOffer> = emptyList(),
+    /** Whether the device can sound for a packet, and vibrate for it. */
+    val canSound: Boolean = false,
+    val canVibrate: Boolean = false,
     /** Null while no page needs the position. */
     val position: PositionStatus? = null,
     /** In bytes; null until they are counted. */

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.AppSettings
+import nl.pe1mew.thingsmapper.core.CueSettings
 import nl.pe1mew.thingsmapper.core.EndpointAuth
 import nl.pe1mew.thingsmapper.core.EndpointInput
 import nl.pe1mew.thingsmapper.core.Fix
@@ -130,6 +131,21 @@ class SettingsPictureTest : ScreenPicture() {
                 moveTo(51.98512, 5.89873)
             }
         draw("settings-fixed-position", state, Look(360 to 860))
+    }
+
+    /** Only a phone has it (WP-2.12). */
+    private val ofAPhone = facts.copy(canSound = true, canVibrate = true)
+
+    @Test
+    fun theOverviewOfAPhone() {
+        val values = receiving + (CueSettings.sound to true)
+        draw("settings-phone", state(SettingsPage.OVERVIEW, values, ofAPhone), Look(360 to 780))
+    }
+
+    @Test
+    fun alertsAndSounds() {
+        val values = receiving + (CueSettings.sound to true)
+        draw("settings-alerts", state(SettingsPage.ALERTS, values, ofAPhone), Look(360 to 480))
     }
 
     /** The variant with Google Play services (TDS-9.5). */

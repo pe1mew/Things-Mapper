@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Immutable
 import nl.pe1mew.thingsmapper.core.AppSettings
+import nl.pe1mew.thingsmapper.core.CueSettings
 import nl.pe1mew.thingsmapper.core.DisplaySettings
 import nl.pe1mew.thingsmapper.core.MappingSettings
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
@@ -16,6 +17,7 @@ import nl.pe1mew.thingsmapper.ui.resources.base_map_own
 import nl.pe1mew.thingsmapper.ui.resources.indicator_upload
 import nl.pe1mew.thingsmapper.ui.resources.screen_map
 import nl.pe1mew.thingsmapper.ui.resources.screen_settings
+import nl.pe1mew.thingsmapper.ui.resources.settings_alerts
 import nl.pe1mew.thingsmapper.ui.resources.settings_display
 import nl.pe1mew.thingsmapper.ui.resources.settings_mapping
 import nl.pe1mew.thingsmapper.ui.resources.settings_server
@@ -44,6 +46,7 @@ internal enum class SettingsPage(
         Res.string.settings_server,
         with(UploadSettings) { listOf(customEnabled, customFormat, headers, sendFailingCheck) },
     ),
+    ALERTS(Res.string.settings_alerts, with(CueSettings) { listOf(sound, vibration) }),
     DISPLAY(Res.string.settings_display, listOf(DisplaySettings.theme)),
     ;
 

@@ -69,6 +69,7 @@ Status: **Draft**
 | 0.63 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, first step: FDS-2.3 what the notification says, and that the app stops the receiver and the drawing while nobody sees it; FDS-4.1 a phone takes its own receiver without a question; FDS-12.1 the step of the permissions also opens from *Start* and from a banner |
 | 0.64 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, second step, as built: FDS-12.1 when the onboarding runs and when not, where its steps are found afterwards, a login that fails, what is kept over the end of the process; FDS-1.5 what the scanner does |
 | 0.65 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, third step: FDS-4.1 the choice *Google Play services* in the variants that have them, what it says, and what happens without them or in a build without this source |
+| 0.66 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: FDS-11 the sound and the vibration for a packet as built: one for packets that come together, silent mode and calls, what a switch does |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1915,8 +1916,17 @@ the session until the first connection, and trying again does not begin the coun
 anew. The position counts from the last fix, the silence from the last packet or
 the start of the session. A certificate that is not accepted is told at once
 instead of the link that is down, and stays while the link tries again. Only a
-session that runs has alerts. Sounds respect the platform's audio
-focus and silent mode. *Realises* REQ-F-090, REQ-F-091.
+session that runs has alerts.
+
+*For each packet.* The sound and the vibration are two switches, both off until
+the user wants them. Switching one on gives it once, so that the user knows what to listen
+for. They come with the screen off and with another app in front too. Packets
+less than half a second apart share one, and what is learned about a packet
+later, such as its settled position, gives none. A phone on silent gives
+neither; one that only vibrates gives no sound, nor does one that is in a call.
+The sound takes no audio focus: music and navigation go on below it, because
+a pause at every packet would be worse than no sound. A device that cannot vibrate
+does not show that switch. *Realises* REQ-F-090, REQ-F-091.
 
 ### FDS-12 Settings and onboarding
 

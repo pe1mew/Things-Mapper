@@ -193,10 +193,12 @@ final class nl.pe1mew.thingsmapper.ui/StartReport { // nl.pe1mew.thingsmapper.ui
 }
 
 final class nl.pe1mew.thingsmapper.ui/SystemParts { // nl.pe1mew.thingsmapper.ui/SystemParts|null[0]
-    constructor <init>(kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.map/Finger>> = ..., nl.pe1mew.thingsmapper.ui/UserFiles? = ..., nl.pe1mew.thingsmapper.ui/PhoneRights? = ..., nl.pe1mew.thingsmapper.ui/CodeCamera? = ...) // nl.pe1mew.thingsmapper.ui/SystemParts.<init>|<init>(kotlinx.coroutines.flow.Flow<kotlin.collections.List<nl.pe1mew.thingsmapper.map.Finger>>;nl.pe1mew.thingsmapper.ui.UserFiles?;nl.pe1mew.thingsmapper.ui.PhoneRights?;nl.pe1mew.thingsmapper.ui.CodeCamera?){}[0]
+    constructor <init>(kotlinx.coroutines.flow/Flow<kotlin.collections/List<nl.pe1mew.thingsmapper.map/Finger>> = ..., nl.pe1mew.thingsmapper.ui/UserFiles? = ..., nl.pe1mew.thingsmapper.ui/PhoneRights? = ..., nl.pe1mew.thingsmapper.ui/CodeCamera? = ..., nl.pe1mew.thingsmapper.core/PacketCue? = ...) // nl.pe1mew.thingsmapper.ui/SystemParts.<init>|<init>(kotlinx.coroutines.flow.Flow<kotlin.collections.List<nl.pe1mew.thingsmapper.map.Finger>>;nl.pe1mew.thingsmapper.ui.UserFiles?;nl.pe1mew.thingsmapper.ui.PhoneRights?;nl.pe1mew.thingsmapper.ui.CodeCamera?;nl.pe1mew.thingsmapper.core.PacketCue?){}[0]
 
     final val camera // nl.pe1mew.thingsmapper.ui/SystemParts.camera|{}camera[0]
         final fun <get-camera>(): nl.pe1mew.thingsmapper.ui/CodeCamera? // nl.pe1mew.thingsmapper.ui/SystemParts.camera.<get-camera>|<get-camera>(){}[0]
+    final val cue // nl.pe1mew.thingsmapper.ui/SystemParts.cue|{}cue[0]
+        final fun <get-cue>(): nl.pe1mew.thingsmapper.core/PacketCue? // nl.pe1mew.thingsmapper.ui/SystemParts.cue.<get-cue>|<get-cue>(){}[0]
     final val files // nl.pe1mew.thingsmapper.ui/SystemParts.files|{}files[0]
         final fun <get-files>(): nl.pe1mew.thingsmapper.ui/UserFiles? // nl.pe1mew.thingsmapper.ui/SystemParts.files.<get-files>|<get-files>(){}[0]
     final val fingers // nl.pe1mew.thingsmapper.ui/SystemParts.fingers|{}fingers[0]

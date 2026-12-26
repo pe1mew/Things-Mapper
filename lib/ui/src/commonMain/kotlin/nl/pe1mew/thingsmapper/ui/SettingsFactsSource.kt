@@ -23,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import nl.pe1mew.thingsmapper.core.AppSettings
 import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.MappingSettings
+import nl.pe1mew.thingsmapper.core.PacketCue
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
 import nl.pe1mew.thingsmapper.core.SettingKey
 import nl.pe1mew.thingsmapper.core.SettingsStore
@@ -42,6 +43,7 @@ internal fun SettingsStore.changes(): Flow<SettingValues> = combine(everything.m
 internal class SettingsFactsSource(
     private val app: Mapper,
     private val cache: MapCache,
+    private val cue: PacketCue?,
 ) {
     private val server = MutableStateFlow<String?>(null)
 
@@ -54,6 +56,8 @@ internal class SettingsFactsSource(
                     version = app.app.version,
                     targets = app.uploads.status.keys,
                     sources = app.receivers.associate { it.id.value to it.label },
+                    canSound = cue != null,
+                    canVibrate = cue?.canVibrate == true,
                     isServerFixed = app.endpoint.isFixed,
                     usualCache = cache.usualMb,
                 )

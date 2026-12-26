@@ -247,6 +247,23 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedConnectivity : nl.pe1mew.thin
     final fun change(nl.pe1mew.thingsmapper.core/NetworkKind?) // nl.pe1mew.thingsmapper.testing/ScriptedConnectivity.change|change(nl.pe1mew.thingsmapper.core.NetworkKind?){}[0]
 }
 
+final class nl.pe1mew.thingsmapper.testing/ScriptedCue : nl.pe1mew.thingsmapper.core/PacketCue { // nl.pe1mew.thingsmapper.testing/ScriptedCue|null[0]
+    constructor <init>(kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.testing/ScriptedCue.<init>|<init>(kotlin.Boolean){}[0]
+
+    final val canVibrate // nl.pe1mew.thingsmapper.testing/ScriptedCue.canVibrate|{}canVibrate[0]
+        final fun <get-canVibrate>(): kotlin/Boolean // nl.pe1mew.thingsmapper.testing/ScriptedCue.canVibrate.<get-canVibrate>|<get-canVibrate>(){}[0]
+
+    final var sounds // nl.pe1mew.thingsmapper.testing/ScriptedCue.sounds|{}sounds[0]
+        final fun <get-sounds>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedCue.sounds.<get-sounds>|<get-sounds>(){}[0]
+        final fun <set-sounds>(kotlin/Int) // nl.pe1mew.thingsmapper.testing/ScriptedCue.sounds.<set-sounds>|<set-sounds>(kotlin.Int){}[0]
+    final var vibrations // nl.pe1mew.thingsmapper.testing/ScriptedCue.vibrations|{}vibrations[0]
+        final fun <get-vibrations>(): kotlin/Int // nl.pe1mew.thingsmapper.testing/ScriptedCue.vibrations.<get-vibrations>|<get-vibrations>(){}[0]
+        final fun <set-vibrations>(kotlin/Int) // nl.pe1mew.thingsmapper.testing/ScriptedCue.vibrations.<set-vibrations>|<set-vibrations>(kotlin.Int){}[0]
+
+    final fun sound() // nl.pe1mew.thingsmapper.testing/ScriptedCue.sound|sound(){}[0]
+    final fun vibrate() // nl.pe1mew.thingsmapper.testing/ScriptedCue.vibrate|vibrate(){}[0]
+}
+
 final class nl.pe1mew.thingsmapper.testing/ScriptedHttp : nl.pe1mew.thingsmapper.core/HttpPort { // nl.pe1mew.thingsmapper.testing/ScriptedHttp|null[0]
     constructor <init>() // nl.pe1mew.thingsmapper.testing/ScriptedHttp.<init>|<init>(){}[0]
 

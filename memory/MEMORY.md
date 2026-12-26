@@ -40,7 +40,8 @@ disagree about current state, this index wins — then fix the topic file.
   `interfacesOf("play", ...)`. Tasks have the name of the variant now: `installFossTrial`, `testPlayDebugUnitTest`.
   Tried on the S9, indoors and shrunk (TC-PO-21 says what). Open there: a session outdoors with `fused`, location
   switched off and on, a phone without Google Play services.
-  Next: sound and vibration, keep screen on, share sheet, `NetworkProviderSource`.
+  Fourth step (2026-12-26): sound and vibration for a packet (`cuePackets` in `core`, `PhoneCue`), tried on the S9 (TC-AL-01).
+  Next: keep screen on, share sheet, `NetworkProviderSource`.
 - **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
@@ -66,7 +67,7 @@ disagree about current state, this index wins — then fix the topic file.
   tried: the file dialogs of the system by hand, a scan by a real phone. For WP-3.1 the USB stick (`Shell.system.files` is null on the kiosk).
   The settings are built (2026-12-25; TDS-8 *Settings*): `SettingsModel`, `SettingsPage`, `PageForm`. `SettingValues` alone
   says what is shown and what the file fixes. Not tried: a real receiver, a real map of a provider, the kiosk itself. Left out
-  until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language (04 SCR-09 *As built*).
+  until there is something behind them: *Storage*, *Alerts and sounds* on the desktop, keep screen on, units, language (04 SCR-09 *As built*).
   The banners of SCR-13 and the summary after *Stop* are built (2026-12-25): `AlertWatch` and `NodeHints` in `core`,
   `SessionBanners`, `EndedSession` and `Ways` in `ui`. Not tried in a real session or on the Pis and the S9. Buttons
   that wait: *Open session* and the database size (WP-2.13).

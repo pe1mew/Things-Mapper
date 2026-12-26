@@ -117,7 +117,7 @@ private fun models(shell: Shell): Models {
         home,
         viewModel { MapModel(app, shell.tiles) },
         viewModel { ProfilesModel(app, shell.system) },
-        viewModel { SettingsModel(app, shell.tiles.store) },
+        viewModel { SettingsModel(app, shell.tiles.store, shell.system.cue) },
         viewModel { DiagnosticsModel(app, shell.system.files, shell.report.logs) },
         viewModel { RightsModel(app, shell.system.rights, home::on) },
     )

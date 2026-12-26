@@ -188,6 +188,12 @@ public final class nl/pe1mew/thingsmapper/core/Counters {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class nl/pe1mew/thingsmapper/core/CueSettings {
+	public static final field INSTANCE Lnl/pe1mew/thingsmapper/core/CueSettings;
+	public final fun getSound ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getVibration ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+}
+
 public final class nl/pe1mew/thingsmapper/core/CurrentPosition {
 	public fun <init> (Ljava/util/List;Lnl/pe1mew/thingsmapper/core/Clock;Lkotlinx/coroutines/CoroutineScope;Lkotlin/jvm/functions/Function0;)V
 	public final fun getFixes ()Lkotlinx/coroutines/flow/SharedFlow;
@@ -1633,6 +1639,16 @@ public abstract interface class nl/pe1mew/thingsmapper/core/OutboxStore {
 	public abstract fun waiting (Lnl/pe1mew/thingsmapper/core/TargetId;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun withhold (Lnl/pe1mew/thingsmapper/core/TargetId;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun wouldDiscard (Lnl/pe1mew/thingsmapper/core/DiscardScope;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class nl/pe1mew/thingsmapper/core/PacketCue {
+	public abstract fun getCanVibrate ()Z
+	public abstract fun sound ()V
+	public abstract fun vibrate ()V
+}
+
+public final class nl/pe1mew/thingsmapper/core/PacketCueKt {
+	public static final fun cuePackets (Lnl/pe1mew/thingsmapper/core/Mapper;Lnl/pe1mew/thingsmapper/core/PacketCue;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class nl/pe1mew/thingsmapper/core/ParseError : java/lang/Enum {

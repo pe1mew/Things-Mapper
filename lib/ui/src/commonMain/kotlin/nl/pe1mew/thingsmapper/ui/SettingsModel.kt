@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import nl.pe1mew.thingsmapper.core.CueSettings
 import nl.pe1mew.thingsmapper.core.EndpointInput
 import nl.pe1mew.thingsmapper.core.EndpointProblem
 import nl.pe1mew.thingsmapper.core.FixedPosition
 import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.MappingSettings
+import nl.pe1mew.thingsmapper.core.PacketCue
 import nl.pe1mew.thingsmapper.core.ReceiverSettings
 import nl.pe1mew.thingsmapper.core.SettingsStore
 import nl.pe1mew.thingsmapper.core.TargetId
@@ -37,11 +39,12 @@ import nl.pe1mew.thingsmapper.ui.SettingsQuestion.Kind
 internal class SettingsModel(
     private val app: Mapper,
     tiles: TileStore,
+    private val cue: PacketCue? = null,
 ) : ScreenModel<SettingsState, SettingsEvent>() {
     private val settings = app.settings
     private val cache = MapCache(settings, tiles, viewModelScope)
     private val ownMap = OwnMapStore(settings, app.secrets)
-    private val facts = SettingsFactsSource(app, cache)
+    private val facts = SettingsFactsSource(app, cache, cue)
     private val open = MutableStateFlow<Pair<SettingsPage, PageForm?>>(SettingsPage.OVERVIEW to null)
     private val question = MutableStateFlow<SettingsQuestion?>(null)
     private var typing: Job? = null
@@ -72,7 +75,12 @@ internal class SettingsModel(
         }
     }
 
-    private suspend fun <T> change(event: SettingsEvent.Change<T>) = settings.set(event.key, event.value)
+    private suspend fun <T> change(event: SettingsEvent.Change<T>) {
+        settings.set(event.key, event.value)
+        // So that the user knows what to listen for
+        if (event.value == true && event.key == CueSettings.sound) cue?.sound()
+        if (event.value == true && event.key == CueSettings.vibration) cue?.vibrate()
+    }
 
     private fun ask(
         kind: Kind,

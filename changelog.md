@@ -353,6 +353,9 @@ software. Design documents carry their own revision table in their header.
   screen after about 12 s on a Raspberry Pi 3B and 6.6 s on a Pi 4, instead of 15.0 and
   7.8 s (REQ-NF-001). An uplink shows on the map within 0.4 s on both (REQ-NF-002). Making the packages and testing them loads no tiles from the public
   server any more, and the install test looks for test code in the package (TC-DS-08).
+- WP-2.12, fourth step: a phone can give a sound, a vibration or both for every packet,
+  also with the screen off (REQ-F-090). Both are off until the user switches them on, and
+  keep to the silent mode of the phone.
 - WP-2.12, third step: the Android application comes in two variants. `foss` has free
   software only and is the usual one; `play` can also take the position that Google Play
   services make, when the user chooses that (REQ-F-030, REQ-C-003). The settings and the

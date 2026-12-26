@@ -588,7 +588,7 @@ class SettingsTest : MapperOnScreen() {
     fun whatIsHiddenIsCounted() {
         val all = SettingValues(mapOf(AppSettings.showAll to true))
         for (page in SettingsPage.entries) assertEquals(0, all.hidden(page))
-        assertEquals(listOf(0, 4, 2, 0, 0, 2, 0), SettingsPage.entries.map { SettingValues().hidden(it) })
+        assertEquals(listOf(0, 4, 2, 0, 0, 2, 0, 0), SettingsPage.entries.map { SettingValues().hidden(it) })
     }
 
     /** REQ-F-200; the row itself is there on a phone only. */

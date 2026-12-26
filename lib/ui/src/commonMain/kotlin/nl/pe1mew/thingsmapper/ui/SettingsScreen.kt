@@ -76,6 +76,7 @@ internal fun SettingsScreen(parts: SettingsParts) {
         SettingsPage.OWN_MAP -> (form as? OwnMapForm)?.let { OwnMapPage(parts, it) }
         SettingsPage.UPLOAD -> UploadPage(parts)
         SettingsPage.MY_SERVER -> (form as? ServerForm)?.let { ServerPage(parts, it) }
+        SettingsPage.ALERTS -> AlertsPage(parts)
         SettingsPage.DISPLAY -> DisplayPage(parts)
     }
     parts.state.question?.let {
@@ -116,6 +117,7 @@ private fun Overview(parts: SettingsParts) {
             val upload = stringResource(SettingsPage.UPLOAD.title)
             PageRow(upload, uploadWords(values, facts).text(), Symbol.UPLOAD, onClick = open(SettingsPage.UPLOAD))
         }
+        if (facts.canSound) AlertsRow(parts, open(SettingsPage.ALERTS))
         val display = stringResource(SettingsPage.DISPLAY.title)
         PageRow(
             display,

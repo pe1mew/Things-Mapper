@@ -59,6 +59,7 @@ Status: **Draft**
 | 0.53 | 2026-12-26 | R. Welling (with Claude) | SCR-01 step 4 as built (WP-2.12): title *Permissions*, where it opens, location switched off; SCR-13: *Allow location* and the notice about notifications |
 | 0.54 | 2026-12-26 | R. Welling (with Claude) | SCR-01 and the scanner of SCR-07 as built (WP-2.12, second step): landscape and large letters, the way on without pasting again, the card on the map |
 | 0.55 | 2026-12-26 | R. Welling (with Claude) | SCR-09, position source: *Google Play services* in the variants `play`, and what the status card says on a phone; the overview names the chosen source; SCR-11: the privacy page and the libraries of these variants (WP-2.12, third step) |
+| 0.56 | 2026-12-26 | R. Welling (with Claude) | SCR-09: the page *Alerts and sounds* of a phone, with the sound and the vibration for a packet (WP-2.12, fourth step) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -758,6 +759,10 @@ the phone and *Escape* do the same.
 - The question of FDS-10.1 reads "Switch the upload off?" with "Measurements
   that will not be sent any more: 42", and *Switch off*. Another payload format
   asks the same when waiting measurements do not fit it.
+- *Alerts and sounds* (a phone only, WP-2.12) has below *For each packet* the switches
+  *Sound*, "Not while your phone is on silent or in a call", and *Vibration*,
+  "Not while your phone is on silent". The row of the overview reads "sound ·
+  vibration", or "off".
 - What the provisioning file sets is grey, with "set by the settings file".
 - The kiosk has no *Copy* for the installation id, as there is no other program
   to paste it in. Its text fields need a keyboard until WP-3.1 brings the touch
@@ -766,7 +771,7 @@ the phone and *Escape* do the same.
 *Diagnostics* (phone and kiosk) and *About* are its last rows.
 
 Still to come, each with the function behind it: *Statistics*; *Storage* with *Delete all data* and the *Danger
-zone* (WP-2.13); *Alerts & sounds* (WP-2.14); keep screen on, units and the
+zone* (WP-2.13); the alerts, the choice of a sound and the desktop on *Alerts and sounds* (WP-2.14); keep screen on, units and the
 language in *Display*. A row for something that does nothing yet is not shown.
 
 ### SCR-10 Diagnostics

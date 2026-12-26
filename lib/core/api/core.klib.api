@@ -609,6 +609,14 @@ abstract interface nl.pe1mew.thingsmapper.core/OutboxStore { // nl.pe1mew.things
     abstract suspend fun wouldDiscard(nl.pe1mew.thingsmapper.core/DiscardScope): kotlin/Int // nl.pe1mew.thingsmapper.core/OutboxStore.wouldDiscard|wouldDiscard(nl.pe1mew.thingsmapper.core.DiscardScope){}[0]
 }
 
+abstract interface nl.pe1mew.thingsmapper.core/PacketCue { // nl.pe1mew.thingsmapper.core/PacketCue|null[0]
+    abstract val canVibrate // nl.pe1mew.thingsmapper.core/PacketCue.canVibrate|{}canVibrate[0]
+        abstract fun <get-canVibrate>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/PacketCue.canVibrate.<get-canVibrate>|<get-canVibrate>(){}[0]
+
+    abstract fun sound() // nl.pe1mew.thingsmapper.core/PacketCue.sound|sound(){}[0]
+    abstract fun vibrate() // nl.pe1mew.thingsmapper.core/PacketCue.vibrate|vibrate(){}[0]
+}
+
 abstract interface nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thingsmapper.core/PositionSource|null[0]
     abstract val fixes // nl.pe1mew.thingsmapper.core/PositionSource.fixes|{}fixes[0]
         abstract fun <get-fixes>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Fix> // nl.pe1mew.thingsmapper.core/PositionSource.fixes.<get-fixes>|<get-fixes>(){}[0]
@@ -3693,6 +3701,13 @@ final object nl.pe1mew.thingsmapper.core/CodingRate { // nl.pe1mew.thingsmapper.
     final fun normalise(kotlin/String): kotlin/String // nl.pe1mew.thingsmapper.core/CodingRate.normalise|normalise(kotlin.String){}[0]
 }
 
+final object nl.pe1mew.thingsmapper.core/CueSettings { // nl.pe1mew.thingsmapper.core/CueSettings|null[0]
+    final val sound // nl.pe1mew.thingsmapper.core/CueSettings.sound|{}sound[0]
+        final fun <get-sound>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/CueSettings.sound.<get-sound>|<get-sound>(){}[0]
+    final val vibration // nl.pe1mew.thingsmapper.core/CueSettings.vibration|{}vibration[0]
+        final fun <get-vibration>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/CueSettings.vibration.<get-vibration>|<get-vibration>(){}[0]
+}
+
 final object nl.pe1mew.thingsmapper.core/DeliveryDelay { // nl.pe1mew.thingsmapper.core/DeliveryDelay|null[0]
     final fun isLate(kotlin.time/Duration, kotlin.time/Duration): kotlin/Boolean // nl.pe1mew.thingsmapper.core/DeliveryDelay.isLate|isLate(kotlin.time.Duration;kotlin.time.Duration){}[0]
     final fun of(nl.pe1mew.thingsmapper.core/EpochNanos?, nl.pe1mew.thingsmapper.core/EpochNanos): kotlin.time/Duration? // nl.pe1mew.thingsmapper.core/DeliveryDelay.of|of(nl.pe1mew.thingsmapper.core.EpochNanos?;nl.pe1mew.thingsmapper.core.EpochNanos){}[0]
@@ -3809,3 +3824,4 @@ final fun nl.pe1mew.thingsmapper.core/jsonObject(kotlin/String): kotlinx.seriali
 final fun nl.pe1mew.thingsmapper.core/sunThemeOf(nl.pe1mew.thingsmapper.core/Mapper): nl.pe1mew.thingsmapper.core/SunTheme // nl.pe1mew.thingsmapper.core/sunThemeOf|sunThemeOf(nl.pe1mew.thingsmapper.core.Mapper){}[0]
 final fun nl.pe1mew.thingsmapper.core/usualPort(kotlin/Boolean): kotlin/Int // nl.pe1mew.thingsmapper.core/usualPort|usualPort(kotlin.Boolean){}[0]
 final suspend fun (nl.pe1mew.thingsmapper.core/Mapper).nl.pe1mew.thingsmapper.core/bugReport(kotlin.collections/List<kotlin/String>, kotlin/Boolean): kotlin.collections/List<nl.pe1mew.thingsmapper.core/ReportFile> // nl.pe1mew.thingsmapper.core/bugReport|bugReport@nl.pe1mew.thingsmapper.core.Mapper(kotlin.collections.List<kotlin.String>;kotlin.Boolean){}[0]
+final suspend fun (nl.pe1mew.thingsmapper.core/Mapper).nl.pe1mew.thingsmapper.core/cuePackets(nl.pe1mew.thingsmapper.core/PacketCue) // nl.pe1mew.thingsmapper.core/cuePackets|cuePackets@nl.pe1mew.thingsmapper.core.Mapper(nl.pe1mew.thingsmapper.core.PacketCue){}[0]

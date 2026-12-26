@@ -98,6 +98,7 @@ Status: **Draft**
 | 0.92 | 2026-12-26 | R. Welling (with Claude) | First results of the Android shell (WP-2.12) on LAB-Phone-A: TC-SE-02, 03, 04, 05, TC-SO-07, TC-PO-07, TC-P-01; TC-UP-13 and TC-DS-05 as built; TC-P-01 with the package of CI on LAB-Pi3 |
 | 0.93 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, second step: TC-SO-01, TC-SO-08, TC-SE-10, TC-PO-18, TC-PR-16 and TC-PR-23 say what `OnboardingTest` and `ScanTest` check |
 | 0.94 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, third step: new TC-PO-21 (Google Play services as the source); TC-DS-06 and TC-LB-06 for the variants `foss` and `play` |
+| 0.95 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: TC-AL-01 says what the tests check and what the phone did |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -429,7 +430,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-AL-01 | Packet sound and vibration | S | REQ-F-090 | enable; receive | sound, and on the phone vibration, for each packet; silent mode respected |
+| TC-AL-01 | Packet sound and vibration | S | REQ-F-090 | enable; receive | sound, and on the phone vibration, for each packet; silent mode respected. *2026-12-26:* `PacketCueTest` checks when there is one, `AlertsPageTest` the switches. On LAB-Phone-A with a made-up node every 10 s: one sound and one vibration for each packet in front, behind another app and with the screen off, by the log of Android; open: silent mode, a call, music and a car over Bluetooth |
 | TC-AL-02 | Alert conditions | U | REQ-F-091 | fake clock: GNSS lost 31 s, link down 31 s, no packet 5 min | alerts raised and cleared |
 
 ### 6.11 Settings and onboarding (TC-SO)
