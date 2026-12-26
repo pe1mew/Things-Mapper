@@ -14,6 +14,7 @@ import nl.pe1mew.thingsmapper.core.InterfaceId
 import nl.pe1mew.thingsmapper.core.KeyLookup
 import nl.pe1mew.thingsmapper.core.LinkConfig
 import nl.pe1mew.thingsmapper.core.LinkPort
+import nl.pe1mew.thingsmapper.core.LinkState
 import nl.pe1mew.thingsmapper.core.NetworkServerType
 import nl.pe1mew.thingsmapper.core.NetworkSourceModule
 import nl.pe1mew.thingsmapper.core.OutboxPlan
@@ -80,7 +81,10 @@ public class ScriptedNetwork(
     public override fun config(profile: Profile) =
         LinkConfig(profile.host, profile.port, profile.tls, adapter.topics(profile))
 
-    public override fun link(deps: InterfaceDeps): LinkPort = ScriptedLink().also { links += it }
+    /** The state that a link goes to at once. */
+    public var atConnect: LinkState = LinkState.Connected
+
+    public override fun link(deps: InterfaceDeps): LinkPort = ScriptedLink(atConnect).also { links += it }
 
     public override fun bind(
         id: BindingId,

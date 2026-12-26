@@ -86,7 +86,7 @@ internal fun LongPage(
 }
 
 @Composable
-private fun PageFrame(
+internal fun PageFrame(
     title: String?,
     room: PaddingValues,
     onBack: (() -> Unit)?,

@@ -6,7 +6,13 @@ package nl.pe1mew.thingsmapper.ui
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.Clipboard
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -32,6 +38,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import nl.pe1mew.thingsmapper.core.AppInfo
+import nl.pe1mew.thingsmapper.core.AppSettings
 import nl.pe1mew.thingsmapper.core.Clock
 import nl.pe1mew.thingsmapper.core.Db
 import nl.pe1mew.thingsmapper.core.Dbm
@@ -50,6 +57,7 @@ import nl.pe1mew.thingsmapper.core.NetworkServerType
 import nl.pe1mew.thingsmapper.core.NoPositionReason
 import nl.pe1mew.thingsmapper.core.NodeMode
 import nl.pe1mew.thingsmapper.core.NodePosition
+import nl.pe1mew.thingsmapper.core.OnboardingStep
 import nl.pe1mew.thingsmapper.core.ParseResult
 import nl.pe1mew.thingsmapper.core.ParsedUplink
 import nl.pe1mew.thingsmapper.core.PayloadFormat
@@ -71,6 +79,7 @@ import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.TileAnswer
 import nl.pe1mew.thingsmapper.core.TilePort
 import nl.pe1mew.thingsmapper.core.TileValidators
+import nl.pe1mew.thingsmapper.core.error
 import nl.pe1mew.thingsmapper.format.chirpstack.chirpStackV4Fields
 import nl.pe1mew.thingsmapper.format.tts.ttsV3Fields
 import nl.pe1mew.thingsmapper.map.TileStore
@@ -86,6 +95,9 @@ import nl.pe1mew.thingsmapper.testing.ScriptedReceivers
 import nl.pe1mew.thingsmapper.testing.ScriptedTarget
 import nl.pe1mew.thingsmapper.testing.ScriptedTransport
 import nl.pe1mew.thingsmapper.testing.exampleReception
+import nl.pe1mew.thingsmapper.ui.resources.copy
+import nl.pe1mew.thingsmapper.ui.resources.events
+import nl.pe1mew.thingsmapper.ui.resources.source
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -116,11 +128,36 @@ abstract class MapperOnScreen {
 
     /** Of a phone; a computer asks its user nothing. */
     protected var rights: PhoneRights? = null
+    protected var camera: CodeCamera? = null
     protected var platform = "linux"
+
+    /** Then the app begins with its steps; otherwise they were done long ago. */
+    protected var isFirstStart = false
 
     /** The window, for a test that hides it. */
     protected var owner: LifecycleOwner? = null
     protected val secrets = MemorySecrets()
+
+    /** Its own, never the one of whoever runs the tests. */
+    protected var copied: String? = null
+    private val clipboard =
+        object : Clipboard {
+            @Deprecated("not used")
+            override val nativeClipboard get() = error("not used")
+
+            override suspend fun getClipEntry() = copied?.let(::plainText)
+
+            override suspend fun setClipEntry(clipEntry: ClipEntry?) {
+                copied = clipEntry?.words()
+            }
+        }
+    protected val visited: MutableList<String> = Collections.synchronizedList(mutableListOf())
+    private val browser =
+        object : UriHandler {
+            override fun openUri(uri: String) {
+                visited += uri
+            }
+        }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** The file that the user chooses next, and what the app has written. */
@@ -209,9 +246,11 @@ abstract class MapperOnScreen {
         isDark: Boolean = false,
         test: ComposeUiTest.() -> Unit,
     ) = inLanguage("en") {
+        if (!isFirstStart) runBlocking { settings.set(AppSettings.onboarding, OnboardingStep.DONE) }
         runComposeUiTest {
+            val system = SystemParts(files = files.takeUnless { isKiosk }, rights = rights, camera = camera)
             val shell =
-                Shell(app, report, supply, isKiosk, SystemParts(files = files.takeUnless { isKiosk }, rights = rights))
+                Shell(app, report, supply, isKiosk, system)
             setContent {
                 val dispatcher = checkNotNull(LocalNavigationEventDispatcherOwner.current).navigationEventDispatcher
                 DisposableEffect(dispatcher) {
@@ -219,7 +258,11 @@ abstract class MapperOnScreen {
                     onDispose { dispatcher.removeInput(back) }
                 }
                 val window = owner ?: LocalLifecycleOwner.current
-                CompositionLocalProvider(LocalLifecycleOwner provides window) {
+                CompositionLocalProvider(
+                    LocalLifecycleOwner provides window,
+                    LocalClipboard provides clipboard,
+                    LocalUriHandler provides browser,
+                ) {
                     ThingsMapperApp(shell, isDark, Modifier.size(size))
                 }
             }

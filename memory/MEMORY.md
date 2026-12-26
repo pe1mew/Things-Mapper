@@ -31,7 +31,12 @@ disagree about current state, this index wins — then fix the topic file.
   what was tried): `app/android`, `position-android`, `KeystoreSecrets`, the step of the permissions (`RightsModel`).
   Still to try on the phone: uplinks over TLS (the connection and the login work), a session with only GPS nodes
   (TC-SE-10), the bars of a dark drive view, 30 min with the screen off.
-  Next: onboarding, scanner, the variants with `position-fused`, sound and vibration.
+  Second step (2026-12-26): the onboarding on phone and desktop (`Onboarding`, `OnboardingModel`, `Connecting`; TDS-8
+  *First start*) and the QR scanner (`CodeCamera`, `PhoneCamera`). A test or script that starts the app without a profile
+  sets `app.onboarding=DONE`, or it meets the first step (`MapperOnScreen.isFirstStart`, `local-map.sh`).
+  Not yet tried on the S9 (2026-12-26): the onboarding with its real windows, the end of the process in the browser
+  (TC-SO-08), and a scan with the real camera in the shrunk build (R8, `rules.pro`).
+  Next: the variants with `position-fused`, sound and vibration.
 - **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:
@@ -54,8 +59,7 @@ disagree about current state, this index wins — then fix the topic file.
   `SearchPage`, `NodePositions`, over `ProfileService` and `ProfileLinking` in `core`. The Things Stack answers `auth_info` for a real key in the
   form that `TtsKeyLookup` reads (2026-12-25); the screens themselves are not tried with a real key.
   Transfer of profiles is built (2026-12-25): file, QR code, key by choice, certificate authority from a file. Not
-  tried: the file dialogs of the system by hand, a scan by a real phone. For WP-2.12: the
-  scanner; for WP-3.1 the USB stick (`Shell.system.files` is null on the kiosk).
+  tried: the file dialogs of the system by hand, a scan by a real phone. For WP-3.1 the USB stick (`Shell.system.files` is null on the kiosk).
   The settings are built (2026-12-25; TDS-8 *Settings*): `SettingsModel`, `SettingsPage`, `PageForm`. `SettingValues` alone
   says what is shown and what the file fixes. Not tried: a real receiver, a real map of a provider, the kiosk itself. Left out
   until there is something behind them: *Storage*, *Alerts & sounds*, keep screen on, units, language (04 SCR-09 *As built*).

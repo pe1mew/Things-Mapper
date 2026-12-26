@@ -242,6 +242,22 @@ final enum class nl.pe1mew.thingsmapper.core/NoPositionReason : kotlin/Enum<nl.p
     final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/NoPositionReason> // nl.pe1mew.thingsmapper.core/NoPositionReason.values|values#static(){}[0]
 }
 
+final enum class nl.pe1mew.thingsmapper.core/OnboardingStep : kotlin/Enum<nl.pe1mew.thingsmapper.core/OnboardingStep> { // nl.pe1mew.thingsmapper.core/OnboardingStep|null[0]
+    enum entry DONE // nl.pe1mew.thingsmapper.core/OnboardingStep.DONE|null[0]
+    enum entry LISTEN // nl.pe1mew.thingsmapper.core/OnboardingStep.LISTEN|null[0]
+    enum entry NETWORK // nl.pe1mew.thingsmapper.core/OnboardingStep.NETWORK|null[0]
+    enum entry RIGHTS // nl.pe1mew.thingsmapper.core/OnboardingStep.RIGHTS|null[0]
+    enum entry SERVER // nl.pe1mew.thingsmapper.core/OnboardingStep.SERVER|null[0]
+    enum entry WELCOME // nl.pe1mew.thingsmapper.core/OnboardingStep.WELCOME|null[0]
+    enum entry YOUR_DATA // nl.pe1mew.thingsmapper.core/OnboardingStep.YOUR_DATA|null[0]
+
+    final val entries // nl.pe1mew.thingsmapper.core/OnboardingStep.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<nl.pe1mew.thingsmapper.core/OnboardingStep> // nl.pe1mew.thingsmapper.core/OnboardingStep.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): nl.pe1mew.thingsmapper.core/OnboardingStep // nl.pe1mew.thingsmapper.core/OnboardingStep.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<nl.pe1mew.thingsmapper.core/OnboardingStep> // nl.pe1mew.thingsmapper.core/OnboardingStep.values|values#static(){}[0]
+}
+
 final enum class nl.pe1mew.thingsmapper.core/OutboxState : kotlin/Enum<nl.pe1mew.thingsmapper.core/OutboxState> { // nl.pe1mew.thingsmapper.core/OutboxState|null[0]
     enum entry DISCARDED // nl.pe1mew.thingsmapper.core/OutboxState.DISCARDED|null[0]
     enum entry DONE // nl.pe1mew.thingsmapper.core/OutboxState.DONE|null[0]
@@ -3662,6 +3678,10 @@ final object nl.pe1mew.thingsmapper.core/AppSettings { // nl.pe1mew.thingsmapper
         final fun <get-language>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.core/AppSettings.language.<get-language>|<get-language>(){}[0]
     final val logLevel // nl.pe1mew.thingsmapper.core/AppSettings.logLevel|{}logLevel[0]
         final fun <get-logLevel>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.core/LogLevel> // nl.pe1mew.thingsmapper.core/AppSettings.logLevel.<get-logLevel>|<get-logLevel>(){}[0]
+    final val onboarding // nl.pe1mew.thingsmapper.core/AppSettings.onboarding|{}onboarding[0]
+        final fun <get-onboarding>(): nl.pe1mew.thingsmapper.core/SettingKey<nl.pe1mew.thingsmapper.core/OnboardingStep> // nl.pe1mew.thingsmapper.core/AppSettings.onboarding.<get-onboarding>|<get-onboarding>(){}[0]
+    final val onboardingDraft // nl.pe1mew.thingsmapper.core/AppSettings.onboardingDraft|{}onboardingDraft[0]
+        final fun <get-onboardingDraft>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.core/AppSettings.onboardingDraft.<get-onboardingDraft>|<get-onboardingDraft>(){}[0]
     final val showAll // nl.pe1mew.thingsmapper.core/AppSettings.showAll|{}showAll[0]
         final fun <get-showAll>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/AppSettings.showAll.<get-showAll>|<get-showAll>(){}[0]
     final val storageLimit // nl.pe1mew.thingsmapper.core/AppSettings.storageLimit|{}storageLimit[0]

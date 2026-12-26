@@ -17,6 +17,8 @@ import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileReading
 import nl.pe1mew.thingsmapper.core.Secret
 import nl.pe1mew.thingsmapper.core.UploadSettings
+import nl.pe1mew.thingsmapper.ui.resources.Res
+import nl.pe1mew.thingsmapper.ui.resources.source_code_qr
 
 /** What is on the screen while a profile goes to another copy of the app, or comes from there (FDS-1.5). */
 internal sealed interface TransferStep {
@@ -36,7 +38,8 @@ internal sealed interface TransferStep {
     /** The content, for the user to judge before it is saved. */
     data class Import(
         val found: ProfileReading.Found,
-        val source: String,
+        /** The name of the file, or that it was a code. */
+        val source: Phrase,
         /** Whose certificate it brings. */
         val authority: List<String> = emptyList(),
         val hasCustom: Boolean = false,
@@ -49,6 +52,14 @@ internal sealed interface TransferStep {
     data class Refused(
         val reading: ProfileReading,
         val source: String,
+    ) : TransferStep
+
+    /** A file or a code. */
+    data object Choose : TransferStep
+
+    /** The camera looks for a code; the last one had the [problem]. */
+    data class Scan(
+        val problem: ProfileReading? = null,
     ) : TransferStep
 }
 
@@ -77,7 +88,17 @@ internal sealed interface TransferEvent {
 
     data object Write : TransferEvent
 
+    /** From a file or, with a camera, from whichever the user chooses. */
+    data object Import : TransferEvent
+
     data object Open : TransferEvent
+
+    data object Scan : TransferEvent
+
+    /** The [text] of a code that the camera sees. */
+    data class Read(
+        val text: String,
+    ) : TransferEvent
 
     data object Save : TransferEvent
 
@@ -87,12 +108,14 @@ internal sealed interface TransferEvent {
 @Stable
 internal class ProfileTransfer(
     private val app: Mapper,
-    /** Null where there are no dialogs to choose a file in. */
-    private val files: UserFiles?,
+    private val system: SystemParts,
     private val scope: CoroutineScope,
     /** With a profile that has just been stored. */
     private val onStored: suspend (Profile) -> Unit,
 ) {
+    /** Null where there are no dialogs to choose a file in. */
+    private val files = system.files
+    val camera: CodeCamera? = system.camera
     var step: TransferStep? by mutableStateOf(null)
         private set
 
@@ -111,8 +134,20 @@ internal class ProfileTransfer(
                 if (now is TransferStep.Export) scope.launch { write(now) }
             }
 
+            TransferEvent.Import -> {
+                if (camera == null) scope.launch { open() } else step = TransferStep.Choose
+            }
+
             TransferEvent.Open -> {
                 scope.launch { open() }
+            }
+
+            TransferEvent.Scan -> {
+                step = TransferStep.Scan()
+            }
+
+            is TransferEvent.Read -> {
+                read(event.text)
             }
 
             TransferEvent.Save -> {
@@ -141,7 +176,7 @@ internal class ProfileTransfer(
             when (this) {
                 is TransferStep.Export -> key
                 is TransferStep.Code -> key
-                is TransferStep.Import, is TransferStep.Refused -> null
+                else -> null
             }
 
     private fun put(key: KeyChoice) {
@@ -156,7 +191,7 @@ internal class ProfileTransfer(
                 if (isAnother) scope.launch { draw() }
             }
 
-            is TransferStep.Import, is TransferStep.Refused, null -> {}
+            else -> {}
         }
     }
 
@@ -198,17 +233,21 @@ internal class ProfileTransfer(
         val reading = file.text?.let(app.profiles::read) ?: ProfileReading.NoProfile
         step =
             if (reading is ProfileReading.Found) {
-                val authority = reading.profile.caCertificate?.let(app.linking()::subjects)
-                val hasCustom = app.settings.observe(UploadSettings.customEnabled).value
-                TransferStep.Import(
-                    reading,
-                    file.name,
-                    authority.orEmpty(),
-                    hasCustom,
-                    app.profiles.needsKey(reading.profile),
-                )
+                app.judge(reading, Phrase.Verbatim(file.name))
             } else {
                 TransferStep.Refused(reading, file.name)
+            }
+    }
+
+    /** After a code that is no profile the camera goes on (FDS-1.5). */
+    private fun read(code: String) {
+        if (step !is TransferStep.Scan) return
+        val reading = app.profiles.read(code)
+        step =
+            if (reading is ProfileReading.Found) {
+                app.judge(reading, phrase(Res.string.source_code_qr))
+            } else {
+                TransferStep.Scan(reading)
             }
     }
 
@@ -230,6 +269,15 @@ internal class ProfileTransfer(
                 ?.let { onStored(it) }
         }
     }
+}
+
+private fun Mapper.judge(
+    found: ProfileReading.Found,
+    source: Phrase,
+): TransferStep {
+    val authority = found.profile.caCertificate?.let(linking()::subjects)
+    val hasCustom = settings.observe(UploadSettings.customEnabled).value
+    return TransferStep.Import(found, source, authority.orEmpty(), hasCustom, profiles.needsKey(found.profile))
 }
 
 /** Such as `thingsmapper-van-2.json`: a name that every file system takes. */

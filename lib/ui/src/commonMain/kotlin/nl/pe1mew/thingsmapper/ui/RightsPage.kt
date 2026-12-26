@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
+import nl.pe1mew.thingsmapper.core.OnboardingStep
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.allow_location
 import nl.pe1mew.thingsmapper.ui.resources.allow_notifications
@@ -46,38 +48,37 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun RightsPage(
     state: RightsState,
+    /** As a step of the first start, from which it leads back. */
+    onBack: (() -> Unit)? = null,
     on: (RightsEvent) -> Unit,
 ) {
     val need = state.need ?: return
     val withoutIt = { on(RightsEvent.GoWithout) }
-    BackCloses(true, withoutIt)
+    BackCloses(true, onBack ?: withoutIt)
     // A tap beside the buttons does not reach the map below
     val cover = Modifier.fillMaxSize().background(LocalColours.current.surface).pointerInput(Unit) {}
     val isAnswered = need == RightsNeed.LOCATION_SWITCH || state.location != LocationRight.OPEN
     val isLocation = need != RightsNeed.NOTIFICATIONS
-    Box(cover) {
-        Page(
-            stringResource(Res.string.rights_title),
-            WindowInsets.safeDrawing.asPaddingValues(),
-            foot = {
-                if (isLocation) {
-                    Note(
-                        stringResource(if (isAnswered) Res.string.rights_without else Res.string.rights_when),
-                    )
-                }
-                PageButtons {
-                    PageButton(stringResource(Res.string.go_without), isMain = false, onClick = withoutIt)
-                    PageButton(stringResource(state.button(need)), isMain = true) { on(RightsEvent.Allow) }
-                }
-            },
-        ) {
-            if (!isLocation || !isAnswered) Text(stringResource(Res.string.rights_intro))
-            if (isLocation) {
-                val (title, text) = state.location(need)
-                Question(title, text)
-            }
-            if (state.asksNotifications) Question(Res.string.rights_notifications, Res.string.rights_notifications_text)
+    val title = stringResource(Res.string.rights_title)
+    val foot: @Composable ColumnScope.() -> Unit = {
+        if (isLocation) Note(stringResource(if (isAnswered) Res.string.rights_without else Res.string.rights_when))
+        PageButtons {
+            PageButton(stringResource(Res.string.go_without), isMain = false, onClick = withoutIt)
+            PageButton(stringResource(state.button(need)), isMain = true) { on(RightsEvent.Allow) }
         }
+    }
+    val questions: @Composable ColumnScope.() -> Unit = {
+        if (!isLocation || !isAnswered) Text(stringResource(Res.string.rights_intro))
+        if (isLocation) {
+            val (name, text) = state.location(need)
+            Question(name, text)
+        }
+        if (state.asksNotifications) Question(Res.string.rights_notifications, Res.string.rights_notifications_text)
+    }
+    if (onBack == null) {
+        Box(cover) { Page(title, WindowInsets.safeDrawing.asPaddingValues(), foot = foot, content = questions) }
+    } else {
+        StepPage(OnboardingStep.RIGHTS, title, onBack, foot, questions)
     }
 }
 

@@ -33,6 +33,8 @@ public final class nl/pe1mew/thingsmapper/core/AppSettings {
 	public final fun getKnowsPlainSecrets ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getLanguage ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getLogLevel ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getOnboarding ()Lnl/pe1mew/thingsmapper/core/SettingKey;
+	public final fun getOnboardingDraft ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getShowAll ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 	public final fun getStorageLimit ()Lnl/pe1mew/thingsmapper/core/SettingKey;
 }
@@ -1560,6 +1562,19 @@ public final class nl/pe1mew/thingsmapper/core/NodePosition$Missing : nl/pe1mew/
 
 public abstract interface class nl/pe1mew/thingsmapper/core/NodeSource {
 	public abstract fun getNodes ()Ljava/util/List;
+}
+
+public final class nl/pe1mew/thingsmapper/core/OnboardingStep : java/lang/Enum {
+	public static final field DONE Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field LISTEN Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field NETWORK Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field RIGHTS Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field SERVER Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field WELCOME Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static final field YOUR_DATA Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lnl/pe1mew/thingsmapper/core/OnboardingStep;
+	public static fun values ()[Lnl/pe1mew/thingsmapper/core/OnboardingStep;
 }
 
 public final class nl/pe1mew/thingsmapper/core/OutboxItem {

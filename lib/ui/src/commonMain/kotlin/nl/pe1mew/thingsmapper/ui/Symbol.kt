@@ -56,6 +56,11 @@ internal enum class Symbol(
     STOP("M-7 -7H7V7H-7Z", width = 2.2f),
     SHOWN("M-10 0C-6 -7 6 -7 10 0C6 7 -6 7 -10 0ZM3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0", width = 2f),
     HIDDEN("M-10 0C-6 -7 6 -7 10 0C6 7 -6 7 -10 0ZM3 0A3 3 0 1 1 -3 0A3 3 0 1 1 3 0M-8 8L8 -8", width = 2f),
+    LISTEN(
+        "M9 0A9 9 0 1 1 -9 0A9 9 0 1 1 9 0M5 0A5 5 0 1 1 -5 0A5 5 0 1 1 5 0" +
+            "M1 0A1 1 0 1 1 -1 0A1 1 0 1 1 1 0",
+        width = 1.8f,
+    ),
     ;
 
     val vector: ImageVector by lazy {

@@ -46,6 +46,7 @@ internal class MainActivity : ComponentActivity() {
         super.onResume()
         // The user may come from the settings of the phone
         app.rights.look()
+        app.camera?.look()
     }
 
     override fun onDestroy() {

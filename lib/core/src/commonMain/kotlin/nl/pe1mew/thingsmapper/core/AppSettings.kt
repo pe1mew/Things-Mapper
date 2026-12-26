@@ -6,6 +6,27 @@ package nl.pe1mew.thingsmapper.core
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
+/** The screens of the first start, in their order (FDS-12.1). */
+public enum class OnboardingStep {
+    WELCOME,
+    YOUR_DATA,
+
+    /** Where the nodes send their data. */
+    NETWORK,
+
+    /** The key or the login. */
+    SERVER,
+
+    /** Which nodes are heard. */
+    LISTEN,
+
+    /** The permissions of a phone, or the source of the position on a computer. */
+    RIGHTS,
+
+    /** The application itself. */
+    DONE,
+}
+
 /** The settings of the app as a whole. */
 public object AppSettings {
     /** *Show all settings* (REQ-F-197). */
@@ -24,6 +45,14 @@ public object AppSettings {
     /** A phone asks only once whether the app may show notifications (FDS-12.1); no choice of the user. */
     public val askedNotifications: SettingKey<Boolean> =
         SettingKey.flag("app.askedNotifications", DetailLevel.ALL, default = false)
+
+    /** How far the user has come in the steps of the first start (FDS-12.1); no choice of the user. */
+    public val onboarding: SettingKey<OnboardingStep> =
+        SettingKey.choice("app.onboarding", DetailLevel.ALL, OnboardingStep.WELCOME, OnboardingStep.entries)
+
+    /** What the user has filled in there and no server has accepted yet; never a key or a password. */
+    public val onboardingDraft: SettingKey<String> =
+        SettingKey.text("app.onboardingDraft", DetailLevel.ALL, default = "")
 
     /** The id of the session whose interruption was told last (FDS-2.5); no choice of the user. */
     internal val toldInterruption: SettingKey<String> =

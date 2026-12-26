@@ -230,7 +230,12 @@ class ProfilesPictureTest : ScreenPicture() {
     }
 
     @Test
-    fun anImport() = transfer("import", TransferStep.Import(ProfileReading.Found(mine, key), "van.json"), 360 to 760)
+    fun anImport() =
+        transfer(
+            "import",
+            TransferStep.Import(ProfileReading.Found(mine, key), Phrase.Verbatim("van.json")),
+            360 to 760,
+        )
 
     @Test
     fun anImportOnTheDesktop() {
@@ -238,7 +243,7 @@ class ProfilesPictureTest : ScreenPicture() {
         val found = ProfileReading.Found(open, null)
         transfer(
             "import-desktop",
-            TransferStep.Import(found, "lab.json", listOf(authority), needsKey = false),
+            TransferStep.Import(found, Phrase.Verbatim("lab.json"), listOf(authority), needsKey = false),
             800 to 560,
             isPhone = false,
         )

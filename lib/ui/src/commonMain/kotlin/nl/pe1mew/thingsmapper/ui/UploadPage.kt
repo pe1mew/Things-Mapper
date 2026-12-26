@@ -111,3 +111,6 @@ internal fun Installation(
 
 /** For the clipboard of the platform. */
 internal expect fun plainText(text: String): ClipEntry
+
+/** The text in it, if there is any. */
+internal expect suspend fun ClipEntry.words(): String?

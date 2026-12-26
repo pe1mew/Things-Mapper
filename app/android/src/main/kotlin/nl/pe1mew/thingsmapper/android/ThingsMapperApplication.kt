@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.android
 
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.SessionState
 import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartFailure
+import nl.pe1mew.thingsmapper.ui.SystemParts
 
 internal sealed interface Started {
     data object Busy : Started
@@ -37,6 +39,12 @@ internal sealed interface Started {
 internal class ThingsMapperApplication : Application() {
     val questions = Questions()
     val rights by lazy { AndroidRights(this, questions) }
+
+    /** Null on a device without one. */
+    val camera by lazy {
+        val hasOne = packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+        if (hasOne) PhoneCamera(this, questions, rights) else null
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutableStarted = MutableStateFlow<Started>(Started.Busy)
     val started: StateFlow<Started> = mutableStarted.asStateFlow()
@@ -53,7 +61,8 @@ internal class ThingsMapperApplication : Application() {
     @Suppress("TooGenericExceptionCaught") // Whatever it is, the user has to see why nothing happens
     private suspend fun start() {
         try {
-            val shell = PhoneStart(this, PhoneFiles(contentResolver, questions), rights).run()
+            val system = SystemParts(files = PhoneFiles(contentResolver, questions), rights = rights, camera = camera)
+            val shell = PhoneStart(this, system).run()
             mutableStarted.value = Started.Ready(shell)
             scope.launch { serve(shell.mapper) }
         } catch (e: Exception) {

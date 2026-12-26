@@ -190,7 +190,7 @@ private fun TypeField(parts: EditorParts) {
 
 /** One of the fields that every user sees. */
 @Composable
-private fun FieldOf(
+internal fun FieldOf(
     rule: ProfileFieldRule,
     parts: EditorParts,
     nameOfNetwork: FocusRequester,
@@ -240,7 +240,7 @@ private fun FieldOf(
 }
 
 @Composable
-private fun HostField(
+internal fun HostField(
     form: ProfileForm,
     presets: List<String>,
 ) = Box {
@@ -268,22 +268,26 @@ private fun HostField(
 
 /** With what is wrong with the key, or what the server says of it. */
 @Composable
-private fun KeyField(parts: EditorParts) =
-    Column {
-        val form = parts.form
-        val type = form.spec.type
-        val problem = form.problems[ProfileField.SECRET]?.text
-        val isEmpty = form.secret.text.isEmpty()
-        val help = problem ?: Res.string.key_help.takeIf { type == NetworkServerType.TTS_V3 && isEmpty }
-        SecretField(
-            form.secret,
-            stringResource(ProfileField.SECRET.label(type)),
-            Modifier.fillMaxWidth(),
-            help?.let { stringResource(it) },
-            isWrong = problem != null,
-        )
-        parts.key?.let { KeyLine(it, form) { parts.on(EditorEvent.Ask) } }
-    }
+internal fun KeyField(
+    parts: EditorParts,
+    /** Null offers no button for it. */
+    onPaste: (() -> Unit)? = null,
+) = Column {
+    val form = parts.form
+    val type = form.spec.type
+    val problem = form.problems[ProfileField.SECRET]?.text
+    val isEmpty = form.secret.text.isEmpty()
+    val help = problem ?: Res.string.key_help.takeIf { type == NetworkServerType.TTS_V3 && isEmpty }
+    SecretField(
+        form.secret,
+        stringResource(ProfileField.SECRET.label(type)),
+        Modifier.fillMaxWidth(),
+        help?.let { stringResource(it) },
+        isWrong = problem != null,
+        onPaste = onPaste,
+    )
+    parts.key?.let { KeyLine(it, form) { parts.on(EditorEvent.Ask) } }
+}
 
 @Composable
 private fun KeyLine(

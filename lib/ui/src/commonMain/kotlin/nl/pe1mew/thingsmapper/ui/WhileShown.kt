@@ -4,6 +4,7 @@
 package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.lifecycle.Lifecycle
@@ -24,5 +25,19 @@ internal fun <T> StateFlow<T>.whileShown(): State<T> {
     return produceState(source.value, source, lifecycle) {
         val isShown = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
         isShown.distinctUntilChanged().collectLatest { shown -> if (shown) source.collect { value = it } }
+    }
+}
+
+/** Runs the [work] while somebody can see it, and anew when one of the keys changes. */
+@Composable
+internal fun WhileShown(
+    key: Any?,
+    other: Any?,
+    work: suspend () -> Unit,
+) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(key, other, lifecycle) {
+        val isShown = lifecycle.currentStateFlow.map { it.isAtLeast(Lifecycle.State.STARTED) }
+        isShown.distinctUntilChanged().collectLatest { shown -> if (shown) work() }
     }
 }

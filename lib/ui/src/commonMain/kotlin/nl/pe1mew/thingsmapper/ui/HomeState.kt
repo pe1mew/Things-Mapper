@@ -44,6 +44,8 @@ internal data class HomeState(
     val ended: EndedSession? = null,
     /** The active one. */
     val profile: Profile? = null,
+    /** The steps of the first start are done, and nothing was mapped yet. */
+    val isReady: Boolean = false,
     /** Such as "Things Mapper 1.0.0". */
     val version: String = "",
 )
@@ -68,6 +70,11 @@ internal sealed interface HomeEvent {
     data object UploadAgain : HomeEvent
 
     data object CloseSummary : HomeEvent
+
+    /** The steps of the first start have ended; no longer so once the card that says it is closed. */
+    data class Introduced(
+        val isIt: Boolean,
+    ) : HomeEvent
 
     /** To the editor of the active profile, a page of the settings, the diagnostics or the help on nodes. */
     sealed interface Leads : HomeEvent

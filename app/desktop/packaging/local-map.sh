@@ -16,7 +16,8 @@ address='http://127.0.0.1:8099/{z}/{x}/{y}.png'
 
 mkdir -p "$config"
 # The form of OwnMapStore: an id, the zoom levels, whether it may be without TLS, subdomains, attribution
-printf 'map.baseMap=OWN\nmap.own=local\\n0-19\\ntrue\\n\\nMade up\n' >"$config/settings.properties"
+# The first start is behind it, for otherwise there is no map yet
+printf 'app.onboarding=DONE\nmap.baseMap=OWN\nmap.own=local\\n0-19\\ntrue\\n\\nMade up\n' >"$config/settings.properties"
 (umask 077 && printf '{"map.own.address": "%s"}\n' "$address" >"$config/secrets.json")
 
 # shellcheck disable=SC2016 # the variables are those of Perl

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
@@ -28,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.AppInfo
+import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.free_software
@@ -183,14 +185,18 @@ private fun PrivacyPage(
     title: String,
     parts: AboutParts,
     onBack: () -> Unit,
-) = Page(title, parts.place.room, onBack) {
+) = Page(title, parts.place.room, onBack) { PrivacyText(parts.facts.targets) }
+
+/** What it says depends on the [targets] of this build. */
+@Composable
+internal fun PrivacyText(targets: Set<TargetId>) {
     val sections =
         listOfNotNull(
             Res.string.privacy_kept to Res.string.privacy_kept_text,
             Res.string.privacy_network to Res.string.privacy_network_text,
             (Res.string.public_map to Res.string.privacy_public_text)
-                .takeIf { TargetId.TTNMAPPER in parts.facts.targets },
-            (Res.string.privacy_own to Res.string.privacy_own_text).takeIf { TargetId.CUSTOM in parts.facts.targets },
+                .takeIf { TargetId.TTNMAPPER in targets },
+            (Res.string.privacy_own to Res.string.privacy_own_text).takeIf { TargetId.CUSTOM in targets },
             Res.string.privacy_map to Res.string.privacy_map_text,
             Res.string.privacy_nothing_else to Res.string.privacy_nothing_else_text,
         )

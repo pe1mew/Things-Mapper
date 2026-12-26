@@ -63,6 +63,7 @@ class ManifestTest {
                 "ACCESS_COARSE_LOCATION",
                 "ACCESS_FINE_LOCATION",
                 "ACCESS_NETWORK_STATE",
+                "CAMERA",
                 "CHANGE_NETWORK_STATE",
                 "FOREGROUND_SERVICE",
                 "FOREGROUND_SERVICE_CONNECTED_DEVICE",
@@ -73,6 +74,15 @@ class ManifestTest {
             ).map { "android.permission.$it" } +
                 "nl.pe1mew.thingsmapper.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         assertEquals(expected, asked.map { it.getAttribute("android:name") }.sorted())
+    }
+
+    /** A device without a camera, without GPS or without a phone in it can have the app too (FDS-1.5). */
+    @Test
+    fun needsNoPartOfThePhone() {
+        val parts = manifest.children.filter { it.tagName == "uses-feature" }
+        val needed = parts.filter { it.getAttribute("android:required") != "false" }
+        // Of the library for the camera: any version of OpenGL is enough, and every Android has one
+        assertEquals(emptyList(), needed.map { it.getAttribute("android:name") })
     }
 
     /** Other apps can open the window, and nothing else. */

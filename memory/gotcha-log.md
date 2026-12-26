@@ -20,8 +20,9 @@ never showed.
 **Fix**: `whileShown` for every state that a screen reads, and `WhileShown` around what the map does. Not
 `collectAsStateWithLifecycle` or `repeatOnLifecycle`: they need a main thread, which tests on the JVM do not have.
 
-### Gradle took minutes for a small change (2026-12-26, R. Welling (with Claude))
-**Problem**: after a morning of builds a task of seconds took 5 minutes.
+### Gradle took minutes for a small change (2026-12-26, R. Welling (with Claude)) [x2]
+**Problem**: after a morning of builds a task of seconds took 5 minutes. The same evening R8 did not end within 8 minutes;
+with a new daemon the build took one.
 **Root cause**: the memory of the Gradle daemon was full.
 **Fix**: `./gradlew --stop`, then build again.
 

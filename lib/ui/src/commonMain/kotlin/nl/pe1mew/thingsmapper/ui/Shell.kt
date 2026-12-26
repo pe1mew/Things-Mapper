@@ -33,4 +33,6 @@ public class SystemParts(
     public val files: UserFiles? = null,
     /** Null where the system asks the user nothing. */
     public val rights: PhoneRights? = null,
+    /** Null on a device that has none. */
+    public val camera: CodeCamera? = null,
 )

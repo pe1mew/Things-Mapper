@@ -44,6 +44,7 @@ sqldelight = "2.4.1"
 sqlite-jdbc = "3.55.0.0"
 tomlj = "2.2.0"
 zxing = "3.5.4"
+zxing-android = "4.3.0"
 
 [libraries]
 androidx-sqlite-framework = { module = "androidx.sqlite:sqlite-framework", version.ref = "androidx-sqlite" }
@@ -84,6 +85,7 @@ sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sq
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 tomlj = { module = "org.tomlj:tomlj", version.ref = "tomlj" }
 zxing = { module = "com.google.zxing:core", version.ref = "zxing" }
+zxing-android = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxing-android" }
 
 # Gradle plugins, for the convention plugins in build-logic/
 plugin-android = { module = "com.android.tools.build:gradle", version.ref = "agp" }

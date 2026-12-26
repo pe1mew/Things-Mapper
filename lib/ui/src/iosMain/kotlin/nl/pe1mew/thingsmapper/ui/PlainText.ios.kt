@@ -8,3 +8,6 @@ import androidx.compose.ui.platform.ClipEntry
 
 @OptIn(ExperimentalComposeUiApi::class)
 internal actual fun plainText(text: String): ClipEntry = ClipEntry.withPlainText(text)
+
+@OptIn(ExperimentalComposeUiApi::class)
+internal actual suspend fun ClipEntry.words(): String? = getPlainText()

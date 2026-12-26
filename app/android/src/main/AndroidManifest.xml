@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <!-- Additional permission: see license.md (GPLv3 section 7) -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The session goes on while the screen is off (FDS-2.3) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -14,6 +15,11 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Only to scan a profile (FDS-1.5): a device without a camera takes a file -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
 
     <!-- Nothing moves to another phone by itself, the installation id least of all (TDS-5.5, REQ-C-012).
          An address without encryption is refused by the app itself, unless the user has allowed that one
@@ -46,5 +52,9 @@
         <receiver
             android:name=".StopReceiver"
             android:exported="false" />
+        <!-- The window of the library for the camera: the app has a page of its own -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            tools:node="remove" />
     </application>
 </manifest>

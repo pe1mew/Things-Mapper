@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.flow.collect
 import nl.pe1mew.thingsmapper.core.DisplaySettings
+import nl.pe1mew.thingsmapper.core.OnboardingStep
 import nl.pe1mew.thingsmapper.map.MapSettings
 import nl.pe1mew.thingsmapper.map.WebMercator
 import nl.pe1mew.thingsmapper.map.touched
@@ -43,13 +44,12 @@ public fun ThingsMapperApp(
 ) {
     val app = shell.mapper
     val theme by app.settings.observe(DisplaySettings.theme).whileShown()
-    val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
-    val map = viewModel { MapModel(app, shell.tiles) }
-    val profiles = viewModel { ProfilesModel(app, shell.system.files) }
-    val settings = viewModel { SettingsModel(app, shell.tiles.store) }
-    val diagnostics = viewModel { DiagnosticsModel(app, shell.system.files, shell.report.logs) }
-    val rights = viewModel { RightsModel(app, shell.system.rights, home::on) }
-    val models = Models(home, map, profiles, settings, diagnostics, rights)
+    val models = models(shell)
+    val (home, map, profiles) = models
+    val settings = models.settings
+    val rights = models.rights
+    val onboarding = onboarding(shell, models)
+    val first by onboarding.state.whileShown()
     val sun = viewModel { SunModel(app) }
     val isNight by sun.isNight.whileShown()
     val state by home.state.whileShown()
@@ -64,6 +64,11 @@ public fun ThingsMapperApp(
     SideEffect { onTheme(isPageDark) }
     ThingsTheme(isPageDark, if (shell.isKiosk) Measures.KIOSK else Measures.USUAL) {
         CompositionLocalProvider(LocalIsPhone provides (app.app.platform in phones)) {
+            if (first.step != OnboardingStep.DONE) {
+                // Behind it nothing asks for the map or the position yet
+                FirstStart(onboarding, settings, rights.takeIf { shell.system.rights != null })
+                return@CompositionLocalProvider
+            }
             var showsHelp by rememberSaveable { mutableStateOf(false) }
             if (showsHelp) HelpSheet(GPS_STEP) { showsHelp = false }
             AppNavigation(shell.isKiosk, state.session, modifier.behind(step), controller) { screen, place ->
@@ -82,15 +87,11 @@ public fun ThingsMapperApp(
                     }
 
                     Screen.SETTINGS -> {
-                        SettingsScreen(
-                            settingsParts(settingsState, settings::on, place, state, mapState),
-                        )
+                        SettingsScreen(settingsParts(settingsState, settings::on, place, state, mapState))
                     }
 
                     Screen.DIAGNOSTICS -> {
-                        // Only while it is open does it need the receiver
-                        val details by diagnostics.state.whileShown()
-                        DiagnosticsScreen(details, diagnostics::on, SettingsParts(settingsState, settings::on, place))
+                        Diagnostics(models.diagnostics, SettingsParts(settingsState, settings::on, place))
                     }
 
                     Screen.ABOUT -> {
@@ -103,9 +104,63 @@ public fun ThingsMapperApp(
                     }
                 }
             }
-            RightsPage(step, rights::on)
+            RightsPage(step, on = rights::on)
         }
     }
+}
+
+@Composable
+private fun models(shell: Shell): Models {
+    val app = shell.mapper
+    val home = viewModel { HomeModel(app, shell.report, shell.isKiosk) }
+    return Models(
+        home,
+        viewModel { MapModel(app, shell.tiles) },
+        viewModel { ProfilesModel(app, shell.system) },
+        viewModel { SettingsModel(app, shell.tiles.store) },
+        viewModel { DiagnosticsModel(app, shell.system.files, shell.report.logs) },
+        viewModel { RightsModel(app, shell.system.rights, home::on) },
+    )
+}
+
+@Composable
+private fun onboarding(
+    shell: Shell,
+    models: Models,
+) = viewModel {
+    val isReady = { models.home.on(HomeEvent.Introduced(true)) }
+    OnboardingModel(shell.mapper, shell.system, shell.isKiosk, models.rights, isReady)
+}
+
+@Composable
+private fun FirstStart(
+    onboarding: OnboardingModel,
+    settings: SettingsModel,
+    /** Null on a computer. */
+    rights: RightsModel?,
+) {
+    val state by onboarding.state.whileShown()
+    val values by settings.state.whileShown()
+    val nowhere = ScreenPlace(AppLayout.PHONE, PaddingValues()) {}
+    val parts = OnboardingParts(state, onboarding::on, SettingsParts(values, settings::on, nowhere))
+    val permissions: (@Composable () -> Unit)? =
+        rights?.let {
+            {
+                val step by it.state.whileShown()
+                RightsPage(step, parts.back, it::on)
+            }
+        }
+    Onboarding(parts, onboarding.transfer, permissions)
+}
+
+/** Only while it is open does it need the receiver. */
+@Composable
+private fun Diagnostics(
+    model: DiagnosticsModel,
+    settings: SettingsParts,
+) {
+    val details by model.state.whileShown()
+    DiagnosticsScreen(details, model::on, settings)
 }
 
 /** A screen reader finds nothing behind the [step] that covers the screen. */

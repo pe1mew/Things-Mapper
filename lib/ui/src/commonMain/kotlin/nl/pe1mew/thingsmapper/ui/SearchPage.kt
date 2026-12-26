@@ -22,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +46,7 @@ import nl.pe1mew.thingsmapper.core.NodePosition
 import nl.pe1mew.thingsmapper.core.PositionMode
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.TransportProblem
+import nl.pe1mew.thingsmapper.core.error
 import nl.pe1mew.thingsmapper.core.with
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.choose_node
@@ -87,9 +87,7 @@ internal fun SearchPage(
     onBack: () -> Unit,
     onUse: () -> Unit,
 ) {
-    LaunchedEffect(search, search.attempt) { search.run() }
-    var asked by remember { mutableStateOf<HeardNode?>(null) }
-    var showsHelp by remember { mutableStateOf(false) }
+    WhileShown(search, search.attempt) { search.run() }
     val count = search.chosenCount
     val foot: @Composable ColumnScope.() -> Unit = {
         PageButtons {
@@ -106,15 +104,24 @@ internal fun SearchPage(
     Page(stringResource(Res.string.test_connection), room, onBack, foot) {
         Card { Steps(search) }
         Outcome(search)
-        if (search.heard.isNotEmpty()) {
-            Text(stringResource(Res.string.nodes_heard), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(Res.string.nodes_heard_help), style = MaterialTheme.typography.bodyMedium)
-            for (node in search.heard) {
-                key(node.device) { HeardCard(node, search, form.profile) { asked = node } }
-            }
-            Link(stringResource(Res.string.help_link)) { showsHelp = true }
-        }
+        if (search.heard.isNotEmpty()) HeardNodes(search, form)
     }
+}
+
+/** To choose from, with whose position the points of each take. */
+@Composable
+internal fun HeardNodes(
+    search: NodeSearch,
+    form: ProfileForm,
+) {
+    var asked by remember { mutableStateOf<HeardNode?>(null) }
+    var showsHelp by remember { mutableStateOf(false) }
+    Text(stringResource(Res.string.nodes_heard), style = MaterialTheme.typography.titleLarge)
+    Text(stringResource(Res.string.nodes_heard_help), style = MaterialTheme.typography.bodyMedium)
+    for (node in search.heard) {
+        key(node.device) { HeardCard(node, search, form.profile) { asked = node } }
+    }
+    Link(stringResource(Res.string.help_link)) { showsHelp = true }
     asked?.let { node ->
         val choose = { mode: PositionMode ->
             form.change { it.withMode(node.device, NodeMode(mode, setByUser = true)) }

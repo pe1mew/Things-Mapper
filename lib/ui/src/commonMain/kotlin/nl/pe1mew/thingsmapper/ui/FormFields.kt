@@ -184,13 +184,14 @@ internal fun NodesField(form: ProfileForm) {
         val choose = { mode: PositionMode -> form.change { it.withMode(node, NodeMode(mode, setByUser = true)) } }
         PositionSheet(node, profile.modeOf(node), null, choose) { asked = null }
     }
-    if (isAdding) AddNode(form) { isAdding = false }
+    if (isAdding) AddNode(form, { isAdding = false })
 }
 
 @Composable
-private fun AddNode(
+internal fun AddNode(
     form: ProfileForm,
     onClose: () -> Unit,
+    onAdded: () -> Unit = {},
 ) {
     val state = remember { TextFieldState() }
     val focus = remember { FocusRequester() }
@@ -201,6 +202,7 @@ private fun AddNode(
     val add = {
         if (!isKnown) form.change { it.copy(deviceIds = it.deviceIds + name) }
         onClose()
+        onAdded()
     }
     AlertDialog(
         onDismissRequest = onClose,

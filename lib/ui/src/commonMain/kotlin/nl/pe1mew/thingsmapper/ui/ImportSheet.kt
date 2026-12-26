@@ -111,7 +111,7 @@ private fun facts(step: TransferStep.Import): List<ProfileFact> {
             ProfileFact(stringResource(Res.string.send_to_custom), yesOrNo(profile.sendToCustom))
                 .takeIf { step.hasCustom },
             ProfileFact(stringResource(Res.string.key_included), yesOrNo(step.found.secret != null)),
-            ProfileFact(stringResource(Res.string.source), step.source),
+            ProfileFact(stringResource(Res.string.source), step.source.text()),
         )
     val nodes = ProfileFact(stringResource(Res.string.field_nodes), nodesOf(profile))
     return server + typed + listOfNotNull(authority) + nodes + uploads

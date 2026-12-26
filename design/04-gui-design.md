@@ -57,6 +57,7 @@ Status: **Draft**
 | 0.51 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: Diagnostics (SCR-10) and About (SCR-11) as built; the rows of the indicators and *Details* of the banners lead there; the log level |
 | 0.52 | 2026-12-26 | R. Welling (with Claude) | SCR-02: the track of the session, its look and its switch in *Map layers*, now three and two beside each other (REQ-F-202) |
 | 0.53 | 2026-12-26 | R. Welling (with Claude) | SCR-01 step 4 as built (WP-2.12): title *Permissions*, where it opens, location switched off; SCR-13: *Allow location* and the notice about notifications |
+| 0.54 | 2026-12-26 | R. Welling (with Claude) | SCR-01 and the scanner of SCR-07 as built (WP-2.12, second step): landscape and large letters, the way on without pasting again, the card on the map |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -627,7 +628,8 @@ file*. The scanner is a full screen with the camera's picture, a frame and
 opens for the first time, with one line above it that says why; after a
 refusal the screen says that scanning needs the camera and offers *Open a
 file* and *Open the phone's settings*. A code or file that holds no profile
-gives "This is not a Things Mapper profile" and scanning goes on. A valid
+gives "This is not a Things Mapper profile" and scanning goes on. A device
+without a camera has no choice there: *Import* opens a file at once. A valid
 one shows a confirmation sheet with the profile's fields, *Key included:
 yes/no*, and the source, before *Save*; a profile without encryption asks
 for the acknowledgement of FDS-1.2 there.
@@ -1134,6 +1136,14 @@ entered in a field that changed it (EVAL-36).
    (WP-2.12):* the step covers the screen, is called *Permissions*, and goes on
    to the start of the session by itself when it was opened by *Start*. On the desktop
    this step is *Position source* instead, with the form of SCR-09.
+
+*As built (WP-2.12, second step).* The page scrolls under its title and the
+buttons stay at the bottom, so that they are in reach on a phone on its side and
+with letters of 200 %. On a wide window the page keeps the width of a form. The
+picture of *Welcome* is drawn by the app, in the level colours, and is the same by
+night. *Yes* and *No* are equal cards. When the key is stored already, step 3 has
+*Continue* beside the field. *Listening* counts the time. A connection that fails
+says why, with *Try again* and the two ways out.
 
 The map then shows the card *Ready to map* with the name of the node (for a
 node with GPS without the advice to take it along), until it is dismissed or

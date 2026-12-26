@@ -6,7 +6,7 @@ package nl.pe1mew.thingsmapper.ui
 import nl.pe1mew.thingsmapper.core.StartProblem
 import nl.pe1mew.thingsmapper.map.BaseMap
 
-internal class Models(
+internal data class Models(
     val home: HomeModel,
     val map: MapModel,
     val profiles: ProfilesModel,

@@ -5,6 +5,7 @@ package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -96,8 +97,9 @@ internal class KeyCheck(
         question =
             scope.launch {
                 val answer = linking.ask(form.spec.type, host, form.key)
-                status = KeyStatus.Answered(host, answer)
+                // Whoever waits for the answer finds the form filled in
                 if (answer is KeyAnswer.Application) form.fill(answer.fields)
+                status = KeyStatus.Answered(host, answer)
             }
     }
 

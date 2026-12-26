@@ -78,6 +78,7 @@ dependencies {
     implementation(libs.activity.compose)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
+    implementation(libs.zxing.android)
     "icons"(project(":desktop", "androidIcons"))
     testImplementation(kotlin("test-junit"))
 }

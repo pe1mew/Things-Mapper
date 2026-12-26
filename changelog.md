@@ -353,6 +353,12 @@ software. Design documents carry their own revision table in their header.
   screen after about 12 s on a Raspberry Pi 3B and 6.6 s on a Pi 4, instead of 15.0 and
   7.8 s (REQ-NF-001). An uplink shows on the map within 0.4 s on both (REQ-NF-002). Making the packages and testing them loads no tiles from the public
   server any more, and the install test looks for test code in the package (TC-DS-08).
+- WP-2.12, second step: the first start leads in four steps to a map on which one press of
+  *Start* begins to map: what the app does, what leaves the device (nothing, until the user
+  says yes), the key and the node, and the permissions or, on the desktop, the source of the
+  position (REQ-F-100, REQ-F-081). Every step but the first two can be skipped, and the steps
+  go on where they were after an interruption. On Android a profile can be read from a QR code
+  with the camera (REQ-F-006), which is asked for only then.
 - WP-2.12, first step: the Android application. It has the screens of the desktop, takes
   its position from the receiver of the phone, and goes on mapping with the screen off,
   with a notification that says how it goes and has *Stop* (REQ-F-011, REQ-F-014). It

@@ -3,6 +3,8 @@
 
 package nl.pe1mew.thingsmapper.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.getValue
 import nl.pe1mew.thingsmapper.core.FieldProblem
 import nl.pe1mew.thingsmapper.core.KeyAnswer
 import nl.pe1mew.thingsmapper.core.LinkError
@@ -43,6 +45,10 @@ import nl.pe1mew.thingsmapper.ui.resources.nodes_all
 import nl.pe1mew.thingsmapper.ui.resources.nodes_many
 import nl.pe1mew.thingsmapper.ui.resources.nodes_none
 import nl.pe1mew.thingsmapper.ui.resources.nodes_one
+import nl.pe1mew.thingsmapper.ui.resources.offer_chirpstack
+import nl.pe1mew.thingsmapper.ui.resources.offer_chirpstack_help
+import nl.pe1mew.thingsmapper.ui.resources.offer_tts
+import nl.pe1mew.thingsmapper.ui.resources.offer_tts_help
 import nl.pe1mew.thingsmapper.ui.resources.position_last
 import nl.pe1mew.thingsmapper.ui.resources.position_no_fields
 import nl.pe1mew.thingsmapper.ui.resources.position_no_fix
@@ -76,6 +82,15 @@ import nl.pe1mew.thingsmapper.ui.resources.type_chirpstack_proxy
 import nl.pe1mew.thingsmapper.ui.resources.type_tts
 import nl.pe1mew.thingsmapper.ui.resources.type_tts_proxy
 import org.jetbrains.compose.resources.StringResource
+
+/** As the first start asks for it; null for a kind that it does not offer. */
+internal val NetworkServerType.offer: Pair<StringResource, StringResource>?
+    get() =
+        when (this) {
+            NetworkServerType.TTS_V3 -> Res.string.offer_tts to Res.string.offer_tts_help
+            NetworkServerType.CHIRPSTACK_V4 -> Res.string.offer_chirpstack to Res.string.offer_chirpstack_help
+            else -> null
+        }
 
 internal val NetworkServerType.title: StringResource
     get() =

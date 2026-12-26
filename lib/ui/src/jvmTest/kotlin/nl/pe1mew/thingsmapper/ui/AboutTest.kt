@@ -113,7 +113,8 @@ class AboutTest : MapperOnScreen() {
         }
         val phone = libraries.filter { it.isOn("ios") }.map { it.name }
         assertTrue("Ktor" in phone && "Skia" in phone && "tomlj" !in phone && "OkHttp" !in phone)
-        assertEquals(listOf("Guava ListenableFuture"), libraries.filterNot { it.isOn("linux") }.map { it.name })
+        val ofPhones = listOf("Guava ListenableFuture", "ZXing Android Embedded")
+        assertEquals(ofPhones, libraries.filterNot { it.isOn("linux") }.map { it.name })
         assertTrue(libraries.any { it.name == "OkHttp" && it.isOn("android") })
     }
 

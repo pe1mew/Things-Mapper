@@ -13,10 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import nl.pe1mew.thingsmapper.core.ProfileReading
-import nl.pe1mew.thingsmapper.core.text
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.close
 import nl.pe1mew.thingsmapper.ui.resources.code_of
@@ -36,7 +36,6 @@ import nl.pe1mew.thingsmapper.ui.resources.include_key_off
 import nl.pe1mew.thingsmapper.ui.resources.include_key_on
 import nl.pe1mew.thingsmapper.ui.resources.include_key_question
 import nl.pe1mew.thingsmapper.ui.resources.include_key_text
-import nl.pe1mew.thingsmapper.ui.resources.no
 import nl.pe1mew.thingsmapper.ui.resources.open_other_file
 import nl.pe1mew.thingsmapper.ui.resources.source
 import org.jetbrains.compose.resources.stringResource
@@ -45,12 +44,15 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun TransferSheets(
     step: TransferStep,
+    camera: CodeCamera? = null,
     on: (TransferEvent) -> Unit,
 ) = when (step) {
     is TransferStep.Export -> ExportSheet(step, on)
     is TransferStep.Code -> CodeSheet(step, on)
     is TransferStep.Import -> ImportSheet(step, on)
     is TransferStep.Refused -> RefusedQuestion(step, on)
+    TransferStep.Choose -> ImportChoice(on)
+    is TransferStep.Scan -> camera?.let { ScanPage(step, it, on) } ?: Unit
 }
 
 @Composable
@@ -122,30 +124,20 @@ private fun RefusedQuestion(
     step: TransferStep.Refused,
     on: (TransferEvent) -> Unit,
 ) {
-    val reading = step.reading
-    val words =
-        when (reading) {
-            is ProfileReading.Newer -> {
-                phrase(Res.string.import_newer)
-            }
-
-            is ProfileReading.NotInBuild -> {
-                phrase(Res.string.import_not_in_build, Phrase.Verbatim(reading.type))
-            }
-
-            is ProfileReading.Wrong -> {
-                phrase(Res.string.import_wrong, Phrase.Verbatim(reading.members.joinToString()))
-            }
-
-            is ProfileReading.NoProfile, is ProfileReading.Found -> {
-                phrase(Res.string.import_no_profile)
-            }
-        }
     Question(
-        words.text(),
+        step.reading.words().text(),
         stringResource(Res.string.open_other_file),
         { on(TransferEvent.Close) },
         step.source,
         stringResource(Res.string.close),
     ) { on(TransferEvent.Open) }
 }
+
+/** Why it cannot be used. */
+internal fun ProfileReading.words(): Phrase =
+    when (this) {
+        is ProfileReading.Newer -> phrase(Res.string.import_newer)
+        is ProfileReading.NotInBuild -> phrase(Res.string.import_not_in_build, Phrase.Verbatim(type))
+        is ProfileReading.Wrong -> phrase(Res.string.import_wrong, Phrase.Verbatim(members.joinToString()))
+        is ProfileReading.NoProfile, is ProfileReading.Found -> phrase(Res.string.import_no_profile)
+    }

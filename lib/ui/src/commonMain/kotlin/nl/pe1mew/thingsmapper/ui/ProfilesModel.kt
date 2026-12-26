@@ -108,7 +108,7 @@ internal sealed interface ProfilesEvent {
 /** SCR-07, and the editor that opens from it. */
 internal class ProfilesModel(
     private val app: Mapper,
-    private val files: UserFiles? = null,
+    private val system: SystemParts = SystemParts(),
 ) : ScreenModel<ProfilesState, ProfilesEvent>() {
     private val profiles = app.profiles
     private val question = MutableStateFlow<ProfileQuestion?>(null)
@@ -116,7 +116,7 @@ internal class ProfilesModel(
 
     /** A profile that has come without its key asks for it at once. */
     val transfer =
-        ProfileTransfer(app, files, viewModelScope) { profile -> profile.takeIf { it.lacksKey }?.let { edit(it) } }
+        ProfileTransfer(app, system, viewModelScope) { profile -> profile.takeIf { it.lacksKey }?.let { edit(it) } }
 
     override val state: StateFlow<ProfilesState> =
         combine(
@@ -127,7 +127,7 @@ internal class ProfilesModel(
             editor,
         ) { all, active, running, asked, open ->
             val rows = all.map { ProfileRow(it, it.id == active?.id, it.id == running, it.lacksKey) }
-            ProfilesState(rows, profiles.isChoiceFixed, files != null, asked, open)
+            ProfilesState(rows, profiles.isChoiceFixed, system.files != null, asked, open)
         }.asState(ProfilesState())
 
     private val Profile.lacksKey: Boolean get() = secretRef == null && profiles.needsKey(this)
@@ -143,7 +143,7 @@ internal class ProfilesModel(
                 is ProfilesEvent.Delete -> question.value = ProfileQuestion.Delete(event.profile)
                 is ProfilesEvent.Export -> transfer.export(event.profile, asCode = false)
                 is ProfilesEvent.ShowCode -> transfer.export(event.profile, asCode = true)
-                ProfilesEvent.Import -> transfer.on(TransferEvent.Open)
+                ProfilesEvent.Import -> transfer.on(TransferEvent.Import)
                 ProfilesEvent.Confirm -> confirm()
                 ProfilesEvent.Cancel -> question.value = null
                 is ProfilesEvent.Solve -> solve(event.problem)
@@ -204,7 +204,7 @@ internal class ProfilesModel(
         val secret = profiles.secretOf(start) ?: Secret("")
         val scope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext.job))
         val new =
-            ProfileEditor(app, files, EditorStart(start, secret, profile == null), scope) {
+            ProfileEditor(app, system.files, EditorStart(start, secret, profile == null), scope) {
                 editor.value = null
                 scope.cancel()
             }

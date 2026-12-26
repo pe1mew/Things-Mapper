@@ -306,6 +306,9 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedNetwork : nl.pe1mew.thingsmap
     final val secrets // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets|{}secrets[0]
         final fun <get-secrets>(): kotlin.collections/MutableList<nl.pe1mew.thingsmapper.core/Secret> // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.secrets.<get-secrets>|<get-secrets>(){}[0]
 
+    final var atConnect // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.atConnect|{}atConnect[0]
+        final fun <get-atConnect>(): nl.pe1mew.thingsmapper.core/LinkState // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.atConnect.<get-atConnect>|<get-atConnect>(){}[0]
+        final fun <set-atConnect>(nl.pe1mew.thingsmapper.core/LinkState) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.atConnect.<set-atConnect>|<set-atConnect>(nl.pe1mew.thingsmapper.core.LinkState){}[0]
     final var lookup // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup|{}lookup[0]
         final fun <get-lookup>(): nl.pe1mew.thingsmapper.core/KeyLookup? // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup.<get-lookup>|<get-lookup>(){}[0]
         final fun <set-lookup>(nl.pe1mew.thingsmapper.core/KeyLookup?) // nl.pe1mew.thingsmapper.testing/ScriptedNetwork.lookup.<set-lookup>|<set-lookup>(nl.pe1mew.thingsmapper.core.KeyLookup?){}[0]

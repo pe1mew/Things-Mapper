@@ -35,18 +35,15 @@ import nl.pe1mew.thingsmapper.net.HttpTiles
 import nl.pe1mew.thingsmapper.net.HttpUploads
 import nl.pe1mew.thingsmapper.net.MqttTransport
 import nl.pe1mew.thingsmapper.net.PemCertificates
-import nl.pe1mew.thingsmapper.ui.PhoneRights
 import nl.pe1mew.thingsmapper.ui.Shell
 import nl.pe1mew.thingsmapper.ui.StartReport
 import nl.pe1mew.thingsmapper.ui.SystemParts
 import nl.pe1mew.thingsmapper.ui.TileSupply
-import nl.pe1mew.thingsmapper.ui.UserFiles
 
 /** Opens the files of the app on this phone and makes the [Mapper] out of them (TDS-10.1). */
 internal class PhoneStart(
     private val context: Context,
-    private val files: UserFiles,
-    private val rights: PhoneRights,
+    private val system: SystemParts,
 ) {
     private val redactor = Redactor()
     private val idNotices = mutableListOf<InstallationIdNotice>()
@@ -93,7 +90,7 @@ internal class PhoneStart(
             mapper.diagnostics.record(EventType.ID_RENEWED, "${it.old?.value} to ${it.new.value}")
         }
         val tiles = TileSupply(HttpTiles(info.userAgent), TileStore("${context.cacheDir}/tiles", MOST_TILES))
-        return Shell(mapper, report, tiles, system = SystemParts(files = files, rights = rights))
+        return Shell(mapper, report, tiles, system = system)
     }
 
     private fun scope(log: LogFiles): CoroutineScope {

@@ -88,7 +88,7 @@ internal fun ProfilesScreen(
         search == null -> Editor(editor, place.room)
         else -> SearchPage(search, editor.form, place.room, editor::back, editor::useNodes)
     }
-    transfer.step?.let { TransferSheets(it, transfer::on) }
+    transfer.step?.let { TransferSheets(it, transfer.camera, transfer::on) }
     editor?.question?.let { EditorQuestions(it, editor::cancel, editor::confirm) }
 }
 

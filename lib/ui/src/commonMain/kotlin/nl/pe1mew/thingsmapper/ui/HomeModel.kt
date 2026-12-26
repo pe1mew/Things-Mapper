@@ -32,6 +32,8 @@ import nl.pe1mew.thingsmapper.core.SourceProblem
 import nl.pe1mew.thingsmapper.core.StartProblem
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.core.UploadStatus
+import nl.pe1mew.thingsmapper.core.error
+import nl.pe1mew.thingsmapper.core.with
 import nl.pe1mew.thingsmapper.map.MapSettings
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -48,14 +50,15 @@ internal class HomeModel(
     private val atStart =
         report.notices.map { it.banner() } + listOfNotNull(interruptedBanner(report.recovery).takeUnless { isKiosk })
 
-    /** The user has refused the notifications just now. */
-    private val isUnseen = MutableStateFlow(false)
+    private val moment = MutableStateFlow(Moment())
     private val closedSummary = MutableStateFlow<SessionId?>(null)
 
     override val state: StateFlow<HomeState> =
-        combine(session(), surroundings(), refused, isUnseen, seconds()) { session, around, refused, isUnseen, _ ->
+        combine(session(), surroundings(), refused, moment, seconds()) { session, around, refused, moment, _ ->
             homeState(session, around, refused).let { (home, banners) ->
-                home to banners + listOfNotNull(noNotificationsBanner().takeIf { isUnseen })
+                val isReady = moment.isIntroduced && home.canStart
+                home.copy(isReady = isReady) to
+                    banners + listOfNotNull(noNotificationsBanner().takeIf { moment.isUnseen })
             }
         }.onEach { (_, banners) -> queue.update { it.with(banners) } }
             .combine(queue) { (state, _), queue -> state.copy(banners = queue) }
@@ -68,7 +71,10 @@ internal class HomeModel(
                 .map { it.session?.id }
                 .filterNotNull()
                 .distinctUntilChanged()
-                .collect { queue.update(BannerQueue::sessionStarted) }
+                .collect {
+                    queue.update(BannerQueue::sessionStarted)
+                    introduced(false)
+                }
         }
     }
 
@@ -107,8 +113,12 @@ internal class HomeModel(
                     closedSummary.value = state.value.ended?.run { summary.session.id }
                 }
 
+                is HomeEvent.Introduced -> {
+                    introduced(event.isIt)
+                }
+
                 HomeEvent.HasNoNotifications -> {
-                    isUnseen.value = true
+                    moment.update { it.copy(isUnseen = true) }
                 }
 
                 // The frame around the screens leads there
@@ -116,6 +126,8 @@ internal class HomeModel(
             }
         }
     }
+
+    private fun introduced(isIt: Boolean) = moment.update { it.copy(isIntroduced = isIt) }
 
     private suspend fun retry(target: TargetId) {
         val session = app.sessions.state.value.session
@@ -131,7 +143,7 @@ internal class HomeModel(
             }
 
             BannerKind.NO_NOTIFICATIONS -> {
-                isUnseen.value = false
+                moment.update { it.copy(isUnseen = false) }
             }
 
             BannerKind.PLAIN_SECRETS -> {
@@ -241,6 +253,16 @@ internal class HomeModel(
             }
     }
 }
+
+/** What the user has done just now. */
+private data class Moment(
+    /** Refused the notifications. */
+    val isUnseen: Boolean = false,
+    /** Gone through the steps of the first start. */
+    val isIntroduced: Boolean = false,
+)
+
+private val HomeState.canStart get() = control == Control.START && missing == null && ended == null
 
 /** Null while the nodes send positions of their own. Without a session the receiver works for the map. */
 @OptIn(ExperimentalCoroutinesApi::class)

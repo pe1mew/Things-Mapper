@@ -90,6 +90,9 @@ internal fun Notices(
         parts.home.ended?.let {
             EndedCard(it, parts.state.figures, parts.on, Modifier.weight(1f, fill = false))
         }
+        parts.home.profile
+            ?.takeIf { parts.home.isReady }
+            ?.let { ReadyCard(it) { parts.on(HomeEvent.Introduced(false)) } }
     }
     parts.home.missing?.let { missing ->
         val remedy = missing.remedy?.let { Remedy(it) { parts.onSolve(missing) } }

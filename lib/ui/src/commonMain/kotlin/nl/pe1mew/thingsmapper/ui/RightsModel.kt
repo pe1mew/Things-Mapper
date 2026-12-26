@@ -54,6 +54,9 @@ internal class RightsModel(
 ) : ScreenModel<RightsState, RightsEvent>() {
     private val mutableState = MutableStateFlow(RightsState())
     private var startsAfter = false
+
+    /** For whoever has opened the step to go on after it. */
+    private var onEnd: () -> Unit = {}
     private var isAsking = false
 
     override val state: StateFlow<RightsState> = mutableState.asStateFlow()
@@ -66,17 +69,32 @@ internal class RightsModel(
     override fun on(event: RightsEvent) {
         viewModelScope.launch {
             when (event) {
-                RightsEvent.Start -> open(starts = true)
-                RightsEvent.Show -> open(starts = false)
-                RightsEvent.Allow -> allow()
-                RightsEvent.GoWithout -> goWithout()
+                RightsEvent.Start, RightsEvent.Show -> {
+                    startsAfter = event == RightsEvent.Start
+                    look()
+                }
+
+                RightsEvent.Allow -> {
+                    allow()
+                }
+
+                RightsEvent.GoWithout -> {
+                    goWithout()
+                }
             }
         }
     }
 
-    private suspend fun open(starts: Boolean) {
-        startsAfter = starts
-        look()
+    /** As a step of the first start; [onEnd] is called at once when nothing is missing. */
+    fun introduce(onEnd: () -> Unit) {
+        this.onEnd = onEnd
+        on(RightsEvent.Show)
+    }
+
+    /** Without going on. */
+    fun leave() {
+        onEnd = {}
+        close()
     }
 
     /** Shows what is missing, or goes on when nothing is. */
@@ -154,5 +172,8 @@ internal class RightsModel(
 
     private fun close() {
         mutableState.value = RightsState()
+        val goOn = onEnd
+        onEnd = {}
+        goOn()
     }
 }

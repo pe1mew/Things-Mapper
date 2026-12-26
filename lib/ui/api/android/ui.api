@@ -5,6 +5,13 @@ public final class nl/pe1mew/thingsmapper/ui/ChosenFile {
 	public final fun getText ()Ljava/lang/String;
 }
 
+public abstract interface class nl/pe1mew/thingsmapper/ui/CodeCamera {
+	public abstract fun Picture (Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun ask (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun isAllowed ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun openAppSettings ()V
+}
+
 public final class nl/pe1mew/thingsmapper/ui/LocationRight : java/lang/Enum {
 	public static final field APPROXIMATE Lnl/pe1mew/thingsmapper/ui/LocationRight;
 	public static final field BLOCKED Lnl/pe1mew/thingsmapper/ui/LocationRight;
@@ -166,8 +173,9 @@ public final class nl/pe1mew/thingsmapper/ui/StartReport {
 public final class nl/pe1mew/thingsmapper/ui/SystemParts {
 	public static final field $stable I
 	public fun <init> ()V
-	public fun <init> (Lkotlinx/coroutines/flow/Flow;Lnl/pe1mew/thingsmapper/ui/UserFiles;Lnl/pe1mew/thingsmapper/ui/PhoneRights;)V
-	public synthetic fun <init> (Lkotlinx/coroutines/flow/Flow;Lnl/pe1mew/thingsmapper/ui/UserFiles;Lnl/pe1mew/thingsmapper/ui/PhoneRights;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lkotlinx/coroutines/flow/Flow;Lnl/pe1mew/thingsmapper/ui/UserFiles;Lnl/pe1mew/thingsmapper/ui/PhoneRights;Lnl/pe1mew/thingsmapper/ui/CodeCamera;)V
+	public synthetic fun <init> (Lkotlinx/coroutines/flow/Flow;Lnl/pe1mew/thingsmapper/ui/UserFiles;Lnl/pe1mew/thingsmapper/ui/PhoneRights;Lnl/pe1mew/thingsmapper/ui/CodeCamera;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getCamera ()Lnl/pe1mew/thingsmapper/ui/CodeCamera;
 	public final fun getFiles ()Lnl/pe1mew/thingsmapper/ui/UserFiles;
 	public final fun getFingers ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getRights ()Lnl/pe1mew/thingsmapper/ui/PhoneRights;

@@ -67,6 +67,7 @@ Status: **Draft**
 | 0.61 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, diagnostics: FDS-13.1 which events there are, what is counted instead, and the detail in English; FDS-13.2 what the report has, what it leaves out, and its name |
 | 0.62 | 2026-12-26 | R. Welling (with Claude) | New FDS-8.7: the track of the session on the map (REQ-F-202); FDS-8.1 its layer and its switch |
 | 0.63 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, first step: FDS-2.3 what the notification says, and that the app stops the receiver and the drawing while nobody sees it; FDS-4.1 a phone takes its own receiver without a question; FDS-12.1 the step of the permissions also opens from *Start* and from a banner |
+| 0.64 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, second step, as built: FDS-12.1 when the onboarding runs and when not, where its steps are found afterwards, a login that fails, what is kept over the end of the process; FDS-1.5 what the scanner does |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -862,7 +863,12 @@ file. An import is always a new profile and never replaces one. It is refused
 as a whole, with the reason, when it holds no profile, comes from a newer
 version, is of a kind that the build has no module for, or has members that are
 missing or wrong; these are named. The kiosk has no dialog to choose a file: it
-shows the code, and files go by the USB stick (FDS-15). *Realises* REQ-F-006
+shows the code, and files go by the USB stick (FDS-15).
+
+*Scanner.* On a device with a camera *Import* first asks: a code or a file.
+Android asks for the camera when the scanner opens, and only then. A code that
+holds no profile is named and scanning goes on. The camera runs only while the
+scanner is in front, and nothing that it sees is kept or sent. *Realises* REQ-F-006
 (ADR-0011 D3).
 
 #### FDS-1.6 Active profile
@@ -1918,8 +1924,15 @@ flowchart LR
     P --> M[Map, ready to start]
 ```
 Four steps lead from the first start to a map on which one press of *Start*
-starts mapping. Onboarding runs once; every step is reachable again from
-settings.
+starts mapping. Onboarding runs once; what its steps ask is found again in
+the settings (contribute, privacy, position source), under *Profiles*, and in
+the step of the permissions, which *Start* and the banners open. There is no
+button to run it again.
+
+- **When.** At the first start, in place of the application: until it is done
+  the app asks for no position and loads no map. Not on the kiosk, and not on
+  an installation that has a profile already, such as one from before there
+  were steps. *Delete all data* (FDS-6.4) begins it again.
 
 - **Order.** The permissions come last, directly before the map that uses
   the location: Android advises to ask for a permission when the user starts
@@ -1939,7 +1952,9 @@ settings.
   the same test. When the user has answered *Yes* to contributing, the field
   *network name* is shown here with its caption; left empty, the profile is
   saved with *contribute* off and the step says so. A proxy profile
-  (FDS-1.8, phase 4) joins the choice when it is built.
+  (FDS-1.8, phase 4) joins the choice when it is built. *Connect* signs in
+  with what is entered; when that fails the reason stands on the form and
+  nothing is saved.
 - **Listen.** The profile is saved as soon as the key or the login is
   accepted, still incomplete (FDS-1.1), so that a key the console shows only
   once is not lost; it gets the application's name, to be changed later. The
@@ -1948,13 +1963,15 @@ settings.
   the profile. As long as no node is selected the step also offers *Enter
   the node id by hand* and *Choose the node later*: the nodes heard may all
   be someone else's. After *Choose the node later* the map offers *Choose
-  your node*, which returns to this step.
+  your node*, which opens the same search from the profile (FDS-1.4).
 - **Skip.** *Skip for now* in step 3 goes on to the permissions without a
   profile; the map then offers *Add a profile* (04 §10).
 - **Interruption.** The step and the values entered survive a rotation, a
   change to the browser and the end of the process. Only a key that is not
   yet accepted is kept in memory alone and must be pasted again after the
-  end of the process.
+  end of the process. Whoever goes back from *Listen* finds the profile that
+  is saved and goes on with it: its key is not asked again, and no second
+  profile comes about.
 
 *Permissions on Android.* The step is part of the onboarding, and it opens by
 itself before a *Start* that lacks something, and from *Allow location* of a

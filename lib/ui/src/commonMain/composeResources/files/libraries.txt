@@ -23,6 +23,7 @@ JSpecify | Copyright The JSpecify Authors | Apache-2.0 | computer android | org.
 Reactive Streams | Reactive Streams Special Interest Group | MIT-0 | computer android | org.reactivestreams
 SLF4J | Copyright (c) 2004-2023 QOS.ch. All rights reserved. | MIT | computer android | org.slf4j
 ZXing | Copyright ZXing authors | Apache-2.0 | computer android | com.google.zxing
+ZXing Android Embedded | Copyright ZXing authors, Journey Mobile | Apache-2.0 | android | com.journeyapps
 tomlj | Copyright Chris Leishman, Tobias Schmidt and contributors | Apache-2.0 | computer | org.tomlj
 ANTLR 4 | Copyright (c) 2012-present The ANTLR Project. All rights reserved. | BSD-3-Clause | computer |
 dbus-java | Copyright David M. and contributors | MIT | computer | com.github.hypfvieh

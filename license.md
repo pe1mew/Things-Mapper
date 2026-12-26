@@ -137,6 +137,7 @@ legal advice; it should be reviewed before the first App Store submission.
 | Google Play Billing Library | Google | proprietary (Google terms) | `play` build variants only (supporter subscription and tips), under additional permission (a); absent from the `foss` variants |
 | Kermit | Touchlab and contributors | Apache-2.0 | Logging on Android, if it is needed |
 | ZXing (`core`) | ZXing authors | Apache-2.0 | Draws the QR code of a profile on Android and Linux |
+| ZXing Android Embedded | ZXing authors, Journey Mobile | Apache-2.0 | Reads the QR code of a profile with the camera, on Android |
 | SLF4J | QOS.ch | MIT | Logging interface that HiveMQ and dbus-java need |
 | tomlj | Chris Leishman, Tobias Schmidt and contributors | Apache-2.0 | Reads the provisioning file on Linux; contains the ANTLR 4 runtime (BSD-3-Clause) |
 | dbus-java | David M. and contributors | MIT | Keyring of the desktop (Secret Service) on Linux |
