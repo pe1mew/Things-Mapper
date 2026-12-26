@@ -114,6 +114,8 @@
     <string name="base_map_night">Nacht</string>
     <string name="layer_points">Punten</string>
     <string name="layer_lines">Lijnen</string>
+    <string name="layer_track">Route</string>
+    <string name="layer_track_help">Waar je in deze sessie bent geweest, ook zonder ontvangst</string>
     <string name="layer_gateways">Gateways</string>
     <string name="layer_legend">Legenda</string>
     <string name="points_hidden">Je punten zijn verborgen</string>

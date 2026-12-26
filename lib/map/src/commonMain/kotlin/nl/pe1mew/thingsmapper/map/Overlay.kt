@@ -17,7 +17,7 @@ private const val DRAFT_PIXELS = 1_600_000.0
 private const val LEAST_DRAFT = 1.5
 private const val MOST_DRAFT = 3.0
 
-/** So many points or lines may be missing from a picture; they are drawn on top of it in every frame. */
+/** So many points, lines or corners of the track may be missing from a picture; every frame draws them. */
 internal const val MOST_MISSING = 30
 
 /** A picture is shown at another zoom up to this difference. */
@@ -30,7 +30,7 @@ internal data class Looks(
     val colours: MapColours = MapColours.DAY,
 )
 
-/** Lines, gateways and points as one picture, with what it was drawn for. */
+/** Track, lines, gateways and points as one picture, with what it was drawn for. */
 internal class Overlay(
     val image: ImageBitmap,
     val camera: Camera,
@@ -46,7 +46,8 @@ internal class Overlay(
         looks: Looks,
     ) = this.looks == looks && scene.corrections == now.corrections &&
         now.data.points.count - scene.data.points.count <= MOST_MISSING &&
-        now.data.lines.count - scene.data.lines.count <= MOST_MISSING
+        now.data.lines.count - scene.data.lines.count <= MOST_MISSING &&
+        now.data.track.count - scene.data.track.count <= MOST_MISSING
 
     /** Whether it is as good as a new one for this camera. */
     fun isExact(now: Camera) = suits(now, looks) && isAtZoomOf(now) && share(now) == 1.0

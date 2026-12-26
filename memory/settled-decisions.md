@@ -212,6 +212,9 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   (maintainer, 2026-12-24, GUI-OP-3, REQ-F-200, FDS-8.4). For the phone and
   the car only: the Raspberry Pi does not need it, and its display always
   stays in landscape (maintainer, 2026-12-24).
+- **The map shows the track of the session** (maintainer, 2026-12-26, REQ-F-202,
+  FDS-8.7): a faint line below everything, on by default, so that a road without
+  reception differs from one never driven. It does not claim missing coverage.
 - **No stored maps for now; a connection may be assumed** (maintainer,
   2026-12-24, REQ-F-068 on hold): OpenStreetMap forbids storing an area for
   offline use. Connectivity is mandatory for mapping, so sparing data is good

@@ -61,6 +61,10 @@ Read when working on the kiosk, or before planning a test on a real device.
   `dpkg-deb -x`, then `unshare -rm`, a `tmpfs` over `/opt` and a bind mount of the unpacked folder: only that process sees it,
   and nothing on the Pi changes. The scripts are in `~/tm-step5` on both Pis (`in-place.sh`, `try.sh`, `look.py`). To know when
   the map is there, compare the mean colour of a place in it (`grim -g`), not the whole picture.
+- **Measuring the whole app on a Pi** (2026-12-26): `~/tm-step5/send` on both Pis has `lat.sh` (response time), `flood.sh`
+  (many uplinks, memory), `drive.sh` (a made-up receiver on a virtual serial port) and `click.py` (taps through X). They need
+  no server and send nothing out: `broker.py` is a small MQTT broker on the Pi itself. More than about 30 uplinks a second on the
+  Pi 3B are dropped, so a test of memory must send slower. Run `own-map.sh` first when `x/c` is new: see the gotcha log.
 - **The Pi 3B kiosk runs its X server with shared memory** (2026-12-23, by hand
   on the maintainer's Pi): `/etc/things-mapper/labwc/environment` names
   `/usr/local/bin/things-mapper-xwayland` in `WLR_XWAYLAND`; that script adds

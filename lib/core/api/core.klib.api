@@ -1274,6 +1274,22 @@ sealed interface nl.pe1mew.thingsmapper.core/SessionEvent { // nl.pe1mew.thingsm
         final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.Changed.toString|toString(){}[0]
     }
 
+    final class Moved : nl.pe1mew.thingsmapper.core/SessionEvent { // nl.pe1mew.thingsmapper.core/SessionEvent.Moved|null[0]
+        constructor <init>(nl.pe1mew.thingsmapper.core/SessionId, nl.pe1mew.thingsmapper.core/Fix) // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionId;nl.pe1mew.thingsmapper.core.Fix){}[0]
+
+        final val fix // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.fix|{}fix[0]
+            final fun <get-fix>(): nl.pe1mew.thingsmapper.core/Fix // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.fix.<get-fix>|<get-fix>(){}[0]
+        final val session // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.session|{}session[0]
+            final fun <get-session>(): nl.pe1mew.thingsmapper.core/SessionId // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.session.<get-session>|<get-session>(){}[0]
+
+        final fun component1(): nl.pe1mew.thingsmapper.core/SessionId // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.component1|component1(){}[0]
+        final fun component2(): nl.pe1mew.thingsmapper.core/Fix // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.component2|component2(){}[0]
+        final fun copy(nl.pe1mew.thingsmapper.core/SessionId = ..., nl.pe1mew.thingsmapper.core/Fix = ...): nl.pe1mew.thingsmapper.core/SessionEvent.Moved // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.copy|copy(nl.pe1mew.thingsmapper.core.SessionId;nl.pe1mew.thingsmapper.core.Fix){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.core/SessionEvent.Moved.toString|toString(){}[0]
+    }
+
     final class SendsPosition : nl.pe1mew.thingsmapper.core/SessionEvent { // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition|null[0]
         constructor <init>(nl.pe1mew.thingsmapper.core/SessionId, nl.pe1mew.thingsmapper.core/ProfileId, kotlin/String) // nl.pe1mew.thingsmapper.core/SessionEvent.SendsPosition.<init>|<init>(nl.pe1mew.thingsmapper.core.SessionId;nl.pe1mew.thingsmapper.core.ProfileId;kotlin.String){}[0]
 

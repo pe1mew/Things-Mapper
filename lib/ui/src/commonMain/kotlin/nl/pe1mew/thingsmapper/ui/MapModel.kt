@@ -22,7 +22,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Mapper
+import nl.pe1mew.thingsmapper.core.MappingSettings
 import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.SessionEvent
@@ -90,7 +92,13 @@ internal class MapModel(
 
     private val layers: Flow<MapLayers> =
         with(MapSettings) {
-            combine(settings.observe(points), settings.observe(lines), settings.observe(gateways), ::MapLayers)
+            combine(
+                settings.observe(points),
+                settings.observe(lines),
+                settings.observe(gateways),
+                settings.observe(track),
+                ::MapLayers,
+            )
         }
 
     override val state: StateFlow<MapScreenState> =
@@ -158,11 +166,15 @@ internal class MapModel(
     /** First what is stored, then what comes; the next session begins another map. */
     private suspend fun show(session: SessionId) =
         coroutineScope {
-            val drawn = SessionOnMap()
+            val drawn = SessionOnMap(MappingSettings.read(settings).position.freshnessWindow + A_LITTLE)
             val events = Channel<SessionEvent>(Channel.UNLIMITED)
             // Listens before the store is read, and never makes the pipeline wait
             launch(Dispatchers.Default, CoroutineStart.UNDISPATCHED) { app.sessions.events.collect(events::send) }
             shown.value = map.next(drawn.scene) to SessionFigures()
+            drawn.travelled(
+                app.stores.session.fixes
+                    .between(session, EVER.start, EVER.endInclusive),
+            )
             app.stores.session.measurements
                 .measurements(session)
                 .collect(drawn::add)
@@ -188,6 +200,10 @@ internal class MapModel(
 
             is SessionEvent.Changed -> {
                 if (event.measurement.sessionId == session) change(event.measurement)
+            }
+
+            is SessionEvent.Moved -> {
+                if (event.session == session) travel(event.fix)
             }
 
             is SessionEvent.SendsPosition -> {}
@@ -222,6 +238,10 @@ internal class MapModel(
         val WORLD = Camera.at(lat = 25.0, lon = 0.0, zoom = 2.0, Viewport(1, 1))
         val WHILE_FOLLOWING = 5.minutes
         val MOMENT = 2.seconds
+
+        /** The next fix comes a little after the last one has expired. */
+        val A_LITTLE = 5.seconds
+        val EVER = EpochNanos(Long.MIN_VALUE)..EpochNanos(Long.MAX_VALUE)
     }
 }
 

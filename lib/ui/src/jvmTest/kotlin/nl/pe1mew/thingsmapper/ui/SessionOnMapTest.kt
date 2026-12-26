@@ -9,10 +9,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
 import nl.pe1mew.thingsmapper.core.Db
 import nl.pe1mew.thingsmapper.core.Dbm
+import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.GatewayLocation
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementFlag
+import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionMethod
 import nl.pe1mew.thingsmapper.core.Reception
 import nl.pe1mew.thingsmapper.map.Camera
@@ -29,10 +31,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** FDS-8.1 and FDS-8.6, on what the map really draws. */
 class SessionOnMapTest {
-    private val session = SessionOnMap()
+    private val session = SessionOnMap(15.seconds)
     private val scene get() = session.scene
 
     private fun heard(
@@ -99,6 +102,26 @@ class SessionOnMapTest {
         assertNotEquals(LevelClass.RED.argb, colourAt(52.01), "it did not receive the latest one")
         assertEquals(Dbm(-90.0) to Dbm(-103.0), session.figures.best to session.figures.worst)
         assertTrue(session.figures.distance > 3000)
+    }
+
+    private fun fix(second: Int) =
+        Fix(exampleTime(second), 52.0 + second * 0.0001, 5.0, PositionLabel.GPS, accuracyM = 4.0)
+
+    /** FDS-8.7: a fix may come from the store and as an event. */
+    @Test
+    fun theTrackGoesOnWhereTheStoreEnds() {
+        session.travelled((0..20).map(::fix))
+        val stored = scene.trackCount
+        assertEquals(2, stored)
+        // Those that came while the store was read
+        (15..20).forEach { session.travel(fix(it)) }
+        assertEquals(stored, scene.trackCount, "not back to an earlier place")
+        (21..40).forEach { session.travel(fix(it)) }
+        assertEquals(stored, scene.trackCount, "straight on")
+        session.travel(fix(56))
+        session.travel(fix(57))
+        assertEquals(stored + 2, scene.trackCount, "nobody knows the way in between")
+        assertEquals(0, scene.pointCount)
     }
 
     @Test

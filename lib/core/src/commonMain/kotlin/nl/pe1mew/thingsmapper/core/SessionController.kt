@@ -138,7 +138,8 @@ public class SessionController(
         storing { stores.sessions.start(life.session) }
         services.uploads.sessionStarted()
         val gateways = GatewayRegistry(storing { stores.measurements.gateways() })
-        val track = TrackStore(life.session.id, stores.fixes)
+        val session = life.session.id
+        val track = TrackStore(session, stores.fixes) { mutableEvents.tryEmit(SessionEvent.Moved(session, it)) }
         val pipeline = MeasurementPipeline(life.session, services, track, gateways) { mutableEvents.tryEmit(it) }
         return SessionRun(life.bindings, pipeline, track, services, mutableLinks, life.ending)
     }

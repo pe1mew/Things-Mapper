@@ -115,6 +115,8 @@
     <string name="base_map_night">Night</string>
     <string name="layer_points">Points</string>
     <string name="layer_lines">Lines</string>
+    <string name="layer_track">Track</string>
+    <string name="layer_track_help">Where you have been in this session, also without reception</string>
     <string name="layer_gateways">Gateways</string>
     <string name="layer_legend">Legend</string>
     <string name="points_hidden">Your points are hidden</string>

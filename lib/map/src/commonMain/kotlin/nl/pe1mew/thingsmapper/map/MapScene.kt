@@ -3,7 +3,9 @@
 
 package nl.pe1mew.thingsmapper.map
 
+import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LevelClass
+import kotlin.time.Duration
 
 /** How a measurement point is drawn (FDS-8.1, FDS-8.6). */
 public enum class PointLook {
@@ -31,9 +33,17 @@ public class MapScene {
 
     public val gatewayCount: Int get() = data.gateways.count
 
+    /** Number of corners of the track, its ends included. */
+    public val trackCount: Int get() = data.track.count
+
     /** Counts the changes. */
     public var version: Int = 0
         private set
+
+    /** Counts the steps of the track, which need no new picture: its end is drawn in every frame. */
+    internal var steps = 0
+        private set
+    private val pen = TrackPen()
 
     /** The newest point that is live, which carries the ring; -1 without one. */
     internal var newest = -1
@@ -58,7 +68,7 @@ public class MapScene {
     ): Int {
         val i = data.points.count
         val points = data.points.plus(WebMercator.x(lon), WebMercator.y(lat), PointStyle.of(level, look))
-        data = SceneData(points, data.lines, data.gateways)
+        data = data.copy(points = points)
         if (provisional) this.provisional += i
         if (look == PointLook.LIVE || look == PointLook.PACKET_BROKER_ONLY) newest = i
         version++
@@ -114,7 +124,7 @@ public class MapScene {
     ): Int {
         gatewayIds += id
         val gateways = data.gateways.plus(WebMercator.x(lon), WebMercator.y(lat))
-        data = SceneData(data.points, data.lines, gateways)
+        data = data.copy(gateways = gateways)
         version++
         return gatewayCount - 1
     }
@@ -132,8 +142,20 @@ public class MapScene {
         level: LevelClass,
     ) {
         require(point in 0..<pointCount && gateway in 0..<gatewayCount)
-        data = SceneData(data.points, data.lines.plus(point, gateway, level.ordinal.toByte()), data.gateways)
+        data = data.copy(lines = data.lines.plus(point, gateway, level.ordinal.toByte()))
         version++
+    }
+
+    /** The track goes on to this place; after more than [longestGap] without one a new part of it starts (FDS-8.7). */
+    public fun travel(
+        lat: Double,
+        lon: Double,
+        time: EpochNanos,
+        longestGap: Duration,
+    ) {
+        val track = pen.move(data.track, WebMercator.x(lon), WebMercator.y(lat), time, longestGap)
+        data = data.copy(track = track)
+        steps++
     }
 
     /** For drawing at once, on the thread that changes the scene. */
@@ -170,12 +192,19 @@ internal class SceneSnapshot(
     fun isProvisional(point: Int) = provisional.isNotEmpty() && point in provisional
 }
 
-internal class SceneData(
+internal data class SceneData(
     val points: Points = Points(),
     val lines: Lines = Lines(),
     val gateways: Gateways = Gateways(),
+    val track: Track = Track(),
 ) {
-    fun copyOf() = SceneData(points.sized(points.count), lines.sized(lines.count), gateways.sized(gateways.count))
+    fun copyOf() =
+        SceneData(
+            points.sized(points.count),
+            lines.sized(lines.count),
+            gateways.sized(gateways.count),
+            track.sized(track.count),
+        )
 }
 
 /** Places in world coordinates with the number of their [PointStyle]; the arrays may be longer than [count]. */

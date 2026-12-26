@@ -5,6 +5,8 @@ package nl.pe1mew.thingsmapper.ui
 
 import androidx.compose.runtime.Immutable
 import nl.pe1mew.thingsmapper.core.Dbm
+import nl.pe1mew.thingsmapper.core.EpochNanos
+import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.Measurement
 import nl.pe1mew.thingsmapper.core.MeasurementFlag
@@ -14,6 +16,7 @@ import nl.pe1mew.thingsmapper.core.Reception
 import nl.pe1mew.thingsmapper.core.SessionRoute
 import nl.pe1mew.thingsmapper.map.MapScene
 import nl.pe1mew.thingsmapper.map.PointLook
+import kotlin.time.Duration
 
 /** What the map screen tells of a session besides its points. */
 @Immutable
@@ -29,13 +32,19 @@ internal data class SessionFigures(
  * The measurements of one session on the map, in whatever order they come (FDS-8.1, FDS-8.6). It can be made again
  * out of the store at any time, so it is not kept anywhere.
  */
-internal class SessionOnMap {
+internal class SessionOnMap(
+    /** After so long without a position nobody knows which way the user went. */
+    private val longestGap: Duration,
+) {
     val scene = MapScene()
 
     private val route = SessionRoute()
     private val gateways = mutableMapOf<Pair<String?, String>, Int?>()
     private var best: Dbm? = null
     private var worst: Dbm? = null
+
+    /** Of the last stored fixes, which may come once more as events. */
+    private val drawnFixes = mutableSetOf<EpochNanos>()
 
     /** Those that may still change. */
     private val recent = LinkedHashMap<MeasurementId, Drawn>()
@@ -77,6 +86,19 @@ internal class SessionOnMap {
         draw(drawn)
     }
 
+    /** The track that is stored already; before anything else of it comes. */
+    fun travelled(stored: List<Fix>) {
+        stored.forEach(::draw)
+        stored.takeLast(MOST_TWICE).mapTo(drawnFixes) { it.time }
+    }
+
+    /** The track goes on; nothing when the fix was in the store as well. */
+    fun travel(fix: Fix) {
+        if (!drawnFixes.remove(fix.time)) draw(fix)
+    }
+
+    private fun draw(fix: Fix) = scene.travel(fix.lat, fix.lon, fix.time, longestGap)
+
     private fun draw(drawn: Drawn) {
         val measurement = drawn.measurement
         val level = measurement.bestLevel
@@ -116,6 +138,9 @@ internal class SessionOnMap {
     private companion object {
         /** More than can wait for their final place. */
         const val MOST_RECENT = 1000
+
+        /** More fixes than can come while the store is read. */
+        const val MOST_TWICE = 1000
     }
 }
 

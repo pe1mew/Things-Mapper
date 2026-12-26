@@ -5,6 +5,28 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### Trials on the Pis loaded tiles from the public server (2026-12-26, R. Welling (with Claude)) [x2]
+**Problem**: 368 tiles came from tile.openstreetmap.org during the trials on both Pis, which no test may do.
+**Root cause**: the trials used the standard map with made-up tiles in its store. That holds only as long as the map stays where
+these tiles are; the made-up drives went further, and the app fetched the rest.
+**Fix**: `own-map.sh` in `~/tm-step5/send` gives the trials a map at 127.0.0.1, so a missing tile stays missing. Never rely on a
+filled store: give every trial a map address of its own. The same mistake as in the build of the packages, below.
+
+### The map trial for the phone did not build for days (2026-12-26, R. Welling (with Claude))
+**Problem**: `:map-trial:installRelease` failed at `mergeReleaseJavaResource`: 6 files with the path `META-INF/INDEX.LIST`. The
+measurement after it ran the old app that was still on the phone, and looked fine.
+**Root cause**: every jar of Netty, which came into `net` with the MQTT client, has that file. No check builds an APK, so
+nothing told it.
+**Fix**: `packaging.resources.excludes` in the build file of the trial; the Android shell (WP-2.12) needs the same. Stop a
+measuring script when its build fails, and let a trial print something that only the new version has.
+
+### The class archive of CI was slower than the one made on the Pi (2026-12-26, R. Welling (with Claude))
+**Problem**: the Pi 3B needed 12.2 s with the package of CI and 11.6 s with an archive made by hand on the Pi.
+**Root cause**: the build started the app with an empty store, so it fetched the map, and all classes for the network got
+into the archive (59.6 instead of 53.5 MB, read from the SD card at every start).
+**Fix**: `make-class-archive.sh` first stores the map and makes the archive in a second start. Measure with the package of
+CI, not with one made another way.
+
 ### The library check of CI was red for a day, unnoticed (2026-12-25, R. Welling (with Claude))
 **Problem**: `lib.yml` failed on every push from `929f361` on, while the same checks passed on the Mac.
 **Root cause**: three tests depended on the letters of the system. A swipe began 9 dp beside the legend, which is wider with

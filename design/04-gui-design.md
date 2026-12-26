@@ -55,6 +55,7 @@ Status: **Draft**
 | 0.49 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: the settings as built (SCR-09): the overview, the page *Own map*, clearing the tiles on *Map*, texts of the questions, what the kiosk leaves out, what follows later; *Map layers*: four small pictures, on the kiosk with the name beside the picture (SCR-02) |
 | 0.50 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: SCR-13 the banners as built, with a new one for messages that cannot be read, their buttons and what waits; the summary after *Stop* (SCR-02); a banner in the drive view has no button that leads away (SCR-03) |
 | 0.51 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step: Diagnostics (SCR-10) and About (SCR-11) as built; the rows of the indicators and *Details* of the banners lead there; the log level |
+| 0.52 | 2026-12-26 | R. Welling (with Claude) | SCR-02: the track of the session, its look and its switch in *Map layers*, now three and two beside each other (REQ-F-202) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -414,7 +415,11 @@ animations are switched off. The newest live point carries a neutral 2 dp
 ring, 20 dp across, around the 12 dp point, until the next one arrives. Late
 points have a dashed outline and never take the ring.
 
-**Map layers** (FDS-8.1, FDS-8.2, REQ-F-061…067), the sheet of the layers
+**Track** (FDS-8.7, REQ-F-202): a line of 3 dp with round bends, grey
+(`#8a93a0`, on the night map `#79828e`), so that it is none of the level colours.
+It lies below lines, gateways and points, and ends at the own position.
+
+**Map layers** (FDS-8.1, FDS-8.2, REQ-F-061…067, REQ-F-202), the sheet of the layers
 control:
 
 ![map layers sheet by day and by night, the map with these layers, About](gui/phone-screens-3.svg)
@@ -433,8 +438,9 @@ control:
   the source as long as none is entered. While the app shows its dark
   theme, *Standard* is drawn like *Night*, so that the map does not dazzle
   at dusk; the tick stays on *Standard* (GUI-OP-12).
-- *On the map.* Four toggles with a tick box, so that colour is not the only
-  cue: *Points*, *Lines*, *Gateways*, *Legend*. As the choice survives a
+- *On the map.* Five toggles with a tick box, so that colour is not the only
+  cue: *Points*, *Lines* and *Track* beside each other, *Gateways* and *Legend*
+  below them; a third row would not fit above *Stop* on the kiosk. As the choice survives a
   restart, a map without points could look broken: while *Points* is off, a
   line below the indicator bar says "Your points are hidden" with *Show*.
 - *Earlier sessions.* Says how many are shown and opens the session list

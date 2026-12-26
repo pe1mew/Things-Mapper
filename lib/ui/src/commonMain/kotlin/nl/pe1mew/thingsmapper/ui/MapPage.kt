@@ -28,6 +28,8 @@ import nl.pe1mew.thingsmapper.ui.resources.layer_gateways
 import nl.pe1mew.thingsmapper.ui.resources.layer_legend
 import nl.pe1mew.thingsmapper.ui.resources.layer_lines
 import nl.pe1mew.thingsmapper.ui.resources.layer_points
+import nl.pe1mew.thingsmapper.ui.resources.layer_track
+import nl.pe1mew.thingsmapper.ui.resources.layer_track_help
 import nl.pe1mew.thingsmapper.ui.resources.lowest_zoom
 import nl.pe1mew.thingsmapper.ui.resources.map_cache
 import nl.pe1mew.thingsmapper.ui.resources.map_cache_empty
@@ -77,6 +79,7 @@ internal fun MapPage(parts: SettingsParts) =
         with(MapSettings) {
             FlagRow(parts, points, stringResource(Res.string.layer_points))
             FlagRow(parts, lines, stringResource(Res.string.layer_lines))
+            FlagRow(parts, track, stringResource(Res.string.layer_track), stringResource(Res.string.layer_track_help))
             FlagRow(parts, gateways, stringResource(Res.string.layer_gateways))
             FlagRow(parts, legend, stringResource(Res.string.layer_legend))
         }

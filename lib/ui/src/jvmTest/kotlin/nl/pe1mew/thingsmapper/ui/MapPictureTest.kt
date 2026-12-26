@@ -42,6 +42,8 @@ import nl.pe1mew.thingsmapper.testing.examplePosition
 import nl.pe1mew.thingsmapper.testing.exampleReception
 import nl.pe1mew.thingsmapper.testing.exampleSession
 import nl.pe1mew.thingsmapper.testing.exampleTime
+import kotlin.math.PI
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -89,7 +91,14 @@ class MapPictureTest : ScreenPicture() {
     private val levels = listOf(-138.0, -118.0, -113.0, -109.0, -104.0, -97.0)
 
     private fun session() =
-        SessionOnMap().apply {
+        SessionOnMap(15.seconds).apply {
+            // Two streets without reception before the first point; then along the points, a little beside the line
+            val south = List(60) { 51.9965 to 5.007 - it * 0.0001 }
+            val north = List(35) { 51.9965 + it * 0.0001 to 5.0011 - it * 0.00003 }
+            val along = List(101) { 52.0 + it * 0.000075 to 5.0 + it * 0.0001 + 0.0004 * sin(it * PI / 20) }
+            (south + north + along).forEachIndexed { i, (lat, lon) ->
+                travel(fix.copy(time = exampleTime(i - 95), lat = lat, lon = lon))
+            }
             levels.forEachIndexed { i, level ->
                 add(uplink(i, listOf(heard("", level, 52.012, 4.997), heard(" ", level - 4, 52.002, 5.016))))
             }

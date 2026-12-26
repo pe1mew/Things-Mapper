@@ -58,6 +58,23 @@ internal fun DrawScope.drawNewer(
     }
 }
 
+/** Under the pictures, because the track lies below all else: what came after they were drawn (FDS-8.7). */
+internal fun DrawScope.drawTrackEnd(
+    state: MapState,
+    symbols: Symbols,
+) {
+    if (!state.layers.track || state.steps < 0) return
+    val track =
+        state.scene
+            .current()
+            .data.track
+    val drawn = state.shown().minOfOrNull { it.scene.data.track.count } ?: 0
+    // The last corner of the pictures may have moved on since
+    val from = max(drawn - 1, track.count - MOST_ON_TOP)
+    val painter = OverlayPainter(symbols)
+    drawIntoCanvas { painter.drawTrack(track, state.camera, drawTarget(it), from) }
+}
+
 /** What the finished pictures do not have; found once, and good until the scene or the pictures change. */
 internal class News(
     val scene: SceneSnapshot,

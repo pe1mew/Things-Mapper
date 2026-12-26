@@ -94,6 +94,7 @@ Status: **Draft**
 | 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and summary: TC-SE-11, TC-PR-20, TC-IS-05, TC-IS-07, TC-UP-17 and TC-UP-27 say what `SessionAlertsTest`, `NodeHintsTest`, `BannersTest` and `EndedSessionTest` check |
 | 0.89 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, About and diagnostics: TC-DS-01…03, TC-DS-06, TC-SO-09, TC-SO-12 and TC-UP-09 say what the tests check and what waits |
 | 0.90 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fifth step: TC-P-01 measured with the whole app on both Pis; TC-PK-01 with a map of the test computer; TC-DS-08 checks the `.deb` in the install test |
+| 0.91 | 2026-12-26 | R. Welling (with Claude) | New TC-MA-21: the track on the map (REQ-F-202). TC-P-01, TC-P-02 and TC-P-04 measured with the whole app on both Pis |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -372,6 +373,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-MA-18 | Swipe and double tap | U, S | REQ-F-060 | swipe and lift; swipe, hold still, lift; touch the map while it glides; re-centre while it glides; double tap beside a gateway, and while following; two taps far apart; tap on a gateway; the animations of the system off | the map glides on and slows down, not after holding still and not without animations; a touch and the re-centre control end it; a double tap zooms in one level at its place, or around the followed position; two taps far apart do nothing; a gateway opens at the first tap |
 | TC-MA-19 | Follow rotation | U, S (Android) | REQ-F-200 | fresh install, drive; switch *Follow rotation* on; drive round a bend, stop for a minute, drive on; pan; tap re-centre; switch it off; also with a session that follows the newest point | north is up until the setting is on; then the direction of travel points up, with the arrow of the own position; the map does not turn while standing still or without a bearing; after a pan it keeps its direction, and re-centre turns it again; symbols and ids stay upright; north is up at once when the setting is off, and always in the session that follows the newest point |
 | TC-MA-20 | Controls clear of the system's buttons | S (Android) | REQ-P-006, REQ-F-060 | phone with navigation buttons and one with a camera cutout; the map upright and turned to either side; drag the map | re-centre, *plus*, *minus*, the primary control, indicator bar and the attribution are whole, and none lies under a bar, a button of the system or the camera; each can be tapped. `PhoneFrameTest` checks the indicator bar, its rows, the navigation, the drive view and the whole map screen on the connected phone in the three positions; `MapScreenTest` checks four sizes of the display without a phone; `PhoneFormTest` checks that the field being typed in and the buttons of a form stand above the keyboard |
+| TC-MA-21 | Track on the map | U, S | REQ-F-202 | a session with positions and no uplink; a tunnel; stand still for an hour; a straight road and a town; stop, start the next session; switch *Track* off; a session whose nodes send their own position | the line grows with every position, up to the own one; a gap at the tunnel; no fix further than 3 m from the line; few corners; it stays until the next session; hidden at once; points, lines and gateways cover it; no line in the last case. *2026-12-26:* `TrackTest`, `MapViewTest`, `SessionOnMapTest`, `MapScreenTest`, pictures `track-*` |
 
 ### 6.8 Indicators and statistics (TC-IS)
 
@@ -510,10 +512,10 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B). *2026-12-25:* the whole app with cached tiles, the files out of memory: 11.6 s on LAB-Pi3 and 6.4 s on LAB-Pi4; with mapping started by itself 12.6 to 13.3 s on LAB-Pi3 (TDS-9.3); open: the phone, and the first start after booting |
-| TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
+| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B). *2026-12-25:* the whole app with cached tiles, the files out of memory: 11.6 s on LAB-Pi3 and 6.4 s on LAB-Pi4; with mapping started by itself 12.6 to 13.3 s on LAB-Pi3 (TDS-9.3). *2026-12-26:* the package of CI of `3d1deb8` 12.2 s on LAB-Pi3, too slow; with the class archive of the changed script 11.8 to 12.3 s, just on the limit; open: the package of CI with that script, the phone, and the first start after booting |
+| TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi. *2026-12-26:* 25 uplinks, seen on the screen (TDS-9.3): p95 0.32 s on LAB-Pi3, 0.14 s on LAB-Pi4; open: the phone |
 | TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi3 with 20 k and with 5 k points, on LAB-Pi4 with 20 k; with the map trial (task `mapTrial` of `app/desktop`, `tools/map-trial` on a phone), panning at 360 dp a second, tiles from the store on the disk (`tools/map-trial/tile-server.py`, second run at the same port); pan/zoom 30 s, because shorter phases measure the start of the JVM; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4; on LAB-Pi3 ≥ 15 fps while panning and ≥ 10 fps while zooming; points and lines on ≥ 95 % of the map on average in every moving phase |
-| TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping |
+| TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping. *2026-12-26:* **not passed on LAB-Pi3**: 50 000 live uplinks stored without a loss and without swapping, but 404 MB at the end and 416 at most (TDS-9.3); open: that, the export, and the phone |
 | TC-P-05 | Pipeline throughput | I | REQ-F-045 | 10 msg/s × 60 s | queue depth stays < 100 |
 
 ### 6.18 Field (TC-F)
@@ -685,6 +687,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-192 | TC-KI-11 |
 | REQ-F-199 | TC-KI-13 |
 | REQ-F-200 | TC-MA-19 |
+| REQ-F-202 | TC-MA-21 |
 | REQ-F-140 | TC-RT-01, 02 |
 | REQ-F-150…162 | TC-ED-01…15 |
 | REQ-F-163…167 | TC-SU-01…10 |

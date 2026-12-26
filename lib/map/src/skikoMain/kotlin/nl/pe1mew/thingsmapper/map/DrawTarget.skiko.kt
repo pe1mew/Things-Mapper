@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.skiaCanvas
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Paint
+import org.jetbrains.skia.PaintStrokeCap
 import org.jetbrains.skia.impl.use
 import kotlin.math.roundToInt
 
@@ -28,12 +29,14 @@ private class SkiaDrawTarget(
         count: Int,
         argb: Int,
         widthPx: Float,
+        hasRoundEnds: Boolean,
     ) {
         if (count == 0) return
         val paint =
             Paint().apply {
                 color = argb
                 strokeWidth = widthPx
+                if (hasRoundEnds) strokeCap = PaintStrokeCap.ROUND
                 isAntiAlias = widthPx > 0
             }
         paint.use { canvas.drawLines(segments.copyOf(count * VALUES_PER_LINE), it) }

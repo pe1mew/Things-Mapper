@@ -44,15 +44,20 @@ class Trial(
     /** How far a drag of 360 dp a second moves the map until the next frame: as far on every device. */
     private var step = 0.0
 
-    /** For comparing, [without] leaves out `overlay` or `moving`. */
+    /** For comparing, [without] leaves out `overlay`, `track` or `moving`. */
     suspend fun run(
         device: String,
         without: List<String> = emptyList(),
     ) {
         // The first frame has a time of its own when the graphics chip draws
         repeat(2) { withFrameNanos { } }
-        report("$points points and lines, $device")
-        if ("overlay" in without) state.layers = MapLayers(points = false, lines = false, gateways = false)
+        report("$points points and lines, a track of ${state.scene.trackCount} corners, $device")
+        if ("overlay" in
+            without
+        ) {
+            state.layers = MapLayers(points = false, lines = false, gateways = false, track = false)
+        }
+        if ("track" in without) state.layers = MapLayers(track = false)
         phase("first seconds, still") { it }
         phase("still, 5 uplinks a second", uplinks = true) { it }
         phase("still, every frame drawn") { it.copy(x = it.x + 1e-12) }

@@ -7,7 +7,7 @@
 # files again by path, size and time. So the archives are made in a copy at the place
 # where the package installs the application, and no jar file may change afterwards.
 # An archive that does not fit is ignored: the application only starts slower.
-# Opens the window once, on $DISPLAY or else in Xvfb, with folders of its own instead of those of the user,
+# Opens the window twice, on $DISPLAY or else in Xvfb, with folders of its own instead of those of the user,
 # and with a map of this computer (local-map.sh).
 # Usage: make-class-archive.sh <application folder> [place of installation]
 set -euo pipefail
@@ -49,7 +49,7 @@ fi
 "$here/local-map.sh" "$installed/lib/thingsmapper.png" "$files/config/thingsmapper" "$files/tiles.log" &
 map=$!
 # A kiosk with a settings file, because the Raspberry Pi 3B needs the archive most. Not one that starts mapping
-# by itself: the network classes make every start longer, and gain nothing (TDS-9.3)
+# by itself, for the same reason as below (TDS-9.3)
 cat >"$files/kiosk.toml" <<'TOML'
 [app]
 kiosk = true
@@ -70,16 +70,34 @@ device_ids = ["example"]
 TOML
 (umask 077 && echo "not-a-key" >"$files/key")
 
-# The classes of the application and its libraries, as far as the first window with its map loads them
-SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS="-XX:ArchiveClassesAtExit=$installed/$archive" \
-    "$installed/bin/thingsmapper" --config="$files/kiosk.toml" &
-window=$!
-sleep 25
-kill -TERM "$window"
-wait "$window" || true
+# Starts the application with these options for the JVM
+start() {
+    SKIKO_RENDER_API=SOFTWARE JAVA_TOOL_OPTIONS=$1 "$installed/bin/thingsmapper" --config="$files/kiosk.toml" &
+    window=$!
+}
+
+# Ends it after so many seconds
+stop_after() {
+    sleep "$1"
+    kill -TERM "$window"
+    wait "$window" || true
+}
+
+# Once to store the map, and to see that it does not come from the public server
+start ""
+for _ in $(seq 60); do grep -qs '^GET /' "$files/tiles.log" && break; sleep 1; done
+stop_after 10
+if ! grep -qs '^GET /' "$files/tiles.log"; then
+    echo "the application did not ask for the map of this computer" >&2
+    exit 1
+fi
+kill "$map"
+map=
+# The classes of the application and its libraries, as far as the first window with its map loads them. The map is
+# stored now, so those for the network stay out of it: they make every start 0.6 s longer on a Raspberry Pi 3B
+start "-XX:ArchiveClassesAtExit=$installed/$archive"
+stop_after 25
 test -s "$installed/$archive"
-# The map was drawn, and not from the public server
-grep -q '^GET /' "$files/tiles.log"
 
 install -m 644 "$installed/$base" "$app/$base"
 install -m 644 "$installed/$archive" "$app/$archive"

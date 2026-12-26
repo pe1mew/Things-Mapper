@@ -42,7 +42,11 @@ class MeasurementPipelineTest {
             assertEquals(mapOf(OutboxState.PENDING to 1L), items())
             assertEquals(1, uploads.wakes)
             assertEquals(settled, assertIs<SessionEvent.Changed>(events.last()).measurement)
-            assertIs<SessionEvent.Stored>(events.first())
+            val track = events.filterIsInstance<SessionEvent.Moved>()
+            val stored = stores.fixes.between(session.id, EpochNanos(0), clock.now())
+            assertEquals(3, stored.size)
+            assertEquals(stored, track.map { it.fix }, "the map draws what is stored")
+            assertIs<SessionEvent.Stored>((events - track.toSet()).first())
         }
 
     /** TC-PO-12 (b). */

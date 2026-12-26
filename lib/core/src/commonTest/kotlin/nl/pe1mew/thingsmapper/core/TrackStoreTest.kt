@@ -15,7 +15,8 @@ import kotlin.time.Duration.Companion.minutes
 /** FDS-4.5. */
 class TrackStoreTest {
     private val stores = MemoryStorage(TestClock()).stores
-    private val track = TrackStore(session().id, stores.fixes)
+    private val heard = mutableListOf<Fix>()
+    private val track = TrackStore(session().id, stores.fixes, heard::add)
 
     private fun times() = track.recent.map { (it.time - start).inWholeMilliseconds / 1000.0 }
 
@@ -28,6 +29,7 @@ class TrackStoreTest {
         // Ten in a second: one of them
         repeat(200) { track.add(fix(10 + it / 10.0)) }
         assertTrue(track.recent.count { it.time >= at(10) } in 20..21)
+        assertEquals(track.recent, heard, "the map hears of the same ones")
     }
 
     @Test

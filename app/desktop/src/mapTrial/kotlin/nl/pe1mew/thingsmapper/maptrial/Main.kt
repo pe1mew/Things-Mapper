@@ -38,7 +38,7 @@ fun main(args: Array<String>) {
     val width = next(WIDTH)
     val height = next(HEIGHT)
     val trial = Trial(points, next(SECONDS), ::println)
-    // For comparing: -Dwithout=tiles,overlay,moving; -DtilePort and -DtileFolder take tiles from tile-server.py,
+    // For comparing: -Dwithout=tiles,overlay,track,moving; -DtilePort and -DtileFolder take tiles from tile-server.py,
     // -Dstyle=GREY or NIGHT changes them; -DbyHand=60 measures nothing and lets you try the map for a minute
     val without = System.getProperty("without").orEmpty().split(',')
     val style = MapStyle.valueOf(System.getProperty("style") ?: "STANDARD")

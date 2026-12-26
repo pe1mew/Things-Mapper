@@ -20,7 +20,11 @@ import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.testing.Golden
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * TC-MA-11, TC-MA-12, TC-MA-15: the whole map looks as in the pictures of `src/jvmTest/resources/golden`, which the
@@ -62,6 +66,23 @@ class GoldenTest : MapImageTest() {
             val group = draw("gateways-far-$name", style, far, Tiles(style))
             Golden.compare("gateways-far-$name", group, listOf(IntRect(202, 130, 224, 148)))
         }
+    }
+
+    /** TC-MA-21: below lines, gateways and points, with round bends, and with a gap where no position was known. */
+    @Test
+    fun theTrackLooksAsApproved() {
+        val state = everySymbol(camera)
+        var second = 0
+        val travel = { x: Double, y: Double ->
+            val time = EpochNanos(second++ * 1_000_000_000L)
+            scene.travel(lat(y.toInt()), lon(x.toInt()), time, 15.seconds)
+        }
+        // Along the points, around a bend, through a tunnel and past the gateways
+        for (i in 0..30) travel(20.0 + 9 * i, 60.0 + 25 * sin(i / 3.0))
+        for (i in 0..20) travel(290 + 60 * sin(i * PI / 20), 145 - 60 * cos(i * PI / 20))
+        second += 60
+        for (i in 0..30) travel(200.0 - 6 * i, 205.0 + 2 * i)
+        for ((name, style) in styles) Golden.compare("track-$name", draw("track-$name", style, state, Tiles(style)))
     }
 
     /** TC-MA-19: symbols and ids stay upright, the tiles turn along without gaps, the arrow points up. */

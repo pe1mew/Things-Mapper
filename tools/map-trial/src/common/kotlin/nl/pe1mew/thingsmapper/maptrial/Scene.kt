@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Paint
+import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.map.Camera
 import nl.pe1mew.thingsmapper.map.MapScene
@@ -19,7 +20,11 @@ import nl.pe1mew.thingsmapper.map.PointLook
 import nl.pe1mew.thingsmapper.map.TileId
 import nl.pe1mew.thingsmapper.map.TileImages
 import nl.pe1mew.thingsmapper.map.WebMercator
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 
 internal const val LAT = 52.0
 internal const val LON = 5.0
@@ -42,7 +47,23 @@ internal fun syntheticScene(points: Int): MapScene {
         val point = scene.addPoint(lat, lon, level, look)
         scene.addLine(point, random.nextInt(GATEWAYS), level)
     }
+    scene.addTrack(random)
     return scene
+}
+
+/** Eight hours through a town at 50 km/h, with a fix each second and a bend after every 10 s. */
+private fun MapScene.addTrack(random: Random) {
+    var lat = LAT
+    var lon = LON
+    var road = 0.0
+    var bend = 0.0
+    repeat(8 * 3600) { second ->
+        if (second % 16 == 10) bend = if (random.nextBoolean()) PI / 12 else -PI / 12
+        if (second % 16 >= 10) road += bend
+        lat += 13.9 * cos(road) / 111_320 + (LAT - lat) * 0.0005
+        lon += 13.9 * sin(road) / 68_500 + (LON - lon) * 0.0005
+        travel(lat, lon, EpochNanos(second * 1_000_000_000L), 15.seconds)
+    }
 }
 
 internal fun MapScene.addMeasurement(

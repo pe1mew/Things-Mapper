@@ -65,6 +65,7 @@ Status: **Draft**
 | 0.59 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, settings: FDS-4.1 when a fixed position counts, FDS-8.2 what the form of the own map asks and that its address is a secret, FDS-12.2 *Follow rotation* only on a phone, numbers from a list, what a build leaves out |
 | 0.60 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and the summary after *Stop*: FDS-2.1 what the summary says, FDS-3.4 the words of the banner, FDS-11 when each alert begins and ends |
 | 0.61 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, diagnostics: FDS-13.1 which events there are, what is counted instead, and the detail in English; FDS-13.2 what the report has, what it leaves out, and its name |
+| 0.62 | 2026-12-26 | R. Welling (with Claude) | New FDS-8.7: the track of the session on the map (REQ-F-202); FDS-8.1 its layer and its switch |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1437,7 +1438,7 @@ value flagged *imported* (never uploaded), and shows it on the map.
 
 #### FDS-8.1 Map model and layers
 The map is a viewport (centre, zoom 2–19, optional rotation) over ordered
-layers: base tiles → reception lines → gateway markers →
+layers: base tiles → track (FDS-8.7) → reception lines → gateway markers →
 measurement points → own position → attribution, so that no gateway hides a
 point or the own position. Points: filled circle in the
 level colour with a thin outline in the text colour; late points: dashed outline
@@ -1452,7 +1453,7 @@ they are drawn as one symbol with a count. At the largest zoom they are always
 spread. The gateway id is drawn beside the symbol from zoom 11, where it covers
 no other symbol or label. Tap target
 ≥ 48 dp; tapping opens the gateway sheet (`SCR-12`); a tap on a group zooms
-in on it. Layer toggles: measurement points, lines, gateways, legend,
+in on it. Layer toggles: measurement points, lines, track, gateways, legend,
 points of earlier sessions. While the measurement points are
 switched off, the map says so and offers to show them. Points of earlier
 sessions are drawn below those of the running session and look different
@@ -1536,6 +1537,29 @@ many at once draws them without moving the map. Follow mode follows the
 own position, not the points (exception: FDS-8.4). A point of a node that
 sends its own position (FDS-4.6) is final at once. *Realises* REQ-F-180,
 REQ-F-181, REQ-NF-002.
+
+#### FDS-8.7 Track on the map
+The track of the session (FDS-4.5) is a faint line below everything else on the
+map. It grows with every fix, whether uplinks arrive or not, and stays until the
+next session begins. Without it a road without reception looks like one that
+nobody drove.
+
+- **The whole way**, not only the parts without uplinks: with an uplink every
+  30 s there is always a distance between two points, so one that is missing
+  shows only later, if at all.
+- **A gap** where no position was known, as in a tunnel: the line ends when no fix
+  came for the freshness window (FDS-4.3) and 5 s more, and a new part begins at
+  the next fix. A line across would show a way that nobody took.
+- **Few corners.** A fix on a straight part moves the end of the line; the line
+  passes every fix at 3 m at most, and standing still adds nothing.
+- It shows **where the user has been**, not that there is no coverage: the node
+  may have been off. Nothing on the map says otherwise.
+- Its switch *Track* (FDS-8.1) is on by default. It hides the line only; the
+  track is stored all the same, because uplinks are placed on it.
+- A session in which every node sends its own position has no track
+  (REQ-F-191), and so no line.
+
+Nothing more is stored or sent for it. *Realises* REQ-F-202.
 
 ### FDS-9 Indicators and statistics
 

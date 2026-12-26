@@ -40,6 +40,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** TC-MA-11, TC-MA-12, TC-MA-15: the drawn map, by the colour of its pixels. */
 class MapViewTest : MapImageTest() {
@@ -234,6 +235,7 @@ class MapViewTest : MapImageTest() {
         val state = MapState(scene, camera).apply { sharp = picture }
         return ImageBitmap(view.width, view.height).also {
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(it), Size(400f, 300f)) {
+                drawTrackEnd(state, symbols)
                 drawPictures(state.shown(), camera)
                 drawNewer(state, symbols)
             }
@@ -282,6 +284,49 @@ class MapViewTest : MapImageTest() {
         // The new line of the first point begins on top of that point
         assertEquals(emptyList(), different.filterNot { (x, y) -> x in 190..206 && y in 140..156 })
         assertTrue(different.size < 20, "$different")
+    }
+
+    private fun travel(
+        px: Int,
+        py: Int,
+        second: Int = px,
+    ) = scene.travel(lat(py), lon(px), EpochNanos(second * 1_000_000_000L), 60.seconds)
+
+    /** TC-MA-21: the end of the track lies under what the picture shows, and needs no other picture. */
+    @Test
+    fun theEndOfTheTrackLiesUnderThePicture() {
+        val gateway = scene.addGateway(lat(100), lon(150))
+        travel(20, 100)
+        travel(60, 100)
+        scene.addLine(point(200, 100, LevelClass.RED), gateway, LevelClass.GREEN)
+        val old = picture()
+        // Straight on, so that the last corner of the picture moves, and then around a bend
+        travel(120, 100)
+        travel(300, 100, second = 121)
+        travel(300, 200, second = 122)
+        assertTrue(old.isFresh(scene.current(), Looks()))
+        val now = frame(old).toPixelMap()
+        val new = frame(picture()).toPixelMap()
+        val track = MapColours.DAY.track
+        assertEquals(List(3) { track }, listOf(now[40, 100], now[90, 100], now[250, 100]))
+        assertEquals(track, now[300, 150])
+        assertEquals(LevelClass.RED.colour(), now[200, 100], "the point covers it")
+        assertNotEquals(track, now[170, 100], "and so does the line")
+        val places = (0..<view.width step 5).flatMap { x -> listOf(x to 100, 300 to x * 3 / 4) }
+        assertEquals(places.map { (x, y) -> new[x, y] }, places.map { (x, y) -> now[x, y] })
+        repeat(MOST_MISSING) { travel(20 + 10 * it, if (it % 2 == 0) 20 else 40, second = 123 + it) }
+        assertFalse(old.isFresh(scene.current(), Looks()), "too much for every frame")
+    }
+
+    /** With nothing but fixes: the track grows on the screen, and ends at the last one. */
+    @Test
+    fun theTrackGrowsWithoutAPacket() {
+        travel(100, 150)
+        travel(150, 150)
+        val image = draw("track") { travel(250, 150, second = 151) }
+        val track = MapColours.DAY.track.toArgb()
+        assertEquals(List(3) { track }, listOf(110, 200, 248).map { image.getColor(it, 150) })
+        assertEquals(ground, image.getColor(260, 150))
     }
 
     @Test
@@ -443,11 +488,9 @@ class MapViewTest : MapImageTest() {
     fun hiddenLayersAreNotDrawn() {
         val gateway = scene.addGateway(lat(250), lon(200))
         scene.addLine(point(200, 50, LevelClass.RED), gateway, LevelClass.RED)
-        val state =
-            MapState(
-                scene,
-                camera,
-            ).apply { layers = MapLayers(points = false, lines = false, gateways = false) }
+        listOf(20, 270).forEach { travel(200, it, second = it / 10) }
+        val state = MapState(scene, camera)
+        state.layers = MapLayers(points = false, lines = false, gateways = false, track = false)
         val image = draw("hidden", state = state)
         listOf(50, 40, 150, 250).forEach { assertEquals(ground, image.getColor(200, it), "at $it") }
     }

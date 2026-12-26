@@ -75,6 +75,12 @@ public sealed interface SessionEvent {
         val profile: ProfileId,
         val device: String,
     ) : SessionEvent
+
+    /** The track of the session goes on to [fix] (FDS-4.5). */
+    public data class Moved(
+        val session: SessionId,
+        val fix: Fix,
+    ) : SessionEvent
 }
 
 /** The upload workers as a session sees them (TDS-2.3); they live longer than a session. */

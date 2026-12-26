@@ -15,6 +15,7 @@ public object MapSettings {
     public val points: SettingKey<Boolean> = SettingKey.flag("map.points", DetailLevel.BASIC, default = true)
     public val lines: SettingKey<Boolean> = SettingKey.flag("map.lines", DetailLevel.BASIC, default = true)
     public val gateways: SettingKey<Boolean> = SettingKey.flag("map.gateways", DetailLevel.BASIC, default = true)
+    public val track: SettingKey<Boolean> = SettingKey.flag("map.track", DetailLevel.BASIC, default = true)
     public val legend: SettingKey<Boolean> = SettingKey.flag("map.legend", DetailLevel.BASIC, default = true)
 
     /** *Follow rotation*: the direction of travel up while the map follows, on a phone and in a car (REQ-F-200). */

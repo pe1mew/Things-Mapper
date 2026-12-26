@@ -48,6 +48,7 @@ import nl.pe1mew.thingsmapper.ui.resources.layer_gateways
 import nl.pe1mew.thingsmapper.ui.resources.layer_legend
 import nl.pe1mew.thingsmapper.ui.resources.layer_lines
 import nl.pe1mew.thingsmapper.ui.resources.layer_points
+import nl.pe1mew.thingsmapper.ui.resources.layer_track
 import nl.pe1mew.thingsmapper.ui.resources.map_layers
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -104,14 +105,16 @@ internal fun LayersSheet(
                 listOf(
                     Layer(MapSettings.points, Res.string.layer_points, layers.points),
                     Layer(MapSettings.lines, Res.string.layer_lines, layers.lines),
+                    Layer(MapSettings.track, Res.string.layer_track, layers.track),
                     Layer(MapSettings.gateways, Res.string.layer_gateways, layers.gateways),
                     Layer(MapSettings.legend, Res.string.layer_legend, hasLegend),
                 )
             }
         Column(Modifier.padding(top = GAP), Arrangement.spacedBy(GAP)) {
-            for (pair in layers.chunked(2)) {
+            // Three beside each other, because the kiosk has no room for a third row above *Stop*
+            for (row in layers.chunked(IN_A_ROW)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    for (layer in pair) LayerSwitch(layer, { on(MapEvent.Switch(layer.key)) }, Modifier.weight(1f))
+                    for (layer in row) LayerSwitch(layer, { on(MapEvent.Switch(layer.key)) }, Modifier.weight(1f))
                 }
             }
         }
@@ -162,4 +165,5 @@ private fun LayerSwitch(
 
 private val SIDE = 16.dp
 private val GAP = 10.dp
+private const val IN_A_ROW = 3
 private val ENOUGH = 64.dp

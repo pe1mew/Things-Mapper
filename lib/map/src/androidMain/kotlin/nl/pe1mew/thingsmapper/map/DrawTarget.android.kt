@@ -27,12 +27,14 @@ private class AndroidDrawTarget(
         count: Int,
         argb: Int,
         widthPx: Float,
+        hasRoundEnds: Boolean,
     ) {
         val paint =
             Paint().apply {
                 isAntiAlias = widthPx > 0
                 color = argb
                 strokeWidth = widthPx
+                if (hasRoundEnds) strokeCap = Paint.Cap.ROUND
             }
         canvas.drawLines(segments, 0, count * VALUES_PER_LINE, paint)
     }

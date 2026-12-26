@@ -27,6 +27,9 @@ import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import nl.pe1mew.thingsmapper.core.Dbm
 import nl.pe1mew.thingsmapper.core.GatewayLocation
@@ -38,6 +41,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 
 /** The map with what lies on it and beside it, in the whole application. */
 @OptIn(ExperimentalTestApi::class)
@@ -88,6 +92,44 @@ class MapScreenTest : MapperOnScreen() {
             await("Stop mapping")
             waitUntil(timeoutMillis = LONG) { greens() == 0 }
         }
+    }
+
+    /** FDS-8.7: whoever drives without reception sees where, and it can be switched off. */
+    @Test
+    fun theTrackShowsWithoutAPacket() {
+        prepare()
+        set { settings.set(legend, false) }
+        val track = Color(0xFF8A93A0)
+        onScreen(size = desktop) {
+            await("Start mapping")
+            drive()
+            val before = clock.now()
+            waitUntil(timeoutMillis = LONG) { clock.now() - before > 1.seconds }
+            drive(52.0002)
+            assertEquals(0, pixels(track), "only a session has a track")
+            onNodeWithText("Start mapping").performClick()
+            await("Stop mapping")
+            for (step in 3..6) {
+                val last = clock.now()
+                waitUntil(timeoutMillis = LONG) { clock.now() - last > 1.seconds }
+                drive(52.0 + step * 0.0002)
+            }
+            waitUntil(timeoutMillis = LONG) { pixels(track) > 40 }
+            // Another window on the same session reads it from the store
+            val model = MapModel(app, supply)
+            val shows = CoroutineScope(Dispatchers.Default).launch { model.state.collect {} }
+            waitUntil(timeoutMillis = LONG) {
+                model.state.value.map.scene.trackCount == 2
+            }
+            shows.cancel()
+            onNodeWithText("Stop mapping").performClick()
+            await("Start mapping")
+            assertTrue(pixels(track) > 40, "it stays until the next session")
+            press("Map layers")
+            onNodeWithText("Track").assertIsOn().performClick()
+            waitUntil(timeoutMillis = LONG) { pixels(track) == 0 }
+        }
+        assertFalse(settings.observe(MapSettings.track).value)
     }
 
     /** The network server sends an uplink again when a slower gateway reports it too. */

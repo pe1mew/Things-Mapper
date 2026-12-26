@@ -95,6 +95,9 @@ public class MapState(
 
     internal var version by mutableIntStateOf(scene.version)
 
+    /** How far the track is, as the frames show it. */
+    internal var steps by mutableIntStateOf(scene.steps)
+
     /** The sharp picture of lines, gateways and points, drawn when the map rests. */
     internal var sharp by mutableStateOf<Overlay?>(null)
 
@@ -156,6 +159,7 @@ public class MapState(
     /** Shows the changes to the scene. */
     public fun changed() {
         version = scene.version
+        steps = scene.steps
         if (following.mode != FollowMode.POSITION) following.step()
     }
 
@@ -221,7 +225,8 @@ public class MapState(
     }
 
     /** Reads the version, so that a flow of it notices a change to the scene. */
-    internal fun isFresh(picture: Overlay): Boolean = version >= 0 && picture.isFresh(scene.current(), looks)
+    internal fun isFresh(picture: Overlay): Boolean =
+        version >= 0 && steps >= 0 && picture.isFresh(scene.current(), looks)
 }
 
 /**
@@ -294,6 +299,7 @@ public fun MapView(
             clipRect {
                 // While the map moves, speed counts more than smooth edges
                 drawTiles(state.camera, tiles, if (state.rests) FilterQuality.Low else FilterQuality.None)
+                drawTrackEnd(state, symbols)
                 drawPictures(state.shown(), state.camera)
                 drawNewer(state, symbols)
                 state.position?.let { drawPosition(it, state.camera, colours) }

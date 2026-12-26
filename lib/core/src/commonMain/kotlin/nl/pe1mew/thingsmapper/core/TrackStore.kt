@@ -10,10 +10,14 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** The track of a running session: the last 10 minutes in memory, all of it in [store] (FDS-4.5). */
+/**
+ * The track of a running session: the last 10 minutes in memory, all of it in [store] (FDS-4.5). [onAdded] hears of
+ * every fix that is part of it.
+ */
 internal class TrackStore(
     private val session: SessionId,
     private val store: FixStore,
+    private val onAdded: (Fix) -> Unit = {},
 ) {
     /** The fixes near a time; [isPast] when later ones exist already, so that nothing has to be waited for. */
     class Section(
@@ -51,6 +55,7 @@ internal class TrackStore(
         recent = kept + fix
         unsaved.trySend(fix)
         added.trySend(Unit)
+        onAdded(fix)
     }
 
     suspend fun around(

@@ -20,6 +20,9 @@ private const val DRAFT_LINES = 5000
 /** So many times as wide as the line itself is the one below it that makes its edge. */
 private const val EDGED = 2f
 
+/** The track in dp: wide enough to be seen under the lines, and narrower than a point. */
+private const val TRACK_WIDTH = 3f
+
 /** Points in the same square of this many dp count as one: the newest covers the others. */
 private const val CELL = 2f
 
@@ -28,13 +31,14 @@ public data class MapLayers(
     val points: Boolean = true,
     val lines: Boolean = true,
     val gateways: Boolean = true,
+    val track: Boolean = true,
 )
 
 /**
- * Draws lines, gateways and points into a picture, away from the frames of the screen: for 20 000 of each this
- * takes longer than a frame may take, while moving the finished picture takes 3 ms on a Raspberry Pi 3B (ADR-0003).
- * While the map moves this makes a draft: a wide picture of low resolution with lines of one pixel, not smoothed,
- * and of very many lines only a part.
+ * Draws the track, lines, gateways and points into a picture, away from the frames of the screen: for 20 000 of each
+ * this takes longer than a frame may take, while moving the finished picture takes 3 ms on a Raspberry Pi 3B
+ * (ADR-0003). While the map moves this makes a draft: a wide picture of low resolution with lines of one pixel, not
+ * smoothed, and of very many lines only a part.
  */
 internal class OverlayPainter(
     private val symbols: Symbols,
@@ -60,6 +64,7 @@ internal class OverlayPainter(
         camera: Camera,
         target: DrawTarget,
     ) {
+        if (layers.track) drawTrack(scene.data.track, camera, target)
         if (layers.lines) {
             val count = scene.data.lines.count
             val step = if (draft) 1 + (count - 1).coerceAtLeast(0) / DRAFT_LINES else 1
@@ -69,6 +74,28 @@ internal class OverlayPainter(
             MarkerPainter(symbols, captions).draw(scene.data.gateways, markers.all, camera, target)
         }
         if (layers.points) drawPoints(scene, camera, target)
+    }
+
+    /** The track [from] one of its corners on. It has its full width in a draft too: it has few pieces. */
+    fun drawTrack(
+        track: Track,
+        camera: Camera,
+        target: DrawTarget,
+        from: Int = 0,
+    ) {
+        val segments = FloatArray(max(0, track.count - from) * VALUES_PER_LINE)
+        var n = 0
+        for (i in max(1, from)..<track.count) {
+            if (track.starts[i]) continue
+            val at = n * VALUES_PER_LINE
+            segments[at] = camera.screenX(track.x[i - 1], track.y[i - 1]).toFloat()
+            segments[at + 1] = camera.screenY(track.x[i - 1], track.y[i - 1]).toFloat()
+            segments[at + 2] = camera.screenX(track.x[i], track.y[i]).toFloat()
+            segments[at + VALUES_PER_LINE - 1] = camera.screenY(track.x[i], track.y[i]).toFloat()
+            if (camera.viewport.touches(segments, at)) n++
+        }
+        val width = TRACK_WIDTH * camera.viewport.density
+        target.drawLines(segments, n, symbols.colours.track.toArgb(), width, hasRoundEnds = true)
     }
 
     fun drawLines(

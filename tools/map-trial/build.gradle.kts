@@ -20,6 +20,8 @@ android {
         // Android runs a debug build much slower. The key is the one of this computer: never publish this app
         signingConfig = signingConfigs.getByName("debug")
     }
+    // Every jar of Netty, which comes with the MQTT client of `net`, has files with these names
+    packaging.resources.excludes += listOf("META-INF/INDEX.LIST", "META-INF/io.netty.versions.properties")
 }
 
 dependencies {

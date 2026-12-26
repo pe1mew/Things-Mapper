@@ -137,7 +137,7 @@ public class Mapper(
                         mutableLast.update { if (it?.measurement?.id == event.measurement.id) it.with(event) else it }
                     }
 
-                    is SessionEvent.SendsPosition -> {}
+                    is SessionEvent.SendsPosition, is SessionEvent.Moved -> {}
                 }
             }
         }

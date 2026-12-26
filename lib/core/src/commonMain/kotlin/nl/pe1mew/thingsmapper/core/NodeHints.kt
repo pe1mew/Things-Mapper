@@ -82,7 +82,7 @@ public class NodeHints internal constructor(
                 add(NodeHint.SendsPosition(event.device, event.profile))
             }
 
-            is SessionEvent.Changed -> {}
+            is SessionEvent.Changed, is SessionEvent.Moved -> {}
         }
     }
 

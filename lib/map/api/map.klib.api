@@ -188,7 +188,7 @@ final class nl.pe1mew.thingsmapper.map/Following { // nl.pe1mew.thingsmapper.map
 }
 
 final class nl.pe1mew.thingsmapper.map/MapLayers { // nl.pe1mew.thingsmapper.map/MapLayers|null[0]
-    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/MapLayers.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    constructor <init>(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // nl.pe1mew.thingsmapper.map/MapLayers.<init>|<init>(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
 
     final val gateways // nl.pe1mew.thingsmapper.map/MapLayers.gateways|{}gateways[0]
         final fun <get-gateways>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.gateways.<get-gateways>|<get-gateways>(){}[0]
@@ -196,11 +196,14 @@ final class nl.pe1mew.thingsmapper.map/MapLayers { // nl.pe1mew.thingsmapper.map
         final fun <get-lines>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.lines.<get-lines>|<get-lines>(){}[0]
     final val points // nl.pe1mew.thingsmapper.map/MapLayers.points|{}points[0]
         final fun <get-points>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.points.<get-points>|<get-points>(){}[0]
+    final val track // nl.pe1mew.thingsmapper.map/MapLayers.track|{}track[0]
+        final fun <get-track>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.track.<get-track>|<get-track>(){}[0]
 
     final fun component1(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.component1|component1(){}[0]
     final fun component2(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.component2|component2(){}[0]
     final fun component3(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.component3|component3(){}[0]
-    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): nl.pe1mew.thingsmapper.map/MapLayers // nl.pe1mew.thingsmapper.map/MapLayers.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun component4(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.component4|component4(){}[0]
+    final fun copy(kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): nl.pe1mew.thingsmapper.map/MapLayers // nl.pe1mew.thingsmapper.map/MapLayers.copy|copy(kotlin.Boolean;kotlin.Boolean;kotlin.Boolean;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapLayers.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapLayers.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // nl.pe1mew.thingsmapper.map/MapLayers.toString|toString(){}[0]
@@ -215,6 +218,8 @@ final class nl.pe1mew.thingsmapper.map/MapScene { // nl.pe1mew.thingsmapper.map/
         final fun <get-lineCount>(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapScene.lineCount.<get-lineCount>|<get-lineCount>(){}[0]
     final val pointCount // nl.pe1mew.thingsmapper.map/MapScene.pointCount|{}pointCount[0]
         final fun <get-pointCount>(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapScene.pointCount.<get-pointCount>|<get-pointCount>(){}[0]
+    final val trackCount // nl.pe1mew.thingsmapper.map/MapScene.trackCount|{}trackCount[0]
+        final fun <get-trackCount>(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapScene.trackCount.<get-trackCount>|<get-trackCount>(){}[0]
 
     final var version // nl.pe1mew.thingsmapper.map/MapScene.version|{}version[0]
         final fun <get-version>(): kotlin/Int // nl.pe1mew.thingsmapper.map/MapScene.version.<get-version>|<get-version>(){}[0]
@@ -225,6 +230,7 @@ final class nl.pe1mew.thingsmapper.map/MapScene { // nl.pe1mew.thingsmapper.map/
     final fun change(kotlin/Int, nl.pe1mew.thingsmapper.core/LevelClass, nl.pe1mew.thingsmapper.map/PointLook) // nl.pe1mew.thingsmapper.map/MapScene.change|change(kotlin.Int;nl.pe1mew.thingsmapper.core.LevelClass;nl.pe1mew.thingsmapper.map.PointLook){}[0]
     final fun latest(kotlin.collections/Map<kotlin/Int, nl.pe1mew.thingsmapper.core/LevelClass>) // nl.pe1mew.thingsmapper.map/MapScene.latest|latest(kotlin.collections.Map<kotlin.Int,nl.pe1mew.thingsmapper.core.LevelClass>){}[0]
     final fun settle(kotlin/Int, kotlin/Double, kotlin/Double) // nl.pe1mew.thingsmapper.map/MapScene.settle|settle(kotlin.Int;kotlin.Double;kotlin.Double){}[0]
+    final fun travel(kotlin/Double, kotlin/Double, nl.pe1mew.thingsmapper.core/EpochNanos, kotlin.time/Duration) // nl.pe1mew.thingsmapper.map/MapScene.travel|travel(kotlin.Double;kotlin.Double;nl.pe1mew.thingsmapper.core.EpochNanos;kotlin.time.Duration){}[0]
 }
 
 final class nl.pe1mew.thingsmapper.map/MapState { // nl.pe1mew.thingsmapper.map/MapState|null[0]
@@ -435,6 +441,8 @@ final object nl.pe1mew.thingsmapper.map/MapSettings { // nl.pe1mew.thingsmapper.
         final fun <get-own>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/String> // nl.pe1mew.thingsmapper.map/MapSettings.own.<get-own>|<get-own>(){}[0]
     final val points // nl.pe1mew.thingsmapper.map/MapSettings.points|{}points[0]
         final fun <get-points>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.points.<get-points>|<get-points>(){}[0]
+    final val track // nl.pe1mew.thingsmapper.map/MapSettings.track|{}track[0]
+        final fun <get-track>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.track.<get-track>|<get-track>(){}[0]
     final val turns // nl.pe1mew.thingsmapper.map/MapSettings.turns|{}turns[0]
         final fun <get-turns>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.map/MapSettings.turns.<get-turns>|<get-turns>(){}[0]
     final val view // nl.pe1mew.thingsmapper.map/MapSettings.view|{}view[0]

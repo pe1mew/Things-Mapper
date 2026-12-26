@@ -62,6 +62,7 @@ Status: **Draft**
 | 0.56 | 2026-12-24 | R. Welling (with Claude) | New REQ-F-201: channel choice and channel test for a connected node (*Could*, after release 1.0; ADR-0015 D14) |
 | 0.57 | 2026-12-24 | R. Welling (with Claude) | REQ-F-201: the details proposed for the channel test are accepted by the maintainer; the requirement does not change |
 | 0.58 | 2026-12-24 | R. Welling (with Claude) | OP-1: the endpoint of ttnmapper.org answered again on 2026-12-24 |
+| 0.59 | 2026-12-26 | R. Welling (with Claude) | New REQ-F-202: the map shows the track of the session, so that the user sees where they were without reception (maintainer) |
 
 Related: [01 Evaluation](01-evaluation.md) (rationale `EVAL-nn`),
 [03 FDS](03-fds.md), [05 TDS](05-tds.md), [06 Test plan](06-test-plan.md),
@@ -340,6 +341,7 @@ pre-release until then.
 | REQ-F-068 | Pre-downloading tiles for an area for offline use may be offered, within the tile provider's policy. *On hold 2026-12-24* (maintainer): the public servers of OpenStreetMap, the source of the presets, forbid storing an area for offline use, and the app may count on a connection. The tile cache (REQ-F-061) stays. | C | Pi in areas without data; [OSMF tile usage policy](https://operations.osmfoundation.org/policies/tiles/), read 2026-12-24 |
 | REQ-F-069 | Satellite or terrain imagery is available only as a user-configured source whose terms the user has accepted in the UI. | S | EVAL-19 |
 | REQ-F-200 | **Map in the direction of travel:** while the map follows the own position, it may turn on a phone and in the car so that the direction of travel points up, as an option that is off by default. Without the option north is up. | C | Maintainer 2026-12-24: off by default (GUI-OP-3); users of other apps report motion sickness |
+| REQ-F-202 | **Track on the map:** the map shall show the track of the session (REQ-F-182) as a faint line below everything else, with a gap where no position was known, and with a switch of its own that is on by default. It shows where the surveyor has been, with or without reception; it does not say that there is no coverage, because the node may not have sent. A session without a track (REQ-F-191) shows none. | S | Maintainer 2026-12-26: a road without reception could not be told from one that was never driven; REQ-C-014 |
 | REQ-F-168 | **Gateway markers** shall be compact symbols that cover as little of the map as possible — no network logos — and shall never hide measurement points or the own position; gateways at almost the same place shall stay recognisable one by one (spread apart, or grouped with a count). | M | EVAL-37; maintainer 2026-12-20 |
 | REQ-F-169 | Gateway markers shall be distinct and functional: a marker shows whether its gateway received the latest uplink or only earlier ones of the session, shows the gateway id beside it at zoom levels where the labels do not overlap, and opens the gateway's details when tapped (REQ-F-063). | M | EVAL-37; maintainer 2026-12-20 |
 | REQ-F-180 | **Live view:** every uplink shall appear on the map as soon as it arrives (REQ-NF-002), at the place where it was sent (REQ-F-179), so that the surveyor — the RF engineer above all (§2) — can relate the point to the surroundings while still there. Until a fix later than the reception time has arrived, the point is drawn at the position projected from the last fix and moved to its final position within 2 s; storage and upload use only the final position. The newest point stands out until the next one arrives. | M | Maintainer 2026-12-20 (use case kept) |
@@ -672,7 +674,8 @@ ADR-0015), REQ-F-193…198 from the maintainer's review of document 11
 (2026-12-23), REQ-F-199 from the day and night mode of the kiosk
 (2026-12-23), REQ-F-200 from the open point GUI-OP-3 (2026-12-24), REQ-F-201
 from the maintainer's question about interference on single channels
-(2026-12-24); REQ-F-190 and REQ-F-191 from the maintainer's two position
+(2026-12-24), REQ-F-202 from the maintainer's question whether the map leaves a
+track where no packets come in (2026-12-26); REQ-F-190 and REQ-F-191 from the maintainer's two position
 modes, by what the node can do (2026-12-22); REQ-C-015 from the maintainer's
 answers to the design review of 2026-12-22
 ([review](reviews/2026-12-22-design-review.md)).
