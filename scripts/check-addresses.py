@@ -15,6 +15,7 @@ ALLOWED = {
     "integrations.ttnmapper.org": "uploads to ttnmapper.org (document 09)",
     "tile.openstreetmap.org": "the base map",
     "www.openstreetmap.org": "the attribution of the base map",
+    "127.0.0.1": "the computer itself, for a map in the scripts of the package",
     "github.com": "the source code, which About opens in the browser",
     "www.gnu.org": "named in the text of the GPL, never contacted",
     "fsf.org": "named in the text of the GPL, never contacted",

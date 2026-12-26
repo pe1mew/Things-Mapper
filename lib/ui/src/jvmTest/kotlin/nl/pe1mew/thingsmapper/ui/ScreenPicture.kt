@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -108,7 +109,10 @@ abstract class ScreenPicture {
                         coroutineContext = thread,
                     ) {
                         ThingsTheme(isDark, display.measures, base) {
-                            Box(Modifier.fillMaxSize().background(LocalColours.current.outline)) { content() }
+                            // The font for ids is another one on every system
+                            CompositionLocalProvider(LocalIdFont provides checkNotNull(base.fontFamily)) {
+                                Box(Modifier.fillMaxSize().background(LocalColours.current.outline)) { content() }
+                            }
                         }
                     }
                 var time = 0L

@@ -63,8 +63,10 @@ disagree about current state, this index wins — then fix the topic file.
   `composeResources/files` in `ui`. A new library goes into `libraries.txt` there, else `LibrariesTest` fails. Not tried: a report of a
   real session, the pages on the Pis and the S9. **Step 4 is complete** but for what later packages bring. Later work packages
   bring the tabs of the desktop panel, the gateway sheet and earlier sessions on the map (WP-2.13, 2.14), and
-  the clock and 22 px map letters of the kiosk (WP-3.1). Then step 5: packages and measuring; the kiosk has
-  311 MB in memory on the Pi 3B and 332 on the Pi 4.
+  the clock and 22 px map letters of the kiosk (WP-3.1). Step 5, packages and measuring, has begun (2026-12-25): start times in
+  TDS §9.3. To do, on the Pis: latency (TC-P-02), 50 000 measurements (TC-P-04), the first start after booting, a kiosk that
+  starts mapping by itself (0.6 to 1.3 s too slow on the Pi 3B), and the package of CI with the new class archive. With a
+  made-up drive the kiosk had 311 MB in memory on the Pi 3B and 332 on the Pi 4 before step 5.
 - **Settled decisions** are in `memory/settled-decisions.md`: uploads and
   servers, nodes and positions, screens, the design review. Read it before
   proposing something or asking the maintainer.

@@ -81,6 +81,7 @@ Status: **Draft**
 | 0.75 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the settings are built (SCR-09) in two levels of detail, with the form for the position source and the own map (REQ-F-030, 034, 061, 069, 086, 197). Next: About, diagnostics, the other banners and the summary after *Stop*. WP-2.13 brings *Storage* and *Delete all data*, WP-2.14 the alerts |
 | 0.76 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: the banners of SCR-13 with their buttons and the summary after *Stop* with *Upload again* are built (REQ-F-082, 091, 190). Next: About and diagnostics, with the *Details* of the banners. WP-2.12 brings *Allow location*, WP-2.13 *Open session* and the banner on the database size |
 | 0.77 | 2026-12-25 | R. Welling (with Claude) | WP-2.11: About (SCR-11) and Diagnostics (SCR-10) with the bug report are built (REQ-F-101, 110, 111, 112), and with them the fourth step, the screens. Next: the fifth step, packages and measuring. WP-2.18 brings *User guide* and the generated notices, WP-3.1 the bug report on a USB stick |
+| 0.78 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fifth step begun: the packages have the whole application and pass their install tests; the start is measured on both Pis and shortened. Still to measure: latency (TC-P-02), memory with 50 000 measurements (TC-P-04), the frame rate in the whole app (TC-P-03), the first start after booting |
 
 Related: [02 Requirements](02-requirements.md), [05 TDS](05-tds.md)
 (what is built), [06 Test plan](06-test-plan.md) (exit criteria per

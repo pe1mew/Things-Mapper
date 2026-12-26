@@ -93,6 +93,7 @@ Status: **Draft**
 | 0.87 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, settings: TC-SO-05, TC-SO-12, TC-PO-18, TC-MA-04 and TC-UP-26 say what `SettingsTest` checks and what waits |
 | 0.88 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, banners and summary: TC-SE-11, TC-PR-20, TC-IS-05, TC-IS-07, TC-UP-17 and TC-UP-27 say what `SessionAlertsTest`, `NodeHintsTest`, `BannersTest` and `EndedSessionTest` check |
 | 0.89 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fourth step, About and diagnostics: TC-DS-01…03, TC-DS-06, TC-SO-09, TC-SO-12 and TC-UP-09 say what the tests check and what waits |
+| 0.90 | 2026-12-25 | R. Welling (with Claude) | WP-2.11, fifth step: TC-P-01 measured with the whole app on both Pis; TC-PK-01 with a map of the test computer; TC-DS-08 checks the `.deb` in the install test |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -454,7 +455,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-DS-05 | Permissions manifest | U (lint) | REQ-NF-060 | inspect merged manifests of all variants | only listed permissions; no `AD_ID` in any variant |
 | TC-DS-06 | Dependency licences | U (CI) | REQ-C-001 | licence report | all GPL-3.0-compatible except Google Play services in `play` variants (additional permission (a)); no advertising, analytics or tracking library. *2026-12-25:* `LibrariesTest` checks that About names every library in the desktop package, not yet its licence; the report comes with WP-2.18 |
 | TC-DS-07 | Payload size cap | U | TDS-10.4 | 1 MB message | rejected, counted |
-| TC-DS-08 | No demo, replay or test code in the app | U (CI) | REQ-C-015 | scan the APKs, the `.deb` packages and the iOS app for classes of `testing` and `tools/replay`, recordings, GPX and NMEA files; list the position sources and command-line options | none found; no option, source or profile that plays a recording |
+| TC-DS-08 | No demo, replay or test code in the app | U (CI) | REQ-C-015 | scan the APKs, the `.deb` packages and the iOS app for classes of `testing` and `tools/replay`, recordings, GPX and NMEA files; list the position sources and command-line options | none found; no option, source or profile that plays a recording. *2026-12-25:* `test-install.sh` looks in every jar of the `.deb`; the APKs with WP-2.12 |
 
 ### 6.13 Car (TC-CA)
 
@@ -509,7 +510,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B) |
+| TC-P-01 | Cold start | S | REQ-NF-001 | 5 cold starts, measure to first map frame; also on LAB-Pi3 | median ≤ 3 s (phone), ≤ 8 s (Pi 4), ≤ 12 s (Pi 3B). *2026-12-25:* the whole app with cached tiles, the files out of memory: 11.6 s on LAB-Pi3 and 6.4 s on LAB-Pi4; with mapping started by itself 12.6 to 13.3 s on LAB-Pi3 (TDS-9.3); open: the phone, and the first start after booting |
 | TC-P-02 | Message-to-point latency | I/S | REQ-NF-002, F-180 | replay with timestamps, provisional points included; instrument | p95 ≤ 500 ms phone, ≤ 1 s Pi |
 | TC-P-03 | Frame rate with 20 k points/lines | S | REQ-NF-003 | load synthetic session, map over the whole screen; on LAB-Pi3 with 20 k and with 5 k points, on LAB-Pi4 with 20 k; with the map trial (task `mapTrial` of `app/desktop`, `tools/map-trial` on a phone), panning at 360 dp a second, tiles from the store on the disk (`tools/map-trial/tile-server.py`, second run at the same port); pan/zoom 30 s, because shorter phases measure the start of the JVM; Perfetto / frame counter | ≥ 30 fps phone, ≥ 15 fps Pi 4; on LAB-Pi3 ≥ 15 fps while panning and ≥ 10 fps while zooming; points and lines on ≥ 95 % of the map on average in every moving phase |
 | TC-P-04 | Memory with 50 k measurements | S | REQ-NF-004 | load; export; map; on LAB-Pi3 the resident memory of the application and the use of swap | heap ≤ 256 MB, no OOM; on LAB-Pi3 ≤ 400 MB resident and no swapping |
@@ -578,7 +579,7 @@ verifies that the Free edition has no car service.
 
 | ID | Title | Type | Req | Procedure | Expected |
 |---|---|---|---|---|---|
-| TC-PK-01 | x86_64 `.deb` installs on every supported release | S (CI) | REQ-P-003, C-008 | in clean `debian:12`, `debian:13`, `ubuntu:22.04` and newest-Ubuntu-LTS containers: `apt-get update && apt-get install -y ./thingsmapper_*_amd64.deb`, then `thingsmapper --version`; look up the libraries of every binary in the package (`ldd`); start the application on a virtual display (`app/desktop/packaging/test-install.sh`) | installs without unmet dependencies on every release; prints the version and git SHA, exit code 0; no library missing; the window opens and the application keeps running; at least 90 % of the loaded classes come from the class archives of the package |
+| TC-PK-01 | x86_64 `.deb` installs on every supported release | S (CI) | REQ-P-003, C-008 | in clean `debian:12`, `debian:13`, `ubuntu:22.04` and newest-Ubuntu-LTS containers: `apt-get update && apt-get install -y ./thingsmapper_*_amd64.deb`, then `thingsmapper --version`; look up the libraries of every binary in the package (`ldd`); start the application on a virtual display (`app/desktop/packaging/test-install.sh`) | installs without unmet dependencies on every release; prints the version and git SHA, exit code 0; no library missing; the window opens and the application keeps running; at least 90 % of the loaded classes come from the class archives of the package; the tiles come from the test computer, none from the public server |
 | TC-PK-02 | arm64 `.deb` installs on Raspberry Pi OS bases | S (CI) | REQ-P-004, C-008 | as TC-PK-01 in clean arm64 `debian:12` and `debian:13` containers (bases of Raspberry Pi OS Bookworm and Trixie); once per milestone also on LAB-Pi4 with Raspberry Pi OS Bookworm and on LAB-Pi3 with Trixie | as TC-PK-01; from WP-3.1 the kiosk unit and `/usr/share/thingsmapper/kiosk/autostart` are installed, the unit is not enabled |
 
 ### 6.23 Libraries (TC-LB)

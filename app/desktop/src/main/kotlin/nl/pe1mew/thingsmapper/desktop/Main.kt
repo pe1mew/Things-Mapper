@@ -33,9 +33,10 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import nl.pe1mew.thingsmapper.ui.StartFailed
 import nl.pe1mew.thingsmapper.ui.ThingsMapperApp
 import kotlin.concurrent.thread
@@ -62,11 +63,13 @@ fun main(args: Array<String>) {
     val start = Start(options)
     // When the system ends the app, by SIGTERM; also after the last window (FDS-2.5)
     Runtime.getRuntime().addShutdownHook(thread(start = false) { start.close() })
+    // While the window comes: together they take seconds on a Raspberry Pi 3B (TDS-9.3)
+    val opening = CoroutineScope(Dispatchers.IO).async { start.run() }
     application {
         val scope = rememberCoroutineScope()
         val icon = remember { loadIcon() }
         var state by remember { mutableStateOf<Started>(Started.Busy) }
-        LaunchedEffect(Unit) { state = withContext(Dispatchers.IO) { start.run() } }
+        LaunchedEffect(Unit) { state = opening.await() }
         val app = (state as? Started.Ready)?.app
         // As with *Exit* on the kiosk, a session is stopped first (TDS-9.3)
         val close: () -> Unit = {

@@ -5,6 +5,20 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### The library check of CI was red for a day, unnoticed (2026-12-25, R. Welling (with Claude))
+**Problem**: `lib.yml` failed on every push from `929f361` on, while the same checks passed on the Mac.
+**Root cause**: three tests depended on the letters of the system. A swipe began 9 dp beside the legend, which is wider with
+the font of Linux and then lies under the finger. Two pictures showed the installation id in the monospace font of the system.
+Three database tests also failed once or twice; two were mended before, of `aStopIsAStop` the cause is only a guess.
+**Fix**: the swipe is far from everything, `LocalIdFont` gives the pictures one font, and `aStopIsAStop` waits for the position. Look at the result of CI
+before the next step of the work, not only at the local checks.
+
+### Building a package loaded tiles from the public server (2026-12-25, R. Welling (with Claude))
+**Problem**: since the map screen, every start of the application in `desktop.yml` loaded the whole world from the public tile server.
+**Root cause**: the scripts that start the application gave it no settings, and without a position it shows the world.
+**Fix**: `app/desktop/packaging/local-map.sh` gives a script a map of its own computer; both scripts fail when nothing was asked
+there. Whoever starts the app in a script needs it.
+
 ### A message that cannot be read could show a key (2026-12-25, R. Welling (with Claude))
 **Problem**: `BugReportTest` found a key of the profile in `messages.json`, while the events had none.
 **Root cause**: the sample of an unreadable message was cleaned where it was made, in the format modules. Those know what a

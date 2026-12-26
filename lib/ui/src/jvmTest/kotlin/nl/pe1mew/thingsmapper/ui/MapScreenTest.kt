@@ -305,7 +305,8 @@ class MapScreenTest : MapperOnScreen() {
         for (size in sizes) {
             onScreen(size = size) {
                 drive()
-                onRoot().performTouchInput { swipe(Offset(150f, 200f), Offset(190f, 200f)) }
+                // Well away from the legend, which is wider with the letters of another system
+                onRoot().performTouchInput { swipe(Offset(220f, 110f), Offset(260f, 110f)) }
                 awaitNamed("Back to my position")
                 val screen = Rect(0f, 0f, size.width.value, size.height.value)
                 val controls =

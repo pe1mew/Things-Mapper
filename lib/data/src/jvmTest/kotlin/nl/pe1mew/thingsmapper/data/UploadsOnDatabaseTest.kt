@@ -30,6 +30,7 @@ import nl.pe1mew.thingsmapper.core.NetworkServerType
 import nl.pe1mew.thingsmapper.core.OutboxState
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.PositionSettings
+import nl.pe1mew.thingsmapper.core.PositionState
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileId
 import nl.pe1mew.thingsmapper.core.RawMessage
@@ -310,6 +311,8 @@ class UploadsOnDatabaseTest {
                         1,
                     ).map { Fix(SystemClock.now(), 52.0 + it, 5.0, PositionLabel.GPS, accuracyM = 4.0) }
                 source.fixes.tryEmit(moving.first())
+                // Else the first uplinks may have no position, and so no upload
+                await { position.state.value is PositionState.Current }
                 repeat(22) { link.deliver(uplink(it)) }
                 await { ingress.requests.size == 2 }
                 source.fixes.tryEmit(moving.last().copy(time = SystemClock.now()))

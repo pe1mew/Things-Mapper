@@ -13,12 +13,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import nl.pe1mew.thingsmapper.core.Theme
 import kotlin.math.ceil
 
 internal val LocalColours = staticCompositionLocalOf { Colours.LIGHT }
+
+/** For ids, where every character counts. */
+internal val LocalIdFont = staticCompositionLocalOf<FontFamily> { FontFamily.Monospace }
 
 /** Whether a theme is dark, where [auto] is what the shell sees of the system, the car or the sun (FDS-12.3). */
 internal fun Theme.isDark(auto: Boolean): Boolean =

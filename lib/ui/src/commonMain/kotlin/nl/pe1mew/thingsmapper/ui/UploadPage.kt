@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import nl.pe1mew.thingsmapper.core.TargetId
@@ -95,7 +94,7 @@ internal fun Installation(
     canCopy: Boolean,
 ) {
     GroupTitle(stringResource(Res.string.installation_id))
-    val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+    val style = MaterialTheme.typography.bodyMedium.copy(fontFamily = LocalIdFont.current)
     Text(id, style = style)
     Note(stringResource(Res.string.installation_id_help))
     if (!canCopy) return

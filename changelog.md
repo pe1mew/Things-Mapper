@@ -346,6 +346,10 @@ software. Design documents carry their own revision table in their header.
   the button that helps (REQ-F-091). It tells once when a node turns out to send its own
   position, with *Undo*, and when one that should does not (REQ-F-190). After *Stop* a
   summary shows, with *Upload again* for what was not sent (REQ-F-082).
+- WP-2.11, fifth step, packages and measuring: the map of the whole application is on the
+  screen after 11.6 s on a Raspberry Pi 3B and 6.4 s on a Pi 4, instead of 15.0 and 7.8 s
+  (REQ-NF-001). Making the packages and testing them loads no tiles from the public
+  server any more, and the install test looks for test code in the package (TC-DS-08).
 - WP-2.11, fourth step, diagnostics: counters, delays, the state of every upload target
   and of the position source, and the last 500 events with filters; the log level
   (REQ-F-110). *Export bug report* saves a ZIP file without keys and, unless the user

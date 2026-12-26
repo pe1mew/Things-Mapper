@@ -57,6 +57,10 @@ Read when working on the kiosk, or before planning a test on a real device.
   the launcher come from the arm64 package of CI, with the class path in
   `thingsmapper.cfg` changed. Start a second `Xwayland :7 -shm -geometry
   800x480` as a client of labwc to compare without touching the kiosk's setup.
+- **A package on a Pi without installing it** (2026-12-25): the class archives only fit in `/opt/thingsmapper`. Unpack with
+  `dpkg-deb -x`, then `unshare -rm`, a `tmpfs` over `/opt` and a bind mount of the unpacked folder: only that process sees it,
+  and nothing on the Pi changes. The scripts are in `~/tm-step5` on both Pis (`in-place.sh`, `try.sh`, `look.py`). To know when
+  the map is there, compare the mean colour of a place in it (`grim -g`), not the whole picture.
 - **The Pi 3B kiosk runs its X server with shared memory** (2026-12-23, by hand
   on the maintainer's Pi): `/etc/things-mapper/labwc/environment` names
   `/usr/local/bin/things-mapper-xwayland` in `WLR_XWAYLAND`; that script adds
