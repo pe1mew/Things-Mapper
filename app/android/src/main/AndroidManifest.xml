@@ -53,6 +53,16 @@
         <receiver
             android:name=".StopReceiver"
             android:exported="false" />
+        <!-- For the share sheet: opens one file to one app, when the user says so -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.shared"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/shared_files" />
+        </provider>
         <!-- The window of the library for the camera: the app has a page of its own -->
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"

@@ -42,7 +42,10 @@ disagree about current state, this index wins — then fix the topic file.
   switched off and on, a phone without Google Play services.
   Fourth step (2026-12-26): sound and vibration for a packet (`cuePackets` in `core`, `PhoneCue`), tried on the S9 (TC-AL-01).
   Fifth step (2026-12-26): keep screen on for the phone (`DisplaySettings.keepScreenOn`), tried on the S9 (TC-SE-07); the desktop needs D-Bus and its own default (WP-2.14).
-  Next: share sheet, `NetworkProviderSource`.
+  Sixth step (2026-12-27): share sheet for a profile and the bug report (`FileSharing`, `PhoneSharing`), tried on the S9 up to
+  the choice of an app; receiving is open (TC-PR-07). WP-2.13 adds a streamed variant for the exports.
+  The Huawei (LAB-Phone-B) works too, 30 min with the screen off (TC-SE-04); it has the `foss` trial with a map of the computer.
+  Next: `NetworkProviderSource`.
 - **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:

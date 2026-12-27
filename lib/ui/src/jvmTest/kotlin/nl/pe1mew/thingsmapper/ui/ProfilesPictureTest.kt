@@ -214,7 +214,12 @@ class ProfilesPictureTest : ScreenPicture() {
     private val code = CodePicture(qrCode("""{"thingsmapper_profile":1,"name":"${"x".repeat(400)}"}"""))
 
     @Test
-    fun anExport() = transfer("export", TransferStep.Export(mine, KeyChoice(exists = true)), 360 to 420)
+    fun anExport() =
+        transfer(
+            "export",
+            TransferStep.Export(mine, KeyChoice(exists = true), FileWays(canShare = true)),
+            360 to 420,
+        )
 
     @Test
     fun theWarningBeforeTheKey() =

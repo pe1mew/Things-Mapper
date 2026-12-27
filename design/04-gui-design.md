@@ -61,6 +61,7 @@ Status: **Draft**
 | 0.55 | 2026-12-26 | R. Welling (with Claude) | SCR-09, position source: *Google Play services* in the variants `play`, and what the status card says on a phone; the overview names the chosen source; SCR-11: the privacy page and the libraries of these variants (WP-2.12, third step) |
 | 0.56 | 2026-12-26 | R. Welling (with Claude) | SCR-09: the page *Alerts and sounds* of a phone, with the sound and the vibration for a packet (WP-2.12, fourth step) |
 | 0.57 | 2026-12-26 | R. Welling (with Claude) | SCR-09: *Keep on while mapping* on the page *Display* of a phone (WP-2.12, fifth step) |
+| 0.58 | 2026-12-27 | R. Welling (with Claude) | SCR-07 and SCR-10: *Share* beside *Save as a file* on a phone (WP-2.12, sixth step) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -649,6 +650,10 @@ server asks for one". A refused file gives a question with the reason, the name 
 the file, *Close* and *Open another file*. *Import* and *Export* are not on the
 kiosk. The certificate authority of the editor reads "That file holds no
 certificate" when nothing in the file can be used, and keeps the one it had.
+
+On a phone *Share* stands before *Save as a file*, here and in the sheet of the bug
+report (SCR-10). It opens the share sheet of the system and closes ours; when that
+does not work it reads "The file could not be shared."
 
 ### SCR-09 Settings
 

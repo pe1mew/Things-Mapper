@@ -169,7 +169,12 @@ class DetailsPictureTest : ScreenPicture() {
     }
 
     @Test
-    fun theReport() = diagnostics("diagnostics-report", state.copy(report = ReportStep()), Look(360 to 640))
+    fun theReport() =
+        diagnostics(
+            "diagnostics-report",
+            state.copy(report = ReportStep(ways = FileWays(canShare = true))),
+            Look(360 to 640),
+        )
 
     @Test
     fun about() = about("about", Look(360 to 860))

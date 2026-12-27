@@ -86,6 +86,13 @@ class ManifestTest {
         assertEquals(emptyList(), needed.map { it.getAttribute("android:name") })
     }
 
+    /** Of the database, the settings and the keys no other app can ever get a file. */
+    @Test
+    fun onlyTheFolderForSharingCanBeShared() {
+        val places = read("src/main/res/xml/shared_files.xml").children
+        assertEquals(listOf("cache-path" to "shared/"), places.map { it.tagName to it.getAttribute("path") })
+    }
+
     /** Other apps can open the window, and nothing else. */
     @Test
     fun onlyTheWindowIsOpenToOthers() {

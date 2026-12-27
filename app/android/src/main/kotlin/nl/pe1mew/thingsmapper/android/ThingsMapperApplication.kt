@@ -63,7 +63,7 @@ internal class ThingsMapperApplication : Application() {
     private suspend fun start() {
         try {
             val cue = PhoneCue(this)
-            val files = PhoneFiles(contentResolver, questions)
+            val files = PhoneFiles(contentResolver, questions, PhoneSharing(this, questions, scope))
             val system = SystemParts(files = files, rights = rights, camera = camera, cue = cue)
             val shell = PhoneStart(this, system).run()
             mutableStarted.value = Started.Ready(shell)

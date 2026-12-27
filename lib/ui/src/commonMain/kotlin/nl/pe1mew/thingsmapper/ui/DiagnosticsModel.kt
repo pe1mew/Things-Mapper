@@ -62,7 +62,7 @@ internal data class TargetCounts(
 @Immutable
 internal data class ReportStep(
     val withMessages: Boolean = false,
-    val hasFailed: Boolean = false,
+    val ways: FileWays = FileWays(),
 )
 
 @Immutable
@@ -92,7 +92,9 @@ internal sealed interface DiagnosticsAction {
         val isOn: Boolean,
     ) : DiagnosticsAction
 
-    data object SaveReport : DiagnosticsAction
+    data class WriteReport(
+        val way: FileWay,
+    ) : DiagnosticsAction
 
     data object CloseReport : DiagnosticsAction
 }
@@ -125,22 +127,45 @@ internal class DiagnosticsModel(
 
     override fun on(event: DiagnosticsAction) {
         when (event) {
-            is DiagnosticsAction.Show -> filter.value = event.filter
-            DiagnosticsAction.OpenReport -> report.value = ReportStep().takeIf { files != null }
-            is DiagnosticsAction.IncludeMessages -> report.update { it?.copy(withMessages = event.isOn) }
-            DiagnosticsAction.SaveReport -> report.value?.let { viewModelScope.launch { save(it) } }
-            DiagnosticsAction.CloseReport -> report.value = null
+            is DiagnosticsAction.Show -> {
+                filter.value = event.filter
+            }
+
+            DiagnosticsAction.OpenReport -> {
+                report.value =
+                    files?.let { ReportStep(ways = FileWays(it.sharing != null)) }
+            }
+
+            is DiagnosticsAction.IncludeMessages -> {
+                report.update { it?.copy(withMessages = event.isOn) }
+            }
+
+            is DiagnosticsAction.WriteReport -> {
+                report.value?.let { viewModelScope.launch { write(it, event.way) } }
+            }
+
+            DiagnosticsAction.CloseReport -> {
+                report.value = null
+            }
         }
     }
 
-    private suspend fun save(step: ReportStep) {
+    private suspend fun write(
+        step: ReportStep,
+        way: FileWay,
+    ) {
         val text = app.bugReport(app.settings.reportLines(), step.withMessages)
-        val result = files?.savePacked(reportName(app.clock.now()), text) ?: return
+        val name = reportName(app.clock.now())
+        val result =
+            when (way) {
+                FileWay.SAVE -> files?.savePacked(name, text)
+                FileWay.SHARE -> files?.sharing?.sharePacked(name, text)?.let(::resultOf)
+            } ?: return
         val next =
             when (result) {
                 SaveResult.SAVED -> null
                 SaveResult.CANCELLED -> step
-                SaveResult.FAILED -> step.copy(hasFailed = true)
+                SaveResult.FAILED -> step.copy(ways = step.ways.copy(failed = way))
             }
         // The user may have closed the sheet in the meantime
         report.compareAndSet(step, next)

@@ -10,6 +10,9 @@ public interface UserFiles {
     /** Null when the user has chosen none after all. */
     public suspend fun open(): ChosenFile?
 
+    /** Null where the system cannot hand a file to another app. */
+    public val sharing: FileSharing? get() = null
+
     /**
      * Writes the [text] where the user wants it; they are offered this [name]. A text that [isPrivate] nobody else on
      * this computer may read.
@@ -25,6 +28,20 @@ public interface UserFiles {
         name: String,
         files: List<ReportFile>,
     ): SaveResult
+}
+
+/** Lets the user choose the app that gets a file. Whether one did is not known; false when it could not be offered. */
+public interface FileSharing {
+    public suspend fun share(
+        name: String,
+        text: String,
+    ): Boolean
+
+    /** The [files] in one ZIP file. */
+    public suspend fun sharePacked(
+        name: String,
+        files: List<ReportFile>,
+    ): Boolean
 }
 
 public class ChosenFile(

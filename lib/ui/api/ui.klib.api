@@ -41,6 +41,11 @@ abstract interface nl.pe1mew.thingsmapper.ui/CodeCamera { // nl.pe1mew.thingsmap
     abstract suspend fun ask() // nl.pe1mew.thingsmapper.ui/CodeCamera.ask|ask(){}[0]
 }
 
+abstract interface nl.pe1mew.thingsmapper.ui/FileSharing { // nl.pe1mew.thingsmapper.ui/FileSharing|null[0]
+    abstract suspend fun share(kotlin/String, kotlin/String): kotlin/Boolean // nl.pe1mew.thingsmapper.ui/FileSharing.share|share(kotlin.String;kotlin.String){}[0]
+    abstract suspend fun sharePacked(kotlin/String, kotlin.collections/List<nl.pe1mew.thingsmapper.core/ReportFile>): kotlin/Boolean // nl.pe1mew.thingsmapper.ui/FileSharing.sharePacked|sharePacked(kotlin.String;kotlin.collections.List<nl.pe1mew.thingsmapper.core.ReportFile>){}[0]
+}
+
 abstract interface nl.pe1mew.thingsmapper.ui/PhoneRights { // nl.pe1mew.thingsmapper.ui/PhoneRights|null[0]
     abstract val rights // nl.pe1mew.thingsmapper.ui/PhoneRights.rights|{}rights[0]
         abstract fun <get-rights>(): kotlinx.coroutines.flow/StateFlow<nl.pe1mew.thingsmapper.ui/Rights> // nl.pe1mew.thingsmapper.ui/PhoneRights.rights.<get-rights>|<get-rights>(){}[0]
@@ -52,6 +57,9 @@ abstract interface nl.pe1mew.thingsmapper.ui/PhoneRights { // nl.pe1mew.thingsma
 }
 
 abstract interface nl.pe1mew.thingsmapper.ui/UserFiles { // nl.pe1mew.thingsmapper.ui/UserFiles|null[0]
+    open val sharing // nl.pe1mew.thingsmapper.ui/UserFiles.sharing|{}sharing[0]
+        open fun <get-sharing>(): nl.pe1mew.thingsmapper.ui/FileSharing? // nl.pe1mew.thingsmapper.ui/UserFiles.sharing.<get-sharing>|<get-sharing>(){}[0]
+
     abstract suspend fun open(): nl.pe1mew.thingsmapper.ui/ChosenFile? // nl.pe1mew.thingsmapper.ui/UserFiles.open|open(){}[0]
     abstract suspend fun save(kotlin/String, kotlin/String, kotlin/Boolean): nl.pe1mew.thingsmapper.ui/SaveResult // nl.pe1mew.thingsmapper.ui/UserFiles.save|save(kotlin.String;kotlin.String;kotlin.Boolean){}[0]
     abstract suspend fun savePacked(kotlin/String, kotlin.collections/List<nl.pe1mew.thingsmapper.core/ReportFile>): nl.pe1mew.thingsmapper.ui/SaveResult // nl.pe1mew.thingsmapper.ui/UserFiles.savePacked|savePacked(kotlin.String;kotlin.collections.List<nl.pe1mew.thingsmapper.core.ReportFile>){}[0]
@@ -225,8 +233,8 @@ final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_ChosenFile$stablep
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop[0]
-final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop[0]
+final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop|#static{}nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop|#static{}nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop|#static{}nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop[0]
 final val nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop|#static{}nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop[0]
@@ -334,8 +342,8 @@ final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_ChosenFile$stablep
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_CloseReport$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_IncludeMessages$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_OpenReport$stableprop_getter(){}[0]
-final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_SaveReport$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_Show$stableprop_getter(){}[0]
+final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop_getter|nl_pe1mew_thingsmapper_ui_DiagnosticsAction_WriteReport$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop_getter|nl_pe1mew_thingsmapper_ui_EditorEvent_Ask$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop_getter|nl_pe1mew_thingsmapper_ui_EditorEvent_Back$stableprop_getter(){}[0]
 final fun nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop_getter(): kotlin/Int // nl.pe1mew.thingsmapper.ui/nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop_getter|nl_pe1mew_thingsmapper_ui_EditorEvent_Choose$stableprop_getter(){}[0]

@@ -5,6 +5,15 @@ the lesson, not the story. When an entry recurs, add `[x2]` to its heading.
 When a lesson becomes a rule, move it into `AGENTS.md` or a document and
 record that in the Promoted table.
 
+### A phone of Huawei hears no message for an app that sleeps (2026-12-27, R. Welling (with Claude))
+**Problem**: `am broadcast` to `TrialMapReceiver` ended with `result=0`, and the map stayed the public one. During a session
+`uiautomator dump` gave the page of before, and labels at the bottom of the screen had the bounds `[0,0][0,0]`.
+**Root cause**: EMUI skips a broadcast for an app that it has not been told to let start (`dumpsys activity broadcasts history`
+says `Skipped`). The dump waits for a screen that stands still, and leaves the old file when it gives up; it also cuts off
+what lies below the height that EMUI reports.
+**Fix**: fill in the own map by hand in the settings. Delete the old dump before a new one, and tap the navigation by its
+place. With two phones connected, set `ANDROID_SERIAL`.
+
 ### The app worked in `debug` and broke once shrunk (2026-12-26, R. Welling (with Claude))
 **Problem**: on Android 10 the shrunk app stopped at the first fix (`NoClassDefFoundError: AltitudeConverter`, a class of
 Android 14), and MQTT was dropped at once (`Can't find '[touch]' in io.netty.util.ReferenceCountUtil`).
@@ -26,12 +35,14 @@ with a new daemon the build took one.
 **Root cause**: the memory of the Gradle daemon was full.
 **Fix**: `./gradlew --stop`, then build again.
 
-### Trials on the Pis loaded tiles from the public server (2026-12-26, R. Welling (with Claude)) [x2]
+### Trials on the Pis loaded tiles from the public server (2026-12-26, R. Welling (with Claude)) [x3]
 **Problem**: 368 tiles came from tile.openstreetmap.org during the trials on both Pis, which no test may do.
 **Root cause**: the trials used the standard map with made-up tiles in its store. That holds only as long as the map stays where
 these tiles are; the made-up drives went further, and the app fetched the rest.
 **Fix**: `own-map.sh` in `~/tm-step5/send` gives the trials a map at 127.0.0.1, so a missing tile stays missing. Never rely on a
 filled store: give every trial a map address of its own. The same mistake as in the build of the packages, below.
+2026-12-27, a third time: a fresh install on LAB-Phone-B went from the last step of the onboarding to the map, and loaded some
+screens of public tiles. On a fresh install choose the own map before that step ends, or have no network until it is set.
 
 ### The map trial for the phone did not build for days (2026-12-26, R. Welling (with Claude))
 **Problem**: `:map-trial:installRelease` failed at `mergeReleaseJavaResource`: 6 files with the path `META-INF/INDEX.LIST`. The

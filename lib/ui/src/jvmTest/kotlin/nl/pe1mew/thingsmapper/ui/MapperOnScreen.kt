@@ -172,8 +172,27 @@ abstract class MapperOnScreen {
     protected var result = SaveResult.SAVED
     protected val written: MutableList<Triple<String, String, Boolean>> = Collections.synchronizedList(mutableListOf())
     protected val packed: MutableList<Pair<String, List<ReportFile>>> = Collections.synchronizedList(mutableListOf())
+
+    /** Of a phone: what went to other apps, the text or the names of the files in it. */
+    protected open val canShare = false
+    protected var isOffered = true
+    protected val shared: MutableList<Pair<String, String>> = Collections.synchronizedList(mutableListOf())
+    private val sharer =
+        object : FileSharing {
+            override suspend fun share(
+                name: String,
+                text: String,
+            ) = isOffered.also { if (it) shared += name to text }
+
+            override suspend fun sharePacked(
+                name: String,
+                files: List<ReportFile>,
+            ) = share(name, files.joinToString { it.name })
+        }
     private val files =
         object : UserFiles {
+            override val sharing get() = sharer.takeIf { canShare }
+
             override suspend fun open() = chosen
 
             override suspend fun save(

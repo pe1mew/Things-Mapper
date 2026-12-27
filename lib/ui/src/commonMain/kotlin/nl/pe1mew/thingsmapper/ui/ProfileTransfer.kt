@@ -25,7 +25,7 @@ internal sealed interface TransferStep {
     data class Export(
         val profile: Profile,
         val key: KeyChoice,
-        val hasFailed: Boolean = false,
+        val ways: FileWays = FileWays(),
     ) : TransferStep
 
     data class Code(
@@ -86,7 +86,9 @@ internal sealed interface TransferEvent {
         val isYes: Boolean,
     ) : TransferEvent
 
-    data object Write : TransferEvent
+    data class Write(
+        val way: FileWay,
+    ) : TransferEvent
 
     /** From a file or, with a camera, from whichever the user chooses. */
     data object Import : TransferEvent
@@ -130,8 +132,8 @@ internal class ProfileTransfer(
                 answer(event.isYes)
             }
 
-            TransferEvent.Write -> {
-                if (now is TransferStep.Export) scope.launch { write(now) }
+            is TransferEvent.Write -> {
+                if (now is TransferStep.Export) scope.launch { write(now, event.way) }
             }
 
             TransferEvent.Import -> {
@@ -166,7 +168,8 @@ internal class ProfileTransfer(
     ) {
         scope.launch {
             val key = KeyChoice(app.profiles.secretOf(profile) != null)
-            step = if (asCode) TransferStep.Code(profile, key) else TransferStep.Export(profile, key)
+            val ways = FileWays(canShare = files?.sharing != null)
+            step = if (asCode) TransferStep.Code(profile, key) else TransferStep.Export(profile, key, ways)
             draw()
         }
     }
@@ -214,17 +217,25 @@ internal class ProfileTransfer(
         }
     }
 
-    private suspend fun write(now: TransferStep.Export) {
+    private suspend fun write(
+        now: TransferStep.Export,
+        way: FileWay,
+    ) {
         val withKey = now.key.isIncluded
         val text = app.profiles.export(now.profile, withKey)
-        val result = files?.save(fileName(now.profile.name), text, isPrivate = withKey) ?: return
+        val name = fileName(now.profile.name)
+        val result =
+            when (way) {
+                FileWay.SAVE -> files?.save(name, text, isPrivate = withKey)
+                FileWay.SHARE -> files?.sharing?.share(name, text)?.let(::resultOf)
+            } ?: return
         // The user may have closed the sheet in the meantime
         if (step != now) return
         step =
             when (result) {
                 SaveResult.SAVED -> null
                 SaveResult.CANCELLED -> now
-                SaveResult.FAILED -> now.copy(hasFailed = true)
+                SaveResult.FAILED -> now.copy(ways = now.ways.copy(failed = way))
             }
     }
 

@@ -12,6 +12,11 @@ public abstract interface class nl/pe1mew/thingsmapper/ui/CodeCamera {
 	public abstract fun openAppSettings ()V
 }
 
+public abstract interface class nl/pe1mew/thingsmapper/ui/FileSharing {
+	public abstract fun share (Ljava/lang/String;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun sharePacked (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class nl/pe1mew/thingsmapper/ui/LocationRight : java/lang/Enum {
 	public static final field APPROXIMATE Lnl/pe1mew/thingsmapper/ui/LocationRight;
 	public static final field BLOCKED Lnl/pe1mew/thingsmapper/ui/LocationRight;
@@ -194,8 +199,13 @@ public final class nl/pe1mew/thingsmapper/ui/TileSupply {
 }
 
 public abstract interface class nl/pe1mew/thingsmapper/ui/UserFiles {
+	public fun getSharing ()Lnl/pe1mew/thingsmapper/ui/FileSharing;
 	public abstract fun open (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun save (Ljava/lang/String;Ljava/lang/String;ZLkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public abstract fun savePacked (Ljava/lang/String;Ljava/util/List;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class nl/pe1mew/thingsmapper/ui/UserFiles$DefaultImpls {
+	public static fun getSharing (Lnl/pe1mew/thingsmapper/ui/UserFiles;)Lnl/pe1mew/thingsmapper/ui/FileSharing;
 }
 

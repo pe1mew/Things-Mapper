@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import nl.pe1mew.thingsmapper.core.ReportFile
 import nl.pe1mew.thingsmapper.ui.ChosenFile
+import nl.pe1mew.thingsmapper.ui.FileSharing
 import nl.pe1mew.thingsmapper.ui.SaveResult
 import nl.pe1mew.thingsmapper.ui.UserFiles
 import nl.pe1mew.thingsmapper.ui.packed
@@ -22,6 +23,7 @@ import java.nio.charset.CharacterCodingException
 internal class PhoneFiles(
     private val content: ContentResolver,
     private val questions: Questions,
+    override val sharing: FileSharing,
 ) : UserFiles {
     override suspend fun open(): ChosenFile? {
         val file = questions.open.ask(arrayOf("*/*")) ?: return null

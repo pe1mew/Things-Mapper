@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Additional permission: see license.md (GPLv3 section 7) -->
+<!-- The only folder of which another app can get a file, and only the one that the user shares with it -->
+<paths>
+    <cache-path
+        name="shared"
+        path="shared/" />
+</paths>

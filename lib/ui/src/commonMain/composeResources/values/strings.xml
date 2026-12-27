@@ -270,6 +270,8 @@
     <string name="export_text">The file holds the settings of this profile. Another Things Mapper can import it.</string>
     <string name="export_save">Save as a file</string>
     <string name="export_failed">The file could not be written. Choose another folder.</string>
+    <string name="share">Share</string>
+    <string name="share_failed">The file could not be shared.</string>
     <string name="code_of">QR code of %1$s</string>
     <string name="code_text">Scan this code with Things Mapper on a phone.</string>
     <string name="code_too_large">This profile is too large for a QR code. Export it as a file.</string>

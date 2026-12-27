@@ -22,8 +22,6 @@ import nl.pe1mew.thingsmapper.ui.resources.close
 import nl.pe1mew.thingsmapper.ui.resources.code_of
 import nl.pe1mew.thingsmapper.ui.resources.code_text
 import nl.pe1mew.thingsmapper.ui.resources.code_too_large
-import nl.pe1mew.thingsmapper.ui.resources.export_failed
-import nl.pe1mew.thingsmapper.ui.resources.export_save
 import nl.pe1mew.thingsmapper.ui.resources.export_text
 import nl.pe1mew.thingsmapper.ui.resources.export_title
 import nl.pe1mew.thingsmapper.ui.resources.import_newer
@@ -62,8 +60,7 @@ private fun ExportSheet(
 ) = Sheet(stringResource(Res.string.export_title, step.profile.name), { on(TransferEvent.Close) }) {
     Text(stringResource(Res.string.export_text), style = MaterialTheme.typography.bodyMedium)
     IncludeKey(step.key, on)
-    if (step.hasFailed) Warning(stringResource(Res.string.export_failed))
-    Row { PageButton(stringResource(Res.string.export_save), isMain = true) { on(TransferEvent.Write) } }
+    FileButtons(step.ways) { on(TransferEvent.Write(it)) }
 }
 
 @Composable

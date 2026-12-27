@@ -269,6 +269,8 @@
     <string name="export_text">Het bestand bevat de instellingen van dit profiel. Een andere Things Mapper kan het importeren.</string>
     <string name="export_save">Opslaan als bestand</string>
     <string name="export_failed">Het bestand kon niet worden geschreven. Kies een andere map.</string>
+    <string name="share">Delen</string>
+    <string name="share_failed">Het bestand kon niet worden gedeeld.</string>
     <string name="code_of">QR-code van %1$s</string>
     <string name="code_text">Scan deze code met Things Mapper op een telefoon.</string>
     <string name="code_too_large">Dit profiel is te groot voor een QR-code. Exporteer het als bestand.</string>

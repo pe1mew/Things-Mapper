@@ -71,6 +71,7 @@ Status: **Draft**
 | 0.65 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, third step: FDS-4.1 the choice *Google Play services* in the variants that have them, what it says, and what happens without them or in a build without this source |
 | 0.66 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: FDS-11 the sound and the vibration for a packet as built: one for packets that come together, silent mode and calls, what a switch does |
 | 0.67 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fifth step: FDS-2.3 *Keep screen on while mapping* as built on the phone, with *Starting* and *Stopping*; the kiosk leaves it to its compositor |
+| 0.68 | 2026-12-27 | R. Welling (with Claude) | WP-2.12, sixth step: *Share* on a phone for a profile (FDS-1.5) and a bug report (FDS-13.2): what the other app can read, and how long |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -867,6 +868,12 @@ as a whole, with the reason, when it holds no profile, comes from a newer
 version, is of a kind that the build has no module for, or has members that are
 missing or wrong; these are named. The kiosk has no dialog to choose a file: it
 shows the code, and files go by the USB stick (FDS-15).
+
+*Share.* On a phone a file can also go straight to another app, through the share
+sheet of the system. The app that the user chooses there can read this one file and
+nothing else. The copy it reads lies in the app's own storage and is deleted after an
+hour, or at the next start after that, because it may hold a key. The app does not
+learn whether, or with whom, the user shared it.
 
 *Scanner.* On a device with a camera *Import* first asks: a code or a file.
 Android asks for the camera when the scanner opens, and only then. A code that
@@ -2142,7 +2149,7 @@ the position its quality but not the place. The messages do tell where the user
 was: therefore the option is off each time, and says so. All times are in UTC. The
 file is `thingsmapper-report-<time>.zip`, with the time as `20261220T110441Z`,
 and only its owner can read it, where the file system knows such rights. The app
-sends it to nobody.
+sends it to nobody; on a phone the user can share it (FDS-1.5).
 
 *Redaction* masks, always the whole value:
 
