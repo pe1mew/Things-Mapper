@@ -7,6 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.isApproximate
+import kotlin.math.log2
+import kotlin.math.max
 import kotlin.math.min
 
 /** What the map follows (FDS-8.4). */
@@ -33,6 +37,9 @@ private const val LEAST_SPEED = 1.0
 /** In degrees: every turn needs another picture, and the direction of a position trembles on a straight road too. */
 private const val LEAST_TURN = 10.0
 private const val FULL_CIRCLE = 360.0
+
+/** The share of the map for the circle of an approximate position. */
+private const val ROOM = 0.8
 
 /** Keeps the map at the own position or the newest point, until the user drags it away (FDS-8.4). */
 public class Following internal constructor(
@@ -62,6 +69,12 @@ public class Following internal constructor(
             field = value
             if (value && mode == FollowMode.POSITION) step(always = true) else northUp()
         }
+
+    /** Set while an approximate position needs more room than the map had. */
+    private var wide: Wide? = null
+
+    /** Whether the map waits for a better place than it shows. */
+    internal val isWide: Boolean get() = wide != null
 
     /** The camera of the latest step, and the one from before the steps. */
     private var step: Camera? = null
@@ -107,6 +120,7 @@ public class Following internal constructor(
         isOn = other.isOn
         turns = other.turns
         mode = other.mode
+        wide = other.wide
     }
 
     private fun northUp() {
@@ -123,21 +137,57 @@ public class Following internal constructor(
         return if (always || angle(old, new) >= LEAST_TURN) new else old
     }
 
+    /** Wide enough for the circle of a [rough] position, and as before when an exact one comes. */
+    private fun zoom(
+        from: Camera,
+        rough: Fix?,
+    ): Double {
+        val old = wide
+        // Unless the user has chosen another one since then
+        val isKept = old == null || old.zoom == from.zoom
+        val before =
+            when {
+                !isKept -> from.zoom
+                old != null -> old.before
+                isNew -> STREET_LEVEL
+                else -> from.zoom
+            }
+        if (rough == null) wide = null
+        if (rough == null || !isKept) return before
+        return min(before, from.zoomFor(rough, map.margins)).also { wide = Wide(it, before) }
+    }
+
     /** After a new position or point. */
     internal fun step(always: Boolean = false) {
         val to = goal?.takeIf { isOn } ?: return
         val from = map.camera
         val stays = mode == FollowMode.NEWEST_POINT_OUTSIDE && !always && !isNew && from.shows(to, map.margins)
-        val zoom = if (isNew) STREET_LEVEL else from.zoom
+        val rough = map.position?.takeIf { mode == FollowMode.POSITION && it.isApproximate }
+        val zoom = zoom(from, rough)
         val centred = from.copy(x = to.x, y = to.y, zoom = zoom, rotationDeg = rotation(always))
         val aside = map.margins.aside
         val next = if (aside == Offset.Zero) centred else centred.panned(aside.x.toDouble(), aside.y.toDouble())
-        isNew = false
+        isNew = isNew && rough != null
         if (stays || next == from) return
         if (from !== step) before = from
         step = next
         map.camera = next
     }
+}
+
+private class Wide(
+    val zoom: Double,
+    val before: Double,
+)
+
+/** At this zoom the circle of the [fix] lies on the part of the map that is not covered. */
+private fun Camera.zoomFor(
+    fix: Fix,
+    margins: Margins,
+): Double {
+    val room = min(viewport.width - margins.left - margins.right, viewport.height - margins.top - margins.bottom)
+    val levels = log2(max(room, 1) * ROOM / (2 * fix.radius(this)))
+    return (zoom + levels).coerceIn(Camera.MIN_ZOOM, STREET_LEVEL)
 }
 
 /** A place in world coordinates. */

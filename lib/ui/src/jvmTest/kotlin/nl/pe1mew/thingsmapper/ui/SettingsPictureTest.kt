@@ -162,6 +162,15 @@ class SettingsPictureTest : ScreenPicture() {
     }
 
     @Test
+    fun aPhoneWhoseReceiverSearches() {
+        val offer = SourceOffer("gps", PositionLabel.GPS, canApproximate = true)
+        val nothing = PositionStatus(PositionState.Searching, EXAMPLE_START)
+        val values =
+            receiving + mapOf(ReceiverSettings.source to "gps", ReceiverSettings.approximate to true)
+        draw("settings-approximate", mapping(values, facts.copy(offers = listOf(offer), position = nothing)))
+    }
+
+    @Test
     fun noReceiver() {
         val nothing = PositionStatus(PositionState.NoSource(SourceProblem.NOT_CONNECTED), EXAMPLE_START)
         val values = receiving + (ReceiverSettings.port to "")

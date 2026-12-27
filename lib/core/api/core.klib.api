@@ -632,6 +632,8 @@ abstract interface nl.pe1mew.thingsmapper.core/PositionSource { // nl.pe1mew.thi
 abstract interface nl.pe1mew.thingsmapper.core/PositionSourceModule : nl.pe1mew.thingsmapper.core/InterfaceModule { // nl.pe1mew.thingsmapper.core/PositionSourceModule|null[0]
     abstract val label // nl.pe1mew.thingsmapper.core/PositionSourceModule.label|{}label[0]
         abstract fun <get-label>(): nl.pe1mew.thingsmapper.core/PositionLabel // nl.pe1mew.thingsmapper.core/PositionSourceModule.label.<get-label>|<get-label>(){}[0]
+    open val approximate // nl.pe1mew.thingsmapper.core/PositionSourceModule.approximate|{}approximate[0]
+        open fun <get-approximate>(): kotlin/Function1<nl.pe1mew.thingsmapper.core/InterfaceDeps, nl.pe1mew.thingsmapper.core/PositionSource>? // nl.pe1mew.thingsmapper.core/PositionSourceModule.approximate.<get-approximate>|<get-approximate>(){}[0]
     open val hasPorts // nl.pe1mew.thingsmapper.core/PositionSourceModule.hasPorts|{}hasPorts[0]
         open fun <get-hasPorts>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/PositionSourceModule.hasPorts.<get-hasPorts>|<get-hasPorts>(){}[0]
     open val kind // nl.pe1mew.thingsmapper.core/PositionSourceModule.kind|{}kind[0]
@@ -2343,6 +2345,8 @@ final class nl.pe1mew.thingsmapper.core/Mapper { // nl.pe1mew.thingsmapper.core/
         final fun <get-alerts>(): nl.pe1mew.thingsmapper.core/AlertWatch // nl.pe1mew.thingsmapper.core/Mapper.alerts.<get-alerts>|<get-alerts>(){}[0]
     final val app // nl.pe1mew.thingsmapper.core/Mapper.app|{}app[0]
         final fun <get-app>(): nl.pe1mew.thingsmapper.core/AppInfo // nl.pe1mew.thingsmapper.core/Mapper.app.<get-app>|<get-app>(){}[0]
+    final val approximate // nl.pe1mew.thingsmapper.core/Mapper.approximate|{}approximate[0]
+        final fun <get-approximate>(): kotlinx.coroutines.flow/Flow<nl.pe1mew.thingsmapper.core/Fix?> // nl.pe1mew.thingsmapper.core/Mapper.approximate.<get-approximate>|<get-approximate>(){}[0]
     final val choices // nl.pe1mew.thingsmapper.core/Mapper.choices|{}choices[0]
         final fun <get-choices>(): nl.pe1mew.thingsmapper.core/UploadChoices // nl.pe1mew.thingsmapper.core/Mapper.choices.<get-choices>|<get-choices>(){}[0]
     final val clock // nl.pe1mew.thingsmapper.core/Mapper.clock|{}clock[0]
@@ -3768,6 +3772,8 @@ final object nl.pe1mew.thingsmapper.core/ReceiverSettings { // nl.pe1mew.thingsm
 
     final val altitude // nl.pe1mew.thingsmapper.core/ReceiverSettings.altitude|{}altitude[0]
         final fun <get-altitude>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Double?> // nl.pe1mew.thingsmapper.core/ReceiverSettings.altitude.<get-altitude>|<get-altitude>(){}[0]
+    final val approximate // nl.pe1mew.thingsmapper.core/ReceiverSettings.approximate|{}approximate[0]
+        final fun <get-approximate>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/ReceiverSettings.approximate.<get-approximate>|<get-approximate>(){}[0]
     final val baud // nl.pe1mew.thingsmapper.core/ReceiverSettings.baud|{}baud[0]
         final fun <get-baud>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Int> // nl.pe1mew.thingsmapper.core/ReceiverSettings.baud.<get-baud>|<get-baud>(){}[0]
     final val latitude // nl.pe1mew.thingsmapper.core/ReceiverSettings.latitude|{}latitude[0]
@@ -3807,6 +3813,9 @@ final object nl.pe1mew.thingsmapper.core/UploadSettings { // nl.pe1mew.thingsmap
     final val wifiOnly // nl.pe1mew.thingsmapper.core/UploadSettings.wifiOnly|{}wifiOnly[0]
         final fun <get-wifiOnly>(): nl.pe1mew.thingsmapper.core/SettingKey<kotlin/Boolean> // nl.pe1mew.thingsmapper.core/UploadSettings.wifiOnly.<get-wifiOnly>|<get-wifiOnly>(){}[0]
 }
+
+final val nl.pe1mew.thingsmapper.core/isApproximate // nl.pe1mew.thingsmapper.core/isApproximate|@nl.pe1mew.thingsmapper.core.Fix{}isApproximate[0]
+    final fun (nl.pe1mew.thingsmapper.core/Fix).<get-isApproximate>(): kotlin/Boolean // nl.pe1mew.thingsmapper.core/isApproximate.<get-isApproximate>|<get-isApproximate>@nl.pe1mew.thingsmapper.core.Fix(){}[0]
 
 final fun (nl.pe1mew.thingsmapper.core/JsonFields).nl.pe1mew.thingsmapper.core/eui(kotlin/String): nl.pe1mew.thingsmapper.core/Eui? // nl.pe1mew.thingsmapper.core/eui|eui@nl.pe1mew.thingsmapper.core.JsonFields(kotlin.String){}[0]
 final fun (nl.pe1mew.thingsmapper.core/JsonFields).nl.pe1mew.thingsmapper.core/gatewayLocation(): nl.pe1mew.thingsmapper.core/GatewayLocation? // nl.pe1mew.thingsmapper.core/gatewayLocation|gatewayLocation@nl.pe1mew.thingsmapper.core.JsonFields(){}[0]

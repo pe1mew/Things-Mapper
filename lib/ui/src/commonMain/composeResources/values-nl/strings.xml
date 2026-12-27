@@ -417,6 +417,8 @@
     <string name="fixed_position">Vaste positie</string>
     <string name="fixed_position_help">Voor een vaste opstelling of een plek zonder ontvangst</string>
     <string name="play_services_help">GPS samen met wifi en het mobiele netwerk. Wat Google daarvoor ontvangt, volgt uit de locatie-instellingen van je telefoon.</string>
+    <string name="approximate">Positie bij benadering terwijl GPS zoekt</string>
+    <string name="approximate_help">Alleen voor de kaart: een cirkel rond waar je bent, uit de wifi en het mobiele netwerk in de buurt. Google of de maker van je telefoon bepaalt die en kan daar gegevens voor ontvangen.</string>
     <string name="no_receiver_found">Geen ontvanger gevonden. Sluit er een aan: dan verschijnt die hier.</string>
     <string name="speed">Snelheid</string>
     <string name="baud">%1$s baud</string>
@@ -671,6 +673,7 @@
     <string name="privacy_map">De kaart</string>
     <string name="privacy_map_text">De plaatjes van de kaart komen van OpenStreetMap, of van de aanbieder die je zelf hebt ingevuld. De aanbieder ziet je internetadres en welk deel van de kaart je bekijkt. De app bewaart de plaatjes een tijd, zodat ze minder vaak nodig zijn.</string>
     <string name="privacy_google_text">Alleen als je ze als bron van de positie hebt gekozen. Google bepaalt dan waar de telefoon is, met GPS, wifi en het mobiele netwerk. Wat Google daarvoor ontvangt, volgt uit de locatie-instellingen van je telefoon en uit zijn eigen voorwaarden.</string>
+    <string name="privacy_approximate_text">Alleen als je dit hebt aangezet, en alleen terwijl je naar de kaart kijkt en GPS nog geen positie heeft. Je telefoon bepaalt dan ongeveer waar hij is, uit de wifi en het mobiele netwerk in de buurt. Dat doet een dienst van Google of van de maker van je telefoon. Wat die ontvangt, volgt uit de locatie-instellingen van je telefoon. Je metingen gebruiken deze positie nooit.</string>
     <string name="privacy_nothing_else">Verder niets</string>
     <string name="privacy_nothing_else_text">Er is geen account, er zijn geen advertenties en niemand volgt hoe je de app gebruikt. De makers van Things Mapper ontvangen niets. Een foutrapport is een bestand dat alleen jij kunt versturen.</string>
 

@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import nl.pe1mew.thingsmapper.core.Fix
+import nl.pe1mew.thingsmapper.core.isApproximate
 import kotlin.math.PI
 import kotlin.math.cos
 
@@ -24,7 +25,14 @@ private const val DOT = 7f
 private const val STROKE = 1.5f
 private const val CIRCLE_ALPHA = 0.15f
 
-/** An arrow in the direction of travel, or a dot without one, in the circle in which the position lies (FDS-8.1). */
+/** In pixels: how wide the circle is in which the position lies. */
+internal fun Fix.radius(camera: Camera): Double =
+    (accuracyM ?: 0.0) * camera.scale / (EQUATOR_M * cos(lat * PI / HALF_CIRCLE))
+
+/**
+ * An arrow in the direction of travel, or a dot without one, in the circle in which the position lies (FDS-8.1). An
+ * approximate position is the circle alone.
+ */
 internal fun DrawScope.drawPosition(
     fix: Fix,
     camera: Camera,
@@ -33,10 +41,16 @@ internal fun DrawScope.drawPosition(
     val x = WebMercator.x(fix.lon)
     val y = WebMercator.y(fix.lat)
     val at = Offset(camera.screenX(x, y).toFloat(), camera.screenY(x, y).toFloat())
-    val radius = ((fix.accuracyM ?: 0.0) * camera.scale / (EQUATOR_M * cos(fix.lat * PI / HALF_CIRCLE))).toFloat()
+    val radius = fix.radius(camera).toFloat()
     val density = camera.viewport.density
-    if (radius > TIP * density) drawCircle(colours.own, radius, at, CIRCLE_ALPHA)
     val edge = Stroke(STROKE * density)
+    if (fix.isApproximate) {
+        // A dot would look exact
+        drawCircle(colours.own, radius, at, CIRCLE_ALPHA)
+        drawCircle(colours.own, radius, at, style = edge)
+        return
+    }
+    if (radius > TIP * density) drawCircle(colours.own, radius, at, CIRCLE_ALPHA)
     val bearing = fix.bearing
     if (bearing == null) {
         drawCircle(colours.own, DOT * density, at)

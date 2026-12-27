@@ -20,6 +20,7 @@ import nl.pe1mew.thingsmapper.core.NetworkSourceModule
 import nl.pe1mew.thingsmapper.core.OutboxPlan
 import nl.pe1mew.thingsmapper.core.ParseResult
 import nl.pe1mew.thingsmapper.core.PositionLabel
+import nl.pe1mew.thingsmapper.core.PositionSource
 import nl.pe1mew.thingsmapper.core.PositionSourceModule
 import nl.pe1mew.thingsmapper.core.Profile
 import nl.pe1mew.thingsmapper.core.ProfileField
@@ -106,6 +107,10 @@ public class ScriptedReceivers(
 ) : PositionSourceModule {
     public override val id = InterfaceId(name)
     public val sources = mutableMapOf<ReceiverPort?, ScriptedPositionSource>()
+
+    /** What says about where the user is; null for a receiver that cannot. */
+    public var about: ScriptedPositionSource? = null
+    override val approximate: ((InterfaceDeps) -> PositionSource)? get() = about?.let { source -> { source } }
 
     /** What is connected. */
     public var found: List<String> = emptyList()

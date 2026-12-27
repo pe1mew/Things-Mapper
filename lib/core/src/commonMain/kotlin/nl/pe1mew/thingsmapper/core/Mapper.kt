@@ -96,6 +96,9 @@ public class Mapper(
         CurrentPosition(listOf(ChosenSource(settings, receivers, scope, ::source)), clock, scope) {
             MappingSettings.read(settings).position
         }
+
+    /** For the map alone, while it is looked at: about where the user is, as long as [position] searches. */
+    public val approximate: Flow<Fix?> = approximatePosition(settings, receivers, position.state, deps)
     private val rules =
         UploadRules(
             modules.filterIsInstance<UploadTargetModule>().map { it.port },

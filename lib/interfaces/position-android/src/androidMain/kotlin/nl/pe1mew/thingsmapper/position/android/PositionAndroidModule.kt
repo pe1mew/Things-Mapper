@@ -15,6 +15,7 @@ import nl.pe1mew.thingsmapper.phone.position.PhoneContext
 public object PositionAndroidModule : PositionSourceModule {
     override val id: InterfaceId = InterfaceId("position-android")
     override val label: PositionLabel = PositionLabel.GPS
+    override val approximate: (InterfaceDeps) -> PositionSource = { NetworkProviderSource(PhoneContext.current) }
 
     override fun source(
         port: ReceiverPort?,

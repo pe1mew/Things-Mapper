@@ -8,6 +8,7 @@ import nl.pe1mew.thingsmapper.core.EpochNanos
 import nl.pe1mew.thingsmapper.core.Fix
 import nl.pe1mew.thingsmapper.core.LevelClass
 import nl.pe1mew.thingsmapper.core.PositionLabel
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +28,58 @@ class FollowingTest {
         bearing: Double? = null,
         speed: Double? = 14.0,
     ) = Fix(EpochNanos(0), lat, lon, PositionLabel.GPS, bearing = bearing, speed = speed)
+
+    private fun about(accuracyM: Double) = Fix(EpochNanos(0), 52.0, 5.0, PositionLabel.NETWORK, accuracyM = accuracyM)
+
+    /** TC-PO-22: all of the circle can be seen, and an exact position brings the zoom of before back. */
+    @Test
+    fun anApproximatePositionGetsTheRoomItNeeds() {
+        state.position = about(5000.0)
+        assertTrue(state.isAt(52.0, 5.0) && state.isApproximate)
+        assertTrue(state.camera.zoom < 13.0)
+        assertTrue(abs(state.position!!.radius(state.camera) - 0.4 * 300) < 0.01)
+        state.position = about(50.0)
+        assertEquals(13.0, state.camera.zoom, "never closer than the map was")
+        state.position = about(5000.0)
+        state.position = fix(52.01, 5.01)
+        assertEquals(13.0, state.camera.zoom)
+        assertFalse(state.isApproximate)
+    }
+
+    /** The position may be there before the map has its size, and a phone turns. */
+    @Test
+    fun theCircleFitsAgainInAnotherSize() {
+        val new = MapState(scene, camera.copy(viewport = Viewport(1, 1)))
+        new.position = about(5000.0)
+        for (height in listOf(300, 200)) {
+            new.resize(Viewport(400, height))
+            assertTrue(abs(new.position!!.radius(new.camera) - 0.4 * height) < 0.01)
+        }
+        new.position = fix(52.01, 5.01)
+        assertEquals(13.0, new.camera.zoom)
+    }
+
+    @Test
+    fun theZoomOfTheUserStaysDuringAnApproximatePosition() {
+        state.position = about(5000.0)
+        state.zoomTo(14.5, Offset.Zero)
+        state.position = about(4000.0)
+        assertEquals(14.5, state.camera.zoom)
+        state.position = fix(52.01, 5.01)
+        assertEquals(14.5, state.camera.zoom)
+    }
+
+    /** At the very first start, indoors. */
+    @Test
+    fun aNewMapGoesToStreetLevelOnlyForAnExactPosition() {
+        val new = MapState(scene, camera.copy(zoom = 2.0), isNew = true)
+        new.position = about(2000.0)
+        assertTrue(new.isNew && new.camera.zoom in 10.0..14.0)
+        val next = new.next(MapScene())
+        next.position = fix(52.01, 5.01)
+        assertEquals(16.0, next.camera.zoom)
+        assertFalse(next.isNew)
+    }
 
     /** The direction that is up on the map after the next position. */
     private fun upAfter(

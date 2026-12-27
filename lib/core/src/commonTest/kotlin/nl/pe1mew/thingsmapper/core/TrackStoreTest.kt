@@ -42,12 +42,11 @@ class TrackStoreTest {
     }
 
     @Test
-    fun theMobileNetworkPlacesNothingWhenItIsCoarse() {
-        track.add(fix(0.0, accuracyM = 51.0, source = PositionLabel.NETWORK))
-        track.add(fix(1.0, accuracyM = null, source = PositionLabel.NETWORK))
-        track.add(fix(2.0, accuracyM = 50.0, source = PositionLabel.NETWORK))
-        track.add(fix(3.0, accuracyM = 51.0))
-        assertEquals(listOf(2.0, 3.0), times())
+    fun theMobileNetworkPlacesNothing() {
+        track.add(fix(0.0, accuracyM = 800.0, source = PositionLabel.NETWORK))
+        track.add(fix(1.0, accuracyM = 5.0, source = PositionLabel.NETWORK))
+        track.add(fix(2.0, accuracyM = 51.0))
+        assertEquals(listOf(2.0), times())
     }
 
     @Test

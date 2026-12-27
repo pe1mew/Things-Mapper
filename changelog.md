@@ -353,6 +353,9 @@ software. Design documents carry their own revision table in their header.
   screen after about 12 s on a Raspberry Pi 3B and 6.6 s on a Pi 4, instead of 15.0 and
   7.8 s (REQ-NF-001). An uplink shows on the map within 0.4 s on both (REQ-NF-002). Making the packages and testing them loads no tiles from the public
   server any more, and the install test looks for test code in the package (TC-DS-08).
+- WP-2.12, seventh step: while GPS searches, the map of a phone can show about where you
+  are, from the mobile network and Wi-Fi. It is off by default, because Google or the
+  maker of the phone may receive data for it, and it never places a measurement.
 - WP-2.12, sixth step: a phone can share a profile or a bug report with another app. That app
   can read this one file only, and the copy it reads is deleted after an hour.
 - WP-2.12, fifth step: a phone keeps its screen on while a session runs and the app is in

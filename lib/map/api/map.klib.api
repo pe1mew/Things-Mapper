@@ -240,6 +240,8 @@ final class nl.pe1mew.thingsmapper.map/MapState { // nl.pe1mew.thingsmapper.map/
         final fun <get-covered>(): kotlin/Double // nl.pe1mew.thingsmapper.map/MapState.covered.<get-covered>|<get-covered>(){}[0]
     final val following // nl.pe1mew.thingsmapper.map/MapState.following|{}following[0]
         final fun <get-following>(): nl.pe1mew.thingsmapper.map/Following // nl.pe1mew.thingsmapper.map/MapState.following.<get-following>|<get-following>(){}[0]
+    final val isApproximate // nl.pe1mew.thingsmapper.map/MapState.isApproximate|{}isApproximate[0]
+        final fun <get-isApproximate>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapState.isApproximate.<get-isApproximate>|<get-isApproximate>(){}[0]
     final val isFinished // nl.pe1mew.thingsmapper.map/MapState.isFinished|{}isFinished[0]
         final fun <get-isFinished>(): kotlin/Boolean // nl.pe1mew.thingsmapper.map/MapState.isFinished.<get-isFinished>|<get-isFinished>(){}[0]
     final val isNew // nl.pe1mew.thingsmapper.map/MapState.isNew|{}isNew[0]

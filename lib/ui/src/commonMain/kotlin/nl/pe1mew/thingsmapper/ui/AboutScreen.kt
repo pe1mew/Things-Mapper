@@ -33,6 +33,7 @@ import nl.pe1mew.thingsmapper.core.Mapper
 import nl.pe1mew.thingsmapper.core.PositionLabel
 import nl.pe1mew.thingsmapper.core.TargetId
 import nl.pe1mew.thingsmapper.ui.resources.Res
+import nl.pe1mew.thingsmapper.ui.resources.approximate
 import nl.pe1mew.thingsmapper.ui.resources.free_software
 import nl.pe1mew.thingsmapper.ui.resources.free_software_text
 import nl.pe1mew.thingsmapper.ui.resources.libraries
@@ -47,6 +48,7 @@ import nl.pe1mew.thingsmapper.ui.resources.licence_mit_0
 import nl.pe1mew.thingsmapper.ui.resources.origin
 import nl.pe1mew.thingsmapper.ui.resources.play_services
 import nl.pe1mew.thingsmapper.ui.resources.privacy
+import nl.pe1mew.thingsmapper.ui.resources.privacy_approximate_text
 import nl.pe1mew.thingsmapper.ui.resources.privacy_google_text
 import nl.pe1mew.thingsmapper.ui.resources.privacy_help
 import nl.pe1mew.thingsmapper.ui.resources.privacy_kept
@@ -204,6 +206,7 @@ internal fun PrivacyText(facts: SettingsFacts) {
             (Res.string.play_services to Res.string.privacy_google_text).takeIf {
                 PositionLabel.FUSED in facts.sources.values
             },
+            (Res.string.approximate to Res.string.privacy_approximate_text).takeIf { facts.canApproximate },
             Res.string.privacy_nothing_else to Res.string.privacy_nothing_else_text,
         )
     for ((name, text) in sections) {

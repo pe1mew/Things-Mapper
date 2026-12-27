@@ -56,6 +56,7 @@ internal class SettingsFactsSource(
                     version = app.app.version,
                     targets = app.uploads.status.keys,
                     sources = app.receivers.associate { it.id.value to it.label },
+                    canApproximate = app.receivers.any { it.approximate != null },
                     canSound = cue != null,
                     canVibrate = cue?.canVibrate == true,
                     isServerFixed = app.endpoint.isFixed,
@@ -84,7 +85,9 @@ internal class SettingsFactsSource(
 
     /** Looks at the names of the ports only; that disturbs no receiver. */
     suspend fun offers(): List<SourceOffer> =
-        withContext(Dispatchers.Default) { app.receivers.map { SourceOffer(it.id.value, it.label, it.ports()) } }
+        withContext(Dispatchers.Default) {
+            app.receivers.map { SourceOffer(it.id.value, it.label, it.ports(), it.approximate != null) }
+        }
 
     suspend fun serverChanged() {
         val address =

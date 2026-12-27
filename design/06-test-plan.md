@@ -101,6 +101,7 @@ Status: **Draft**
 | 0.95 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: TC-AL-01 says what the tests check and what the phone did |
 | 0.96 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fifth step: TC-SE-07 says what the tests check and what the phone did |
 | 0.97 | 2026-12-27 | R. Welling (with Claude) | WP-2.12, sixth step: TC-PR-07 and TC-DS-02 with the share sheet; TC-SE-04, TC-SE-07, TC-AL-01 and TC-SO-08 on LAB-Phone-B |
+| 0.98 | 2026-12-27 | R. Welling (with Claude) | WP-2.12, seventh step: new TC-PO-22, the approximate position |
 
 Related: [02 Requirements](02-requirements.md) (acceptance basis),
 [03 FDS](03-fds.md) (expected behaviour), [05 TDS](05-tds.md) (test hooks,
@@ -324,6 +325,7 @@ Columns: id, title, type, requirements, procedure (summary), expected result.
 | TC-PO-19 | GPS on the shield and on USB | S (Pi) | REQ-P-004, F-030, F-034, F-132 | LAB-Pi3: map with the GPS of the shield; choose the USB receiver in the settings; during a session pull it out and put it into another USB port; have a second USB device with a serial port connected all the time | position, accuracy and satellites come from the chosen receiver; the GNSS indicator shows the loss; the position returns within 10 s without any action; the other device is never opened |
 | TC-PO-20 | NMEA sentences become positions | U | REQ-F-030, F-032, C-015 | the lines of [document 13](13-gnss-receiver.md) §8; and variants of them: no checksum, a wrong one, 121 characters, `GGA` and `RMC` with different times, status `V`, quality 0, 6, 7 and 8, HDOP empty, `GSA` with `2`, height empty, a date before the build, south and west, the change of day | the values of §8; every faulty line is dropped and counted; no position for the invalid ones; without a height only `alt` is missing |
 | TC-PO-21 | Google Play services as the source | S | REQ-F-030, F-032, C-003 | variant `play` on LAB-Phone-A outdoors: choose *Google Play services*, map with it, switch location off and on; then install `foss` over it; the same variant on a phone or emulator without these services | the phone's own GPS is the source until the user chooses; 1 Hz fixes with source `fused`, without satellites, height above sea level or left out; *location off* within 3 s; `foss` takes the phone's own GPS again and has no trace of the choice; without the services the status says so and the phone's own GPS works. *2026-12-26:* `PlayServicesTest` checks the choice and its texts with a stand-in, `ChosenSourceTest` the return to the own GPS. On LAB-Phone-A, indoors, with the shrunk `play`: the choice, fixes every second of 8 to 13 m, no satellites, the receiver off while the app is hidden, and `foss` over it with the own GPS again; open: outdoors with a session, location off and on, and a phone without these services |
+| TC-PO-22 | Approximate position from the mobile network | U/S | REQ-F-030, F-033, NF-023 | on a phone without a view of the sky: look at the map with the switch off, then on; go to another screen and back, hide the app; let GPS find a position; see with `dumpsys location` what the app asks for; start a session before GPS has a position | off: only `gps` is asked; on: `network` after 5 s of searching, only while the map can be seen, and no longer once GPS has a position; a circle without a dot that fits on the map; the indicator says *searching*; no measurement and no fix of the session with source `network`; the text and the privacy page name Google and the maker. *2026-12-27:* `ApproximatePositionTest`, `TrackStoreTest`, `FollowingTest`, `OwnPositionTest` and `ApproximateTest`. On LAB-Phone-A, indoors with the shrunk `foss`: as described; a GPS that is quicker than 5 s leaves the network alone; open: hiding the app while `network` is asked (checked in `ApproximatePositionTest` only), a session. On LAB-Phone-B the page, the switch and the map are right, but its GPS had a position within 5 s each time, also after 8 min of rest, so its network was never asked: open |
 
 ### 6.5 Rules (TC-RU)
 
@@ -672,7 +674,7 @@ Things Mapper; read `batterystats` for phone A.
 | REQ-F-185 | TC-IN-18 |
 | REQ-F-010…015 | TC-SE-01…13, TC-IS-07 (REQ-F-010) |
 | REQ-F-020…028 | TC-IN-01…16, TC-IN-19, TC-PR-21 (REQ-F-024) |
-| REQ-F-030…036 | TC-PO-01…04, 06…09, TC-PO-13, TC-PO-18…21, TC-F-07 |
+| REQ-F-030…036 | TC-PO-01…04, 06…09, TC-PO-13, TC-PO-18…22, TC-F-07 |
 | REQ-F-179 | TC-PO-10…14, TC-F-02, TC-F-08 |
 | REQ-F-182 | TC-PO-14, TC-ST-06 |
 | REQ-F-190 | TC-PO-15…17, TC-PR-20, TC-PR-22, TC-IS-03, TC-ST-04, TC-UP-18, TC-F-09 |

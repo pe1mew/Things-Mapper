@@ -139,6 +139,9 @@ public class MapState(
     /** Whether nobody has moved the map yet, and nothing was there to follow; then it is not worth keeping. */
     public val isNew: Boolean get() = following.isNew
 
+    /** Whether the map shows no more than about where the user is, until there is something better (FDS-4.1). */
+    public val isApproximate: Boolean get() = following.isWide
+
     /** The same view of another [scene], for the next session. */
     public fun next(scene: MapScene): MapState =
         MapState(scene, camera, isNew).also {
@@ -154,6 +157,12 @@ public class MapState(
         scope: CoroutineScope,
         levels: Int,
     ): Unit = motion.zoom(scope, levels)
+
+    internal fun resize(to: Viewport) {
+        camera = camera.copy(viewport = to)
+        // The circle of an approximate position may need more room now, or less
+        if (isApproximate) following.step()
+    }
 
     /** Shows the changes to the scene. */
     public fun changed() {
@@ -287,7 +296,7 @@ public fun MapView(
 
     Box(
         modifier
-            .onSizeChanged { state.camera = state.camera.copy(viewport = Viewport(it.width, it.height, density)) }
+            .onSizeChanged { state.resize(Viewport(it.width, it.height, density)) }
             .onGloballyPositioned {
                 state.pinch.origin = it.positionOnScreen()
                 state.pinch.end = state.pinch.origin + Offset(it.size.width.toFloat(), it.size.height.toFloat())

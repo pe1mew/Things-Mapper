@@ -40,7 +40,7 @@ internal class TrackStore(
 
     /** Takes a fix in at once, at most one in a second; [save] stores it. Called by one coroutine only. */
     fun add(fix: Fix) {
-        if (fix.isTooCoarse()) return
+        if (fix.isApproximate) return
         var track = recent
         if (track.isNotEmpty() && fix.time <= track.last().time) {
             // The choice fell on an earlier one after all, or the time was set back: go on from there
@@ -88,8 +88,3 @@ internal class TrackStore(
         val EARLY = 200.milliseconds
     }
 }
-
-private const val COARSE_M = 50.0
-
-/** From the mobile network only: good enough to show, never to place a measurement (FDS-4.1). */
-private fun Fix.isTooCoarse() = source == PositionLabel.NETWORK && (accuracyM ?: Double.MAX_VALUE) > COARSE_M

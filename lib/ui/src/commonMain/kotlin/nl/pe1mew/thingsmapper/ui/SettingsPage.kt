@@ -32,7 +32,7 @@ internal enum class SettingsPage(
     MAPPING(
         Res.string.settings_mapping,
         with(MappingSettings) {
-            with(ReceiverSettings) { listOf(source, port, baud, latitude, longitude, altitude) } +
+            with(ReceiverSettings) { listOf(source, port, baud, latitude, longitude, altitude, approximate) } +
                 listOf(isExperiment, experimentName, freshnessWindow, liveThreshold, accuracyWarning, mergeDuplicates)
         },
     ),

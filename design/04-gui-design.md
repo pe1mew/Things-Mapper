@@ -62,6 +62,7 @@ Status: **Draft**
 | 0.56 | 2026-12-26 | R. Welling (with Claude) | SCR-09: the page *Alerts and sounds* of a phone, with the sound and the vibration for a packet (WP-2.12, fourth step) |
 | 0.57 | 2026-12-26 | R. Welling (with Claude) | SCR-09: *Keep on while mapping* on the page *Display* of a phone (WP-2.12, fifth step) |
 | 0.58 | 2026-12-27 | R. Welling (with Claude) | SCR-07 and SCR-10: *Share* beside *Save as a file* on a phone (WP-2.12, sixth step) |
+| 0.59 | 2026-12-27 | R. Welling (with Claude) | SCR-09, position source: the switch *Approximate position while GPS is searching* on a phone; SCR-02: its circle without a dot; SCR-11: the privacy page (WP-2.12, seventh step) |
 
 Related: [02 Requirements](02-requirements.md) (REQ-P, REQ-NF-030…034),
 [03 FDS](03-fds.md) (functions behind each screen), [05 TDS](05-tds.md)
@@ -735,6 +736,11 @@ step 4 of the onboarding on the desktop:
   on this port at 9600 baud*, *connected, no position yet*; on a phone
   *location not allowed*, *location off*, and *Google Play services do not
   work on this phone*.
+- On a phone whose own GPS is the source, below the card the switch *Approximate
+  position while GPS is searching*, off by default, with "For the map only: a circle
+  around where you are, from the Wi-Fi and the mobile network nearby. Google or the
+  maker of your phone works it out and may receive data for it." On the map it is a
+  circle with an edge, without the dot or arrow of an exact position.
 
 **Uploads.** *Wi-Fi only* carries the caption "Waits until there is Wi-Fi or
 a cable. A mobile router counts as Wi-Fi." Switching the consent, a
@@ -828,7 +834,8 @@ top to bottom:
 - the installation id with *Copy*, as in SCR-09;
 - *Privacy*: what is stored, what is sent and to whom, on a page of the app
   that also reads without a connection (REQ-NF-023); in the variants `play`
-  it has a part about Google Play services;
+  it has a part about Google Play services, and on a phone one about the
+  approximate position;
 - *User guide* and *Source code*, which open the browser and carry an arrow
   pointing out instead of a chevron;
 - *Report a problem*, which opens Diagnostics (SCR-10) with its bug report;

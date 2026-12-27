@@ -10,6 +10,8 @@ import nl.pe1mew.thingsmapper.core.ReceiverSettings
 import nl.pe1mew.thingsmapper.core.defaultExperimentName
 import nl.pe1mew.thingsmapper.ui.resources.Res
 import nl.pe1mew.thingsmapper.ui.resources.accuracy_warning
+import nl.pe1mew.thingsmapper.ui.resources.approximate
+import nl.pe1mew.thingsmapper.ui.resources.approximate_help
 import nl.pe1mew.thingsmapper.ui.resources.experiment
 import nl.pe1mew.thingsmapper.ui.resources.experiment_help
 import nl.pe1mew.thingsmapper.ui.resources.experiment_name_help
@@ -36,6 +38,11 @@ internal fun MappingPage(
     GroupTitle(stringResource(Res.string.source_question))
     SourceCard(parts, form)
     parts.facts.position?.let { StatusCard(it, parts.values) }
+    val source = parts.facts.offers.find { it.id == parts.values[ReceiverSettings.source] }
+    if (source?.canApproximate == true) {
+        val help = stringResource(Res.string.approximate_help)
+        FlagRow(parts, ReceiverSettings.approximate, stringResource(Res.string.approximate), help)
+    }
     GroupTitle(stringResource(Res.string.next_session))
     val isExperiment = MappingSettings.isExperiment
     FlagRow(parts, isExperiment, stringResource(Res.string.experiment), stringResource(Res.string.experiment_help))

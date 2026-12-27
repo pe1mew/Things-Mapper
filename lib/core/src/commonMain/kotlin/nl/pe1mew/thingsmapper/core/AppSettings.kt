@@ -127,5 +127,9 @@ public object ReceiverSettings {
     /** Above mean sea level, in metres. */
     public val altitude: SettingKey<Double?> = SettingKey.decimal("position.altitude", DetailLevel.BASIC)
 
+    /** Whether the map shows about where the user is while the receiver of the phone searches. */
+    public val approximate: SettingKey<Boolean> =
+        SettingKey.flag("position.approximate", DetailLevel.BASIC, default = false)
+
     public const val MANUAL: String = "manual"
 }

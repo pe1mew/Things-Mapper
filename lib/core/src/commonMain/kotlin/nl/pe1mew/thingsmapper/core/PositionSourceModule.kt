@@ -22,6 +22,9 @@ public interface PositionSourceModule : InterfaceModule {
     /** The ports to choose from, found without opening one. */
     public fun ports(): List<String> = emptyList()
 
+    /** What says about where the user is as long as the receiver searches; null where nothing can (FDS-4.1). */
+    public val approximate: ((InterfaceDeps) -> PositionSource)? get() = null
+
     /** A source that runs when it is started; [port] is the choice of the user, null when there is none to make. */
     public fun source(
         port: ReceiverPort?,

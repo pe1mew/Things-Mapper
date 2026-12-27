@@ -357,6 +357,8 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedPositionSource : nl.pe1mew.th
 final class nl.pe1mew.thingsmapper.testing/ScriptedReceivers : nl.pe1mew.thingsmapper.core/PositionSourceModule { // nl.pe1mew.thingsmapper.testing/ScriptedReceivers|null[0]
     constructor <init>(kotlin/Boolean = ..., nl.pe1mew.thingsmapper.core/PositionLabel = ..., kotlin/String = ...) // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.<init>|<init>(kotlin.Boolean;nl.pe1mew.thingsmapper.core.PositionLabel;kotlin.String){}[0]
 
+    final val approximate // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.approximate|{}approximate[0]
+        final fun <get-approximate>(): kotlin/Function1<nl.pe1mew.thingsmapper.core/InterfaceDeps, nl.pe1mew.thingsmapper.core/PositionSource>? // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.approximate.<get-approximate>|<get-approximate>(){}[0]
     final val hasPorts // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.hasPorts|{}hasPorts[0]
         final fun <get-hasPorts>(): kotlin/Boolean // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.hasPorts.<get-hasPorts>|<get-hasPorts>(){}[0]
     final val id // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.id|{}id[0]
@@ -366,6 +368,9 @@ final class nl.pe1mew.thingsmapper.testing/ScriptedReceivers : nl.pe1mew.thingsm
     final val sources // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.sources|{}sources[0]
         final fun <get-sources>(): kotlin.collections/MutableMap<nl.pe1mew.thingsmapper.core/ReceiverPort?, nl.pe1mew.thingsmapper.testing/ScriptedPositionSource> // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.sources.<get-sources>|<get-sources>(){}[0]
 
+    final var about // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.about|{}about[0]
+        final fun <get-about>(): nl.pe1mew.thingsmapper.testing/ScriptedPositionSource? // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.about.<get-about>|<get-about>(){}[0]
+        final fun <set-about>(nl.pe1mew.thingsmapper.testing/ScriptedPositionSource?) // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.about.<set-about>|<set-about>(nl.pe1mew.thingsmapper.testing.ScriptedPositionSource?){}[0]
     final var found // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.found|{}found[0]
         final fun <get-found>(): kotlin.collections/List<kotlin/String> // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.found.<get-found>|<get-found>(){}[0]
         final fun <set-found>(kotlin.collections/List<kotlin/String>) // nl.pe1mew.thingsmapper.testing/ScriptedReceivers.found.<set-found>|<set-found>(kotlin.collections.List<kotlin.String>){}[0]

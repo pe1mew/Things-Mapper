@@ -45,7 +45,9 @@ disagree about current state, this index wins — then fix the topic file.
   Sixth step (2026-12-27): share sheet for a profile and the bug report (`FileSharing`, `PhoneSharing`), tried on the S9 up to
   the choice of an app; receiving is open (TC-PR-07). WP-2.13 adds a streamed variant for the exports.
   The Huawei (LAB-Phone-B) works too, 30 min with the screen off (TC-SE-04); it has the `foss` trial with a map of the computer.
-  Next: `NetworkProviderSource`.
+  Seventh step (2026-12-27): the approximate position from the mobile network (`approximatePosition` in `core`,
+  `NetworkProviderSource`), a switch that is off by default, for the map only; tried on the S9 (TC-PO-22).
+  Next: the tests by hand, then the internal track of Google Play and the emulators with API 34 and 36.
 - **WP-2.11 is built but for its measurements.** Step 1 is built: `position-serial` and `ManualSource`, tested on the
   Mac and on both Pis with a simulated port (2026-12-25), not yet with a real receiver (TC-PO-19,
   M3.1). On the Pi 3B the GNSS demo of the kiosk repository holds `/dev/serial0` without a lock:

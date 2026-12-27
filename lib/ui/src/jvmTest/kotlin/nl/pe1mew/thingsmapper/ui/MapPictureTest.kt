@@ -149,6 +149,7 @@ class MapPictureTest : ScreenPicture() {
         var insets = WindowInsets()
         var hasLegend = true
         var hasLayers = false
+        var position: Fix = fix
     }
 
     /** The map in the frame that belongs to it. */
@@ -167,7 +168,7 @@ class MapPictureTest : ScreenPicture() {
             val map =
                 remember {
                     val map = MapState(drawn.scene, Camera.at(52.0, 5.0, 14.0, Viewport(1, 1)))
-                    map.position = fix
+                    map.position = position
                     map.also { latest = it }
                 }
             val layout = AppLayout.of(width.dp, height.dp, isKiosk)
@@ -189,6 +190,16 @@ class MapPictureTest : ScreenPicture() {
 
     @Test
     fun onAPhone() = draw("map-phone", 360, 640) { insets = WindowInsets(top = 24.dp, bottom = 32.dp) }
+
+    /** The receiver still searches, and the mobile network says about where the user is (TC-PO-22). */
+    @Test
+    fun anApproximatePosition() =
+        draw("map-phone-approximate", 360, 640) {
+            insets = WindowInsets(top = 24.dp, bottom = 32.dp)
+            val searching = Indicator(IndicatorKind.POSITION, words("searching"), Tone.NEUTRAL)
+            home = home.copy(indicators = home.indicators.map { if (it.kind == searching.kind) searching else it })
+            position = Fix(exampleTime(100), 52.004, 5.006, PositionLabel.NETWORK, accuracyM = 900.0)
+        }
 
     @Test
     fun beforeTheStart() =

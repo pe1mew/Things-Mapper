@@ -418,6 +418,8 @@
     <string name="fixed_position">Fixed position</string>
     <string name="fixed_position_help">For a fixed installation or a place without reception</string>
     <string name="play_services_help">GPS together with Wi-Fi and the mobile network. What Google receives for it follows from the location settings of your phone.</string>
+    <string name="approximate">Approximate position while GPS is searching</string>
+    <string name="approximate_help">For the map only: a circle around where you are, from the Wi-Fi and the mobile network nearby. Google or the maker of your phone works it out and may receive data for it.</string>
     <string name="no_receiver_found">No receiver found. Connect one: it then appears here.</string>
     <string name="speed">Speed</string>
     <string name="baud">%1$s baud</string>
@@ -672,6 +674,7 @@
     <string name="privacy_map">The map</string>
     <string name="privacy_map_text">The pictures of the map come from OpenStreetMap, or from the provider that you entered. The provider sees your internet address and which part of the map you look at. The app keeps the pictures for some time, so that it asks less often.</string>
     <string name="privacy_google_text">Only when you have chosen them as the source of the position. Google then works out where the phone is, from GPS, Wi-Fi and the mobile network. What Google receives for that follows from the location settings of your phone and from its own terms.</string>
+    <string name="privacy_approximate_text">Only when you have switched it on, and only while you look at the map and GPS has no position yet. Your phone then works out about where it is, from the Wi-Fi and the mobile network nearby. That is done by a service of Google or of the maker of your phone. What it receives follows from the location settings of your phone. Your measurements never use this position.</string>
     <string name="privacy_nothing_else">Nothing else</string>
     <string name="privacy_nothing_else_text">There is no account, there are no advertisements, and nobody follows how you use the app. The makers of Things Mapper receive nothing. A bug report is a file that only you can send.</string>
 

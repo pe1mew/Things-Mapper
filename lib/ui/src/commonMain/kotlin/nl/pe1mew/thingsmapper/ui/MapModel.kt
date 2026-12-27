@@ -8,6 +8,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -19,6 +20,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -74,6 +77,11 @@ internal sealed interface MapEvent {
     data class Draw(
         val style: MapStyle,
     ) : MapEvent
+
+    /** Whether somebody can see the map. */
+    data class Look(
+        val isShown: Boolean,
+    ) : MapEvent
 }
 
 /**
@@ -89,6 +97,7 @@ internal class MapModel(
     private val own = OwnMapStore(settings, app.secrets).current.map { it?.let { map -> loader(map.source(), supply) } }
     private val shown = MutableStateFlow(firstMap() to SessionFigures())
     private val map get() = shown.value.first
+    private val isSeen = MutableStateFlow(false)
 
     private val layers: Flow<MapLayers> =
         with(MapSettings) {
@@ -133,6 +142,7 @@ internal class MapModel(
         when (event) {
             is MapEvent.Choose -> viewModelScope.launch { settings.set(MapSettings.baseMap, event.baseMap) }
             is MapEvent.Switch -> viewModelScope.launch { switch(event.layer) }
+            is MapEvent.Look -> isSeen.value = event.isShown
             is MapEvent.Draw -> (state.value.tiles as? TileLoader)?.style = event.style
         }
     }
@@ -151,17 +161,22 @@ internal class MapModel(
     }
 
     /** There is no own position where no node needs it: the receiver is off then (REQ-F-191). */
-    private suspend fun followPosition() =
-        combine(app.activeProfile, app.position.state, ::Pair).collect { (profile, position) ->
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun followPosition() {
+        // Nobody else may cause it to be asked for (FDS-4.1)
+        val approximate = isSeen.flatMapLatest { if (it) app.approximate else flowOf(null) }
+        combine(app.activeProfile, app.position.state, approximate, ::Triple).collect { (profile, position, about) ->
             val mode = profile.followMode()
             if (map.following.mode != mode) map.following.mode = mode
             map.position =
                 when (position) {
                     is PositionState.Current -> position.fix
                     is PositionState.Stale -> position.fix
-                    else -> null
+                    is PositionState.Searching -> about
+                    is PositionState.NoSource -> null
                 }
         }
+    }
 
     /** First what is stored, then what comes; the next session begins another map. */
     private suspend fun show(session: SessionId) =
@@ -220,7 +235,7 @@ internal class MapModel(
         var stored = map.camera
         shown.map { it.first }.distinctUntilChanged().collectLatest { map ->
             while (true) {
-                snapshotFlow { map.camera }.first { !map.isNew && !it.isLike(stored) }
+                snapshotFlow { map.camera }.first { !map.isNew && !map.isApproximate && !it.isLike(stored) }
                 // While it follows, the next position centres it anyway: now and then will do, for the memory card
                 withTimeoutOrNull(WHILE_FOLLOWING) {
                     snapshotFlow { map.camera }.first { !map.following.isOn || it.zoom != stored.zoom }

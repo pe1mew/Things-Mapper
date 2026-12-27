@@ -200,6 +200,10 @@ otherwise. New entries go under their heading, not into `memory/MEMORY.md`.
   the device only in a GeoJSON export that includes it. Looks:
   `design/gui/map-symbols.svg` (GUI-OP-9 settled 2026-12-22); risk: a wrong
   network-server clock (TDS-R-18).
+- The approximate position from the mobile network (maintainer, 2026-12-27,
+  FDS-4.1) is a switch, off by default, also in the variants `foss`: on a phone
+  with Google's services it is Google that works it out, so no variant is free
+  of that. It is for the map only and never places a measurement, however exact.
 
 ## Screens
 

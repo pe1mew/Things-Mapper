@@ -92,6 +92,16 @@ class OwnPositionTest : MapImageTest() {
         assertEquals(ground and 0xFFFFFF, exact.rgb(200 + 9, 150), "a circle under the dot is left out")
     }
 
+    /** TC-PO-22: a dot would look exact. */
+    @Test
+    fun anApproximatePositionIsACircleWithoutADot() {
+        val map = drawn("own-approximate", fix(200, 150, accuracyM = 706.0).copy(source = PositionLabel.NETWORK))
+        assertEquals(map.rgb(200 + 20, 150), map.rgb(200, 150))
+        assertNotEquals(ground and 0xFFFFFF, map.rgb(200, 150))
+        assertTrue((58..61).minOf { map.rgb(200 + it, 150) and 0xFF0000 } < 0x600000, "a clear edge")
+        assertEquals(ground and 0xFFFFFF, map.rgb(200 + 64, 150))
+    }
+
     /** On the kiosk the indicators stand beside the map. */
     @Test
     fun nothingIsDrawnBesideTheMap() {

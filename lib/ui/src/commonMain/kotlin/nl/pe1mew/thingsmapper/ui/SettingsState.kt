@@ -17,6 +17,8 @@ internal data class SourceOffer(
     val id: String,
     val label: PositionLabel,
     val ports: List<String> = emptyList(),
+    /** Whether it can tell about where the user is while it searches. */
+    val canApproximate: Boolean = false,
 )
 
 /** What the chosen source brings, at the moment [now] on its own time scale. */
@@ -48,6 +50,7 @@ internal data class SettingsFacts(
     val targets: Set<TargetId> = emptySet(),
     /** What the receivers of this build bring, by the id of their module (REQ-C-003). */
     val sources: Map<String, PositionLabel> = emptyMap(),
+    val canApproximate: Boolean = false,
     /** The name of the custom endpoint; null while there is none. */
     val server: String? = null,
     val isServerFixed: Boolean = false,

@@ -72,6 +72,7 @@ Status: **Draft**
 | 0.66 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fourth step: FDS-11 the sound and the vibration for a packet as built: one for packets that come together, silent mode and calls, what a switch does |
 | 0.67 | 2026-12-26 | R. Welling (with Claude) | WP-2.12, fifth step: FDS-2.3 *Keep screen on while mapping* as built on the phone, with *Starting* and *Stopping*; the kiosk leaves it to its compositor |
 | 0.68 | 2026-12-27 | R. Welling (with Claude) | WP-2.12, sixth step: *Share* on a phone for a profile (FDS-1.5) and a bug report (FDS-13.2): what the other app can read, and how long |
+| 0.69 | 2026-12-27 | R. Welling (with Claude) | FDS-4.1, FDS-8.4: the position from the mobile network is for the map only, switched on by the user, and drawn as a circle without a dot (maintainer; WP-2.12, seventh step) |
 
 Related: [02 Requirements](02-requirements.md) (every function lists the
 requirements it realises), [04 GUI design](04-gui-design.md) (screens
@@ -1149,7 +1150,7 @@ What the app does depends on whether the proxy has answered in this session:
 |---|---|---|
 | `gps` | Android (platform GNSS, GPS provider) | lat, lon, alt, accuracy, speed, bearing, fix time, satellites (from GNSS status when available) |
 | `fused` | Android with Play Services flavour | as `gps` without satellites |
-| `network` | Android | coarse; used only as last resort for display, never for geo-tagging when accuracy > 50 m |
+| `network` | Android | about where the phone is, with an accuracy; shown on the map only, never used for a measurement; off by default (*Approximate position* below) |
 | `nmea` | Desktop and Raspberry Pi: a receiver on a serial port, either on a shield (Dragino LoRa/GPS HAT) or on USB | GGA/RMC/GSA by [document 13](13-gnss-receiver.md): lat, lon, alt, hdop, satellites, speed, course; accuracy estimated from HDOP × 5 m |
 | `car` | Android Auto | host location when granted |
 | `manual` | all | a fixed position entered by hand (latitude, longitude, altitude optional), without accuracy, HDOP or satellites; for a fixed installation or a place without reception |
@@ -1175,6 +1176,19 @@ the privacy page say so, only in a build that has it. Without a working
 version of these services on the phone the status says that, and the app asks
 again every 30 s. When a build without this source takes the place of one that
 used it, the phone's own GPS is the source again (REQ-C-003).
+
+*Approximate position.* While the phone's own GPS searches, the map can show about
+where the phone is, from the Wi-Fi and the mobile network nearby. A service of
+Google or of the maker of the phone works that out, in every variant of the app, and
+may receive data for it. So it is a switch of its own, off by default, and its text
+and the privacy page say this (maintainer, 2026-12-27). The phone is asked only while
+all of this holds: the switch is on, *This phone's GPS* is the source, the map can be
+seen, and GPS has been searching for 5 s without a first position. It is asked every
+20 s. This position goes to the map and nowhere else: the indicator keeps saying
+*searching*, no measurement gets it and no session track keeps it, however exact it
+claims to be. After a position is lost the last one stays on the map instead, since
+that is nearer to the truth. The source of Google Play services has no such switch,
+because it uses the network itself.
 
 Choosing the receiver counts at once; when only one port is found, it is taken.
 *Fixed position* counts from *Use this position* on: until then the source
@@ -1526,8 +1540,11 @@ disable follow: while the map follows, buttons, wheel and two fingers zoom
 around what it follows. A tap on a group of gateways (FDS-8.1) leads the map
 elsewhere, so it disables follow. The own position is an arrow in the
 direction of travel, or a dot while that is unknown, in a circle as wide as
-the reported accuracy. Map state persists (REQ-F-067). While no map state is
-stored yet (first run), the first fix centres the map at zoom 16, so that
+the reported accuracy. An approximate position (FDS-4.1) is that circle with an edge
+and nothing in it, because a dot would look exact; a map that follows zooms out until
+the whole circle can be seen, and goes back to its zoom with the first exact position,
+unless the user has zoomed since. That wider view is not stored. Map state persists (REQ-F-067). While no map state is
+stored yet (first run), the first exact fix centres the map at zoom 16, so that
 the first measurements are visible without zooming. In a session that does
 not use the app's position (FDS-4.6) *Follow* follows the newest point
 instead of the fix, and the map shows no own position; with several such
@@ -2043,7 +2060,7 @@ REQ-F-100, REQ-F-081, REQ-NF-023.
 | Group | Settings |
 |---|---|
 | Profiles | list, add, edit, duplicate, delete, import, export, active |
-| Mapping | position source (form of FDS-4.1), freshness window (5–30 s), live threshold (5–60 s, default 10 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name; for the next session only, off again after it) |
+| Mapping | position source (form of FDS-4.1), on a phone the approximate position while GPS searches (off), freshness window (5–30 s), live threshold (5–60 s, default 10 s), accuracy warning threshold (default 10 m), duplicate merge, experiment (flag, name; for the next session only, off again after it) |
 | Map | base map preset, custom source, measurement points, lines, gateways, legend, follow rotation (phone and car; off by default, FDS-8.4), tile cache size + clear |
 | Upload | consent, installation id (show, copy — no reset, §3.8), custom endpoint (enabled, URL, authorisation, payload format, headers, *send measurements that fail the upload check* — default off, brief warning when switched on, FDS-10.5), Wi-Fi only (off by default) |
 | Storage | size limit for the warning (FDS-6.3), export folder (kiosk, FDS-7.1), *Delete all data* (FDS-6.4) |
@@ -2062,7 +2079,7 @@ switch *Show all settings*, off by default; the provisioning file has
 | Where | Always shown | Only with *Show all settings* |
 |---|---|---|
 | Profile editor | everything outside *More options* | *More options*: certificate authority, username, topic prefix; editing the topic |
-| Mapping | position source, experiment | freshness window, live threshold, accuracy warning threshold, duplicate merge |
+| Mapping | position source, approximate position, experiment | freshness window, live threshold, accuracy warning threshold, duplicate merge |
 | Map | base map, points, lines, gateways, legend, follow rotation, clearing the tile cache | custom source, size of the tile cache |
 | Upload | consent, installation id, Wi-Fi only, custom endpoint with URL, authorisation and format | headers, *send measurements that fail the upload check* |
 | Storage | export folder, *Delete all data* | size limit |

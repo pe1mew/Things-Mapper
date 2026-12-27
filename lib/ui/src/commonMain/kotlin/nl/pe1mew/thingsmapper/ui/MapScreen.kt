@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.awaitCancellation
 
 /** The map with what lies on it and beside it (04 GUI design, SCR-02, SCR-20 and SCR-30). */
 @Composable
@@ -20,6 +21,14 @@ internal fun MapScreen(
     val sheet = LayersToggle(isOpen) { isOpen = it }
     val style = parts.state.baseMap.style(LocalColours.current.isDark)
     LaunchedEffect(style, parts.state.tiles) { parts.onMap(MapEvent.Draw(style)) }
+    WhileShown(Unit, Unit) {
+        try {
+            parts.onMap(MapEvent.Look(isShown = true))
+            awaitCancellation()
+        } finally {
+            parts.onMap(MapEvent.Look(isShown = false))
+        }
+    }
     BackCloses(isOpen, sheet.close)
     when (parts.place.layout) {
         AppLayout.PHONE -> PhoneMap(parts, sheet)
